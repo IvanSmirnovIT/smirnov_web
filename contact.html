@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080A0F">
+<title>Конструктор ТЗ, консультации и связь • Смирнов И. С.</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* ==================== CONTACT & BRIEF BUILDER WIDGETS ==================== */
+  .cnt-lead {
+    font-size: 16px;
+    line-height: 1.66;
+    color: var(--ink-muted, #9BA4B5);
+    max-width: 720px;
+    margin-bottom: 26px;
+  }
+
+  .cnt-consult-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .cnt-step-card {
+    padding: 22px 24px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cnt-step-num {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+  .cnt-step-card h3 {
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.28;
+    color: var(--ink, #F3F5F8);
+  }
+  .cnt-step-card p {
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink-muted, #9BA4B5);
+  }
+
+  /* ==================== BUILDER TWO-PANE CONSOLE ==================== */
+  .cnt-builder-layout {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .cnt-builder-pane {
+    padding: 28px;
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+  }
+  .cnt-summary-pane {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cnt-preset-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 15px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-sm, 6px);
+    border: 1px solid rgba(88, 166, 255, 0.35);
+    background: rgba(88, 166, 255, 0.09);
+    font-size: 12.5px;
+    color: var(--ice, #58A6FF);
+  }
+  .cnt-preset-banner.visible {
+    display: flex;
+  }
+
+  .cnt-inputs-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .cnt-quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .cnt-mini-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.1));
+    color: var(--ink-dim, #687387);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .cnt-mini-pill:hover {
+    border-color: var(--gold, #C8A26A);
+    color: var(--gold-bright, #E0BE8B);
+  }
+
+  /* ==================== LIVE ENGINEERING SUMMARY CARD ==================== */
+  .cnt-live-card {
+    padding: 24px;
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: linear-gradient(165deg, rgba(22, 29, 44, 0.92) 0%, rgba(11, 15, 23, 0.95) 100%);
+  }
+  .cnt-live-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+  }
+  .cnt-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--ok, #3FB950);
+    background: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.35);
+  }
+  .cnt-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok, #3FB950);
+    box-shadow: 0 0 8px var(--ok, #3FB950);
+  }
+  .cnt-rec-box {
+    padding: 13px 15px;
+    border-radius: var(--radius-sm, 6px);
+    border-left: 3px solid var(--gold, #C8A26A);
+    background: rgba(200, 162, 106, 0.09);
+    margin-bottom: 16px;
+  }
+  .cnt-rec-box strong {
+    display: block;
+    font-size: 14px;
+    color: var(--gold-bright, #E0BE8B);
+    margin-bottom: 4px;
+  }
+  .cnt-rec-box p {
+    font-size: 12.8px;
+    line-height: 1.54;
+    color: var(--ink-muted, #9BA4B5);
+  }
+  .cnt-summary-list {
+    list-style: none;
+    display: grid;
+    gap: 7px;
+    font-size: 12.8px;
+    color: var(--ink-muted, #9BA4B5);
+    margin-bottom: 15px;
+  }
+  .cnt-summary-list li {
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.48;
+  }
+  .cnt-summary-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--ice, #58A6FF);
+    font-family: var(--font-mono, monospace);
+  }
+  .cnt-docs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cnt-doc-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    color: var(--ink, #F3F5F8);
+    background: rgba(88, 166, 255, 0.09);
+    border: 1px solid rgba(88, 166, 255, 0.28);
+  }
+
+  .cnt-preview-card {
+    padding: 22px 24px;
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+  }
+
+  /* ==================== PLATFORMS & CHANNELS GRID ==================== */
+  .cnt-channels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .cnt-channel-card {
+    padding: 24px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 0.22s ease, transform 0.22s ease;
+  }
+  .cnt-channel-card:hover {
+    border-color: var(--rule-strong, rgba(200, 162, 106, 0.34));
+    transform: translateY(-2px);
+  }
+  .cnt-ch-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .cnt-ch-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(200, 162, 106, 0.11);
+    border: 1px solid rgba(200, 162, 106, 0.3);
+    color: var(--gold-bright, #E0BE8B);
+  }
+  .cnt-ch-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cnt-channel-card h3 {
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.28;
+    color: var(--ink, #F3F5F8);
+    margin: 12px 0 6px;
+  }
+  .cnt-channel-card p {
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink-muted, #9BA4B5);
+  }
+  .cnt-ch-foot {
+    padding-top: 12px;
+    border-top: 1px solid var(--rule-subtle, rgba(255, 255, 255, 0.06));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .cnt-builder-layout,
+    .cnt-consult-grid,
+    .cnt-channels-grid {
+      grid-template-columns: 1fr;
+    }
+    .cnt-summary-pane {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .cnt-inputs-2col {
+      grid-template-columns: 1fr;
+    }
+    .cnt-builder-pane,
+    .cnt-live-card,
+    .cnt-preview-card {
+      padding: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<main>
+  <!-- ==================== 1. HERO & 3-STEP CONSULTATION FLOW ==================== -->
+  <section class="band">
+    <div class="container">
+      <span class="eyebrow">05 — ИНТЕРАКТИВНЫЙ КОНСТРУКТОР ТЗ · КОНСУЛЬТАЦИИ · ПЛОЩАДКИ</span>
+      <h1 class="editorial-h1">
+        Сформировать <span class="gold-gradient-text">инженерное ТЗ</span> и&nbsp;связаться напрямую
+      </h1>
+      <p class="cnt-lead">
+        Никаких скриптов продаж и испорченного телефона через менеджеров: вы обсуждаете задачу напрямую с инженером-расчётчиком и BIM-проектировщиком. Отметьте параметры вашего объекта ниже — система сразу оценит архитектуру проекта и сформирует готовую структурированную заявку.
+      </p>
+
+      <div class="cnt-consult-grid" data-reveal>
+        <div class="cnt-step-card glass-card" data-spotlight>
+          <span class="cnt-step-num">ШАГ 01 · 1 МИНУТА</span>
+          <h3>Сбор исходных параметров</h3>
+          <p>Отмечаете разделы (ЭОМ, АСУЗ, СС, АХП), ориентировочную площадь и стадию готовности — даже если пока нет финального дизайн-проекта или точных ТУ.</p>
+        </div>
+        <div class="cnt-step-card glass-card" data-spotlight>
+          <span class="cnt-step-num">ШАГ 02 · ЭКСПРЕСС-РАЗБОР</span>
+          <h3>Инженерная оценка планировки и ТУ</h3>
+          <p>Разбираем баланс выделенной мощности 0,4 кВ, габариты щитовой ниши, стык с вентиляцией и выбираем рациональную среду (Revit BIM или 2D СПДС).</p>
+        </div>
+        <div class="cnt-step-card glass-card" data-spotlight>
+          <span class="cnt-step-num">ШАГ 03 · ПРОЗРАЧНЫЙ СТАРТ</span>
+          <h3>Ведомость листов и точные сроки</h3>
+          <p>До начала проектирования фиксируем точный перечень листов будущей рабочей документации, контрольные этапы согласования и итоговую стоимость.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. INTERACTIVE BRIEF BUILDER + LIVE SUMMARY ==================== -->
+  <section class="band paper" id="briefBuilder">
+    <div class="container">
+      <div class="section-bar">
+        <div>
+          <span class="eyebrow">КОНСТРУКТОР ТЕХНИЧЕСКОГО ЗАДАНИЯ</span>
+          <h2 class="editorial-h2">Параметры вашего объекта</h2>
+        </div>
+        <p class="section-note">
+          Все переключатели и поля мгновенно пересчитывают инженерную сводку и текст заявки справа.
+        </p>
+      </div>
+
+      <div class="cnt-builder-layout">
+        <!-- LEFT PANE: FORM CONTROLS -->
+        <div class="cnt-builder-pane glass-card" data-spotlight>
+          <div class="cnt-preset-banner" id="presetBanner" role="status">
+            <span id="presetBannerText">Параметры предзаполнены из выбранного направления практики.</span>
+            <button class="cnt-mini-pill" type="button" onclick="resetBuilderDefaults()">Сбросить</button>
+          </div>
+
+          <!-- 1. OBJECT TYPE -->
+          <div class="field-block">
+            <span class="field-label">1. Тип объекта</span>
+            <div class="chip-row" id="objTypeGroup">
+              <button class="opt-chip selected" type="button" data-val="Квартира / апартаменты" onclick="selectSingleOption('objType', 'Квартира / апартаменты', this)">Квартира / апартаменты</button>
+              <button class="opt-chip" type="button" data-val="Загородный дом / коттедж" onclick="selectSingleOption('objType', 'Загородный дом / коттедж', this)">Загородный дом / коттедж</button>
+              <button class="opt-chip" type="button" data-val="Коммерческое помещение" onclick="selectSingleOption('objType', 'Коммерческое помещение', this)">Коммерческое помещение</button>
+              <button class="opt-chip" type="button" data-val="Фасад / архитектура (подсветка)" onclick="selectSingleOption('objType', 'Фасад / архитектура (подсветка)', this)">Фасад / архитектура (подсветка)</button>
+            </div>
+          </div>
+
+          <!-- 2. SECTIONS MULTI-SELECT -->
+          <div class="field-block">
+            <span class="field-label">2. Необходимые разделы (можно выбрать несколько)</span>
+            <div class="chip-row" id="sectionsGroup">
+              <button class="opt-chip selected" type="button" data-sec="ЭОМ (Электроснабжение и щит)" onclick="toggleMultiSection(this)">ЭОМ (Электроснабжение и щит)</button>
+              <button class="opt-chip" type="button" data-sec="АСУЗ (Автоматизация / KNX / Wiren Board)" onclick="toggleMultiSection(this)">АСУЗ (Автоматизация / KNX / Wiren Board)</button>
+              <button class="opt-chip" type="button" data-sec="СС (Слаботочные системы)" onclick="toggleMultiSection(this)">СС (Слаботочные системы)</button>
+              <button class="opt-chip" type="button" data-sec="АХП (Архитектурно-художественная подсветка)" onclick="toggleMultiSection(this)">АХП (Архитектурная подсветка)</button>
+            </div>
+          </div>
+
+          <!-- 3. CAD / BIM ENVIRONMENT -->
+          <div class="field-block">
+            <span class="field-label">3. Среда проектирования</span>
+            <div class="chip-row" id="cadGroup">
+              <button class="opt-chip selected" type="button" data-val="Autodesk Revit (BIM-модель + чертежи)" onclick="selectSingleOption('cad', 'Autodesk Revit (BIM-модель + чертежи)', this)">Autodesk Revit (BIM 3D)</button>
+              <button class="opt-chip" type="button" data-val="AutoCAD / nanoCAD (2D-чертежи)" onclick="selectSingleOption('cad', 'AutoCAD / nanoCAD (2D-чертежи)', this)">AutoCAD / nanoCAD (2D СПДС)</button>
+              <button class="opt-chip" type="button" data-val="По рекомендации инженера" onclick="selectSingleOption('cad', 'По рекомендации инженера', this)">По рекомендации инженера</button>
+            </div>
+          </div>
+
+          <!-- 4. READINESS STAGE -->
+          <div class="field-block">
+            <span class="field-label">4. Текущая стадия и исходные данные</span>
+            <div class="chip-row" id="stageGroup">
+              <button class="opt-chip selected" type="button" data-val="Есть дизайн-проект" onclick="selectSingleOption('stage', 'Есть дизайн-проект', this)">Есть дизайн-проект</button>
+              <button class="opt-chip" type="button" data-val="Черновая коробка" onclick="selectSingleOption('stage', 'Черновая коробка', this)">Черновая коробка</button>
+              <button class="opt-chip" type="button" data-val="Предпроектная оценка" onclick="selectSingleOption('stage', 'Предпроектная оценка', this)">Предпроектная оценка</button>
+            </div>
+          </div>
+
+          <!-- 5. AREA & POWER -->
+          <div class="field-block cnt-inputs-2col">
+            <div>
+              <label class="field-label" for="areaInput">5. Площадь объекта (м²)</label>
+              <input class="input-editorial" id="areaInput" type="text" inputmode="numeric" placeholder="напр. 145" oninput="updateOrderPreview()">
+              <div class="cnt-quick-pills">
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('areaInput', '85')">85 м²</button>
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('areaInput', '130')">130 м²</button>
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('areaInput', '260')">260 м²</button>
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('areaInput', '450')">450 м²</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="powerInput">6. Выделенная мощность</label>
+              <input class="input-editorial" id="powerInput" type="text" placeholder="напр. 15 кВт 3ф" oninput="updateOrderPreview()">
+              <div class="cnt-quick-pills">
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('powerInput', '15 кВт 3ф')">15 кВт 3ф</button>
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('powerInput', '25 кВт 3ф')">25 кВт 3ф</button>
+                <button class="cnt-mini-pill" type="button" onclick="fillInput('powerInput', 'Уточняется по ТУ')">По ТУ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. NOTES -->
+          <div class="field-block" style="margin-bottom:0;">
+            <label class="field-label" for="noteInput">7. Особые задачи, инженерия и сроки</label>
+            <input class="input-editorial" id="noteInput" type="text" placeholder="приточная вентиляция, ДГУ/ИБП, свет DALI, защита от протечек, желаемые сроки..." oninput="updateOrderPreview()">
+            <div class="cnt-quick-pills">
+              <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('канальная вентиляция ОВ')">+ Канальная ОВ</button>
+              <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('резерв АВР / ИБП')">+ Резерв АВР / ИБП</button>
+              <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('сценарии света DALI')">+ Свет DALI</button>
+              <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('защита от протечек')">+ Защита от протечек</button>
+              <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('мастер-выключатель у входа')">+ Мастер-клавиша</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE: LIVE ENGINEERING SUMMARY + MONOGRAPH PREVIEW -->
+        <div class="cnt-summary-pane">
+          <div class="cnt-live-card glass-card" data-spotlight id="liveEngineeringCard"></div>
+
+          <div class="cnt-preview-card glass-card" data-spotlight>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+              <span class="field-label" style="margin-bottom:0;">Сформированный текст заявки (Live)</span>
+              <span style="font-family:var(--font-mono,monospace);font-size:10.5px;color:var(--ink-dim,#687387);">Готов к отправке</span>
+            </div>
+            <div class="preview-monograph" id="orderPreview"></div>
+
+            <div class="btn-row">
+              <button class="btn" type="button" onclick="sendOrderTelegram()">Отправить в Telegram →</button>
+              <button class="btn outline" type="button" onclick="copyOrderText()">Скопировать заявку</button>
+              <button class="btn outline sm" type="button" onclick="sendOrderEmail()">Почта (Email) ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. FORMATS & CHANNELS (CONTACT_CONFIG) ==================== -->
+  <section class="band" id="platforms">
+    <div class="container">
+      <div class="section-bar">
+        <div>
+          <span class="eyebrow">ФОРМАТЫ ВЗАИМОДЕЙСТВИЯ И МЕДИА</span>
+          <h2 class="editorial-h2">Прямые каналы связи и площадки проекта</h2>
+        </div>
+        <p class="section-note">
+          Для заказа рабочих проектов, аудита существующих схем щитов, партнёрства с архитектурными бюро и отслеживания новых выпусков открытой лаборатории 0,4 кВ.
+        </p>
+      </div>
+
+      <div class="cnt-channels-grid" id="contactsGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<script src="assets/site-data.js"></script>
+<script src="assets/site-common.js"></script>
+<script>
+const DEFAULT_ORDER_STATE = {
+  objType: 'Квартира / апартаменты',
+  cad: 'Autodesk Revit (BIM-модель + чертежи)',
+  stage: 'Есть дизайн-проект',
+  sections: ['ЭОМ (Электроснабжение и щит)']
+};
+
+const orderState = {
+  objType: DEFAULT_ORDER_STATE.objType,
+  cad: DEFAULT_ORDER_STATE.cad,
+  stage: DEFAULT_ORDER_STATE.stage,
+  sections: DEFAULT_ORDER_STATE.sections.slice()
+};
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function selectSingleOption(field, value, btn) {
+  orderState[field] = value;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll('.opt-chip').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+  updateOrderPreview();
+}
+
+function toggleMultiSection(btn) {
+  const sec = btn.dataset.sec;
+  const idx = orderState.sections.indexOf(sec);
+  if (idx >= 0) {
+    if (orderState.sections.length === 1) {
+      showToast('Должен быть выбран хотя бы один инженерный раздел');
+      return;
+    }
+    orderState.sections.splice(idx, 1);
+    btn.classList.remove('selected');
+  } else {
+    orderState.sections.push(sec);
+    btn.classList.add('selected');
+  }
+  updateOrderPreview();
+}
+
+function fillInput(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val;
+  updateOrderPreview();
+}
+
+function appendNoteTag(tagText) {
+  const el = document.getElementById('noteInput');
+  if (!el) return;
+  const cur = el.value.trim();
+  if (cur.toLowerCase().includes(tagText.toLowerCase())) return;
+  el.value = cur ? (cur + ', ' + tagText) : tagText;
+  updateOrderPreview();
+}
+
+function resetBuilderDefaults() {
+  orderState.objType = DEFAULT_ORDER_STATE.objType;
+  orderState.cad = DEFAULT_ORDER_STATE.cad;
+  orderState.stage = DEFAULT_ORDER_STATE.stage;
+  orderState.sections = DEFAULT_ORDER_STATE.sections.slice();
+
+  document.querySelectorAll('#objTypeGroup .opt-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === orderState.objType));
+  document.querySelectorAll('#cadGroup .opt-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === orderState.cad));
+  document.querySelectorAll('#stageGroup .opt-chip').forEach(b => b.classList.toggle('selected', b.dataset.val === orderState.stage));
+  document.querySelectorAll('#sectionsGroup .opt-chip').forEach(b => b.classList.toggle('selected', orderState.sections.includes(b.dataset.sec)));
+
+  document.getElementById('areaInput').value = '';
+  document.getElementById('powerInput').value = '';
+  document.getElementById('noteInput').value = '';
+  const banner = document.getElementById('presetBanner');
+  if (banner) banner.classList.remove('visible');
+
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('obj');
+    u.searchParams.delete('sec');
+    u.searchParams.delete('cad');
+    history.replaceState(null, '', u.toString());
+  } catch (e) {}
+
+  updateOrderPreview();
+}
+
+function applyPresetFromQuery() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const obj = params.get('obj');
+    const sec = params.get('sec');
+    const cad = params.get('cad');
+    let applied = false;
+
+    if (obj) {
+      let matchedObj = null;
+      document.querySelectorAll('#objTypeGroup .opt-chip').forEach(b => {
+        const candidate = (b.dataset.val || b.textContent).trim();
+        if (candidate === obj || candidate.toLowerCase().includes(obj.toLowerCase().slice(0, 7))) {
+          matchedObj = candidate;
+        }
+      });
+      if (matchedObj) {
+        orderState.objType = matchedObj;
+        document.querySelectorAll('#objTypeGroup .opt-chip').forEach(b => {
+          b.classList.toggle('selected', (b.dataset.val || b.textContent).trim() === matchedObj);
+        });
+        applied = true;
+      }
+    }
+
+    if (sec) {
+      let matchedSec = null;
+      document.querySelectorAll('#sectionsGroup .opt-chip').forEach(b => {
+        const candidate = (b.dataset.sec || '').trim();
+        if (candidate === sec || candidate.split(' ')[0] === sec.split(' ')[0]) {
+          matchedSec = candidate;
+        }
+      });
+      if (matchedSec) {
+        orderState.sections = [matchedSec];
+        if (matchedSec.startsWith('АСУЗ') && !orderState.sections.includes('ЭОМ (Электроснабжение и щит)')) {
+          orderState.sections.unshift('ЭОМ (Электроснабжение и щит)');
+        }
+        document.querySelectorAll('#sectionsGroup .opt-chip').forEach(b => {
+          b.classList.toggle('selected', orderState.sections.includes(b.dataset.sec));
+        });
+        applied = true;
+      }
+    }
+
+    if (cad) {
+      let matchedCad = null;
+      document.querySelectorAll('#cadGroup .opt-chip').forEach(b => {
+        const candidate = (b.dataset.val || '').trim();
+        if (candidate === cad || candidate.toLowerCase().includes(cad.toLowerCase().slice(0, 6))) {
+          matchedCad = candidate;
+        }
+      });
+      if (matchedCad) {
+        orderState.cad = matchedCad;
+        document.querySelectorAll('#cadGroup .opt-chip').forEach(b => {
+          b.classList.toggle('selected', (b.dataset.val || '').trim() === matchedCad);
+        });
+        applied = true;
+      }
+    }
+
+    if (applied) {
+      const banner = document.getElementById('presetBanner');
+      if (banner) banner.classList.add('visible');
+    }
+  } catch (e) {}
+}
+
+function computeEngineeringEstimate() {
+  const rawArea = (document.getElementById('areaInput').value || '').replace(',', '.');
+  const areaNum = parseFloat(rawArea.replace(/[^\d.]/g, '')) || 0;
+  const hasEom = orderState.sections.some(s => s.startsWith('ЭОМ'));
+  const hasAsuz = orderState.sections.some(s => s.startsWith('АСУЗ'));
+  const hasSs = orderState.sections.some(s => s.startsWith('СС'));
+  const hasAhp = orderState.sections.some(s => s.startsWith('АХП'));
+  const isHouse = orderState.objType.includes('Загородный');
+  const isComm = orderState.objType.includes('Коммерческое');
+  const isFacade = orderState.objType.includes('Фасад');
+
+  let formatHeadline = '';
+  let formatReason = '';
+  let badgeLabel = 'ИНЖЕНЕРНАЯ ОЦЕНКА';
+
+  if (areaNum > 150 || hasAsuz || orderState.sections.length >= 3 || (isHouse && areaNum >= 110)) {
+    badgeLabel = 'РЕКОМЕНДУЕТСЯ REVIT BIM LOD 350';
+    formatHeadline = 'Сводная 3D BIM-модель (Revit MEP) + выделенная архитектура НКУ';
+    formatReason = hasAsuz
+      ? 'При наличии раздела АСУЗ (KNX / Wiren Board) и разветвлённой инженерии рекомендуется проектирование в Revit BIM, выделенный щит автоматики с клеммными кроссами и полная проверка селективности силовых и шинных цепей.'
+      : 'Для объекта свыше 150 м² или комплексной инженерии 3D-модель в Revit MEP исключает коллизии лотков с воздуховодами ОВ/ВК и даёт точный кабельный журнал без перезаклада.';
+  } else if (isFacade && hasAhp && orderState.sections.length === 1) {
+    badgeLabel = 'СВЕТОТЕХНИКА + РД АХП';
+    formatHeadline = 'Светотехнический расчёт оптики + комплект марки АХП';
+    formatReason = 'Фокус на антибликовой оптике без засветки жилых окон, секционировании низковольтных линий 24 В DC с контролем ΔU ≤ 3% и выносе драйверов в обслуживаемый щит.';
+  } else if (isComm || orderState.cad.includes('AutoCAD')) {
+    badgeLabel = 'СПДС ГОСТ Р 21.101-2020';
+    formatHeadline = 'Рабочая документация по ГОСТ Р 21.101-2020 (CAD / BIM)';
+    formatReason = 'Строгое оформление однолинейных схем, расчёта токов КЗ, эвакуационного освещения и спецификации ГОСТ 21.110 для оперативного согласования с УК и сдачи электролаборатории.';
+  } else {
+    badgeLabel = 'РАБОЧИЙ ПРОЕКТ ПОД КЛЮЧ';
+    formatHeadline = 'Точный рабочий проект с расчётом КЗ, ΔU и селективного щита';
+    formatReason = 'Полная увязка розеточных и световых групп с мебелью и техникой, защита от обрыва нуля и импульсных утечек (УЗО тип A + РКН) и прозрачная спецификация для закупки.';
+  }
+
+  const nodes = [];
+  if (hasEom && isHouse) {
+    nodes.push('ВРУ с обоснованием системы TN-C-S / TT, расчётом повторного контура ЗУ, каскадом УЗИП I+II и схемой резерва АВР / ДГУ.');
+  } else if (hasEom) {
+    nodes.push('Балансировка трёхфазного ввода 230/400 В, расчёт петли «фаза–ноль», потерь ΔU и селективная дифзащита типа A/F.');
+  }
+  if (hasAsuz) {
+    nodes.push('Выделенный щит автоматизации (KNX / Wiren Board), матрица групп DALI-2, климат-контроль и поклеммные таблицы сборки.');
+  }
+  if (hasSs) {
+    nodes.push('Структурированная сеть Cat.6A, карта бесшовного Wi-Fi роуминга, расчёт PoE-резерва СОТ/СКУД и отступы ЭМС ≥ 300 мм.');
+  }
+  if (hasAhp) {
+    nodes.push('Расчёт питающих лучей 24 В DC / 230 В (ΔU ≤ 3%), герметичные узлы IP67 и управление по астротаймеру / DALI.');
+  }
+
+  const docs = [];
+  if (orderState.stage === 'Есть дизайн-проект') {
+    docs.push('Планы АР / дизайн-проекта (DWG / PDF / RVT)');
+    docs.push('ТУ на выделенную мощность (или фото вводного щита)');
+    docs.push('Ведомость кухни и климатической техники');
+  } else if (orderState.stage === 'Черновая коробка') {
+    docs.push('Обмерный план помещений или план от застройщика');
+    docs.push('ТУ на мощность / номинал вводного автомата');
+    docs.push('Эскиз расстановки мебели и ключевых нагрузок');
+  } else {
+    docs.push('Поэтажный план БТИ / архитектурная концепция');
+    docs.push('Ориентировочная площадь и выделенная мощность');
+  }
+  if (isHouse && !docs.includes('Генплан участка (для наружных сетей и ЗУ)')) {
+    docs.push('План участка (при наличии наружных сетей)');
+  }
+  if (hasAhp) {
+    docs.push('Фасадные развёртки / дневные фото объекта');
+  }
+
+  const baseSheets = 8 + (orderState.sections.length * 5) + (areaNum > 180 ? 4 : 0);
+  const sheetRange = baseSheets + '–' + (baseSheets + 6) + ' листов РД + СО ГОСТ 21.110';
+
+  return { badgeLabel, formatHeadline, formatReason, nodes, docs, sheetRange };
+}
+
+function buildOrderMessage() {
+  const area = (document.getElementById('areaInput').value || '').trim();
+  const power = (document.getElementById('powerInput').value || '').trim();
+  const note = (document.getElementById('noteInput').value || '').trim();
+  const est = computeEngineeringEstimate();
+
+  return [
+    'Здравствуйте! Направляю исходные данные для расчёта проекта:',
+    '• Тип объекта: ' + orderState.objType,
+    '• Разделы: ' + orderState.sections.join(', '),
+    '• Среда проектирования: ' + orderState.cad,
+    '• Площадь: ' + (area ? area + ' м²' : 'уточняется'),
+    '• Выделенная мощность: ' + (power || 'уточняется по ТУ'),
+    '• Стадия объекта: ' + orderState.stage,
+    '• Особые задачи: ' + (note || 'обсудим на консультации'),
+    '• Предварительный вектор: ' + est.formatHeadline
+  ].join('\n');
+}
+
+function renderLiveEngineeringSummary() {
+  const host = document.getElementById('liveEngineeringCard');
+  if (!host) return;
+  const est = computeEngineeringEstimate();
+
+  host.innerHTML = `
+    <div class="cnt-live-head">
+      <span class="field-label" style="margin-bottom:0;">Инженерная сводка по проекту</span>
+      <span class="cnt-live-badge"><span class="cnt-live-dot"></span>${escapeHtml(est.badgeLabel)}</span>
+    </div>
+
+    <div class="cnt-rec-box">
+      <strong>${escapeHtml(est.formatHeadline)}</strong>
+      <p>${escapeHtml(est.formatReason)}</p>
+    </div>
+
+    <span class="field-label">Ключевые расчётные узлы в составе</span>
+    <ul class="cnt-summary-list">
+      ${est.nodes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+    </ul>
+
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+      <span class="field-label" style="margin-bottom:0;">Рекомендуемые документы для старта</span>
+      <span style="font-family:var(--font-mono,monospace);font-size:10.5px;color:var(--gold-bright,#E0BE8B);">Объём: ~${escapeHtml(est.sheetRange)}</span>
+    </div>
+    <div class="cnt-docs-tags">
+      ${est.docs.map(d => `<span class="cnt-doc-tag">${escapeHtml(d)}</span>`).join('')}
+    </div>
+  `;
+}
+
+function updateOrderPreview() {
+  renderLiveEngineeringSummary();
+  const preview = document.getElementById('orderPreview');
+  if (preview) preview.textContent = buildOrderMessage();
+}
+
+function copyOrderText() {
+  copyTextFallback(buildOrderMessage()).then(() => showToast('Текст технического задания скопирован в буфер'));
+}
+
+function sendOrderTelegram() {
+  const text = buildOrderMessage();
+  if (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG.telegramUsername && CONTACT_CONFIG.telegramUsername.trim()) {
+    const user = CONTACT_CONFIG.telegramUsername.trim().replace(/^@/, '');
+    window.open('https://t.me/' + encodeURIComponent(user) + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    return;
+  }
+  copyTextFallback(text).then(() => showToast('Заявка скопирована (укажите telegramUsername в assets/site-data.js для прямого перехода)'));
+}
+
+function sendOrderEmail() {
+  const text = buildOrderMessage();
+  if (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG.email && CONTACT_CONFIG.email.trim()) {
+    const mail = CONTACT_CONFIG.email.trim();
+    const subj = 'Заявка на проектирование: ' + orderState.objType;
+    window.location.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text);
+    return;
+  }
+  copyTextFallback(text).then(() => showToast('Заявка скопирована (укажите email в assets/site-data.js для прямого открытия почты)'));
+}
+
+function getChannelIconSvg(id) {
+  const icons = {
+    telegram: `<svg viewBox="0 0 24 24"><path d="M21 4L3 11l6.5 2.5L18 7l-6 8.5V20l3.2-3.1L19 19l2-15z"/></svg>`,
+    youtube: `<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><polygon points="10,9 15.5,12 10,15"/></svg>`,
+    vk: `<svg viewBox="0 0 24 24"><path d="M4 7.5h3c.4 4.2 2 6.5 3.6 7V7.5h2.8v4c1.5-.2 3-1.9 3.6-4H20c-.6 2.5-2.2 4.3-3.6 5.1 1.5.7 3.3 2.3 4.1 4.9h-3.1c-.7-1.9-2.1-3.3-4-3.5v3.5h-.6C7.6 17.5 4.4 13.8 4 7.5z"/></svg>`,
+    rutube: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 8.5h4a2.2 2.2 0 0 1 0 4.4h-4V8.5zm0 4.4V16m3.2-3.1L15.2 16"/><circle cx="17.5" cy="7.5" r="1"/></svg>`,
+    habr: `<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>`,
+    email: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>`
+  };
+  return icons[id] || icons.habr;
+}
+
+function renderContacts() {
+  const host = document.getElementById('contactsGrid');
+  if (!host || typeof CONTACT_CONFIG === 'undefined') return;
+
+  const cards = (CONTACT_CONFIG.platforms || []).map(p => {
+    const isTg = p.id === 'telegram';
+    const tgUser = (CONTACT_CONFIG.telegramUsername || '').trim().replace(/^@/, '');
+    const effectiveUrl = (p.url && p.url.trim())
+      ? p.url.trim()
+      : (isTg && tgUser ? ('https://t.me/' + encodeURIComponent(tgUser)) : '');
+    const hasUrl = Boolean(effectiveUrl);
+
+    const statusBadge = hasUrl
+      ? `<span class="ledger-status ready">Активный канал</span>`
+      : `<span class="ledger-status">${isTg ? 'Прямая заявка' : 'Готовится к запуску'}</span>`;
+
+    const footAction = hasUrl
+      ? `<a class="text-link" href="${escapeHtml(effectiveUrl)}" target="_blank" rel="noopener">Открыть площадку ↗</a>`
+      : (isTg
+          ? `<button class="text-link" type="button" onclick="document.getElementById('briefBuilder').scrollIntoView({behavior:'smooth'})">Сформировать ТЗ выше ↑</button>`
+          : `<span style="font-family:var(--font-mono,monospace);font-size:11px;color:var(--ink-dim,#687387);">Скоро открытие</span>`);
+
+    return `
+      <article class="cnt-channel-card glass-card" data-spotlight>
+        <div>
+          <div class="cnt-ch-top">
+            <span class="cnt-ch-icon">${getChannelIconSvg(p.id)}</span>
+            ${statusBadge}
+          </div>
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.desc)}</p>
+        </div>
+        <div class="cnt-ch-foot">
+          ${footAction}
+        </div>
+      </article>
+    `;
+  });
+
+  const emailAddr = (CONTACT_CONFIG.email || '').trim();
+  const hasEmail = Boolean(emailAddr);
+  cards.push(`
+    <article class="cnt-channel-card glass-card" data-spotlight>
+      <div>
+        <div class="cnt-ch-top">
+          <span class="cnt-ch-icon">${getChannelIconSvg('email')}</span>
+          ${hasEmail ? `<span class="ledger-status ready">Для чертежей и ТЗ</span>` : `<span class="ledger-status">Пакеты ИРД / DWG</span>`}
+        </div>
+        <h3>Электронная почта (Email)</h3>
+        <p>Отправка тяжёлых архивов исходной документации: обмерных планов DWG, моделей RVT, технических условий и ведомостей оборудования.</p>
+      </div>
+      <div class="cnt-ch-foot">
+        ${hasEmail
+          ? `<a class="text-link" href="mailto:${escapeHtml(emailAddr)}">${escapeHtml(emailAddr)}</a>`
+          : `<button class="text-link" type="button" onclick="copyOrderText()">Скопировать ТЗ для письма →</button>`}
+      </div>
+    </article>
+  `);
+
+  host.innerHTML = cards.join('');
+  if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
+}
+
+(function initContact() {
+  initChrome('contact');
+  applyPresetFromQuery();
+  updateOrderPreview();
+  renderContacts();
+  if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
+  checkStandQueryOnLoad();
+})();
+</script>
+</body>
+</html>

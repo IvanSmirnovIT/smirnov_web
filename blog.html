@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080A0F">
+<title>Блог: новости и статьи инженера 0,4 кВ • Смирнов И. С.</title>
+<meta name="description" content="Новости лаборатории, разборы ошибок с объектов, BIM-практика и нормативная база простым языком.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/blog.css">
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<main>
+  <section class="band blog-hero">
+    <div class="container">
+      <span class="eyebrow">05 — БЛОГ</span>
+      <h1 class="editorial-h1">Заметки инженера-проектировщика <span class="gold-gradient-text">0,4 кВ</span></h1>
+      <p class="lead-text">Новости лаборатории и видеолекций, разборы реальных ошибок в щитах и кабельных линиях, BIM-практика в Revit MEP и нормативная база простым языком.</p>
+    </div>
+  </section>
+
+  <section class="band paper">
+    <div class="container">
+      <div class="controls-bar">
+        <div class="filter-bar" id="blogFilterBar"></div>
+        <input class="search-input" id="blogSearch" type="text" placeholder="Поиск по постам..." oninput="renderPosts()">
+      </div>
+      <div class="blog-grid" id="blogGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<script src="assets/site-data.js"></script>
+<script src="assets/blog-data.js"></script>
+<script src="assets/site-common.js"></script>
+<script src="assets/blog-common.js"></script>
+<script>
+let blogCategory = 'all';
+
+function renderFilters() {
+  const host = document.getElementById('blogFilterBar');
+  const cats = [...new Set(getPosts().map(p => p.category).filter(Boolean))];
+  if (cats.length < 2) { host.innerHTML = ''; return; }
+  const btn = (key, label) =>
+    `<button class="filter-tab ${blogCategory === key ? 'active' : ''}" type="button" data-cat="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
+  host.innerHTML = btn('all', 'Все посты') + cats.map(c => btn(c, c)).join('');
+  host.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    blogCategory = b.getAttribute('data-cat');
+    renderFilters();
+    renderPosts();
+  }));
+}
+
+function renderPosts() {
+  const host = document.getElementById('blogGrid');
+  const q = (document.getElementById('blogSearch').value || '').trim().toLowerCase();
+  const list = getPosts().filter(p => {
+    if (blogCategory !== 'all' && p.category !== blogCategory) return false;
+    if (!q) return true;
+    return (p.title + ' ' + p.excerpt + ' ' + p.category + ' ' + (p.tags || []).join(' ') + ' ' + stripHtml(p.body)).toLowerCase().includes(q);
+  });
+
+  if (!list.length) {
+    host.innerHTML = `<div class="blog-empty">${getPosts().length ? 'По вашему запросу ничего не найдено.' : 'Скоро здесь появятся первые публикации.'}</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map(p => `
+    <a class="post-card" href="${postUrl(p)}" data-spotlight data-reveal>
+      <div class="post-cover">${coverHtml(p)}</div>
+      <div class="post-card-body">
+        <div class="post-meta">
+          ${p.category ? `<span class="post-cat">${escapeHtml(p.category)}</span>` : ''}
+          <span>${formatDate(p.date)}</span>
+        </div>
+        <h3>${escapeHtml(p.title)}</h3>
+        <p>${escapeHtml(p.excerpt || makeExcerpt(p.body))}</p>
+        <span class="post-more">Читать →</span>
+      </div>
+    </a>`).join('');
+
+  if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
+}
+
+(function initBlog() {
+  initChrome('blog');
+  renderFilters();
+  renderPosts();
+})();
+</script>
+</body>
+</html>

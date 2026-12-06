@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научный стенд • Лекция № XV: Как выбрать сечение кабеля по 4 критериям</title>
+<style>
+  :root {
+    --parchment: #F5F0E6; --ivory: #FCFBF7; --vellum: #EFE8D8;
+    --forest: #163024; --brass: #9C7A40; --brass-light: #C4A468;
+    --ink: #1E1C19; --ink-muted: #5C5549; --border: #CFC4AE; --border-strong: #B09E80;
+    --ph-a: #B45309; --ph-b: #1D4E89; --ph-c: #8B2635;
+    --ok: #23533A; --warn: #9A5B13; --danger: #8B1E1E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    background-color: var(--parchment);
+    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink); line-height: 1.56; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%); color: #F7F3E8;
+    border-bottom: 3px double var(--brass-light); padding: 18px 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
+  }
+  .crest-wrap { display: flex; align-items: center; gap: 16px; }
+  .crest {
+    width: 52px; height: 52px; border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(196, 164, 104, 0.45); outline-offset: 3px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%); color: var(--brass-light);
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-titles .kicker { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-light); margin-bottom: 2px; }
+  .header-titles h1 { font-size: 20px; font-weight: 700; color: #FAF7F0; }
+  .header-titles p { font-size: 13px; color: #C7D3CC; font-style: italic; }
+  .norm-plaques { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plaque {
+    font-family: Georgia, serif; font-size: 11px; letter-spacing: 0.6px; padding: 4px 10px;
+    border: 1px solid rgba(196, 164, 104, 0.55); background: rgba(255, 255, 255, 0.04); color: #E8DFC8; border-radius: 2px;
+  }
+  nav { background: var(--vellum); border-bottom: 1px solid var(--border-strong); padding: 0 28px; display: flex; gap: 2px; overflow-x: auto; }
+  .tab-btn {
+    font-family: inherit; background: transparent; border: none; border-bottom: 3px solid transparent;
+    color: var(--ink-muted); padding: 13px 15px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 7px;
+  }
+  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
+  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
+  .roman {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 5px;
+    border: 1px solid var(--border-strong); background: var(--parchment); color: var(--brass); font-size: 11px; font-weight: 700; border-radius: 2px;
+  }
+  .tab-btn.active .roman { background: var(--forest); border-color: var(--forest); color: var(--brass-light); }
+  main { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px 28px; }
+  .tab-panel { display: none; animation: reveal 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; }
+  @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+  .folio {
+    background: var(--ivory); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 6px 20px rgba(30, 28, 25, 0.06);
+    padding: 20px 22px; border-radius: 3px;
+  }
+  .folio-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .folio-title { font-size: 16.5px; font-weight: 700; color: var(--forest); }
+  .folio-sub { font-size: 12px; font-style: italic; color: var(--ink-muted); }
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .gauge {
+    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
+    border: 1px solid var(--border-strong); border-top: 2px solid var(--brass); padding: 9px 11px; border-radius: 2px;
+  }
+  .gauge-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--ink-muted); font-weight: 700; }
+  .gauge-val { font-size: 19px; font-weight: 700; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
+  .gauge-note { font-size: 11px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
+  .ink-a { color: var(--ph-a); } .ink-b { color: var(--ph-b); } .ink-c { color: var(--ph-c); }
+  .ink-forest { color: var(--forest); } .ink-danger { color: var(--danger); } .ink-ok { color: var(--ok); }
+  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; padding: 7px 12px;
+    background: var(--parchment); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 2px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
+  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
+  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
+  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
+  .ctrl { margin-bottom: 11px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-head span:first-child { color: var(--ink-muted); }
+  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--forest); height: 5px; cursor: pointer; }
+  canvas { width: 100%; background: #FAF6EC; border: 1px solid var(--border-strong); border-radius: 2px; display: block; }
+  .equation {
+    background: #F4EFE2; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
+    padding: 9px 14px; margin: 11px 0; text-align: center; font-size: 13.5px; font-style: italic;
+  }
+  .marginalia { background: #F6F1E4; border-left: 3px solid var(--brass); padding: 11px 14px; font-size: 13px; margin-top: 12px; }
+  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
+  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
+  .steps { counter-reset: st; list-style: none; margin-top: 8px; }
+  .steps li {
+    counter-increment: st; position: relative; padding: 8px 10px 8px 40px; margin-bottom: 6px;
+    background: #F4EFE2; border: 1px solid var(--border); font-size: 12.6px; border-radius: 2px;
+  }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 9px; top: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--forest); color: var(--brass-light); font-weight: 700; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  table.treatise { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  table.treatise th, table.treatise td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; }
+  table.treatise th { background: var(--vellum); color: var(--forest); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.6px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; font-family: inherit; font-size: 13.8px; padding: 10px 13px; margin-bottom: 8px;
+    background: var(--parchment); border: 1px solid var(--border-strong); color: var(--ink); cursor: pointer; border-radius: 2px;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
+  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
+  details.qa-item { border: 1px solid var(--border); background: var(--parchment); padding: 10px 14px; margin-bottom: 9px; border-radius: 2px; }
+  details.qa-item summary { font-weight: 700; color: var(--forest); cursor: pointer; font-size: 13.5px; }
+  details.qa-item p { margin-top: 8px; font-size: 13px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  footer { text-align: center; padding: 14px 24px; font-size: 12px; color: var(--ink-muted); background: var(--vellum); border-top: 1px solid var(--border-strong); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest-wrap">
+    <div class="crest"><span>XV</span><small>0,4 кВ</small></div>
+    <div class="header-titles">
+      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
+      <h1>Как выбрать сечение кабеля: почему «1,5 на свет, 2,5 на розетки» — опасный миф</h1>
+      <p>4 критерия выбора кабеля, согласование с автоматом (правило 1,45), потери ΔU%, термическая стойкость и обман «по ТУ» • Разработка инженера-энергетика Смирнова И. С.</p>
+    </div>
+  </div>
+  <div class="norm-plaques">
+    <span class="plaque">ГОСТ Р 50571.5.52-2011</span>
+    <span class="plaque">ГОСТ Р 50571.4.43-2012</span>
+    <span class="plaque">ГОСТ 22483-2021</span>
+    <span class="plaque">СП 256 п. 7.23</span>
+    <span class="plaque">ПУЭ-7 гл. 1.3, 3.1</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="openTab(0)"><span class="roman">I</span> Критерий 1: Ток, пучок и автомат (1,45)</button>
+  <button class="tab-btn" onclick="openTab(1)"><span class="roman">II</span> Критерий 2: Потеря напряжения ΔU%</button>
+  <button class="tab-btn" onclick="openTab(2)"><span class="roman">III</span> Критерии 3–4: КЗ и Термическая стойкость</button>
+  <button class="tab-btn" onclick="openTab(3)"><span class="roman">IV</span> Разоблачение «Кабеля по ТУ» vs ГОСТ</button>
+  <button class="tab-btn" onclick="openTab(4)"><span class="roman">V</span> Практикум и Источники</button>
+</nav>
+
+<main>
+  <!-- ==================== MODULE I ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 1. Критерий 1: График снижения допустимого тока в пучке I<sub>доп,факт</sub>(N) (Задача 1)</div>
+            <div class="folio-sub">ГОСТ Р 50571.4.43-2012 п. 433.1: I<sub>р</sub> ≤ I<sub>n</sub> ≤ I<sub>доп,факт</sub> и I<sub>2</sub> = 1,45·I<sub>n</sub> ≤ 1,45·I<sub>доп,факт</sub></div>
+          </div>
+          <button class="btn btn-danger" onclick="presetTask1()">Эталон Задачи 1: 6×(3×2,5) за потолком +35 °C</button>
+        </div>
+        <canvas id="m1Chart" width="780" height="370"></canvas>
+        <div class="marginalia" id="m1-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Согласование «Нагрузка — Автомат — Кабель»</div>
+            <div class="folio-sub">ГОСТ Р 50571.5.52-2011 (табл. B.52.2–B.52.17) и ГОСТ IEC 60898-1</div>
+          </div>
+        </div>
+
+        <div class="btn-bar">
+          <button class="btn active" id="m1-w0" onclick="setM1Way(0)">В стене / пустотах (B2)</button>
+          <button class="btn" id="m1-w1" onclick="setM1Way(1)">Открыто по стене (C)</button>
+          <button class="btn" id="m1-w2" onclick="setM1Way(2)">В земле (D)</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Табличный I<sub>табл</sub></div><div class="gauge-val ink-b" id="m1-itab">24,0 А</div><div class="gauge-note">Одиночный при +30 °C</div></div>
+          <div class="gauge"><div class="gauge-label">Фактический I<sub>доп</sub></div><div class="gauge-val ink-danger" id="m1-ifac">12,9 А</div><div class="gauge-note" id="m1-ktkp">k<sub>пуч</sub>=0,57 · k<sub>t</sub>=0,94</div></div>
+          <div class="gauge"><div class="gauge-label">Порог 1,45·I<sub>n</sub></div><div class="gauge-val ink-a" id="m1-i2">23,2 А</div><div class="gauge-note">Автомат думает до 1 ч!</div></div>
+          <div class="gauge"><div class="gauge-label">Проверка I<sub>n</sub> ≤ I<sub>доп</sub></div><div class="gauge-val ink-danger" id="m1-st">ОПАСНО!</div><div class="gauge-note" id="m1-stn">Плавятся жилы</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Сечение медного кабеля S (мм²)</span><span class="ctrl-val" id="m1-v-s">2,5 мм²</span></div>
+          <input type="range" id="m1-sl-s" min="0" max="4" step="1" value="1" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Число кабелей вплотную в пучке N<sub>пуч</sub></span><span class="ctrl-val" id="m1-v-n">6 шт.</span></div>
+          <input type="range" id="m1-sl-n" min="1" max="9" step="1" value="6" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Температура воздуха / среды θ (°C)</span><span class="ctrl-val" id="m1-v-t">35 °C</span></div>
+          <input type="range" id="m1-sl-t" min="25" max="50" step="5" value="35" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Номинал защитного автомата I<sub>n</sub> (А)</span><span class="ctrl-val" id="m1-v-in">16 А</span></div>
+          <input type="range" id="m1-sl-in" min="0" max="4" step="1" value="1" oninput="updateM1()">
+        </div>
+
+        <div class="equation">
+          I<sub>доп,факт</sub> = I<sub>табл</sub> · k<sub>t</sub> · k<sub>пуч</sub> &nbsp;|&nbsp; I<sub>р</sub> ≤ I<sub>n</sub> ≤ I<sub>доп,факт</sub>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE II ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 2. Критерий 2: График потери напряжения ΔU%(L) по сечениям (Задачи 2, 3, 4)</div>
+            <div class="folio-sub">СП 256.1325800.2016 п. 7.23 — допустимая потеря напряжения не более 5%</div>
+          </div>
+          <div class="btn-bar" style="margin:0;">
+            <button class="btn btn-danger active" onclick="presetM2(2)">Задача 2: Баня 60 м (3,5 кВт)</button>
+            <button class="btn btn-danger" onclick="presetM2(3)">Задача 3: Свет 120 м (1,2 кВт)</button>
+            <button class="btn" onclick="presetM2(4)">Задача 4: Котёл 15 кВт (3ф, 45 м)</button>
+          </div>
+        </div>
+        <canvas id="m2Chart" width="780" height="370"></canvas>
+        <div class="marginalia" id="m2-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Калькулятор потери напряжения ΔU%</div>
+            <div class="folio-sub">Сравнение 1-фазной (230 В) и 3-фазной (400 В) линий</div>
+          </div>
+        </div>
+
+        <div class="btn-bar">
+          <button class="btn active" id="m2-ph1" onclick="setM2Ph(1)">Однофазная сеть 230 В (множитель 2)</button>
+          <button class="btn" id="m2-ph3" onclick="setM2Ph(3)">Трёхфазная сеть 400 В (множитель √3)</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Рабочий ток I</div><div class="gauge-val ink-b" id="m2-i">15,2 А</div><div class="gauge-note">Расчётный ток</div></div>
+          <div class="gauge"><div class="gauge-label">Потеря ΔU%</div><div class="gauge-val ink-danger" id="m2-du">6,58 %</div><div class="gauge-note" id="m2-du-st">ПРОВАЛ (&gt; 5%)!</div></div>
+          <div class="gauge"><div class="gauge-label">В конце линии</div><div class="gauge-val ink-a" id="m2-uend">214,9 В</div><div class="gauge-note" id="m2-rec">Мин. сечение: 4 мм²</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Активная мощность нагрузки P (кВт)</span><span class="ctrl-val" id="m2-v-p">3,5 кВт</span></div>
+          <input type="range" id="m2-sl-p" min="0.5" max="30.0" step="0.1" value="3.5" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Длина кабельной трассы L (м)</span><span class="ctrl-val" id="m2-v-l">60 м</span></div>
+          <input type="range" id="m2-sl-l" min="10" max="160" step="5" value="60" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Выбранное сечение меди S (мм²)</span><span class="ctrl-val" id="m2-v-s">2,5 мм²</span></div>
+          <input type="range" id="m2-sl-s" min="0" max="4" step="1" value="1" oninput="updateM2()">
+        </div>
+
+        <div class="equation">
+          ΔU<sub>1ф</sub>% = (2·I·L·r<sub>0</sub> / 230)·100% ≤ 5% &nbsp;|&nbsp; ΔU<sub>3ф</sub>% = (√3·I·L·r<sub>0</sub> / 400)·100% ≤ 5%
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE III ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 3. Критерии 3 и 4: График термической стойкости S<sub>терм</sub>(I<sub>кз</sub>) (Задача 5)</div>
+            <div class="folio-sub">ГОСТ Р 50571.4.43-2012 п. 434.5.2, ПУЭ-7 п. 1.7.126: S<sub>терм</sub> ≥ I<sub>кз</sub>·√t<sub>откл</sub> / k</div>
+          </div>
+          <button class="btn btn-danger" onclick="presetTask5()">Эталон Задачи 5: ГРЩ у ТП (12 кА, 10 мс)</button>
+        </div>
+        <canvas id="m3Chart" width="780" height="360"></canvas>
+        <div class="marginalia" id="m3-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Адиабатический нагрев КЗ и Чек-лист 4 критериев</div>
+            <div class="folio-sub">Проверка кабеля вблизи шин мощной ТП</div>
+          </div>
+        </div>
+
+        <div class="btn-bar">
+          <button class="btn active" id="m3-k0" onclick="setM3Ins(0)">Медь ПВХ (k = 115)</button>
+          <button class="btn" id="m3-k1" onclick="setM3Ins(1)">Медь СПЭ (k = 143)</button>
+          <button class="btn" id="m3-k2" onclick="setM3Ins(2)">Алюминий ПВХ (k = 76)</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Импульс I²·t</div><div class="gauge-val ink-b" id="m3-i2t">1,44 МА²·с</div><div class="gauge-note">Энергия дуги/КЗ</div></div>
+          <div class="gauge"><div class="gauge-label">Мин. S<sub>терм</sub></div><div class="gauge-val ink-danger" id="m3-sterm">10,4 мм²</div><div class="gauge-note" id="m3-std">Выбор ≥ 16 мм²!</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Ожидаемый ток КЗ в начале линии I<sub>кз</sub> (кА)</span><span class="ctrl-val" id="m3-v-ikz">12,0 кА</span></div>
+          <input type="range" id="m3-sl-ikz" min="1" max="25" step="0.5" value="12" oninput="updateM3()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Полное время отключения защиты t<sub>откл</sub> (мс)</span><span class="ctrl-val" id="m3-v-t">10 мс</span></div>
+          <input type="range" id="m3-sl-t" min="5" max="200" step="5" value="10" oninput="updateM3()">
+        </div>
+
+        <div style="font-size:12.8px; font-weight:700; color:var(--forest); margin-top:8px;">Итоговый чек-лист проектировщика (все 4 галочки обязательны!):</div>
+        <ol class="steps">
+          <li><b>Длительный нагрев:</b> I<sub>р</sub> ≤ I<sub>n</sub> ≤ I<sub>доп,факт</sub> (с учётом k<sub>пуч</sub>, k<sub>t</sub> и утеплителя).</li>
+          <li><b>Потеря напряжения:</b> ΔU% ≤ 5% на самом удалённом приёмнике.</li>
+          <li><b>Однофазное КЗ (петля фаза–ноль):</b> I<sub>кз</sub><sup>(1)</sup> ≥ 1,1·I<sub>эм</sub> (отключение за ≤ 0,4 с).</li>
+          <li><b>Термическая стойкость при КЗ:</b> S ≥ I<sub>кз</sub>·√t / k (особенно вблизи шин ТП и ГРЩ).</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE IV ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4. Микрометр против обмана: честный ГОСТ 22483-2021 vs усечённый «кабель по ТУ»</div>
+            <div class="folio-sub">Подвигайте ползунок реального диаметра жилы и сравните сечение, сопротивление и нагрев!</div>
+          </div>
+          <button class="btn btn-danger" onclick="presetTu()">Типичный рынок: d = 1,50 мм под видом «2,5 мм²»</button>
+        </div>
+        <canvas id="m4Canvas" width="780" height="350"></canvas>
+        <div class="marginalia" id="m4-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Входной контроль кабеля штангенциркулем / микрометром</div>
+            <div class="folio-sub">ГОСТ 22483-2021 (сопротивление ТПЖ) и ГОСТ 31996-2012</div>
+          </div>
+        </div>
+
+        <div class="btn-bar">
+          <button class="btn" id="m4-n0" onclick="setM4Nom(0)">Бирка «1,5 мм²»</button>
+          <button class="btn active" id="m4-n1" onclick="setM4Nom(1)">Бирка «2,5 мм²»</button>
+          <button class="btn" id="m4-n2" onclick="setM4Nom(2)">Бирка «4,0 мм²»</button>
+          <button class="btn" id="m4-n3" onclick="setM4Nom(3)">Бирка «6,0 мм²»</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Реальное S<sub>факт</sub></div><div class="gauge-val ink-danger" id="m4-sf">1,77 мм²</div><div class="gauge-note" id="m4-steal">Украдено −29% меди!</div></div>
+          <div class="gauge"><div class="gauge-label">Сопр. R<sub>20</sub></div><div class="gauge-val ink-a" id="m4-r20">9,89 Ом/км</div><div class="gauge-note" id="m4-rgost">Норма ГОСТ ≤ 7,41</div></div>
+          <div class="gauge"><div class="gauge-label">Перегрев P<sub>ТУ</sub>/P<sub>ГОСТ</sub></div><div class="gauge-val ink-danger" id="m4-heat">×1,41</div><div class="gauge-note">+41% лишнего тепла!</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Измеренный диаметр медной жилы d (мм)</span><span class="ctrl-val" id="m4-v-d">1,50 мм</span></div>
+          <input type="range" id="m4-sl-d" min="1.05" max="2.85" step="0.01" value="1.50" oninput="updateM4()">
+        </div>
+
+        <div class="equation">
+          S<sub>факт</sub> = π · d² / 4 &nbsp;|&nbsp; P<sub>ТУ</sub> / P<sub>ГОСТ</sub> = S<sub>ГОСТ</sub> / S<sub>факт</sub>
+        </div>
+
+        <table class="treatise">
+          <thead><tr><th>Номинал ГОСТ</th><th>Макс. R<sub>20</sub> (ГОСТ 22483)</th><th>Честный диаметр d (ориентир)</th></tr></thead>
+          <tbody>
+            <tr><td><b>1,5 мм²</b> (кл. 1)</td><td>≤ 12,1 Ом/км</td><td><b>1,36 – 1,38 мм</b></td></tr>
+            <tr><td><b>2,5 мм²</b> (кл. 1)</td><td>≤ 7,41 Ом/км</td><td><b>1,75 – 1,78 мм</b></td></tr>
+            <tr><td><b>4,0 мм²</b> (кл. 1)</td><td>≤ 4,61 Ом/км</td><td><b>2,22 – 2,26 мм</b></td></tr>
+            <tr><td><b>6,0 мм²</b> (кл. 1)</td><td>≤ 3,08 Ом/км</td><td><b>2,72 – 2,76 мм</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE V ==================== -->
+  <section id="tab-4" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 5.1. Экзаменационный практикум (Лекция № XV)</div>
+            <div class="folio-sub">4 критерия, пучок, ΔU%, термическая стойкость и ГОСТ 22483</div>
+          </div>
+          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="q-prog">Билет 1 из 7</span>
+        </div>
+        <h3 id="q-text" style="font-size:16px; margin-bottom:14px;"></h3>
+        <div id="q-opts"></div>
+        <div id="q-exp" class="marginalia" style="display:none;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="q-stat" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
+          <button class="btn active" id="q-next" style="display:none;" onclick="nextQ()">Следующий билет →</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 5.2. Каверзные вопросы и Нормативная база</div>
+            <div class="folio-sub">ГОСТ Р 50571.5.52-2011, ГОСТ Р 50571.4.43-2012, ГОСТ 22483-2021</div>
+          </div>
+        </div>
+        <details class="qa-item" open>
+          <summary>1. «Почему в ГОСТ Р 50571.5.52 токи для кабелей ниже, чем в старых таблицах ПУЭ гл. 1.3?»</summary>
+          <p>В ПУЭ гл. 1.3 базовые таблицы даны для +25 °C (воздух) и +15 °C (земля). В ГОСТ Р 50571.5.52-2011 принята базовая температура +30 °C и строго разделены способы скрытой прокладки в теплоизоляции (A1/A2/B1/B2). Проектировать следует по более строгому документу — ГОСТ Р 50571.5.52.</p>
+        </details>
+        <details class="qa-item">
+          <summary>2. «Можно ли на розеточную линию 2,5 мм² поставить автомат C20?»</summary>
+          <p><b>Категорически нет!</b> Бытовая розетка рассчитана максимум на 16 А, а при скрытой прокладке в пучке I<sub>доп,факт</sub> кабеля 2,5 мм² опускается ниже 20 А. Автомат C20 при токе 1,45·I<sub>n</sub> = 29 А сожжёт и розетку, и изоляцию кабеля.</p>
+        </details>
+        <details class="qa-item">
+          <summary>3. «Главный критерий ГОСТ 22483-2021 — геометрические миллиметры или Омы?»</summary>
+          <p>Первичным нормативным параметром жилы по ГОСТ 22483-2021 является её <b>электрическое сопротивление постоянному току при 20 °C</b> (для 2,5 мм² класса 1 — не более 7,41 Ом/км), а замер диаметра микрометром (~1,76–1,78 мм) — быстрый полевой способ отсечь подделку «по ТУ».</p>
+        </details>
+
+        <table class="treatise">
+          <thead><tr><th>Документ</th><th>Разделы / Пункты</th><th>Содержание в Лекции № XV</th></tr></thead>
+          <tbody>
+            <tr><td><b>ГОСТ Р 50571.5.52-2011</b></td><td>Табл. B.52.2–B.52.17</td><td>Длительно допустимые токи кабелей и поправочные коэффициенты k<sub>t</sub>, k<sub>пуч</sub>.</td></tr>
+            <tr><td><b>ГОСТ Р 50571.4.43-2012</b></td><td>Пп. 433.1, 434.5.2</td><td>Согласование с автоматом (правило 1,45) и термическая стойкость при КЗ.</td></tr>
+            <tr><td><b>СП 256.1325800.2016</b></td><td>Пункт 7.23</td><td>Допустимая потеря напряжения ΔU% ≤ 5% в сетях зданий.</td></tr>
+            <tr><td><b>ГОСТ 22483-2021, 31996-2012</b></td><td>ТПЖ и силовые кабели</td><td>Нормы сопротивления жил R<sub>20</sub> и требования к кабелям ВВГнг(А)-LS.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Академический стенд по курсу «Электроснабжение 0,4 кВ» (Лекция № XV) • Разработка инженера-энергетика Смирнова И. С. • ГОСТ Р 50571.5.52-2011, ГОСТ Р 50571.4.43-2012, ГОСТ 22483-2021
+</footer>
+
+<script>
+const C = {
+  forest: '#163024', brass: '#9C7A40', ink: '#1E1C19', muted: '#5C5549',
+  phA: '#B45309', phB: '#1D4E89', phC: '#8B2635',
+  ok: '#23533A', danger: '#8B1E1E', grid: '#E5DEC9'
+};
+let m1Way = 0, m2Ph = 1, m3Ins = 0, m4Nom = 1;
+const S_LIST = [1.5, 2.5, 4.0, 6.0, 10.0];
+const IN_LIST = [10, 16, 20, 25, 32];
+const I_TAB = [
+  [17.5, 24.0, 32.0, 41.0, 57.0], // B2 in wall/void
+  [19.5, 27.0, 36.0, 46.0, 63.0], // C open on wall
+  [26.0, 34.0, 44.0, 56.0, 75.0]  // D in ground (approx GOST)
+];
+const K_PUCH = [1.0, 1.00, 0.80, 0.70, 0.65, 0.60, 0.57, 0.54, 0.52, 0.50];
+const KT_MAP = { 25: 1.06, 30: 1.00, 35: 0.94, 40: 0.87, 45: 0.79, 50: 0.71 };
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+// ==================== MODULE I: CRITERION 1 ====================
+function setM1Way(w) {
+  m1Way = w;
+  for (let i = 0; i < 3; i++) document.getElementById('m1-w' + i).classList.toggle('active', i === w);
+  updateM1();
+}
+
+function presetTask1() {
+  m1Way = 0;
+  for (let i = 0; i < 3; i++) document.getElementById('m1-w' + i).classList.toggle('active', i === 0);
+  document.getElementById('m1-sl-s').value = 1; // 2.5
+  document.getElementById('m1-sl-n').value = 6;
+  document.getElementById('m1-sl-t').value = 35;
+  document.getElementById('m1-sl-in').value = 1; // 16 A
+  updateM1();
+}
+
+function updateM1() {
+  const sIdx = +document.getElementById('m1-sl-s').value;
+  const S = S_LIST[sIdx];
+  const N = +document.getElementById('m1-sl-n').value;
+  const T = +document.getElementById('m1-sl-t').value;
+  const In = IN_LIST[+document.getElementById('m1-sl-in').value];
+
+  const Itab = I_TAB[m1Way][sIdx];
+  const kp = K_PUCH[N], kt = KT_MAP[T];
+  const Ifac = Itab * kp * kt;
+  const I2 = 1.45 * In;
+  const ok = In <= Ifac;
+
+  document.getElementById('m1-v-s').textContent = `${String(S).replace('.', ',')} мм²`;
+  document.getElementById('m1-v-n').textContent = `${N} шт.`;
+  document.getElementById('m1-v-t').textContent = `${T} °C`;
+  document.getElementById('m1-v-in').textContent = `${In} А`;
+
+  document.getElementById('m1-itab').textContent = `${Itab.toFixed(1).replace('.', ',')} А`;
+  document.getElementById('m1-ifac').textContent = `${Ifac.toFixed(1).replace('.', ',')} А`;
+  document.getElementById('m1-ifac').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m1-ktkp').textContent = `kпуч=${kp.toFixed(2)} · kt=${kt.toFixed(2)}`;
+  document.getElementById('m1-i2').textContent = `${I2.toFixed(1).replace('.', ',')} А`;
+
+  const st = document.getElementById('m1-st'), stn = document.getElementById('m1-stn');
+  st.textContent = ok ? 'ПРОХОДИТ' : 'ОПАСНО!';
+  st.className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  stn.textContent = ok ? 'Автомат защищает' : 'Автомат НЕ спасёт!';
+
+  const note = document.getElementById('m1-note');
+  note.className = ok ? 'marginalia ok' : 'marginalia danger';
+  note.innerHTML = ok
+    ? `<b>Согласование выполнено:</b> I<sub>n</sub> = ${In} А ≤ I<sub>доп,факт</sub> = ${Ifac.toFixed(1).replace('.', ',')} А. Даже при токе условного расцепления 1,45·I<sub>n</sub> (${I2.toFixed(1).replace('.', ',')} А) изоляция защищена от деградации.`
+    : `<b>Задача 1 (Авария пучка):</b> кабель ${String(S).replace('.', ',')} мм² в пучке из ${N} шт. при +${T} °C держит всего <b>${Ifac.toFixed(1).replace('.', ',')} А</b> &lt; ${In} А! Автомат C${In} будет пропускать до ${I2.toFixed(1).replace('.', ',')} А целый час, расплавляя изоляцию!`;
+  drawM1Chart(Itab, kt, N, Ifac, In, I2);
+}
+
+function drawM1Chart(Itab, kt, Ncur, IfacCur, In, I2) {
+  const cv = document.getElementById('m1Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxI = Math.max(45, Itab * kt * 1.15, I2 * 1.15);
+  const xOf = n => pad.l + ((n - 1) / 8) * pw;
+  const yOf = i => pad.t + ph - (i / maxI) * ph;
+
+  // Danger zone below In
+  ctx.fillStyle = 'rgba(139, 30, 30, 0.08)';
+  ctx.fillRect(pad.l, yOf(In), pw, pad.t + ph - yOf(In));
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let i = 0; i <= maxI; i += 10) {
+    const y = yOf(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(i + ' А', 14, y + 4);
+  }
+  for (let n = 1; n <= 9; n++) {
+    const x = xOf(n); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(n + ' шт', x - 12, H - pad.b + 18);
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Число нагруженных кабелей в пучке N_пуч, шт.', W / 2 - 140, H - 10);
+
+  // Breaker In & 1.45*In lines
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(In)); ctx.lineTo(W - pad.r, yOf(In)); ctx.stroke();
+  ctx.strokeStyle = C.phA;
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(I2)); ctx.lineTo(W - pad.r, yOf(I2)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = C.danger; ctx.font = 'bold 11px Georgia'; ctx.fillText(`Номинал автомата I_n = ${In} А`, pad.l + 10, yOf(In) - 6);
+  ctx.fillStyle = C.phA; ctx.fillText(`Ток расцепления 1,45·I_n = ${I2.toFixed(1)} А`, pad.l + 10, yOf(I2) - 6);
+
+  // Curve Ifac(N)
+  ctx.strokeStyle = C.phB; ctx.lineWidth = 3; ctx.beginPath();
+  for (let n = 1; n <= 9; n++) {
+    const iv = Itab * kt * K_PUCH[n];
+    if (n === 1) ctx.moveTo(xOf(n), yOf(iv)); else ctx.lineTo(xOf(n), yOf(iv));
+  }
+  ctx.stroke();
+
+  const px = xOf(Ncur), py = yOf(IfacCur);
+  ctx.fillStyle = IfacCur >= In ? C.ok : C.danger;
+  ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+  ctx.fillText(`(${Ncur} шт; ${IfacCur.toFixed(1)} А)`, Math.min(px + 10, W - 130), Math.max(py - 10, pad.t + 16));
+}
+
+// ==================== MODULE II: VOLTAGE DROP ====================
+const R0_HOT = { 1.5: 0.0138, 2.5: 0.0083, 4.0: 0.0052, 6.0: 0.00346, 10.0: 0.00208 };
+
+function setM2Ph(ph) {
+  m2Ph = ph;
+  document.getElementById('m2-ph1').classList.toggle('active', ph === 1);
+  document.getElementById('m2-ph3').classList.toggle('active', ph === 3);
+  updateM2();
+}
+
+function presetM2(task) {
+  if (task === 2) {
+    setM2Ph(1);
+    document.getElementById('m2-sl-p').value = 3.5;
+    document.getElementById('m2-sl-l').value = 60;
+    document.getElementById('m2-sl-s').value = 1; // 2.5
+  } else if (task === 3) {
+    setM2Ph(1);
+    document.getElementById('m2-sl-p').value = 1.2;
+    document.getElementById('m2-sl-l').value = 120;
+    document.getElementById('m2-sl-s').value = 0; // 1.5
+  } else {
+    setM2Ph(3);
+    document.getElementById('m2-sl-p').value = 15.0;
+    document.getElementById('m2-sl-l').value = 45;
+    document.getElementById('m2-sl-s').value = 2; // 4.0
+  }
+  updateM2();
+}
+
+function calcDuPct(P, L, S, ph) {
+  const r0 = R0_HOT[S];
+  if (ph === 1) {
+    const I = (P * 1000) / 230;
+    return { I, du: (2 * I * L * r0 / 230) * 100 };
+  } else {
+    const I = (P * 1000) / (Math.sqrt(3) * 400);
+    return { I, du: (Math.sqrt(3) * I * L * r0 / 400) * 100 };
+  }
+}
+
+function updateM2() {
+  const P = +document.getElementById('m2-sl-p').value;
+  const L = +document.getElementById('m2-sl-l').value;
+  const S = S_LIST[+document.getElementById('m2-sl-s').value];
+  const { I, du } = calcDuPct(P, L, S, m2Ph);
+  const Unom = m2Ph === 1 ? 230 : 400;
+  const Uend = Unom * (1 - du / 100);
+  const minS = S_LIST.find(x => calcDuPct(P, L, x, m2Ph).du <= 5.0) || 16;
+
+  document.getElementById('m2-v-p').textContent = `${P.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m2-v-l').textContent = `${L} м`;
+  document.getElementById('m2-v-s').textContent = `${String(S).replace('.', ',')} мм²`;
+
+  document.getElementById('m2-i').textContent = `${I.toFixed(1).replace('.', ',')} А`;
+  document.getElementById('m2-du').textContent = `${du.toFixed(2).replace('.', ',')} %`;
+  const ok = du <= 5.0;
+  document.getElementById('m2-du').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m2-du-st').textContent = ok ? 'НОРМА (≤ 5%)' : 'ПРОВАЛ (> 5%)!';
+  document.getElementById('m2-uend').textContent = `${Uend.toFixed(1).replace('.', ',')} В`;
+  document.getElementById('m2-rec').textContent = `Мин. по ΔU: ${String(minS).replace('.', ',')} мм²`;
+
+  const note = document.getElementById('m2-note');
+  note.className = ok ? 'marginalia ok' : 'marginalia danger';
+  note.innerHTML = ok
+    ? `<b>Критерий 2 выполнен (СП 256 п. 7.23):</b> потеря напряжения на длине ${L} м при сечении ${String(S).replace('.', ',')} мм² равна <b>${du.toFixed(2).replace('.', ',')}% ≤ 5%</b>.`
+    : `<b>Провал по длине трассы!</b> Сечение ${String(S).replace('.', ',')} мм² даёт просадку <b>${du.toFixed(2).replace('.', ',')}% &gt; 5%</b> — необходимо увеличить кабель минимум до <b>${String(minS).replace('.', ',')} мм²</b>!`;
+  drawM2Chart(P, L, S, du);
+}
+
+function drawM2Chart(P, Lcur, Scur, duCur) {
+  const cv = document.getElementById('m2Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 60, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxL = 160, maxDu = 12;
+  const xOf = l => pad.l + (l / maxL) * pw;
+  const yOf = d => pad.t + ph - (Math.min(d, maxDu) / maxDu) * ph;
+
+  ctx.fillStyle = 'rgba(139, 30, 30, 0.08)';
+  ctx.fillRect(pad.l, pad.t, pw, yOf(5) - pad.t);
+  ctx.fillStyle = 'rgba(35, 83, 58, 0.07)';
+  ctx.fillRect(pad.l, yOf(5), pw, pad.t + ph - yOf(5));
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let d = 0; d <= 12; d += 2) {
+    const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(d + '%', 18, y + 4);
+  }
+  for (let l = 20; l <= 160; l += 20) {
+    const x = xOf(l); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(l + ' м', x - 12, H - pad.b + 18);
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Длина линии L, м', W / 2 - 60, H - 10);
+
+  // 5% limit
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(5)); ctx.lineTo(W - pad.r, yOf(5)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.danger; ctx.font = 'bold 11.5px Georgia'; ctx.fillText('Предел СП 256 п. 7.23: ΔU ≤ 5%', pad.l + 10, yOf(5) - 6);
+
+  const cols = [C.phC, C.phA, C.phB, C.ok, C.forest];
+  S_LIST.forEach((s, idx) => {
+    ctx.strokeStyle = cols[idx]; ctx.lineWidth = s === Scur ? 3.2 : 1.8;
+    ctx.beginPath();
+    for (let l = 5; l <= maxL; l += 5) {
+      const d = calcDuPct(P, l, s, m2Ph).du;
+      if (l === 5) ctx.moveTo(xOf(l), yOf(d)); else ctx.lineTo(xOf(l), yOf(d));
+    }
+    ctx.stroke();
+    const dEnd = calcDuPct(P, 145, s, m2Ph).du;
+    ctx.fillStyle = cols[idx]; ctx.font = 'bold 10.5px Georgia';
+    ctx.fillText(s + ' мм²', xOf(140), Math.max(pad.t + 12, yOf(dEnd) - 5));
+  });
+
+  const px = xOf(Lcur), py = yOf(duCur);
+  ctx.fillStyle = duCur <= 5 ? C.ok : C.danger;
+  ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+// ==================== MODULE III: THERMAL STABILITY ====================
+const K_INS = [115, 143, 76];
+function setM3Ins(i) {
+  m3Ins = i;
+  for (let j = 0; j < 3; j++) document.getElementById('m3-k' + j).classList.toggle('active', j === i);
+  updateM3();
+}
+
+function presetTask5() {
+  setM3Ins(0);
+  document.getElementById('m3-sl-ikz').value = 12;
+  document.getElementById('m3-sl-t').value = 10;
+  updateM3();
+}
+
+function updateM3() {
+  const ikzKa = +document.getElementById('m3-sl-ikz').value;
+  const tMs = +document.getElementById('m3-sl-t').value;
+  const k = K_INS[m3Ins];
+  const Ikz = ikzKa * 1000, t = tMs / 1000;
+  const i2t = (Ikz * Ikz * t) / 1e6;
+  const Sterm = (Ikz * Math.sqrt(t)) / k;
+  const std = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].find(x => x >= Sterm) || 120;
+
+  document.getElementById('m3-v-ikz').textContent = `${ikzKa.toFixed(1).replace('.', ',')} кА`;
+  document.getElementById('m3-v-t').textContent = `${tMs} мс`;
+  document.getElementById('m3-i2t').textContent = `${i2t.toFixed(2).replace('.', ',')} МА²·с`;
+  document.getElementById('m3-sterm').textContent = `${Sterm.toFixed(1).replace('.', ',')} мм²`;
+  document.getElementById('m3-std').textContent = `Выбор ≥ ${std} мм²!`;
+
+  document.getElementById('m3-note').className = Sterm > 2.5 ? 'marginalia danger' : 'marginalia ok';
+  document.getElementById('m3-note').innerHTML = `<b>Задача 5 (Термическая стойкость):</b> при токе КЗ ${ikzKa.toFixed(1).replace('.', ',')} кА и отключении за ${tMs} мс минимальное сечение равно <b>${Sterm.toFixed(1).replace('.', ',')} мм²</b> (стандартное — <b>${std} мм²</b>). Тонкий кабель 1,5–2,5 мм² прямо на шинах мощного ГРЩ без токоограничения расплавится!`;
+  drawM3Chart(ikzKa, t, Sterm);
+}
+
+function drawM3Chart(ikzCur, tSec, stermCur) {
+  const cv = document.getElementById('m3Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxIkz = 25, maxS = Math.max(30, (25000 * Math.sqrt(tSec)) / 76 * 1.05);
+  const xOf = ik => pad.l + (ik / maxIkz) * pw;
+  const yOf = s => pad.t + ph - (Math.min(s, maxS) / maxS) * ph;
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let k = 0; k <= 5; k++) {
+    const s = (maxS / 5) * k, y = yOf(s);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(Math.round(s) + ' мм²', 10, y + 4);
+  }
+  for (let ik = 5; ik <= 25; ik += 5) {
+    const x = xOf(ik); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(ik + ' кА', x - 14, H - pad.b + 18);
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Ток короткого замыкания I_кз, кА', W / 2 - 105, H - 10);
+
+  [[115, C.phA, 'Cu ПВХ (k=115)'], [143, C.ok, 'Cu СПЭ (k=143)'], [76, C.danger, 'Al ПВХ (k=76)']].forEach(([kv, col, lbl]) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let ik = 0; ik <= maxIkz; ik += 1) {
+      const s = (ik * 1000 * Math.sqrt(tSec)) / kv;
+      if (ik === 0) ctx.moveTo(xOf(ik), yOf(s)); else ctx.lineTo(xOf(ik), yOf(s));
+    }
+    ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11px Georgia';
+    ctx.fillText(lbl, xOf(18), yOf((18000 * Math.sqrt(tSec)) / kv) - 6);
+  });
+
+  const px = xOf(ikzCur), py = yOf(stermCur);
+  ctx.fillStyle = C.forest; ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+// ==================== MODULE IV: GOST VS TU CALIPER ====================
+const NOM_DATA = [
+  { s: 1.5, rMax: 12.1, dGost: 1.38 },
+  { s: 2.5, rMax: 7.41, dGost: 1.78 },
+  { s: 4.0, rMax: 4.61, dGost: 2.26 },
+  { s: 6.0, rMax: 3.08, dGost: 2.76 }
+];
+
+function setM4Nom(idx) {
+  m4Nom = idx;
+  for (let i = 0; i < 4; i++) document.getElementById('m4-n' + i).classList.toggle('active', i === idx);
+  document.getElementById('m4-sl-d').value = (NOM_DATA[idx].dGost * 0.85).toFixed(2);
+  updateM4();
+}
+
+function presetTu() {
+  m4Nom = 1;
+  for (let i = 0; i < 4; i++) document.getElementById('m4-n' + i).classList.toggle('active', i === 1);
+  document.getElementById('m4-sl-d').value = 1.50;
+  updateM4();
+}
+
+function updateM4() {
+  const nd = NOM_DATA[m4Nom];
+  const d = +document.getElementById('m4-sl-d').value;
+  const Sfac = (Math.PI * d * d) / 4;
+  const r20 = 17.241 / Sfac; // pure copper Ohm/km
+  const stealPct = (1 - Sfac / nd.s) * 100;
+  const heatMult = nd.s / Sfac;
+  const ok = r20 <= nd.rMax * 1.01;
+
+  document.getElementById('m4-v-d').textContent = `${d.toFixed(2).replace('.', ',')} мм`;
+  document.getElementById('m4-sf').textContent = `${Sfac.toFixed(2).replace('.', ',')} мм²`;
+  document.getElementById('m4-sf').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m4-steal').textContent = stealPct > 3 ? `Украдено −${stealPct.toFixed(0)}% меди!` : 'Соответствует норме';
+  document.getElementById('m4-r20').textContent = `${r20.toFixed(2).replace('.', ',')} Ом/км`;
+  document.getElementById('m4-rgost').textContent = `Норма ГОСТ ≤ ${String(nd.rMax).replace('.', ',')}`;
+  document.getElementById('m4-heat').textContent = `×${heatMult.toFixed(2).replace('.', ',')}`;
+  document.getElementById('m4-heat').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+
+  const note = document.getElementById('m4-note');
+  note.className = ok ? 'marginalia ok' : 'marginalia danger';
+  note.innerHTML = ok
+    ? `<b>Честный кабель ГОСТ 31996-2012:</b> диаметр ${d.toFixed(2).replace('.', ',')} мм обеспечивает R<sub>20</sub> = ${r20.toFixed(2).replace('.', ',')} Ом/км ≤ ${String(nd.rMax).replace('.', ',')} Ом/км (ГОСТ 22483-2021).`
+    : `<b>Фальсификат «по ТУ»!</b> Вместо ${String(nd.s).replace('.', ',')} мм² реальное сечение всего <b>${Sfac.toFixed(2).replace('.', ',')} мм²</b> — выделение тепла выше в <b>${heatMult.toFixed(2).replace('.', ',')} раза</b>, под автоматом C16 изоляция деградирует!`;
+  drawM4(nd, d, Sfac, heatMult);
+}
+
+function drawM4(nd, dTu, Sfac, heatMult) {
+  const cv = document.getElementById('m4Canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const sc = 36; // px per mm radius
+  // Left circle: GOST
+  const rGost = (nd.dGost / 2) * sc * 2;
+  ctx.fillStyle = '#D97724'; ctx.strokeStyle = C.forest; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(175, 175, rGost, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.ok; ctx.font = 'bold 13.5px Georgia';
+  ctx.fillText(`ГОСТ: d = ${nd.dGost.toFixed(2)} мм`, 105, 55);
+  ctx.fillText(`S = ${nd.s.toFixed(1)} мм² (100% тепла)`, 92, 305);
+
+  // Middle circle: Measured / TU (with dashed GOST ring)
+  const rTu = (dTu / 2) * sc * 2;
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.arc(430, 175, rGost, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#B45309'; ctx.strokeStyle = C.danger; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(430, 175, rTu, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.danger; ctx.font = 'bold 13.5px Georgia';
+  ctx.fillText(`Замер: d = ${dTu.toFixed(2)} мм`, 360, 55);
+  ctx.fillText(`Sфакт = ${Sfac.toFixed(2)} мм²`, 368, 305);
+
+  // Right: Heating bar comparison
+  const bx = 590, by = 275, maxH = 190;
+  const h1 = maxH / 2.2;
+  const h2 = Math.min(maxH, h1 * heatMult);
+  ctx.fillStyle = C.ok; ctx.fillRect(bx, by - h1, 55, h1);
+  ctx.fillStyle = C.danger; ctx.fillRect(bx + 75, by - h2, 55, h2);
+  ctx.fillStyle = C.ink; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText('ГОСТ', bx + 10, by + 18); ctx.fillText('Замер', bx + 84, by + 18);
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12.5px Georgia'; ctx.fillText('Нагрев жилы I²R', bx + 12, 55);
+  ctx.fillStyle = C.danger; ctx.fillText(`×${heatMult.toFixed(2)}`, bx + 84, by - h2 - 8);
+}
+
+// ==================== MODULE V: QUIZ ====================
+const qBank = [
+  { q: 'Какое главное условие согласования автомата (I_n) и кабеля (I_доп,факт) требует ГОСТ Р 50571.4.43-2012?',
+    opts: ['I_n может быть в 2 раза больше I_доп,факт', 'I_р ≤ I_n ≤ I_доп,факт (с учётом I₂ = 1,45·I_n)', 'Главное — чтобы не выбивало'],
+    ans: 1, exp: 'Модульный автомат имеет право держать ток 1,45·I_n до 1 часа, поэтому I_n никогда не должен превышать фактический допустимый ток кабеля.' },
+  { q: 'Задача 1: пучок из 6 кабелей ВВГнг 3×2,5 мм² за потолком (+35 °C, I_табл = 24 А, k_пуч = 0,57, k_t = 0,94). Чему равен I_доп,факт?',
+    opts: ['24 А — по таблице', '12,86 А — ставить автомат C16 НЕЛЬЗЯ!', '20 А'],
+    ans: 1, exp: '24 · 0,57 · 0,94 = 12,86 А < 16 А. Нужно разнести пучок, взять 4 мм² или снизить автомат до C10.' },
+  { q: 'Какова максимально допустимая потеря напряжения ΔU% в распределительных и групповых сетях зданий по СП 256 (п. 7.23)?',
+    opts: ['15%', '5%', '0,5%'],
+    ans: 1, exp: 'От щита ВРУ до самого дальнего светильника или розетки просадка не должна превышать 5%.' },
+  { q: 'Задача 2: линия 60 м к бане (3,5 кВт, 230 В). Почему кабель 3×2,5 мм² не подходит, хотя ток 15,2 А?',
+    opts: ['Потеря напряжения ΔU = 6,58% > 5% — нужен кабель 3×4 мм² (4,12%)', 'Не хватает жил', 'Он замёрзнет'],
+    ans: 0, exp: 'На длинных однофазных линиях решающим становится Критерий 2 (потеря напряжения) и Критерий 3 (ток однофазного КЗ).' },
+  { q: 'Задача 5: от шин ГРЩ (I_кз = 12 кА, t = 0,01 с) идёт кабель к маломощному щитку. Какое минимальное сечение меди в ПВХ (k = 115) нужно по термической стойкости?',
+    opts: ['1,5 мм²', '10,4 мм² → выбираем минимум 16 мм² (или токоограничение по I²t)', '2,5 мм²'],
+    ans: 1, exp: 'S_терм = 12000·√0,01 / 115 = 10,4 мм². Тонкая жила на шинах мощной ТП может испариться при КЗ.' },
+  { q: 'На рынке под видом «2,5 мм²» продали кабель по ТУ с диаметром жилы 1,50 мм. Чему равно реальное сечение и во сколько раз выше нагрев?',
+    opts: ['2,50 мм², нагрев в норме', '1,77 мм² (−29% меди), выделение тепла в 1,41 раза выше!', '2,20 мм²'],
+    ans: 1, exp: 'S = π·1,50²/4 = 1,77 мм². Честный диаметр для 2,5 мм² (R₂₀ ≤ 7,41 Ом/км) составляет ~1,75–1,78 мм.' },
+  { q: 'Можно ли ставить автомат C20 на бытовую розеточную линию 2,5 мм² в квартире?',
+    opts: ['Да, чтобы не выбивало на кухне', 'Категорически нет: розетки рассчитаны на 16 А, а при 1,45·20 = 29 А оплавятся и розетка, и кабель в стене', 'Можно, если кабель медный'],
+    ans: 1, exp: 'Бытовая розеточная группа 2,5 мм² защищается автоматом не более 16 А (C16 / B16).' }
+];
+let qCur = 0, qOk = 0, qLock = false;
+function renderQ() {
+  qLock = false; const it = qBank[qCur];
+  document.getElementById('q-prog').textContent = `Билет ${qCur + 1} из ${qBank.length}`;
+  document.getElementById('q-text').textContent = it.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  const d = document.getElementById('q-opts'); d.innerHTML = '';
+  it.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'quiz-opt'; b.textContent = o;
+    b.onclick = () => checkAns(i, b); d.appendChild(b);
+  });
+}
+function checkAns(i, btn) {
+  if (qLock) return; qLock = true; const it = qBank[qCur];
+  const all = document.querySelectorAll('.quiz-opt'); all.forEach(b => b.disabled = true);
+  const e = document.getElementById('q-exp'); e.style.display = 'block';
+  if (i === it.ans) { qOk++; btn.classList.add('correct'); e.className = 'marginalia ok'; e.innerHTML = `<b>Верно!</b> ${it.exp}`; }
+  else { btn.classList.add('wrong'); all[it.ans].classList.add('correct'); e.className = 'marginalia danger'; e.innerHTML = `<b>Неверно.</b> ${it.exp}`; }
+  document.getElementById('q-stat').textContent = `Правильных ответов: ${qOk} из ${qBank.length}`;
+  const nb = document.getElementById('q-next'); nb.style.display = 'inline-block';
+  nb.textContent = qCur < qBank.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
+}
+function nextQ() {
+  if (qCur < qBank.length - 1) qCur++;
+  else { qCur = 0; qOk = 0; document.getElementById('q-stat').textContent = `Правильных ответов: 0 из ${qBank.length}`; }
+  renderQ();
+}
+
+updateM1();
+updateM2();
+updateM3();
+updateM4();
+renderQ();
+</script>
+</body>
+</html>

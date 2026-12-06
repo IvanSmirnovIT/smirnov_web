@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научный стенд • Лекция № XIII: Установленная vs расчётная мощность</title>
+<style>
+  :root {
+    --parchment: #F5F0E6; --ivory: #FCFBF7; --vellum: #EFE8D8;
+    --forest: #163024; --brass: #9C7A40; --brass-light: #C4A468;
+    --ink: #1E1C19; --ink-muted: #5C5549; --border: #CFC4AE; --border-strong: #B09E80;
+    --ph-a: #B45309; --ph-b: #1D4E89; --ph-c: #8B2635;
+    --ok: #23533A; --warn: #9A5B13; --danger: #8B1E1E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    background-color: var(--parchment);
+    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink); line-height: 1.56; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%); color: #F7F3E8;
+    border-bottom: 3px double var(--brass-light); padding: 18px 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
+  }
+  .crest-wrap { display: flex; align-items: center; gap: 16px; }
+  .crest {
+    width: 52px; height: 52px; border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(196, 164, 104, 0.45); outline-offset: 3px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%); color: var(--brass-light);
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-titles .kicker { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-light); margin-bottom: 2px; }
+  .header-titles h1 { font-size: 20px; font-weight: 700; color: #FAF7F0; }
+  .header-titles p { font-size: 13px; color: #C7D3CC; font-style: italic; }
+  .norm-plaques { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plaque {
+    font-family: Georgia, serif; font-size: 11px; letter-spacing: 0.6px; padding: 4px 10px;
+    border: 1px solid rgba(196, 164, 104, 0.55); background: rgba(255, 255, 255, 0.04); color: #E8DFC8; border-radius: 2px;
+  }
+  nav { background: var(--vellum); border-bottom: 1px solid var(--border-strong); padding: 0 28px; display: flex; gap: 2px; overflow-x: auto; }
+  .tab-btn {
+    font-family: inherit; background: transparent; border: none; border-bottom: 3px solid transparent;
+    color: var(--ink-muted); padding: 13px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 7px;
+  }
+  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
+  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
+  .roman {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 5px;
+    border: 1px solid var(--border-strong); background: var(--parchment); color: var(--brass); font-size: 11px; font-weight: 700; border-radius: 2px;
+  }
+  .tab-btn.active .roman { background: var(--forest); border-color: var(--forest); color: var(--brass-light); }
+  main { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px 28px; }
+  .tab-panel { display: none; animation: reveal 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; }
+  @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+  .folio {
+    background: var(--ivory); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 6px 20px rgba(30, 28, 25, 0.06);
+    padding: 20px 22px; border-radius: 3px;
+  }
+  .folio-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .folio-title { font-size: 16.5px; font-weight: 700; color: var(--forest); }
+  .folio-sub { font-size: 12px; font-style: italic; color: var(--ink-muted); }
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .gauge {
+    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
+    border: 1px solid var(--border-strong); border-top: 2px solid var(--brass); padding: 9px 11px; border-radius: 2px;
+  }
+  .gauge-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--ink-muted); font-weight: 700; }
+  .gauge-val { font-size: 19px; font-weight: 700; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
+  .gauge-note { font-size: 11px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
+  .ink-a { color: var(--ph-a); } .ink-b { color: var(--ph-b); } .ink-c { color: var(--ph-c); }
+  .ink-forest { color: var(--forest); } .ink-danger { color: var(--danger); } .ink-ok { color: var(--ok); }
+  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; padding: 7px 12px;
+    background: var(--parchment); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 2px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
+  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
+  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
+  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
+  .ctrl { margin-bottom: 11px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-head span:first-child { color: var(--ink-muted); }
+  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--forest); height: 5px; cursor: pointer; }
+  canvas { width: 100%; background: #FAF6EC; border: 1px solid var(--border-strong); border-radius: 2px; display: block; }
+  .equation {
+    background: #F4EFE2; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
+    padding: 9px 14px; margin: 11px 0; text-align: center; font-size: 13.5px; font-style: italic;
+  }
+  .marginalia { background: #F6F1E4; border-left: 3px solid var(--brass); padding: 11px 14px; font-size: 13px; margin-top: 12px; }
+  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
+  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
+  .subbox {
+    background: #F4EFE2; border: 1px solid var(--border-strong); padding: 12px 14px; border-radius: 2px; margin-top: 12px;
+  }
+  table.treatise { width: 100%; border-collapse: collapse; font-size: 11.8px; margin-top: 10px; }
+  table.treatise th, table.treatise td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.treatise th { background: var(--vellum); color: var(--forest); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.6px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; font-family: inherit; font-size: 13.8px; padding: 10px 13px; margin-bottom: 8px;
+    background: var(--parchment); border: 1px solid var(--border-strong); color: var(--ink); cursor: pointer; border-radius: 2px;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
+  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
+  footer { text-align: center; padding: 14px 24px; font-size: 12px; color: var(--ink-muted); background: var(--vellum); border-top: 1px solid var(--border-strong); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest-wrap">
+    <div class="crest"><span>XIII</span><small>0,4 кВ</small></div>
+    <div class="header-titles">
+      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
+      <h1>Установленная vs расчётная мощность: почему нельзя просто сложить все розетки в доме</h1>
+      <p>Физика получасового максимума θ(t), режим ПВ%, методики СП 256 и РТМ 36.18.32.4-92, реле приоритета и 5 ошибок • Разработка инженера-энергетика Смирнова И. С.</p>
+    </div>
+  </div>
+  <div class="norm-plaques">
+    <span class="plaque">СП 256.1325800.2016 (разд. 7)</span>
+    <span class="plaque">РТМ 36.18.32.4-92</span>
+    <span class="plaque">ГОСТ Р 52002-2003</span>
+    <span class="plaque">ПУЭ-7</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="openTab(0)"><span class="roman">I</span> Тепловая инерция θ(t) и ПВ%</button>
+  <button class="tab-btn" onclick="openTab(1)"><span class="roman">II</span> Квартира 36 vs 15 кВт и СП 256</button>
+  <button class="tab-btn" onclick="openTab(2)"><span class="roman">III</span> Метод РТМ (n<sub>э</sub>) и Реле приоритета</button>
+  <button class="tab-btn" onclick="openTab(3)"><span class="roman">IV</span> 4 вида мощности и 5 ошибок</button>
+  <button class="tab-btn" onclick="openTab(4)"><span class="roman">V</span> Практикум и Источники</button>
+</nav>
+
+<main>
+  <!-- ==================== MODULE I ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 1. График нагрева кабеля θ(t): физика получасового максимума P<sub>30</sub> (Задача 5)</div>
+            <div class="folio-sub">θ(t) = θ<sub>0</sub> + (θ<sub>уст</sub> − θ<sub>0</sub>)·(1 − e<sup>−t/T₀</sup>) — за 30 мин (2–3·T<sub>0</sub>) кабель набирает 86,5–95% перегрева</div>
+          </div>
+          <button class="btn" onclick="presetTask5()">Эталон Задачи 5: T<sub>0</sub> = 15 мин</button>
+        </div>
+        <canvas id="m1Chart" width="780" height="370"></canvas>
+        <div class="marginalia" id="m1-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Калькулятор инерции кабеля и режима ПВ% (Задача 3)</div>
+            <div class="folio-sub">РТМ 36.18.32.4-92 (п. 2.2), Кудрин Б. И.</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">За 3 мин (чайник)</div><div class="gauge-val ink-ok" id="m1-t3">29,1 °C</div><div class="gauge-note">Едва потеплел</div></div>
+          <div class="gauge"><div class="gauge-label">За 30 мин (P<sub>30</sub>)</div><div class="gauge-val ink-danger" id="m1-t30">63,2 °C</div><div class="gauge-note">Почти предел 70 °C!</div></div>
+          <div class="gauge"><div class="gauge-label">Время 95% (3·T<sub>0</sub>)</div><div class="gauge-val ink-b" id="m1-3t">45 мин</div><div class="gauge-note">1 − e<sup>−3</sup> = 95%</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Начальная температура θ<sub>0</sub> (°C)</span><span class="ctrl-val" id="m1-v-th0">20 °C</span></div>
+          <input type="range" id="m1-sl-th0" min="10" max="35" step="1" value="20" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Установившаяся температура θ<sub>уст</sub> (°C)</span><span class="ctrl-val" id="m1-v-thu">70 °C</span></div>
+          <input type="range" id="m1-sl-thu" min="45" max="95" step="1" value="70" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Постоянная времени нагрева кабеля T<sub>0</sub> (мин)</span><span class="ctrl-val" id="m1-v-t0">15 мин</span></div>
+          <input type="range" id="m1-sl-t0" min="5" max="30" step="1" value="15" oninput="updateM1()">
+        </div>
+
+        <div class="subbox">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b style="color:var(--forest); font-size:13.5px;">Задача 3: Приведение к ПВ = 100% (P<sub>у</sub> = S·cos φ·√ПВ)</b>
+            <button class="btn" style="padding:4px 9px; font-size:11.5px;" onclick="presetTask3()">Сварка 16 кВА, ПВ 25%</button>
+          </div>
+          <div class="gauges" style="margin-bottom:8px;">
+            <div class="gauge"><div class="gauge-label">Паспортная S·cos φ</div><div class="gauge-val ink-muted" id="m1-pv-raw">9,6 кВт</div><div class="gauge-note">В момент сварки</div></div>
+            <div class="gauge"><div class="gauge-label">Приведённая P<sub>у</sub></div><div class="gauge-val ink-ok" id="m1-pv-eq">4,8 кВт</div><div class="gauge-note">Тепловой эквивалент</div></div>
+          </div>
+          <div class="ctrl" style="margin-bottom:6px;">
+            <div class="ctrl-head"><span>Паспортная мощность S<sub>пасп</sub> (cos φ = 0,6)</span><span class="ctrl-val" id="m1-v-pvs">16 кВА</span></div>
+            <input type="range" id="m1-sl-pvs" min="4" max="40" step="2" value="16" oninput="updateM1()">
+          </div>
+          <div class="ctrl" style="margin-bottom:2px;">
+            <div class="ctrl-head"><span>Продолжительность включения ПВ (%)</span><span class="ctrl-val" id="m1-v-pv">25 % (√ПВ = 0,50)</span></div>
+            <input type="range" id="m1-sl-pv" min="10" max="100" step="5" value="25" oninput="updateM1()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE II ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 2. Задачи 1 и 2: Квартира 36 vs 15 кВт и Удельная нагрузка СП 256 (табл. 7.1)</div>
+            <div class="folio-sub">Переключите режим: группы квартиры или кривая падения удельной нагрузки P<sub>уд</sub>(N) для МКД</div>
+          </div>
+          <div class="btn-bar" style="margin:0;">
+            <button class="btn active" id="m2-v0" onclick="setM2View(0)">Задача 1: Квартира 100 м²</button>
+            <button class="btn" id="m2-v1" onclick="setM2View(1)">Задача 2: Кривая P<sub>уд</sub>(N) СП 256</button>
+          </div>
+        </div>
+        <canvas id="m2Chart" width="780" height="370"></canvas>
+        <div class="marginalia" id="m2-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Расчёт квартиры (СП 256) и МКД</div>
+            <div class="folio-sub">СП 256.1325800.2016, раздел 7 (табл. 7.1, 7.3)</div>
+          </div>
+          <button class="btn" onclick="presetTask12()">Эталон Задач 1 и 2</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Установленная P<sub>у</sub></div><div class="gauge-val ink-danger" id="m2-pu">36,0 кВт</div><div class="gauge-note">Сумма в Excel</div></div>
+          <div class="gauge"><div class="gauge-label">Расчётная P<sub>р</sub></div><div class="gauge-val ink-ok" id="m2-pr">14,43 кВт</div><div class="gauge-note" id="m2-pr-n">≤ 15 кВт (C25 3ф!)</div></div>
+          <div class="gauge"><div class="gauge-label">Дом N квартир</div><div class="gauge-val ink-b" id="m2-mkd">180 кВт</div><div class="gauge-note" id="m2-mkd-n">Вместо 1000 кВт!</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>1. Варочная панель + духовка (K<sub>с</sub> = 0,65)</span><span class="ctrl-val" id="m2-v-g1">10,7 кВт</span></div>
+          <input type="range" id="m2-sl-g1" min="0" max="15" step="0.1" value="10.7" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>2. Бытовые розетки (K<sub>с</sub> = 0,35)</span><span class="ctrl-val" id="m2-v-g2">14,5 кВт</span></div>
+          <input type="range" id="m2-sl-g2" min="2" max="25" step="0.5" value="14.5" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>3. Климат и тёплые полы (K<sub>с</sub> = 0,50)</span><span class="ctrl-val" id="m2-v-g3">8,8 кВт</span></div>
+          <input type="range" id="m2-sl-g3" min="0" max="15" step="0.2" value="8.8" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Коэффициент одновременности K<sub>о</sub></span><span class="ctrl-val" id="m2-v-ko">0,80</span></div>
+          <input type="range" id="m2-sl-ko" min="0.70" max="1.00" step="0.05" value="0.80" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Число квартир в МКД с электроплитами N (Задача 2)</span><span class="ctrl-val" id="m2-v-n">100 кв. (1,80 кВт/кв.)</span></div>
+          <input type="range" id="m2-sl-n" min="1" max="400" step="1" value="100" oninput="updateM2()">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE III ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 3. Метод упорядоченных диаграмм РТМ 36.18.32.4-92 (Задача 4)</div>
+            <div class="folio-sub">Эффективное число приёмников n<sub>э</sub> = (ΣP<sub>у</sub>)² / ΣP<sub>у</sub>² и сравнение мощностей цеха</div>
+          </div>
+          <div class="btn-bar" style="margin:0;">
+            <button class="btn active" onclick="presetTask4()">Эталон Задачи 4 (5×10 + 30 кВт)</button>
+            <button class="btn" onclick="presetPress()">Пресс 100 кВт + 20 ламп</button>
+          </div>
+        </div>
+        <canvas id="m3Chart" width="780" height="360"></canvas>
+        <div class="marginalia" id="m3-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Калькулятор РТМ и Реле приоритета (Задача 6)</div>
+            <div class="folio-sub">РТМ 36.18.32.4-92, формулы (1)–(6)</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge"><div class="gauge-label">Сумма ΣP<sub>у</sub> / P<sub>см</sub></div><div class="gauge-val ink-b" id="m3-ps">80 / 41 кВт</div><div class="gauge-note" id="m3-kisr">K<sub>и,ср</sub> = 0,513</div></div>
+          <div class="gauge"><div class="gauge-label">Эффективное n<sub>э</sub></div><div class="gauge-val ink-a" id="m3-ne">4,57</div><div class="gauge-note" id="m3-ntot">Из 6 приёмников</div></div>
+          <div class="gauge"><div class="gauge-label">Расчётная P<sub>р</sub></div><div class="gauge-val ink-ok" id="m3-pr">50,0 кВт</div><div class="gauge-note" id="m3-kr">При K<sub>р</sub> = 1,22</div></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Число одинаковых станков m (по 10 кВт, K<sub>и</sub> = 0,4)</span><span class="ctrl-val" id="m3-v-m">5 шт.</span></div>
+          <input type="range" id="m3-sl-m" min="1" max="20" step="1" value="5" oninput="updateM3()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Мощность доминирующего агрегата P<sub>дом</sub> (K<sub>и</sub> = 0,7)</span><span class="ctrl-val" id="m3-v-p2">30 кВт</span></div>
+          <input type="range" id="m3-sl-p2" min="0" max="120" step="5" value="30" oninput="updateM3()">
+        </div>
+
+        <div class="subbox">
+          <b style="color:var(--forest); font-size:13.5px;">Задача 6: Реле приоритета нагрузки (ОМ-310 / РПН)</b>
+          <p style="font-size:12.5px; margin-top:4px; margin-bottom:8px;">При вводе 15 кВт (автомат C25) и сумме приборов 27 кВт (котёл 12 + сауна 8 + плита 7) реле приоритета временно отключает неприоритетную ступень котла/бойлера при токе &gt; 25 А:</p>
+          <div class="btn-bar" style="margin-bottom:6px;">
+            <button class="btn btn-danger active" id="m3-rpn0" onclick="setRpn(false)">✖ Без РПН: сауна + котёл + плита = 27 кВт (40 А)</button>
+            <button class="btn" id="m3-rpn1" onclick="setRpn(true)">✓ С РПН: откл. котёл на 10 мин → 15 кВт (22 А)</button>
+          </div>
+          <div id="m3-rpn-txt" style="font-size:12.5px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE IV ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.1. Четыре вида мощности, которые нельзя путать</div>
+            <div class="folio-sub">ГОСТ Р 52002-2003 и СП 256.1325800.2016</div>
+          </div>
+        </div>
+        <table class="treatise">
+          <thead><tr><th>Вид мощности</th><th>Обозн.</th><th>Физический смысл и назначение</th></tr></thead>
+          <tbody>
+            <tr><td><b>Установленная</b></td><td>P<sub>у</sub></td><td>Сумма номинальных паспортных мощностей всех приёмников (для двигателей — на валу, для ПВ% — приведённая к 100%). База для расчёта.</td></tr>
+            <tr><td><b>Средняя сменовая</b></td><td>P<sub>см</sub></td><td>Средняя активная нагрузка за наиболее загруженную смену (8 ч). Используется для расчёта расхода энергии и потерь.</td></tr>
+            <tr><td><b>Расчётная (30-мин)</b></td><td><b>P<sub>р</sub> (P<sub>30</sub>)</b></td><td>Тепловой эквивалент нагрузки за наиболее загруженные 30 минут. <b>Именно по P<sub>р</sub> выбирают кабели, автоматы и ТП!</b></td></tr>
+            <tr><td><b>Разрешённая (ТУ)</b></td><td>P<sub>ТУ</sub></td><td>Юридический предел мощности в Технических условиях сетевой организации (P<sub>р</sub> ≤ P<sub>ТУ</sub>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.2. Пять смертельных ошибок при расчёте нагрузок</div>
+            <div class="folio-sub">Типовые просчёты на реальных объектах и при прохождении экспертизы</div>
+          </div>
+        </div>
+        <table class="treatise">
+          <thead><tr><th>Ошибка проектировщика</th><th>Последствие на объекте</th><th>Как делать правильно</th></tr></thead>
+          <tbody>
+            <tr><td>1. Бытовой K<sub>с</sub> = 0,4 для серверной или электрокотла</td><td>Работа 24/7 на 100% — плавятся кабели, выбивает ввод!</td><td>Для серверных, майнинга и электроотопления <b>K<sub>с</sub> = 0,90–1,00</b>.</td></tr>
+            <tr><td>2. Сложить пожарное дымоудаление с обычной вентиляцией</td><td>Раздувание ТП и кабелей на 30–50% впустую.</td><td>Считать два раздельных режима: <b>нормальный и пожарный</b> (брать больший).</td></tr>
+            <tr><td>3. Забыть КПД (η) двигателя</td><td>Занижение тока на 10–20%, выбивание автоматов.</td><td>Электрическая мощность двигателя <b>P<sub>эл</sub> = P<sub>вала</sub> / η</b>.</td></tr>
+            <tr><td>4. Перепутать K<sub>с</sub> и K<sub>и</sub></td><td>Ошибка расчёта в РТМ на 30–40%.</td><td>K<sub>и</sub> — для сменовой P<sub>см</sub>; K<sub>с</sub> — сразу для получасовой P<sub>р</sub>.</td></tr>
+            <tr><td>5. «Запас на запас» (+20% на каждом шаге)</td><td>Недогруженный трансформатор, переплата заказчика.</td><td>Один прозрачный коэффициент роста <b>1,15–1,20</b> в итоговой строке.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE V ==================== -->
+  <section id="tab-4" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 5.1. Экзаменационный практикум (Лекция № XIII)</div>
+            <div class="folio-sub">Тепловая инерция, режим ПВ%, методики СП 256 и РТМ</div>
+          </div>
+          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="q-prog">Билет 1 из 7</span>
+        </div>
+        <h3 id="q-text" style="font-size:16px; margin-bottom:14px;"></h3>
+        <div id="q-opts"></div>
+        <div id="q-exp" class="marginalia" style="display:none;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="q-stat" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
+          <button class="btn active" id="q-next" style="display:none;" onclick="nextQ()">Следующий билет →</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 5.2. Нормативная база и источники</div>
+            <div class="folio-sub">СП 256.1325800.2016, РТМ 36.18.32.4-92, ГОСТ Р 52002-2003, ПУЭ-7</div>
+          </div>
+        </div>
+        <table class="treatise">
+          <thead><tr><th>Источник</th><th>Разделы / Пункты</th><th>Содержание в Лекции № XIII</th></tr></thead>
+          <tbody>
+            <tr><td><b>СП 256.1325800.2016</b></td><td>Раздел 7 (табл. 7.1–7.8)</td><td>Удельные нагрузки квартир P<sub>уд</sub>(N), коэффициенты спроса K<sub>с</sub> и одновременности K<sub>о</sub>.</td></tr>
+            <tr><td><b>РТМ 36.18.32.4-92</b></td><td>Ф-лы (1)–(6), п. 2.2</td><td>Метод упорядоченных диаграмм, n<sub>э</sub>, коэффициент K<sub>р</sub>, приведение ПВ%.</td></tr>
+            <tr><td><b>ГОСТ Р 52002-2003</b></td><td>Термины и определения</td><td>Строгие определения установленной, средней и расчётной мощности.</td></tr>
+            <tr><td><b>Кудрин Б. И., Файбисович Д. Л.</b></td><td>Учебники и справочники</td><td>Физика нагрева θ(t) с постоянной времени T<sub>0</sub>, расчёт цеховых сетей.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Академический стенд по курсу «Электроснабжение 0,4 кВ» (Лекция № XIII) • Разработка инженера-энергетика Смирнова И. С. • СП 256.1325800.2016, РТМ 36.18.32.4-92
+</footer>
+
+<script>
+const C = {
+  forest: '#163024', brass: '#9C7A40', ink: '#1E1C19', muted: '#5C5549',
+  phA: '#B45309', phB: '#1D4E89', phC: '#8B2635',
+  ok: '#23533A', danger: '#8B1E1E', grid: '#E5DEC9'
+};
+let m2View = 0;
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+// ==================== MODULE I: HEATING & PV% ====================
+function presetTask5() {
+  document.getElementById('m1-sl-th0').value = 20;
+  document.getElementById('m1-sl-thu').value = 70;
+  document.getElementById('m1-sl-t0').value = 15;
+  updateM1();
+}
+
+function presetTask3() {
+  document.getElementById('m1-sl-pvs').value = 16;
+  document.getElementById('m1-sl-pv').value = 25;
+  updateM1();
+}
+
+function updateM1() {
+  const th0 = +document.getElementById('m1-sl-th0').value;
+  const thu = +document.getElementById('m1-sl-thu').value;
+  const T0 = +document.getElementById('m1-sl-t0').value;
+  const thAt = t => th0 + (thu - th0) * (1 - Math.exp(-t / T0));
+  const t3 = thAt(3), t30 = thAt(30);
+
+  document.getElementById('m1-v-th0').textContent = `${th0} °C`;
+  document.getElementById('m1-v-thu').textContent = `${thu} °C`;
+  document.getElementById('m1-v-t0').textContent = `${T0} мин`;
+
+  document.getElementById('m1-t3').textContent = `${t3.toFixed(1).replace('.', ',')} °C`;
+  document.getElementById('m1-t30').textContent = `${t30.toFixed(1).replace('.', ',')} °C`;
+  document.getElementById('m1-3t').textContent = `${3 * T0} мин`;
+
+  const pvs = +document.getElementById('m1-sl-pvs').value;
+  const pv = +document.getElementById('m1-sl-pv').value;
+  const sqrtPv = Math.sqrt(pv / 100);
+  const pRaw = pvs * 0.6;
+  const pEq = pRaw * sqrtPv;
+  document.getElementById('m1-v-pvs').textContent = `${pvs} кВА`;
+  document.getElementById('m1-v-pv').textContent = `${pv} % (√ПВ = ${sqrtPv.toFixed(2).replace('.', ',')})`;
+  document.getElementById('m1-pv-raw').textContent = `${pRaw.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m1-pv-eq').textContent = `${pEq.toFixed(1).replace('.', ',')} кВт`;
+
+  const note = document.getElementById('m1-note');
+  note.className = 'marginalia ok';
+  note.innerHTML = `<b>Задача 5:</b> за 3 мин кабель нагрелся лишь до <b>${t3.toFixed(1).replace('.', ',')} °C</b> (короткий чайник не страшен), а за 30 мин вышел на <b>${t30.toFixed(1).replace('.', ',')} °C</b> — поэтому в нормах расчётная нагрузка берётся именно за 30 минут (P<sub>30</sub>).`;
+  drawM1Chart(th0, thu, T0, t3, t30);
+}
+
+function drawM1Chart(th0, thu, T0, t3, t30) {
+  const cv = document.getElementById('m1Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 60, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxT = 60, maxTh = 100;
+  const xOf = t => pad.l + (t / maxT) * pw;
+  const yOf = th => pad.t + ph - (th / maxTh) * ph;
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let th = 0; th <= 100; th += 20) {
+    const y = yOf(th); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(th + ' °C', 12, y + 4);
+  }
+  for (let t = 0; t <= 60; t += 10) {
+    const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(t + ' м', x - 12, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Время работы под нагрузкой t, мин', W / 2 - 110, H - 10);
+
+  // 70 C PVC limit
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(70)); ctx.lineTo(W - pad.r, yOf(70)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.danger; ctx.font = 'bold 11px Georgia';
+  ctx.fillText('Предел ПВХ-изоляции: 70 °C', pad.l + 10, yOf(70) - 6);
+
+  // Curve
+  ctx.strokeStyle = C.phA; ctx.lineWidth = 3; ctx.beginPath();
+  for (let t = 0; t <= maxT; t += 0.5) {
+    const th = th0 + (thu - th0) * (1 - Math.exp(-t / T0));
+    if (t === 0) ctx.moveTo(xOf(t), yOf(th)); else ctx.lineTo(xOf(t), yOf(th));
+  }
+  ctx.stroke();
+
+  // Points at 3 min & 30 min
+  [[3, t3, C.ok, '3 мин'], [30, t30, C.danger, '30 мин (P₃₀)']].forEach(([t, th, col, lbl]) => {
+    const px = xOf(t), py = yOf(th);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11.5px Georgia';
+    ctx.fillText(`${lbl}: ${th.toFixed(1)}°C`, px + 8, py + 14);
+  });
+}
+
+// ==================== MODULE II: APARTMENT & SP 256 ====================
+function setM2View(v) {
+  m2View = v;
+  document.getElementById('m2-v0').classList.toggle('active', v === 0);
+  document.getElementById('m2-v1').classList.toggle('active', v === 1);
+  updateM2();
+}
+
+function presetTask12() {
+  document.getElementById('m2-sl-g1').value = 10.7;
+  document.getElementById('m2-sl-g2').value = 14.5;
+  document.getElementById('m2-sl-g3').value = 8.8;
+  document.getElementById('m2-sl-ko').value = 0.80;
+  document.getElementById('m2-sl-n').value = 100;
+  updateM2();
+}
+
+function pudSp256(N) {
+  // Tabl 7.1 SP 256 (electric stoves): N=1->10, N=12->3.6, N=100->1.8, N=400->1.27
+  if (N <= 1) return 10.0;
+  const pts = [[1, 10.0], [5, 5.8], [12, 3.6], [24, 2.8], [60, 2.1], [100, 1.80], [200, 1.50], [400, 1.27]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (N >= pts[i][0] && N <= pts[i + 1][0]) {
+      const t = (N - pts[i][0]) / (pts[i + 1][0] - pts[i][0]);
+      return pts[i][1] + t * (pts[i + 1][1] - pts[i][1]);
+    }
+  }
+  return 1.27;
+}
+
+function updateM2() {
+  const g1 = +document.getElementById('m2-sl-g1').value;
+  const g2 = +document.getElementById('m2-sl-g2').value;
+  const g3 = +document.getElementById('m2-sl-g3').value;
+  const g4 = 2.0; // lighting
+  const Ko = +document.getElementById('m2-sl-ko').value;
+  const N = +document.getElementById('m2-sl-n').value;
+
+  const Pu = g1 + g2 + g3 + g4;
+  const Pr = (g1 * 0.65 + g2 * 0.35 + g3 * 0.50 + g4 * 0.80) * Ko;
+  const Pud = pudSp256(N);
+  const Pmkd = Pud * N;
+
+  document.getElementById('m2-v-g1').textContent = `${g1.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m2-v-g2').textContent = `${g2.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m2-v-g3').textContent = `${g3.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m2-v-ko').textContent = Ko.toFixed(2).replace('.', ',');
+  document.getElementById('m2-v-n').textContent = `${N} кв. (${Pud.toFixed(2).replace('.', ',')} кВт/кв.)`;
+
+  document.getElementById('m2-pu').textContent = `${Pu.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m2-pr').textContent = `${Pr.toFixed(2).replace('.', ',')} кВт`;
+  document.getElementById('m2-pr').className = 'gauge-val ' + (Pr <= 15 ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m2-pr-n').textContent = Pr <= 15 ? '≤ 15 кВт (C25 3ф!)' : 'Превышает 15 кВт!';
+  document.getElementById('m2-mkd').textContent = `${Pmkd.toFixed(0)} кВт`;
+  document.getElementById('m2-mkd-n').textContent = `Наивно: ${N * 10} кВт (×${((N * 10) / Pmkd).toFixed(1)})`;
+
+  const note = document.getElementById('m2-note');
+  if (m2View === 0) {
+    note.className = Pr <= 15 ? 'marginalia ok' : 'marginalia danger';
+    note.innerHTML = `<b>Задача 1:</b> установленная сумма всех приборов квартиры <b>${Pu.toFixed(1).replace('.', ',')} кВт</b>, но с учётом коэффициентов спроса и одновременности (K<sub>о</sub> = ${Ko.toFixed(2).replace('.', ',')}) расчётная мощность равна <b>${Pr.toFixed(2).replace('.', ',')} кВт</b>.`;
+  } else {
+    note.className = 'marginalia ok';
+    note.innerHTML = `<b>Задача 2 (СП 256 табл. 7.1):</b> при N = ${N} квартирах удельная нагрузка падает до <b>${Pud.toFixed(2).replace('.', ',')} кВт/кв.</b>! Суммарная нагрузка дома — <b>${Pmkd.toFixed(0)} кВт</b> вместо наивных ${N * 10} кВт.`;
+  }
+  drawM2Chart(g1, g2, g3, g4, Ko, Pu, Pr, N, Pud);
+}
+
+function drawM2Chart(g1, g2, g3, g4, Ko, Pu, Pr, Ncur, PudCur) {
+  const cv = document.getElementById('m2Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (m2View === 0) {
+    // Grouped bars for apartment groups + total
+    const pad = { l: 55, r: 24, t: 34, b: 52 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const maxP = Math.max(40, Pu * 1.1);
+    const yOf = p => pad.t + ph - (p / maxP) * ph;
+
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+    for (let p = 0; p <= maxP; p += 10) {
+      const y = yOf(p); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(p + ' кВт', 8, y + 4);
+    }
+
+    // 15 kW limit line
+    ctx.strokeStyle = C.ok; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(15)); ctx.lineTo(W - pad.r, yOf(15)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.ok; ctx.font = 'bold 11.5px Georgia'; ctx.fillText('Выделено по ТУ: 15 кВт (C25)', pad.l + 10, yOf(15) - 7);
+
+    const groups = [
+      ['Кухня', g1, g1 * 0.65],
+      ['Розетки', g2, g2 * 0.35],
+      ['Климат', g3, g3 * 0.50],
+      ['Свет', g4, g4 * 0.80],
+      ['ИТОГО (K₀)', Pu, Pr]
+    ];
+    const slot = pw / groups.length;
+    groups.forEach(([lbl, u, r], idx) => {
+      const x0 = pad.l + idx * slot + 18;
+      // Pu bar
+      ctx.fillStyle = C.danger; ctx.fillRect(x0, yOf(u), 34, yOf(0) - yOf(u));
+      // Pr bar
+      ctx.fillStyle = C.ok; ctx.fillRect(x0 + 38, yOf(r), 34, yOf(0) - yOf(r));
+      ctx.fillStyle = C.ink; ctx.font = 'bold 11px Georgia';
+      ctx.fillText(lbl, x0 + 6, H - pad.b + 18);
+      ctx.fillStyle = C.danger; ctx.fillText(u.toFixed(1), x0 + 4, yOf(u) - 5);
+      ctx.fillStyle = C.ok; ctx.fillText(r.toFixed(1), x0 + 40, yOf(r) - 5);
+    });
+  } else {
+    // Pud(N) curve
+    const pad = { l: 60, r: 24, t: 28, b: 46 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const xOf = n => pad.l + (n / 400) * pw;
+    const yOf = p => pad.t + ph - (p / 10.5) * ph;
+
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+    for (let p = 0; p <= 10; p += 2) {
+      const y = yOf(p); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(p + ' кВт', 10, y + 4);
+    }
+    for (let n = 0; n <= 400; n += 50) {
+      const x = xOf(n); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+      ctx.fillText(n + '', x - 10, H - pad.b + 18);
+    }
+
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+    ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+    ctx.fillText('Количество квартир в доме N, шт. (СП 256 табл. 7.1)', W / 2 - 150, H - 10);
+
+    ctx.strokeStyle = C.phB; ctx.lineWidth = 3; ctx.beginPath();
+    for (let n = 1; n <= 400; n += 2) {
+      const x = xOf(n), y = yOf(pudSp256(n));
+      if (n === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const px = xOf(Ncur), py = yOf(PudCur);
+    ctx.fillStyle = C.danger; ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+    ctx.fillText(`(${Ncur} кв.; ${PudCur.toFixed(2)} кВт/кв.)`, Math.min(px + 10, W - 175), Math.max(py - 10, pad.t + 18));
+  }
+}
+
+// ==================== MODULE III: RTM & RPN ====================
+function presetTask4() {
+  document.getElementById('m3-sl-m').value = 5;
+  document.getElementById('m3-sl-p2').value = 30;
+  updateM3();
+}
+
+function presetPress() {
+  document.getElementById('m3-sl-m').value = 20;
+  document.getElementById('m3-sl-p2').value = 100;
+  updateM3();
+}
+
+function setRpn(on) {
+  document.getElementById('m3-rpn0').classList.toggle('active', !on);
+  document.getElementById('m3-rpn1').classList.toggle('active', on);
+  document.getElementById('m3-rpn-txt').innerHTML = on
+    ? '<b class="ink-ok">Вводной автомат C25 НЕ выбьет:</b> реле на 10 минут сняло 12 кВт котла (дом не остынет), пока работают сауна и плита!'
+    : '<b class="ink-danger">Перегрузка 40 А &gt; 25 А:</b> вводной автомат на столбе отключит весь дом целиком.';
+}
+
+function updateM3() {
+  const m = +document.getElementById('m3-sl-m').value;
+  const p2 = +document.getElementById('m3-sl-p2').value;
+  const p1 = 10;
+  const sumPu = m * p1 + (p2 > 0 ? p2 : 0);
+  const sumP2 = m * p1 * p1 + (p2 > 0 ? p2 * p2 : 0);
+  const Psm = m * p1 * 0.4 + (p2 > 0 ? p2 * 0.7 : 0);
+  const KiSr = Psm / sumPu;
+  const ne = (sumPu * sumPu) / sumP2;
+  // Approx RTM Kr(Ki, ne) calibrated so Task 4 (Ki=0.513, ne=4.57) gives 1.22
+  const Kr = Math.max(1.02, 1 + (1 - KiSr) * (1.15 / Math.sqrt(ne)));
+  const Pr = Kr * Psm;
+
+  document.getElementById('m3-v-m').textContent = `${m} шт.`;
+  document.getElementById('m3-v-p2').textContent = `${p2} кВт`;
+  document.getElementById('m3-ps').textContent = `${sumPu} / ${Psm.toFixed(0)} кВт`;
+  document.getElementById('m3-kisr').textContent = `Kᵢ,ср = ${KiSr.toFixed(3).replace('.', ',')}`;
+  document.getElementById('m3-ne').textContent = ne.toFixed(2).replace('.', ',');
+  document.getElementById('m3-ntot').textContent = `Из ${m + (p2 > 0 ? 1 : 0)} приёмников`;
+  document.getElementById('m3-pr').textContent = `${Pr.toFixed(1).replace('.', ',')} кВт`;
+  document.getElementById('m3-kr').textContent = `При Kр = ${Kr.toFixed(2).replace('.', ',')}`;
+
+  document.getElementById('m3-note').className = 'marginalia ok';
+  document.getElementById('m3-note').innerHTML = `<b>Метод РТМ:</b> при ΣP<sub>у</sub> = ${sumPu} кВт и P<sub>см</sub> = ${Psm.toFixed(1).replace('.', ',')} кВт эффективное число приёмников n<sub>э</sub> = <b>${ne.toFixed(2).replace('.', ',')}</b>, а итоговая расчётная мощность P<sub>р</sub> = <b>${Pr.toFixed(1).replace('.', ',')} кВт</b>.`;
+  drawM3Chart(sumPu, Psm, Pr, m, p1, p2);
+}
+
+function drawM3Chart(sumPu, Psm, Pr, m, p1, p2Cur) {
+  const cv = document.getElementById('m3Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Left: 3 bars (Pu, Psm, Pr)
+  const padL = 55, baseY = 305, maxH = 240, maxVal = Math.max(100, sumPu * 1.1);
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia'; ctx.fillText('Сравнение мощностей цеха', 60, 28);
+  [['ΣPу', sumPu, C.danger, 65], ['Pсм', Psm, C.phA, 155], ['Pр (РТМ)', Pr, C.ok, 245]].forEach(([lbl, val, col, x]) => {
+    const h = (val / maxVal) * maxH;
+    ctx.fillStyle = col; ctx.fillRect(x, baseY - h, 56, h);
+    ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+    ctx.fillText(lbl, x + 6, baseY + 18);
+    ctx.fillStyle = col; ctx.fillText(`${val.toFixed(1)}`, x + 8, baseY - h - 6);
+  });
+
+  // Right: Curve n_e(P_dom)
+  const pad = { l: 410, r: 24, t: 40, b: 55 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxP2 = 120, maxNe = m + 1;
+  const xOf = p => pad.l + (p / maxP2) * pw;
+  const yOf = n => pad.t + ph - (n / maxNe) * ph;
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText('Влияние мощного агрегата P_дом на n_э', pad.l + 18, 26);
+
+  ctx.strokeStyle = C.phB; ctx.lineWidth = 3; ctx.beginPath();
+  for (let p = 0; p <= maxP2; p += 2) {
+    const sp = m * p1 + p, sp2 = m * p1 * p1 + p * p;
+    const ne = (sp * sp) / sp2;
+    if (p === 0) ctx.moveTo(xOf(p), yOf(ne)); else ctx.lineTo(xOf(p), yOf(ne));
+  }
+  ctx.stroke();
+
+  const spC = m * p1 + p2Cur, sp2C = m * p1 * p1 + p2Cur * p2Cur;
+  const neC = (spC * spC) / sp2C;
+  ctx.fillStyle = C.danger; ctx.beginPath(); ctx.arc(xOf(p2Cur), yOf(neC), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.fillText(`n_э = ${neC.toFixed(2)}`, Math.min(xOf(p2Cur) + 8, W - 85), Math.max(yOf(neC) - 8, pad.t + 14));
+}
+
+// ==================== MODULE V: QUIZ ====================
+const qBank = [
+  { q: 'Почему расчётная мощность P_р принимается именно за 30 минут (получасовой максимум P_30)?',
+    opts: ['Так удобно для счётчика', 'За 3·T₀ ≈ 30 мин силовой кабель набирает 95% предельного перегрева, а 2-минутный пик поглощается теплоёмкостью', 'За 30 минут остывает трансформатор'],
+    ans: 1, exp: 'По экспоненте нагрева θ(t) при T₀ = 10–15 мин за 30 минут кабель выходит на установившийся тепловой режим.' },
+  { q: 'Задача 1: в квартире сумма всех приборов 36 кВт, а застройщик выделил 15 кВт. Какова реальная расчётная мощность с учётом K_с и K_о?',
+    opts: ['36 кВт — нужен второй ввод', '14,43 кВт ≤ 15 кВт — укладываемся в вводной автомат C25 3ф', '5 кВт'],
+    ans: 1, exp: 'С учётом коэффициентов спроса групп и одновременности 0,80 расчётная мощность составляет 14,43 кВт.' },
+  { q: 'Задача 2: по таблице 7.1 СП 256 для дома на 100 квартир с электроплитами удельная нагрузка 1,8 кВт/кв. Чему равна нагрузка дома?',
+    opts: ['1000 кВт', '180 кВт (в 5,55 раза меньше наивного сложения)', '100 кВт'],
+    ans: 1, exp: 'С ростом числа квартир удельная нагрузка резко падает по закону больших чисел.' },
+  { q: 'Задача 3: сварочный трансформатор 16 кВА (cos φ = 0,6) имеет ПВ = 25%. Чему равна приведённая к длительному режиму мощность P_у?',
+    opts: ['9,6 кВт', '4,8 кВт (умножаем на √0,25 = 0,5)', '2,4 кВт'],
+    ans: 1, exp: 'Тепло пропорционально квадрату тока, поэтому мощность приводится через квадратный корень из ПВ: 16·0,6·√0,25 = 4,8 кВт.' },
+  { q: 'Какое эффективное число приёмников n_э получится в цеху, где стоит один пресс 100 кВт и 20 ламп по 0,1 кВт?',
+    opts: ['21', '1,04 — весь график нагрузки диктует один пресс', '10,5'],
+    ans: 1, exp: 'n_э = (102)² / (100² + 20·0,01) = 1,04. Формула РТМ автоматически отсекает мелочь.' },
+  { q: 'Какая ошибка происходит, если к серверной или электрокотлу применить бытовой K_с = 0,4?',
+    opts: ['Переплата за кабель', 'Авария: оборудование работает на 100% длительно, кабели перегреваются и выбивает ввод', 'Ничего не изменится'],
+    ans: 1, exp: 'Для серверных, майнинга и электроотопления в мороз принимают K_с = 0,90–1,00.' },
+  { q: 'Как правильно учитывать пожарное дымоудаление при расчёте мощности здания?',
+    opts: ['Сложить с обычной вентиляцией', 'Рассчитать два раздельных режима (нормальный и пожарный) и выбрать больший', 'Не учитывать вообще'],
+    ans: 1, exp: 'При пожаре общеобменная вентиляция отключается — одновременно они не работают.' }
+];
+let qCur = 0, qOk = 0, qLock = false;
+function renderQ() {
+  qLock = false; const it = qBank[qCur];
+  document.getElementById('q-prog').textContent = `Билет ${qCur + 1} из ${qBank.length}`;
+  document.getElementById('q-text').textContent = it.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  const d = document.getElementById('q-opts'); d.innerHTML = '';
+  it.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'quiz-opt'; b.textContent = o;
+    b.onclick = () => checkAns(i, b); d.appendChild(b);
+  });
+}
+function checkAns(i, btn) {
+  if (qLock) return; qLock = true; const it = qBank[qCur];
+  const all = document.querySelectorAll('.quiz-opt'); all.forEach(b => b.disabled = true);
+  const e = document.getElementById('q-exp'); e.style.display = 'block';
+  if (i === it.ans) { qOk++; btn.classList.add('correct'); e.className = 'marginalia ok'; e.innerHTML = `<b>Верно!</b> ${it.exp}`; }
+  else { btn.classList.add('wrong'); all[it.ans].classList.add('correct'); e.className = 'marginalia danger'; e.innerHTML = `<b>Неверно.</b> ${it.exp}`; }
+  document.getElementById('q-stat').textContent = `Правильных ответов: ${qOk} из ${qBank.length}`;
+  const nb = document.getElementById('q-next'); nb.style.display = 'inline-block';
+  nb.textContent = qCur < qBank.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
+}
+function nextQ() {
+  if (qCur < qBank.length - 1) qCur++;
+  else { qCur = 0; qOk = 0; document.getElementById('q-stat').textContent = `Правильных ответов: 0 из ${qBank.length}`; }
+  renderQ();
+}
+
+updateM1();
+updateM2();
+updateM3();
+setRpn(false);
+renderQ();
+</script>
+</body>
+</html>

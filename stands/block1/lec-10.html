@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научный стенд • Лекция № X: Что физически происходит при обрыве нуля в доме</title>
+<style>
+  :root {
+    --parchment: #F5F0E6; --ivory: #FCFBF7; --vellum: #EFE8D8;
+    --forest: #163024; --brass: #9C7A40; --brass-light: #C4A468;
+    --ink: #1E1C19; --ink-muted: #5C5549; --border: #CFC4AE; --border-strong: #B09E80;
+    --ph-a: #B45309; --ph-b: #1D4E89; --ph-c: #8B2635;
+    --ok: #23533A; --warn: #9A5B13; --danger: #8B1E1E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    background-color: var(--parchment);
+    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink); line-height: 1.56; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%); color: #F7F3E8;
+    border-bottom: 3px double var(--brass-light); padding: 18px 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
+  }
+  .crest-wrap { display: flex; align-items: center; gap: 16px; }
+  .crest {
+    width: 52px; height: 52px; border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(196, 164, 104, 0.45); outline-offset: 3px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%); color: var(--brass-light);
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-titles .kicker { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-light); margin-bottom: 2px; }
+  .header-titles h1 { font-size: 20px; font-weight: 700; color: #FAF7F0; }
+  .header-titles p { font-size: 13px; color: #C7D3CC; font-style: italic; }
+  .norm-plaques { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plaque {
+    font-family: Georgia, serif; font-size: 11px; letter-spacing: 0.6px; padding: 4px 10px;
+    border: 1px solid rgba(196, 164, 104, 0.55); background: rgba(255, 255, 255, 0.04); color: #E8DFC8; border-radius: 2px;
+  }
+  nav { background: var(--vellum); border-bottom: 1px solid var(--border-strong); padding: 0 28px; display: flex; gap: 2px; overflow-x: auto; }
+  .tab-btn {
+    font-family: inherit; background: transparent; border: none; border-bottom: 3px solid transparent;
+    color: var(--ink-muted); padding: 13px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
+  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
+  .roman {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 5px;
+    border: 1px solid var(--border-strong); background: var(--parchment); color: var(--brass); font-size: 11px; font-weight: 700; border-radius: 2px;
+  }
+  .tab-btn.active .roman { background: var(--forest); border-color: var(--forest); color: var(--brass-light); }
+  main { flex: 1; max-width: 1420px; width: 100%; margin: 0 auto; padding: 24px 28px; }
+  .tab-panel { display: none; animation: reveal 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; }
+  @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+  .folio {
+    background: var(--ivory); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 6px 20px rgba(30, 28, 25, 0.06);
+    padding: 20px 22px; border-radius: 3px;
+  }
+  .folio-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .folio-title { font-size: 16.5px; font-weight: 700; color: var(--forest); }
+  .folio-sub { font-size: 12px; font-style: italic; color: var(--ink-muted); }
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .gauge {
+    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
+    border: 1px solid var(--border-strong); border-top: 2px solid var(--brass); padding: 10px 12px; border-radius: 2px;
+  }
+  .gauge-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); font-weight: 700; }
+  .gauge-val { font-size: 20px; font-weight: 700; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
+  .gauge-note { font-size: 11.5px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
+  .ink-a { color: var(--ph-a); } .ink-b { color: var(--ph-b); } .ink-c { color: var(--ph-c); }
+  .ink-forest { color: var(--forest); } .ink-danger { color: var(--danger); } .ink-ok { color: var(--ok); }
+  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; padding: 7px 12px;
+    background: var(--parchment); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 2px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
+  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
+  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
+  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-head span:first-child { color: var(--ink-muted); }
+  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--forest); height: 5px; cursor: pointer; }
+  canvas { width: 100%; background: #FAF6EC; border: 1px solid var(--border-strong); border-radius: 2px; display: block; }
+  .equation {
+    background: #F4EFE2; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
+    padding: 10px 14px; margin: 12px 0; text-align: center; font-size: 14px; font-style: italic;
+  }
+  .marginalia { background: #F6F1E4; border-left: 3px solid var(--brass); padding: 11px 14px; font-size: 13px; margin-top: 12px; }
+  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
+  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
+  table.treatise { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  table.treatise th, table.treatise td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; }
+  table.treatise th { background: var(--vellum); color: var(--forest); font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.6px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; font-family: inherit; font-size: 13.8px; padding: 10px 13px; margin-bottom: 8px;
+    background: var(--parchment); border: 1px solid var(--border-strong); color: var(--ink); cursor: pointer; border-radius: 2px;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
+  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
+  details.qa-item { border: 1px solid var(--border); background: var(--parchment); padding: 10px 14px; margin-bottom: 9px; border-radius: 2px; }
+  details.qa-item summary { font-weight: 700; color: var(--forest); cursor: pointer; font-size: 13.5px; }
+  details.qa-item p { margin-top: 8px; font-size: 13px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  footer { text-align: center; padding: 14px 24px; font-size: 12px; color: var(--ink-muted); background: var(--vellum); border-top: 1px solid var(--border-strong); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest-wrap">
+    <div class="crest"><span>X</span><small>0,4 кВ</small></div>
+    <div class="header-titles">
+      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
+      <h1>Что физически происходит при обрыве нуля в многоквартирном и частном доме</h1>
+      <p>Делитель 400 В, векторная диаграмма смещения нейтрали, энергия варистора, МКД vs частный дом и выбор РКН • Разработка инженера-энергетика Смирнова И. С.</p>
+    </div>
+  </div>
+  <div class="norm-plaques">
+    <span class="plaque">ГОСТ 29322-2014</span>
+    <span class="plaque">ГОСТ 32144-2013</span>
+    <span class="plaque">ПУЭ-7 гл. 1.7, п. 7.1.21</span>
+    <span class="plaque">Бессонов «ТОЭ»</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="openTab(0)"><span class="roman">I</span> Делитель 400 В и Векторная диаграмма</button>
+  <button class="tab-btn" onclick="openTab(1)"><span class="roman">II</span> График парадокса U′<sub>B</sub>(P<sub>B</sub>) и МКД vs Дом</button>
+  <button class="tab-btn" onclick="openTab(2)"><span class="roman">III</span> Варистор (Задача 2) и Выбор РКН</button>
+  <button class="tab-btn" onclick="openTab(3)"><span class="roman">IV</span> Практикум и Нормативная база</button>
+</nav>
+
+<main>
+  <!-- ==================== MODULE I ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 1. Анатомия обрыва нуля: схема делителя 400 В и векторная диаграмма</div>
+            <div class="folio-sub">При обрыве общего нуля квартиры с разных фаз включаются ПОСЛЕДОВАТЕЛЬНО между фазами на 400 В</div>
+          </div>
+          <div class="btn-bar" style="margin:0;">
+            <button class="btn" id="m1-ok" onclick="setM1Fault(false)">✓ Ноль цел (норма)</button>
+            <button class="btn btn-danger active" id="m1-bad" onclick="setM1Fault(true)">✖ ОБРЫВ НУЛЯ</button>
+          </div>
+        </div>
+        <canvas id="m1Canvas" width="780" height="400"></canvas>
+        <div class="marginalia" id="m1-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Напряжения в квартирах (Задача 1 и 3-фазный режим)</div>
+            <div class="folio-sub">Метод узловых потенциалов (Бессонов Л. А. «ТОЭ», § 6.5)</div>
+          </div>
+          <button class="btn btn-danger" onclick="presetTask1()">Эталон Задачи 1 (5 кВт vs 150 Вт)</button>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gauge-label">Фаза A (Сосед)</div>
+            <div class="gauge-val ink-a" id="m1-ua">11,7 В</div>
+            <div class="gauge-note" id="m1-sa">Просадка (погасло)</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Фаза B (Ваша)</div>
+            <div class="gauge-val ink-danger" id="m1-ub">388,3 В</div>
+            <div class="gauge-note" id="m1-sb">СГОРИТ ТЕХНИКА!</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Фаза C</div>
+            <div class="gauge-val ink-c" id="m1-uc">—</div>
+            <div class="gauge-note" id="m1-sc">Без нагрузки (P_C=0)</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Нагрузка соседа (Фаза A) P<sub>A</sub></span><span class="ctrl-val" id="m1-v-pa">5,00 кВт (R=10,6 Ом)</span></div>
+          <input type="range" id="m1-sl-pa" min="0.1" max="8.0" step="0.05" value="5.0" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Ваша нагрузка (Фаза B) P<sub>B</sub></span><span class="ctrl-val" id="m1-v-pb">0,15 кВт (R=353 Ом)</span></div>
+          <input type="range" id="m1-sl-pb" min="0.05" max="8.0" step="0.05" value="0.15" oninput="updateM1()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Нагрузка 3-й фазы (Фаза C) P<sub>C</sub> (0 = предельный 2-фазный случай)</span><span class="ctrl-val" id="m1-v-pc">0,00 кВт</span></div>
+          <input type="range" id="m1-sl-pc" min="0.0" max="8.0" step="0.1" value="0.0" oninput="updateM1()">
+        </div>
+
+        <div class="equation" style="font-size:13.5px;">
+          U′<sub>A</sub> = 400 · R<sub>A</sub> / (R<sub>A</sub> + R<sub>B</sub>) &nbsp;|&nbsp; U′<sub>B</sub> = 400 · R<sub>B</sub> / (R<sub>A</sub> + R<sub>B</sub>)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE II ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 2. График парадокса U′<sub>B</sub>(P<sub>B</sub>): почему сгорает техника, когда вы всё выключили</div>
+            <div class="folio-sub">ГОСТ 29322-2014 и ГОСТ 32144-2013: допустимые отклонения напряжения 230 В ±10% (207–253 В)</div>
+          </div>
+        </div>
+        <canvas id="m2Chart" width="780" height="360"></canvas>
+        <div class="marginalia danger" id="m2-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Сравнение: Многоквартирный дом vs Частный дом</div>
+            <div class="folio-sub">Что происходит в розетках и на металлических корпусах</div>
+          </div>
+        </div>
+
+        <table class="treatise">
+          <thead><tr><th>Критерий</th><th>МКД (обрыв стояка N/PEN)</th><th>Частный дом (обрыв PEN на ВЛ)</th></tr></thead>
+          <tbody>
+            <tr><td><b>Напряжение в розетках</b></td><td>От ~12–40 В до ~380–395 В в зависимости от нагрузок соседей.</td><td>Перекос между вашими фазами (или соседними домами на линии).</td></tr>
+            <tr><td><b>Потенциал на корпусах</b></td><td>В старом <b>TN-C</b> до 150–230 В! В новом <b>TN-C-S с ОСУП</b> выравнивается.</td><td>В <b>TN-C-S</b> на корпусах U<sub>корп</sub> = I<sub>нб</sub>·R<sub>повт</sub> (90–150 В). В <b>TT</b> — <b>0 В</b>!</td></tr>
+            <tr><td><b>Главная защита техники</b></td><td>РКН на каждую фазу (пороги 190–255 В, t ≤ 0,02–0,04 с).</td><td>РКН на вводе + повторное ЗУ + СУП (для TN-C-S).</td></tr>
+          </tbody>
+        </table>
+
+        <div class="marginalia ok" style="margin-top:14px;">
+          <b>Парадокс Задачи 1:</b> Чем меньше приборов включено в вашей квартире, тем <b>больше</b> эквивалентное сопротивление R<sub>B</sub> — и тем ближе напряжение в вашей розетке к линейным <b>400 В</b>! Поэтому чаще всего сгорает одинокий холодильник или котёл, оставленный в дежурном режиме.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE III ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 3. Задача 2: график энергии на варисторе блока питания E(t<sub>РКН</sub>)</div>
+            <div class="folio-sub">Почему реле контроля напряжения должно отключать скачок за ≤ 0,02–0,04 с</div>
+          </div>
+          <button class="btn" onclick="presetTask2()">Эталон Задачи 2: 350 В, 15 А, 0,02 с</button>
+        </div>
+        <canvas id="m3Chart" width="780" height="350"></canvas>
+        <div class="marginalia" id="m3-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Расчёт выживаемости варистора и выбор РКН (Задача 3)</div>
+            <div class="folio-sub">Энергоёмкость входного варистора и схема включения на 3 фазах</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gauge-label">Энергия за время t</div>
+            <div class="gauge-val ink-ok" id="m3-e">22,5 Дж</div>
+            <div class="gauge-note" id="m3-e-n">Предел: 40 Дж</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Статус варистора</div>
+            <div class="gauge-val ink-ok" id="m3-st">ВЫЖИЛ</div>
+            <div class="gauge-note" id="m3-st-n">РКН успело!</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Критич. время</div>
+            <div class="gauge-val ink-b" id="m3-tmax">35,6 мс</div>
+            <div class="gauge-note">До взрыва платы</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Аварийное напряжение скачка U<sub>скач</sub> (В)</span><span class="ctrl-val" id="m3-v-u">350 В</span></div>
+          <input type="range" id="m3-sl-u" min="285" max="395" step="5" value="350" oninput="updateM3()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Импульсный ток через варистор I (А)</span><span class="ctrl-val" id="m3-v-i">15 А</span></div>
+          <input type="range" id="m3-sl-i" min="5" max="30" step="1" value="15" oninput="updateM3()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Время срабатывания РКН t<sub>РКН</sub> (мс)</span><span class="ctrl-val" id="m3-v-t">20 мс</span></div>
+          <input type="range" id="m3-sl-t" min="10" max="100" step="5" value="20" oninput="updateM3()">
+        </div>
+
+        <div style="background:#F4EFE2; border:1px solid var(--border-strong); padding:10px 12px; border-radius:2px; margin-top:8px;">
+          <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">Задача 3: Какое РКН ставить на 3-фазный ввод дома?</div>
+          <div class="btn-bar" style="margin-bottom:6px;">
+            <button class="btn active" id="m3-r1" onclick="setRknType(0)">✓ 3 × однофазных РКН (по одному на фазу)</button>
+            <button class="btn" id="m3-r3" onclick="setRknType(1)">1 × трёхфазное РКН (контроль фаз)</button>
+          </div>
+          <div id="m3-rkn-txt" style="font-size:12.5px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE IV ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.1. Экзаменационный практикум (Лекция № X)</div>
+            <div class="folio-sub">Физика обрыва нуля, расчёт перекоса и защита РКН</div>
+          </div>
+          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="q-prog">Билет 1 из 6</span>
+        </div>
+        <h3 id="q-text" style="font-size:16px; margin-bottom:14px;"></h3>
+        <div id="q-opts"></div>
+        <div id="q-exp" class="marginalia" style="display:none;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="q-stat" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
+          <button class="btn active" id="q-next" style="display:none;" onclick="nextQ()">Следующий билет →</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.2. Частые вопросы и Нормативная база</div>
+            <div class="folio-sub">ГОСТ 29322-2014, ГОСТ 32144-2013, ПУЭ-7, Бессонов «ТОЭ»</div>
+          </div>
+        </div>
+        <details class="qa-item" open>
+          <summary>1. «Спасёт ли обычный автоматический выключатель C16 или УЗО 30 мА от обрыва нуля?»</summary>
+          <p><b>Нет!</b> При обрыве нуля нет ни короткого замыкания (ток даже падает на нагруженной фазе), ни утечки тока на землю (ток уходит в соседнюю фазу). Спасёт <b>только Реле Контроля Напряжения (РКН)</b>!</p>
+        </details>
+        <details class="qa-item">
+          <summary>2. «Какие пороги срабатывания выставить на РКН в квартире или доме?»</summary>
+          <p>По ГОСТ 29322-2014 и ГОСТ 32144-2013 норма составляет 230 В ±10% (207–253 В). На практике для РКН выставляют нижний порог <b>185–190 В</b> (с задержкой 1–3 с) и верхний порог <b>255–260 В</b> (с мгновенным отключением ≤ 0,02–0,04 с), задержку повторного включения для холодильников — <b>180–300 с</b>.</p>
+        </details>
+        <details class="qa-item">
+          <summary>3. «Какой номинал контактов РКН брать на вводной автомат 25 А или 40 А?»</summary>
+          <p>Всегда берите РКН с запасом по току минимум на ступень выше вводного автомата — обычно на <b>63 А</b>, чтобы внутреннее реле не подгорало при длительных нагрузках и пусковых токах.</p>
+        </details>
+
+        <table class="treatise">
+          <thead><tr><th>Источник</th><th>Разделы / Пункты</th><th>Что подтверждает в Лекции № X</th></tr></thead>
+          <tbody>
+            <tr><td><b>ГОСТ 29322-2014</b></td><td>Номинальные напряжения</td><td>Стандартное напряжение 230/400 В (±10% в эксплуатации).</td></tr>
+            <tr><td><b>ГОСТ 32144-2013</b></td><td>Качество электроэнергии</td><td>Нормы отклонения напряжения (±10%, от 207 до 253 В).</td></tr>
+            <tr><td><b>ПУЭ-7</b></td><td>Гл. 1.7, п. 7.1.21</td><td>Запрет разрыва PEN, требования к повторному ЗУ и защите от перенапряжений.</td></tr>
+            <tr><td><b>Бессонов Л. А.</b></td><td>«ТОЭ», § 6.5</td><td>Метод узловых потенциалов и векторные диаграммы смещения нейтрали.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Академический стенд по курсу «Электроснабжение 0,4 кВ» (Лекция № X) • Разработка инженера-энергетика Смирнова И. С. • ГОСТ 29322-2014, ГОСТ 32144-2013, ПУЭ-7
+</footer>
+
+<script>
+const C = {
+  forest: '#163024', brass: '#9C7A40', ink: '#1E1C19', muted: '#5C5549',
+  phA: '#B45309', phB: '#1D4E89', phC: '#8B2635',
+  ok: '#23533A', danger: '#8B1E1E', n: '#1565C0', grid: '#E5DEC9'
+};
+let sysT = 0, m1Fault = true, rknType = 0;
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function setM1Fault(f) {
+  m1Fault = f;
+  document.getElementById('m1-ok').classList.toggle('active', !f);
+  document.getElementById('m1-bad').classList.toggle('active', f);
+  updateM1();
+}
+
+function presetTask1() {
+  document.getElementById('m1-sl-pa').value = 5.0;
+  document.getElementById('m1-sl-pb').value = 0.15;
+  document.getElementById('m1-sl-pc').value = 0.0;
+  setM1Fault(true);
+}
+
+function calcVoltages(Pa, Pb, Pc, fault) {
+  const U0 = 230;
+  const Ra = (U0 * U0) / (Pa * 1000);
+  const Rb = (U0 * U0) / (Pb * 1000);
+  const Rc = Pc > 0.01 ? (U0 * U0) / (Pc * 1000) : Infinity;
+  if (!fault) return { Ua: 230, Ub: 230, Uc: Pc > 0.01 ? 230 : 0, unx: 0, uny: 0, Ra, Rb, Rc };
+
+  if (Pc < 0.01) {
+    // Exact 2-phase divider on 400 V
+    const Ul = 400;
+    const Ua = Ul * Ra / (Ra + Rb);
+    const Ub = Ul * Rb / (Ra + Rb);
+    // Neutral shifts along AB line
+    const ax = 0, ay = -230;
+    const bx = 230 * Math.sqrt(3) / 2, by = 115;
+    const t = Ra / (Ra + Rb);
+    const nx = ax + (bx - ax) * t, ny = ay + (by - ay) * t;
+    return { Ua, Ub, Uc: null, unx: nx, uny: ny, Ra, Rb, Rc };
+  }
+  // Full 3-phase nodal potential
+  const Ya = 1 / Ra, Yb = 1 / Rb, Yc = 1 / Rc;
+  const Ys = Ya + Yb + Yc;
+  const Uax = 0, Uay = -230;
+  const Ubx = 230 * Math.sqrt(3) / 2, Uby = 115;
+  const Ucx = -230 * Math.sqrt(3) / 2, Ucy = 115;
+  const nx = (Uax * Ya + Ubx * Yb + Ucx * Yc) / Ys;
+  const ny = (Uay * Ya + Uby * Yb + Ucy * Yc) / Ys;
+  return {
+    Ua: Math.hypot(Uax - nx, Uay - ny),
+    Ub: Math.hypot(Ubx - nx, Uby - ny),
+    Uc: Math.hypot(Ucx - nx, Ucy - ny),
+    unx: nx, uny: ny, Ra, Rb, Rc
+  };
+}
+
+function updateM1() {
+  const Pa = +document.getElementById('m1-sl-pa').value;
+  const Pb = +document.getElementById('m1-sl-pb').value;
+  const Pc = +document.getElementById('m1-sl-pc').value;
+  const res = calcVoltages(Pa, Pb, Pc, m1Fault);
+
+  document.getElementById('m1-v-pa').textContent = `${Pa.toFixed(2).replace('.', ',')} кВт (R=${res.Ra.toFixed(1).replace('.', ',')} Ом)`;
+  document.getElementById('m1-v-pb').textContent = `${Pb.toFixed(2).replace('.', ',')} кВт (R=${res.Rb.toFixed(1).replace('.', ',')} Ом)`;
+  document.getElementById('m1-v-pc').textContent = Pc < 0.01 ? '0,00 кВт (выкл)' : `${Pc.toFixed(2).replace('.', ',')} кВт`;
+
+  const setG = (id, sid, val) => {
+    const el = document.getElementById(id), sel = document.getElementById(sid);
+    if (val === null) { el.textContent = '—'; el.className = 'gauge-val ink-c'; sel.textContent = 'Нет нагрузки'; return; }
+    el.textContent = `${val.toFixed(1).replace('.', ',')} В`;
+    if (val > 253) { el.className = 'gauge-val ink-danger'; sel.textContent = 'СГОРИТ ТЕХНИКА!'; }
+    else if (val < 207) { el.className = 'gauge-val ink-a'; sel.textContent = 'Просадка (погасло)'; }
+    else { el.className = 'gauge-val ink-ok'; sel.textContent = 'В пределах ГОСТ'; }
+  };
+  setG('m1-ua', 'm1-sa', res.Ua);
+  setG('m1-ub', 'm1-sb', res.Ub);
+  setG('m1-uc', 'm1-sc', Pc < 0.01 ? null : res.Uc);
+
+  const note = document.getElementById('m1-note');
+  if (!m1Fault) {
+    note.className = 'marginalia ok';
+    note.innerHTML = '<b>Нормальный режим:</b> нейтраль N жёстко привязана к трансформатору — во всех квартирах стабильные 230 В независимо от нагрузки соседей.';
+  } else {
+    note.className = 'marginalia danger';
+    note.innerHTML = `<b>ОБРЫВ НУЛЯ:</b> на фазе A (сосед ${Pa.toFixed(2).replace('.', ',')} кВт) напряжение упало до <b>${res.Ua.toFixed(1).replace('.', ',')} В</b>, а в вашу квартиру (фаза B, ${Pb.toFixed(2).replace('.', ',')} кВт) прилетело <b>${res.Ub.toFixed(1).replace('.', ',')} В</b>!`;
+  }
+  drawM2Chart();
+}
+
+function drawM1() {
+  const cv = document.getElementById('m1Canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const Pa = +document.getElementById('m1-sl-pa').value;
+  const Pb = +document.getElementById('m1-sl-pb').value;
+  const Pc = +document.getElementById('m1-sl-pc').value;
+  const res = calcVoltages(Pa, Pb, Pc, m1Fault);
+
+  // Left side: Circuit diagram (0..430)
+  ctx.fillStyle = '#F3EDE0'; ctx.strokeStyle = C.forest; ctx.lineWidth = 2;
+  ctx.fillRect(20, 40, 85, 320); ctx.strokeRect(20, 40, 85, 320);
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia'; ctx.fillText('Щит / ТП', 34, 65);
+
+  // Phase A wire
+  ctx.strokeStyle = C.phA; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(105, 95); ctx.lineTo(295, 95); ctx.stroke();
+  ctx.fillStyle = C.phA; ctx.fillText('L_A', 115, 85);
+
+  // Neutral wire
+  ctx.strokeStyle = C.n; ctx.lineWidth = 3.5;
+  if (!m1Fault) {
+    ctx.beginPath(); ctx.moveTo(105, 200); ctx.lineTo(410, 200); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(105, 200); ctx.lineTo(145, 200); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(195, 200); ctx.lineTo(410, 200); ctx.stroke();
+    ctx.fillStyle = C.danger; ctx.font = 'bold 12px Georgia'; ctx.fillText('✕ ОБРЫВ', 142, 190);
+  }
+
+  // Phase B wire
+  ctx.strokeStyle = C.phB; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(105, 305); ctx.lineTo(295, 305); ctx.stroke();
+  ctx.fillStyle = C.phB; ctx.fillText('L_B', 115, 295);
+
+  // Loads A & B
+  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = C.phA; ctx.lineWidth = 2;
+  ctx.fillRect(295, 65, 115, 70); ctx.strokeRect(295, 65, 115, 70);
+  ctx.fillStyle = C.ink; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText(`Сосед: ${Pa.toFixed(1)} кВт`, 305, 92);
+  ctx.fillStyle = C.phA; ctx.fillText(`U'A = ${res.Ua.toFixed(1)} В`, 308, 118);
+
+  ctx.fillStyle = res.Ub > 253 ? '#F9EFEF' : '#EFE8D8';
+  ctx.strokeStyle = res.Ub > 253 ? C.danger : C.phB; ctx.lineWidth = 2;
+  ctx.fillRect(295, 265, 115, 70); ctx.strokeRect(295, 265, 115, 70);
+  ctx.fillStyle = C.ink; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText(`Вы: ${Pb.toFixed(2)} кВт`, 305, 292);
+  ctx.fillStyle = res.Ub > 253 ? C.danger : C.phB; ctx.fillText(`U'B = ${res.Ub.toFixed(1)} В`, 308, 318);
+
+  // Connect loads to broken N bus on right (x=410)
+  ctx.strokeStyle = C.n; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(410, 100); ctx.lineTo(410, 300); ctx.stroke();
+
+  // Right side: Vector diagram (cx=600, cy=215, scale=0.55)
+  const cx = 605, cy = 225, sc = 0.56;
+  const ax = cx, ay = cy - 230 * sc;
+  const bx = cx + 230 * Math.sqrt(3) / 2 * sc, by = cy + 115 * sc;
+  const ccx = cx - 230 * Math.sqrt(3) / 2 * sc, ccy = cy + 115 * sc;
+
+  // 400V Triangle
+  ctx.strokeStyle = C.borderStrong; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(ccx, ccy); ctx.closePath(); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Shifted neutral point N'
+  const nx = cx + res.unx * sc, ny = cy + res.uny * sc;
+  [[ax, ay, C.phA, 'A'], [bx, by, C.phB, 'B'], [ccx, ccy, C.phC, 'C']].forEach(([px, py, col, lbl]) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 13px Georgia'; ctx.fillText(lbl, px - 5, py - 8);
+  });
+
+  // Neutral center marker
+  ctx.fillStyle = C.muted; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.danger; ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+  ctx.fillText(m1Fault ? "N′ (смещена!)" : "N (центр)", nx + 8, ny + 4);
+  ctx.fillStyle = C.forest; ctx.fillText('Векторная диаграмма 400 В', 515, 42);
+}
+
+// ==================== MODULE II: PARADOX CHART ====================
+function drawM2Chart() {
+  const cv = document.getElementById('m2Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const Pa = +document.getElementById('m1-sl-pa').value;
+  const PbCur = +document.getElementById('m1-sl-pb').value;
+  const maxP = 6.0, maxU = 420;
+  const xOf = p => pad.l + (Math.min(p, maxP) / maxP) * pw;
+  const yOf = u => pad.t + ph - (u / maxU) * ph;
+
+  // Shaded zones: > 253V danger, 207..253V GOST norm
+  ctx.fillStyle = 'rgba(139, 30, 30, 0.08)'; ctx.fillRect(pad.l, pad.t, pw, yOf(253) - pad.t);
+  ctx.fillStyle = 'rgba(35, 83, 58, 0.08)'; ctx.fillRect(pad.l, yOf(253), pw, yOf(207) - yOf(253));
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let u = 0; u <= 400; u += 50) {
+    const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(u + ' В', 12, y + 4);
+  }
+  for (let p = 1; p <= 6; p += 1) {
+    const x = xOf(p); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(p + ' кВт', x - 16, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Мощность в вашей квартире P_B, кВт (при P_A = ' + Pa.toFixed(1) + ' кВт)', W / 2 - 155, H - 10);
+
+  // GOST 253 V line
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(253)); ctx.lineTo(W - pad.r, yOf(253)); ctx.stroke();
+  ctx.strokeStyle = C.ok;
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(207)); ctx.lineTo(W - pad.r, yOf(207)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = C.danger; ctx.font = 'bold 11px Georgia'; ctx.fillText('Макс. ГОСТ: 253 В (сгорание техники > 255 В)', pad.l + 10, yOf(253) - 6);
+
+  // Curve Ub(Pb) for 2-phase divider: Ub = 400 * Pa / (Pa + Pb)
+  ctx.strokeStyle = C.phB; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let p = 0.05; p <= maxP; p += 0.05) {
+    const u = 400 * (Pa / (Pa + p));
+    const x = xOf(p), y = yOf(u);
+    if (p === 0.05) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  const uCur = 400 * (Pa / (Pa + PbCur));
+  const px = xOf(PbCur), py = yOf(uCur);
+  ctx.fillStyle = uCur > 253 ? C.danger : C.ok;
+  ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+  ctx.fillText(`(${PbCur.toFixed(2)} кВт; ${uCur.toFixed(1)} В)`, Math.min(px + 10, W - 155), Math.max(py - 10, pad.t + 16));
+
+  document.getElementById('m2-note').innerHTML = `При нагрузке соседа <b>${Pa.toFixed(1).replace('.', ',')} кВт</b> и вашей нагрузке <b>${PbCur.toFixed(2).replace('.', ',')} кВт</b> в вашей розетке <b>${uCur.toFixed(1).replace('.', ',')} В</b>. Как только вы отключаете мощные приборы (P<sub>B</sub> → 0), напряжение стремится к <b>400 В</b>!`;
+}
+
+// ==================== MODULE III: VARISTOR & RKN ====================
+function setRknType(t) {
+  rknType = t;
+  document.getElementById('m3-r1').classList.toggle('active', t === 0);
+  document.getElementById('m3-r3').classList.toggle('active', t === 1);
+  document.getElementById('m3-rkn-txt').innerHTML = t === 0
+    ? '<b class="ink-ok">Правильный выбор для дома/квартиры:</b> если нет 3-фазных двигателей, при аварии на одной фазе отключается только она — две другие продолжают питать дом.'
+    : '<b class="ink-a">Только для 3-фазных двигателей:</b> при скачке или просадке на одной фазе отключается весь дом целиком (нужно лишь там, где есть 3-фазные моторы).';
+}
+
+function presetTask2() {
+  document.getElementById('m3-sl-u').value = 350;
+  document.getElementById('m3-sl-i').value = 15;
+  document.getElementById('m3-sl-t').value = 20;
+  updateM3();
+}
+
+function updateM3() {
+  const U = +document.getElementById('m3-sl-u').value;
+  const I = +document.getElementById('m3-sl-i').value;
+  const tMs = +document.getElementById('m3-sl-t').value;
+  const t = tMs / 1000;
+  const dU = Math.max(5, U - 275);
+  const E = dU * I * t;
+  const Emax = 40;
+  const tMaxMs = (Emax / (dU * I)) * 1000;
+
+  document.getElementById('m3-v-u').textContent = `${U} В`;
+  document.getElementById('m3-v-i').textContent = `${I} А`;
+  document.getElementById('m3-v-t').textContent = `${tMs} мс`;
+
+  document.getElementById('m3-e').textContent = `${E.toFixed(1).replace('.', ',')} Дж`;
+  document.getElementById('m3-tmax').textContent = `${tMaxMs.toFixed(1).replace('.', ',')} мс`;
+
+  const ok = E <= Emax;
+  document.getElementById('m3-e').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m3-st').textContent = ok ? 'ВЫЖИЛ' : 'ВЗРЫВ!';
+  document.getElementById('m3-st').className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
+  document.getElementById('m3-st-n').textContent = ok ? 'РКН успело!' : 'Перегрев варистора';
+
+  const note = document.getElementById('m3-note');
+  note.className = ok ? 'marginalia ok' : 'marginalia danger';
+  note.innerHTML = ok
+    ? `<b>Задача 2 (РКН спасло блок питания):</b> за ${tMs} мс на варисторе выделилось <b>${E.toFixed(1).replace('.', ',')} Дж</b> &lt; 40 Дж. Быстрое РКН (≤ 0,02–0,04 с) сохраняет электронику!`
+    : `<b>Критическая перегрузка:</b> за ${tMs} мс энергия достигла <b>${E.toFixed(1).replace('.', ',')} Дж</b> &gt; 40 Дж! Варистор разрушается, блок питания выходит из строя.`;
+
+  drawM3Chart(dU, I, tMs, E, Emax);
+}
+
+function drawM3Chart(dU, I, tCur, Ecur, Emax) {
+  const cv = document.getElementById('m3Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxT = 100, maxE = 100;
+  const xOf = t => pad.l + (t / maxT) * pw;
+  const yOf = e => pad.t + ph - (Math.min(e, maxE) / maxE) * ph;
+
+  ctx.fillStyle = 'rgba(139, 30, 30, 0.08)'; ctx.fillRect(pad.l, pad.t, pw, yOf(Emax) - pad.t);
+  ctx.fillStyle = 'rgba(35, 83, 58, 0.07)'; ctx.fillRect(pad.l, yOf(Emax), pw, pad.t + ph - yOf(Emax));
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let e = 0; e <= 100; e += 20) {
+    const y = yOf(e); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(e + ' Дж', 12, y + 4);
+  }
+  for (let t = 20; t <= 100; t += 20) {
+    const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(t + ' мс', x - 16, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Время отключения РКН t, мс', W / 2 - 90, H - 10);
+
+  // 40 J limit
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(Emax)); ctx.lineTo(W - pad.r, yOf(Emax)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.danger; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText('Энергоёмкость варистора: 40 Дж', pad.l + 10, yOf(Emax) - 7);
+
+  // E(t) line
+  ctx.strokeStyle = C.phA; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(maxT), yOf(dU * I * (maxT / 1000))); ctx.stroke();
+
+  const px = xOf(tCur), py = yOf(Ecur);
+  ctx.fillStyle = Ecur <= Emax ? C.ok : C.danger;
+  ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.font = 'bold 12px Georgia';
+  ctx.fillText(`(${tCur} мс; ${Ecur.toFixed(1)} Дж)`, Math.min(px + 10, W - 140), Math.max(py - 10, pad.t + 16));
+}
+
+// ==================== MODULE IV: QUIZ ====================
+const qBank = [
+  { q: 'Почему при обрыве общего нуля квартиры с разных фаз получают напряжение до 380–400 В?',
+    opts: ['Повышается напряжение на ТП', 'Квартиры оказываются включены последовательно между двумя фазами под линейным напряжением 400 В', 'Из-за грозовых импульсов'],
+    ans: 1, exp: 'При потере нейтрали нагрузки разных фаз образуют последовательный делитель линейного напряжения 400 В.' },
+  { q: 'Задача 1: сосед включил котёл 5 кВт (10,6 Ом), у вас только холодильник 150 Вт (353 Ом). Что будет при обрыве нуля?',
+    opts: ['У обоих станет по 200 В', 'У соседа погаснет (11,7 В), а в ваш холодильник прилетит 388,3 В', 'У вас погаснет, а у соседа будет 388 В'],
+    ans: 1, exp: 'Чем больше сопротивление нагрузки (меньше включено приборов), тем большая доля от 400 В падает на ней.' },
+  { q: 'Что происходит на металлических корпусах в частном доме с системой TT при обрыве PEN на уличной опоре?',
+    opts: ['На корпусах появляется 230 В', 'На корпусах остаётся 0 В, так как они не связаны с нулём линии', 'Выбивает вводной автомат'],
+    ans: 1, exp: 'В системе TT местный контур R_A изолирован от нуля уличной ВЛ, поэтому потенциал на корпуса не выносится (но технику всё равно защищает РКН).' },
+  { q: 'Задача 2: почему при выборе РКН важно время срабатывания ≤ 0,02–0,04 с?',
+    opts: ['Чтобы не успел сгореть входной варистор (40 Дж) в блоках питания техники', 'Чтобы быстрее крутился счётчик', 'Это требование для экономии света'],
+    ans: 0, exp: 'За 20 мс при 350 В и 15 А выделяется 22,5 Дж (< 40 Дж), а при задержке > 40–50 мс варистор разрушается.' },
+  { q: 'Задача 3: на 3-фазном вводе дома без 3-фазных двигателей лучше поставить:',
+    opts: ['Одно трёхфазное РКН', 'Три отдельных однофазных РКН (по одному на фазу)', 'Вообще не ставить РКН'],
+    ans: 1, exp: 'Три однофазных РКН отключат только аварийную фазу, оставив две другие в работе.' },
+  { q: 'Какие допустимые пределы напряжения в сети 230 В нормируют ГОСТ 29322-2014 и ГОСТ 32144-2013?',
+    opts: ['230 В ±10% (от 207 до 253 В)', 'От 100 до 300 В', 'Строго 220 В ±1%'],
+    ans: 0, exp: 'Нормальное отклонение — ±10% от 230 В. На РКН обычно ставят пороги 185–190 В и 255–260 В.' }
+];
+let qCur = 0, qOk = 0, qLock = false;
+function renderQ() {
+  qLock = false; const it = qBank[qCur];
+  document.getElementById('q-prog').textContent = `Билет ${qCur + 1} из ${qBank.length}`;
+  document.getElementById('q-text').textContent = it.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  const d = document.getElementById('q-opts'); d.innerHTML = '';
+  it.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'quiz-opt'; b.textContent = o;
+    b.onclick = () => checkAns(i, b); d.appendChild(b);
+  });
+}
+function checkAns(i, btn) {
+  if (qLock) return; qLock = true; const it = qBank[qCur];
+  const all = document.querySelectorAll('.quiz-opt'); all.forEach(b => b.disabled = true);
+  const e = document.getElementById('q-exp'); e.style.display = 'block';
+  if (i === it.ans) { qOk++; btn.classList.add('correct'); e.className = 'marginalia ok'; e.innerHTML = `<b>Верно!</b> ${it.exp}`; }
+  else { btn.classList.add('wrong'); all[it.ans].classList.add('correct'); e.className = 'marginalia danger'; e.innerHTML = `<b>Неверно.</b> ${it.exp}`; }
+  document.getElementById('q-stat').textContent = `Правильных ответов: ${qOk} из ${qBank.length}`;
+  const nb = document.getElementById('q-next'); nb.style.display = 'inline-block';
+  nb.textContent = qCur < qBank.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
+}
+function nextQ() {
+  if (qCur < qBank.length - 1) qCur++;
+  else { qCur = 0; qOk = 0; document.getElementById('q-stat').textContent = `Правильных ответов: 0 из ${qBank.length}`; }
+  renderQ();
+}
+
+setM1Fault(true);
+setRknType(0);
+updateM3();
+renderQ();
+
+function animate() {
+  sysT += 0.032;
+  drawM1();
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>

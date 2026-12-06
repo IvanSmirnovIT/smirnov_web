@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научный стенд • Лекция № VIII: Система уравнивания потенциалов (СУП)</title>
+<style>
+  :root {
+    --parchment: #F5F0E6; --ivory: #FCFBF7; --vellum: #EFE8D8;
+    --forest: #163024; --brass: #9C7A40; --brass-light: #C4A468;
+    --ink: #1E1C19; --ink-muted: #5C5549; --border: #CFC4AE; --border-strong: #B09E80;
+    --ph-a: #B45309; --ph-b: #1D4E89; --ph-c: #8B2635;
+    --ok: #23533A; --warn: #9A5B13; --danger: #8B1E1E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    background-color: var(--parchment);
+    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink); line-height: 1.56; min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%); color: #F7F3E8;
+    border-bottom: 3px double var(--brass-light); padding: 18px 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
+  }
+  .crest-wrap { display: flex; align-items: center; gap: 16px; }
+  .crest {
+    width: 52px; height: 52px; border: 2px solid var(--brass-light);
+    outline: 1px solid rgba(196, 164, 104, 0.45); outline-offset: 3px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%); color: var(--brass-light);
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-titles .kicker { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-light); margin-bottom: 2px; }
+  .header-titles h1 { font-size: 20px; font-weight: 700; color: #FAF7F0; }
+  .header-titles p { font-size: 13px; color: #C7D3CC; font-style: italic; }
+  .norm-plaques { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plaque {
+    font-family: Georgia, serif; font-size: 11px; letter-spacing: 0.6px; padding: 4px 10px;
+    border: 1px solid rgba(196, 164, 104, 0.55); background: rgba(255, 255, 255, 0.04); color: #E8DFC8; border-radius: 2px;
+  }
+  nav { background: var(--vellum); border-bottom: 1px solid var(--border-strong); padding: 0 28px; display: flex; gap: 2px; overflow-x: auto; }
+  .tab-btn {
+    font-family: inherit; background: transparent; border: none; border-bottom: 3px solid transparent;
+    color: var(--ink-muted); padding: 13px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
+  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
+  .roman {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 5px;
+    border: 1px solid var(--border-strong); background: var(--parchment); color: var(--brass); font-size: 11px; font-weight: 700; border-radius: 2px;
+  }
+  .tab-btn.active .roman { background: var(--forest); border-color: var(--forest); color: var(--brass-light); }
+  main { flex: 1; max-width: 1420px; width: 100%; margin: 0 auto; padding: 24px 28px; }
+  .tab-panel { display: none; animation: reveal 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; }
+  @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+  .folio {
+    background: var(--ivory); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 6px 20px rgba(30, 28, 25, 0.06);
+    padding: 20px 22px; border-radius: 3px;
+  }
+  .folio-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .folio-title { font-size: 16.5px; font-weight: 700; color: var(--forest); }
+  .folio-sub { font-size: 12px; font-style: italic; color: var(--ink-muted); }
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .gauge {
+    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
+    border: 1px solid var(--border-strong); border-top: 2px solid var(--brass); padding: 10px 12px; border-radius: 2px;
+  }
+  .gauge-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); font-weight: 700; }
+  .gauge-val { font-size: 20px; font-weight: 700; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
+  .gauge-note { font-size: 11.5px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
+  .ink-a { color: var(--ph-a); } .ink-b { color: var(--ph-b); } .ink-c { color: var(--ph-c); }
+  .ink-forest { color: var(--forest); } .ink-danger { color: var(--danger); } .ink-ok { color: var(--ok); }
+  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; padding: 7px 12px;
+    background: var(--parchment); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 2px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
+  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
+  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
+  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctrl-head span:first-child { color: var(--ink-muted); }
+  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--forest); height: 5px; cursor: pointer; }
+  canvas { width: 100%; background: #FAF6EC; border: 1px solid var(--border-strong); border-radius: 2px; display: block; }
+  .equation {
+    background: #F4EFE2; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
+    padding: 10px 14px; margin: 12px 0; text-align: center; font-size: 14px; font-style: italic;
+  }
+  .marginalia { background: #F6F1E4; border-left: 3px solid var(--brass); padding: 11px 14px; font-size: 13px; margin-top: 12px; }
+  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
+  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
+  table.treatise { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 10px; }
+  table.treatise th, table.treatise td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+  table.treatise th { background: var(--vellum); color: var(--forest); font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.6px; }
+  .steps { counter-reset: st; list-style: none; margin-top: 8px; }
+  .steps li {
+    counter-increment: st; position: relative; padding: 8px 10px 8px 40px; margin-bottom: 6px;
+    background: #F4EFE2; border: 1px solid var(--border); font-size: 12.8px; border-radius: 2px;
+  }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 9px; top: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--forest); color: var(--brass-light); font-weight: 700; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; font-family: inherit; font-size: 13.8px; padding: 10px 13px; margin-bottom: 8px;
+    background: var(--parchment); border: 1px solid var(--border-strong); color: var(--ink); cursor: pointer; border-radius: 2px;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
+  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
+  details.qa-item { border: 1px solid var(--border); background: var(--parchment); padding: 10px 14px; margin-bottom: 9px; border-radius: 2px; }
+  details.qa-item summary { font-weight: 700; color: var(--forest); cursor: pointer; font-size: 13.5px; }
+  details.qa-item p { margin-top: 8px; font-size: 13px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  footer { text-align: center; padding: 14px 24px; font-size: 12px; color: var(--ink-muted); background: var(--vellum); border-top: 1px solid var(--border-strong); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crest-wrap">
+    <div class="crest"><span>VIII</span><small>0,4 кВ</small></div>
+    <div class="header-titles">
+      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
+      <h1>Зачем нужна система уравнивания потенциалов (СУП) и почему без неё опасно</h1>
+      <p>Принцип «птицы на проводе», ГЗШ и обязательные подключения, график напряжения прикосновения и выбор сечений • Разработка инженера-энергетика Смирнова И. С.</p>
+    </div>
+  </div>
+  <div class="norm-plaques">
+    <span class="plaque">ПУЭ-7 пп. 1.7.32, 1.7.82, 1.7.137</span>
+    <span class="plaque">ГОСТ Р 50571.4.41-2020</span>
+    <span class="plaque">ГОСТ Р 50571.5.54-2024</span>
+    <span class="plaque">СП 256.1325800.2016</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="openTab(0)"><span class="roman">I</span> Принцип «птицы на проводе» и ОСУП</button>
+  <button class="tab-btn" onclick="openTab(1)"><span class="roman">II</span> График U<sub>пр</sub>(I<sub>кз</sub>): с СУП и без неё</button>
+  <button class="tab-btn" onclick="openTab(2)"><span class="roman">III</span> Сечения ОСУП (ПУЭ 1.7.137) и пластик</button>
+  <button class="tab-btn" onclick="openTab(3)"><span class="roman">IV</span> Практикум и Нормативная база</button>
+</nav>
+
+<main>
+  <!-- ==================== MODULE I ==================== -->
+  <section id="tab-0" class="tab-panel active">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 1. Физика напряжения прикосновения: без СУП, с ОСУП и «птица на проводе»</div>
+            <div class="folio-sub">Опасен не сам потенциал φ, а РАЗНОСТЬ потенциалов U<sub>пр</sub> = |φ<sub>PE</sub> − φ<sub>труб</sub>|</div>
+          </div>
+        </div>
+        <div class="btn-bar">
+          <button class="btn btn-danger active" id="m1-s0" onclick="setM1Mode(0)">✖ Без СУП: машина 115 В, кран 0 В</button>
+          <button class="btn" id="m1-s1" onclick="setM1Mode(1)">✓ С основной СУП: потенциалы равны</button>
+          <button class="btn" id="m1-s2" onclick="setM1Mode(2)">Аналогия: птица на ВЛ 110 кВ</button>
+        </div>
+        <canvas id="m1Canvas" width="780" height="380"></canvas>
+        <div class="marginalia" id="m1-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Что ОБЯЗАТЕЛЬНО подключать к ОСУП (ПУЭ-7 п. 1.7.82)</div>
+            <div class="folio-sub">Единая «клетка Фарадея» на базе Главной заземляющей шины (ГЗШ)</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gauge-label">Потенциал φ<sub>PE</sub></div>
+            <div class="gauge-val ink-a" id="m1-phi-pe">115,0 В</div>
+            <div class="gauge-note">При аварии на вводе</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Потенциал трубы</div>
+            <div class="gauge-val ink-b" id="m1-phi-tr">0,0 В</div>
+            <div class="gauge-note" id="m1-tr-n">Из земли отдельно</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Разность U<sub>пр</sub></div>
+            <div class="gauge-val ink-danger" id="m1-upr">115,0 В</div>
+            <div class="gauge-note" id="m1-upr-n">Опасно (&gt; 50 В)!</div>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li><b>Нулевой защитный проводник PE (PEN)</b> питающей линии и проводник <b>повторного заземления</b>.</li>
+          <li><b>Металлические трубы коммуникаций:</b> ХВС, ГВС, отопление, канализация.</li>
+          <li><b>Газопровод:</b> подключается к ГЗШ <b>строго после диэлектрической изолирующей вставки</b> на вводе!</li>
+          <li><b>Металлические части каркаса здания</b>, арматура фундамента, короба вентиляции и система молниезащиты.</li>
+        </ol>
+
+        <div class="equation">
+          Без СУП: U<sub>пр</sub> = |φ<sub>PE</sub> − φ<sub>труб</sub>| &nbsp;|&nbsp; С СУП: U<sub>пр</sub> = I<sub>ав</sub> · R<sub>СУП</sub>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE II ==================== -->
+  <section id="tab-1" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 2. График зависимости U<sub>пр</sub>(I<sub>кз</sub>): с СУП и без неё (Задача 1)</div>
+            <div class="folio-sub">ПУЭ-7 п. 1.7.82 и ГОСТ Р 50571.4.41-2020: как ОСУП снижает напряжение прикосновения в десятки раз</div>
+          </div>
+          <button class="btn" onclick="presetTask1()">Эталон Задачи 1: 1000 А → 120 В vs 4,2 В</button>
+        </div>
+        <canvas id="m2Chart" width="780" height="370"></canvas>
+        <div class="marginalia" id="m2-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Инженерный расчёт Задачи 1</div>
+            <div class="folio-sub">Сравнение потенциала на PE и падения на проводнике СУП</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gauge-label">Без СУП (U<sub>пр</sub>)</div>
+            <div class="gauge-val ink-danger" id="m2-u-no">120,0 В</div>
+            <div class="gauge-note">φ<sub>PE</sub> = I<sub>кз</sub> · R<sub>PE</sub></div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">С СУП (U<sub>пр</sub>)</div>
+            <div class="gauge-val ink-ok" id="m2-u-yes">4,2 В</div>
+            <div class="gauge-note">I<sub>СУП</sub> · R<sub>СУП</sub> (безопасно!)</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Снижение риска</div>
+            <div class="gauge-val ink-forest" id="m2-ratio">28,6×</div>
+            <div class="gauge-note">Выигрыш от СУП</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Ток КЗ на корпус до отключения автомата I<sub>кз</sub> (А)</span><span class="ctrl-val" id="m2-v-ikz">1000 А</span></div>
+          <input type="range" id="m2-sl-ikz" min="200" max="2000" step="50" value="1000" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Сопротивление жилы PE до щита R<sub>PE</sub> (Ом)</span><span class="ctrl-val" id="m2-v-rpe">0,12 Ом</span></div>
+          <input type="range" id="m2-sl-rpe" min="0.04" max="0.25" step="0.01" value="0.12" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Длина медного провода СУП ПуВ L (м)</span><span class="ctrl-val" id="m2-v-l">8 м</span></div>
+          <input type="range" id="m2-sl-l" min="2" max="25" step="1" value="8" oninput="updateM2()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Сечение провода СУП S<sub>СУП</sub> (мм² Cu)</span><span class="ctrl-val" id="m2-v-s">10 мм²</span></div>
+          <input type="range" id="m2-sl-s" min="0" max="3" step="1" value="1" oninput="updateM2()">
+        </div>
+
+        <div class="equation">
+          R<sub>СУП</sub> = 0,0175 · (L / S<sub>СУП</sub>) &nbsp;|&nbsp; U<sub>пр(СУП)</sub> = (0,3 · I<sub>кз</sub>) · R<sub>СУП</sub>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE III ==================== -->
+  <section id="tab-2" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 3. График выбора сечения основной СУП по ПУЭ-7 (п. 1.7.137)</div>
+            <div class="folio-sub">Правило «половины наибольшего PE», но не менее 6 мм² Cu и не более 25 мм² Cu</div>
+          </div>
+          <div class="btn-bar" style="margin:0;">
+            <button class="btn active" onclick="presetTask2(1)">Задача 2а: Коттедж (5×10 Cu)</button>
+            <button class="btn" onclick="presetTask2(2)">Задача 2б: Офис (4×120 Al)</button>
+          </div>
+        </div>
+        <canvas id="m3Chart" width="780" height="350"></canvas>
+        <div class="marginalia" id="m3-note"></div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">Калькулятор сечения ОСУП и Задача 3 (пластиковые трубы)</div>
+            <div class="folio-sub">ПУЭ-7 п. 1.7.137 и СП 256.1325800.2016</div>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gauge-label">Вводная PE (Cu экв.)</div>
+            <div class="gauge-val ink-b" id="m3-spe">10 мм²</div>
+            <div class="gauge-note">Наибольшая PE в здании</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Половина 0,5·S<sub>PE</sub></div>
+            <div class="gauge-val ink-a" id="m3-half">5,0 мм²</div>
+            <div class="gauge-note">Расчётное значение</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Сечение ОСУП (Cu)</div>
+            <div class="gauge-val ink-ok" id="m3-res">6 мм²</div>
+            <div class="gauge-note">Диапазон 6–25 мм² Cu</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Сечение наибольшего защитного проводника S<sub>PE</sub> (мм² Cu экв.)</span><span class="ctrl-val" id="m3-v-spe">10 мм²</span></div>
+          <input type="range" id="m3-sl-spe" min="0" max="6" step="1" value="1" oninput="updateM3()">
+        </div>
+
+        <table class="treatise">
+          <thead><tr><th>Материал проводника ОСУП</th><th>Минимум (ПУЭ 1.7.137)</th><th>Максимум (требуемый)</th></tr></thead>
+          <tbody>
+            <tr><td><b>Медь (Cu)</b> — ПуГВ / ПуВ</td><td><b>6 мм²</b></td><td><b>25 мм²</b></td></tr>
+            <tr><td><b>Алюминий (Al)</b></td><td><b>16 мм²</b></td><td><b>35 мм²</b></td></tr>
+            <tr><td><b>Сталь (St)</b> — полоса / пруток</td><td><b>50 мм²</b></td><td>По расчёту мех. прочности</td></tr>
+          </tbody>
+        </table>
+
+        <div class="marginalia ok" style="margin-top:14px;">
+          <b>Задача 3 (полипропиленовые трубы на вводе):</b> сами пластиковые трубы диэлектрики — их не заземляют. Но <b>металлические коллекторы, бойлер, корпус котла, металлическая ванна и арматурная сетка пола</b> остаются проводниками и подлежат обязательному подключению к СУП!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE IV ==================== -->
+  <section id="tab-3" class="tab-panel">
+    <div class="grid-2">
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.1. Экзаменационный практикум (Лекция № VIII)</div>
+            <div class="folio-sub">Физика СУП, расчётные задачи и требования ПУЭ-7</div>
+          </div>
+          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="q-prog">Билет 1 из 6</span>
+        </div>
+        <h3 id="q-text" style="font-size:16px; margin-bottom:14px;"></h3>
+        <div id="q-opts"></div>
+        <div id="q-exp" class="marginalia" style="display:none;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="q-stat" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
+          <button class="btn active" id="q-next" style="display:none;" onclick="nextQ()">Следующий билет →</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <div class="folio-header">
+          <div>
+            <div class="folio-title">§ 4.2. Частые вопросы и Нормативная база</div>
+            <div class="folio-sub">ПУЭ-7, ГОСТ Р 50571.4.41-2020, ГОСТ Р 50571.5.54-2024, СП 256</div>
+          </div>
+        </div>
+        <details class="qa-item" open>
+          <summary>1. «Зачем подключать газовую трубу к ГЗШ только ПОСЛЕ диэлектрической вставки?»</summary>
+          <p>Магистральный газопровод защищён от коррозии станцией катодной защиты и имеет свой потенциал. Без диэлектрической вставки через ГЗШ потекут блуждающие токи в газовую сеть (опасность искры и взрыва). К ОСУП подключают только внутренний газопровод здания после вставки.</p>
+        </details>
+        <details class="qa-item">
+          <summary>2. «Если на вводе полипропиленовые трубы, можно вообще не делать ОСУП?»</summary>
+          <p>Нельзя: в здании остаются металлические коллекторы, корпус котла/бойлера, арматура фундамента, стальная ванна и венткороба. Их необходимо объединить на ГЗШ.</p>
+        </details>
+        <details class="qa-item">
+          <summary>3. «Почему проводник ОСУП не нужно делать толще 25 мм² по меди даже при вводе 240 мм²?»</summary>
+          <p>ПУЭ-7 (п. 1.7.137) ограничивает верхний предел требованием 25 мм² Cu (35 мм² Al), так как через лучи ОСУП к сторонним частям течёт лишь часть тока замыкания, а этого сечения достаточно для механической прочности и малого падения напряжения.</p>
+        </details>
+
+        <table class="treatise">
+          <thead><tr><th>Документ</th><th>Пункты</th><th>Содержание в Лекции № VIII</th></tr></thead>
+          <tbody>
+            <tr><td><b>ПУЭ-7</b></td><td>1.7.32, 1.7.82, 1.7.137</td><td>Определение СУП, перечень подключаемых частей к ГЗШ, сечения 6–25 мм² Cu.</td></tr>
+            <tr><td><b>ГОСТ Р 50571.4.41-2020</b></td><td>Раздел 411.3.1.2</td><td>Защитное уравнивание потенциалов как обязательная мера защиты.</td></tr>
+            <tr><td><b>ГОСТ Р 50571.5.54-2024</b></td><td>Раздел 544.1</td><td>Выбор и монтаж защитных проводников уравнивания потенциалов.</td></tr>
+            <tr><td><b>СП 256.1325800.2016</b></td><td>Раздел 17</td><td>Проектирование ОСУП в жилых и общественных зданиях.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Академический стенд по курсу «Электроснабжение 0,4 кВ» (Лекция № VIII) • Разработка инженера-энергетика Смирнова И. С. • ПУЭ-7, ГОСТ Р 50571.4.41-2020, ГОСТ Р 50571.5.54-2024
+</footer>
+
+<script>
+const C = {
+  forest: '#163024', brass: '#9C7A40', ink: '#1E1C19', muted: '#5C5549',
+  phA: '#B45309', phB: '#1D4E89', ok: '#23533A', danger: '#8B1E1E', pe: '#2E7D32', grid: '#E5DEC9'
+};
+let sysT = 0, m1Mode = 0;
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function setM1Mode(m) {
+  m1Mode = m;
+  for (let i = 0; i < 3; i++) document.getElementById('m1-s' + i).classList.toggle('active', i === m);
+  const note = document.getElementById('m1-note');
+  if (m === 0) {
+    document.getElementById('m1-phi-pe').textContent = '115,0 В';
+    document.getElementById('m1-phi-tr').textContent = '0,0 В';
+    document.getElementById('m1-tr-n').textContent = 'Из земли отдельно';
+    document.getElementById('m1-upr').textContent = '115,0 В';
+    document.getElementById('m1-upr').className = 'gauge-val ink-danger';
+    document.getElementById('m1-upr-n').textContent = 'Опасно (> 50 В)!';
+    note.className = 'marginalia danger';
+    note.innerHTML = '<b>Без СУП:</b> даже при наличии повторного заземления при аварии на PE появился потенциал 115 В, а стальная труба из земли имеет 0 В. Человек замыкает цепь <b>U<sub>пр</sub> = 115 В</b>!';
+  } else if (m === 1) {
+    document.getElementById('m1-phi-pe').textContent = '115,0 В';
+    document.getElementById('m1-phi-tr').textContent = '110,8 В';
+    document.getElementById('m1-tr-n').textContent = 'Выровнена на ГЗШ!';
+    document.getElementById('m1-upr').textContent = '4,2 В';
+    document.getElementById('m1-upr').className = 'gauge-val ink-ok';
+    document.getElementById('m1-upr-n').textContent = 'Безопасно (≪ 50 В)';
+    note.className = 'marginalia ok';
+    note.innerHTML = '<b>С основной СУП (ПУЭ-7 п. 1.7.82):</b> труба, арматура и PE связаны на ГЗШ. Оба потенциала поднялись почти одинаково — разность между машиной и краном всего <b>4,2 В</b>!';
+  } else {
+    document.getElementById('m1-phi-pe').textContent = '110 000 В';
+    document.getElementById('m1-phi-tr').textContent = '110 000 В';
+    document.getElementById('m1-tr-n').textContent = 'Обе лапы на фазе';
+    document.getElementById('m1-upr').textContent = '0,0 В';
+    document.getElementById('m1-upr').className = 'gauge-val ink-ok';
+    document.getElementById('m1-upr-n').textContent = 'Δφ = 0 → I = 0 А';
+    note.className = 'marginalia ok';
+    note.innerHTML = '<b>Принцип «птицы на проводе»:</b> ворона сидит на проводе 110 кВ, но обе её лапы имеют одинаковый потенциал. Пока нет разности потенциалов — ток через тело равен нулю.';
+  }
+}
+
+function drawM1() {
+  const cv = document.getElementById('m1Canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (m1Mode === 2) {
+    // Bird on 110 kV line
+    ctx.strokeStyle = C.phA; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(40, 210); ctx.lineTo(740, 210); ctx.stroke();
+    ctx.fillStyle = C.phA; ctx.font = 'bold 14px Georgia';
+    ctx.fillText('Провод ВЛ 110 кВ (φ = 110 000 В)', 240, 245);
+    // Stylized bird
+    ctx.fillStyle = '#2C3E50';
+    ctx.beginPath(); ctx.ellipse(390, 155, 42, 24, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(432, 136, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(375, 177); ctx.lineTo(375, 210); ctx.moveTo(405, 177); ctx.lineTo(405, 210); ctx.stroke();
+    ctx.fillStyle = C.ok; ctx.font = 'bold 14px Georgia';
+    ctx.fillText('Δφ = 110 000 − 110 000 = 0 В  →  Ток через птицу = 0 А!', 175, 95);
+    return;
+  }
+
+  // Washing machine (left) & Water tap/pipe (right)
+  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = C.forest; ctx.lineWidth = 2.5;
+  ctx.fillRect(70, 110, 150, 170); ctx.strokeRect(70, 110, 150, 170);
+  ctx.fillStyle = C.forest; ctx.font = 'bold 13px Georgia'; ctx.fillText('Стиральная машина', 78, 134);
+  ctx.beginPath(); ctx.arc(145, 200, 42, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = C.danger; ctx.font = 'bold 13px Georgia'; ctx.fillText('φ_PE = 115 В', 96, 268);
+
+  // Water pipe & tap
+  ctx.strokeStyle = '#5D6D7E'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(640, 340); ctx.lineTo(640, 150); ctx.lineTo(575, 150); ctx.stroke();
+  ctx.fillStyle = C.phB; ctx.font = 'bold 13px Georgia';
+  ctx.fillText(m1Mode === 0 ? 'φ_труб = 0 В' : 'φ_труб = 110,8 В', 575, 125);
+
+  // Person in the middle touching both
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(390, 115, 20, 0, Math.PI * 2); ctx.stroke(); // head
+  ctx.beginPath(); ctx.moveTo(390, 135); ctx.lineTo(390, 225); ctx.stroke(); // torso
+  ctx.beginPath(); ctx.moveTo(390, 160); ctx.lineTo(220, 160); ctx.stroke(); // left arm
+  ctx.beginPath(); ctx.moveTo(390, 160); ctx.lineTo(575, 150); ctx.stroke(); // right arm
+  ctx.beginPath(); ctx.moveTo(390, 225); ctx.lineTo(360, 290); ctx.moveTo(390, 225); ctx.lineTo(420, 290); ctx.stroke();
+
+  if (m1Mode === 0) {
+    ctx.fillStyle = C.danger; ctx.font = 'bold 15px Georgia';
+    ctx.fillText('⚡ УДАР ТОКОМ: U_пр = 115 В!', 275, 65);
+    const pulse = 0.5 + 0.5 * Math.sin(sysT * 8);
+    ctx.strokeStyle = `rgba(139, 30, 30, ${pulse})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(220, 160); ctx.lineTo(575, 150); ctx.stroke();
+  } else {
+    // GZSh and SUP jumper at bottom
+    ctx.fillStyle = '#DCECE0'; ctx.strokeStyle = C.pe; ctx.lineWidth = 2.5;
+    ctx.fillRect(340, 315, 100, 40); ctx.strokeRect(340, 315, 100, 40);
+    ctx.fillStyle = C.pe; ctx.font = 'bold 12px Georgia'; ctx.fillText('ГЗШ (СУП)', 355, 340);
+    ctx.strokeStyle = C.pe; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(145, 280); ctx.lineTo(145, 335); ctx.lineTo(340, 335); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(440, 335); ctx.lineTo(640, 335); ctx.stroke();
+    ctx.fillStyle = C.ok; ctx.font = 'bold 15px Georgia';
+    ctx.fillText('✓ ПОТЕНЦИАЛЫ ВЫРОВНЕНЫ: U_пр = 4,2 В', 225, 65);
+  }
+}
+
+// ==================== MODULE II: CHART U_PR(I_KZ) ====================
+const S_M2 = [6, 10, 16, 25];
+function presetTask1() {
+  document.getElementById('m2-sl-ikz').value = 1000;
+  document.getElementById('m2-sl-rpe').value = 0.12;
+  document.getElementById('m2-sl-l').value = 8;
+  document.getElementById('m2-sl-s').value = 1; // 10 mm2
+  updateM2();
+}
+
+function updateM2() {
+  const Ikz = +document.getElementById('m2-sl-ikz').value;
+  const Rpe = +document.getElementById('m2-sl-rpe').value;
+  const L = +document.getElementById('m2-sl-l').value;
+  const S = S_M2[+document.getElementById('m2-sl-s').value];
+  const Rsup = 0.0175 * (L / S);
+
+  const uNo = Ikz * Rpe;
+  const uYes = 0.3 * Ikz * Rsup;
+  const ratio = uNo / Math.max(0.01, uYes);
+
+  document.getElementById('m2-v-ikz').textContent = `${Ikz} А`;
+  document.getElementById('m2-v-rpe').textContent = `${Rpe.toFixed(2).replace('.', ',')} Ом`;
+  document.getElementById('m2-v-l').textContent = `${L} м`;
+  document.getElementById('m2-v-s').textContent = `${S} мм²`;
+
+  document.getElementById('m2-u-no').textContent = `${uNo.toFixed(1).replace('.', ',')} В`;
+  document.getElementById('m2-u-yes').textContent = `${uYes.toFixed(1).replace('.', ',')} В`;
+  document.getElementById('m2-ratio').textContent = `${ratio.toFixed(1).replace('.', ',')}×`;
+
+  const note = document.getElementById('m2-note');
+  note.className = uYes <= 50 ? 'marginalia ok' : 'marginalia danger';
+  note.innerHTML = `При токе КЗ <b>${Ikz} А</b> без СУП на корпусе возникает <b>${uNo.toFixed(1).replace('.', ',')} В</b>, а с медной перемычкой СУП (${L} м, ${S} мм², R<sub>СУП</sub> = ${Rsup.toFixed(3).replace('.', ',')} Ом) — всего <b>${uYes.toFixed(1).replace('.', ',')} В</b> (в ${ratio.toFixed(1).replace('.', ',')} раз безопаснее)!`;
+  drawM2Chart();
+}
+
+function drawM2Chart() {
+  const cv = document.getElementById('m2Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const IkzCur = +document.getElementById('m2-sl-ikz').value;
+  const Rpe = +document.getElementById('m2-sl-rpe').value;
+  const L = +document.getElementById('m2-sl-l').value;
+  const S = S_M2[+document.getElementById('m2-sl-s').value];
+  const Rsup = 0.0175 * (L / S);
+  const maxI = 2000, maxU = 250;
+
+  const xOf = i => pad.l + (i / maxI) * pw;
+  const yOf = u => pad.t + ph - (Math.min(u, maxU) / maxU) * ph;
+
+  ctx.fillStyle = 'rgba(139, 30, 30, 0.07)'; ctx.fillRect(pad.l, pad.t, pw, yOf(50) - pad.t);
+  ctx.fillStyle = 'rgba(35, 83, 58, 0.07)'; ctx.fillRect(pad.l, yOf(50), pw, pad.t + ph - yOf(50));
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let u = 0; u <= 250; u += 50) {
+    const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(u + ' В', 14, y + 4);
+  }
+  for (let i = 400; i <= 2000; i += 400) {
+    const x = xOf(i); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(i + ' А', x - 16, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Ток короткого замыкания I_кз, А', W / 2 - 90, H - 10);
+
+  // 50 V limit
+  ctx.strokeStyle = C.brass; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yOf(50)); ctx.lineTo(W - pad.r, yOf(50)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.brass; ctx.font = 'bold 11.5px Georgia';
+  ctx.fillText('Порог 50 В (ГОСТ 12.1.038)', pad.l + 10, yOf(50) - 7);
+
+  // Line without SUP
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(maxI), yOf(maxI * Rpe)); ctx.stroke();
+  ctx.fillStyle = C.danger; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Без СУП: U_пр = I_кз · R_PE', xOf(650), yOf(Math.min(650 * Rpe, 230)) - 10);
+
+  // Line with SUP
+  ctx.strokeStyle = C.ok; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(maxI), yOf(0.3 * maxI * Rsup)); ctx.stroke();
+  ctx.fillStyle = C.ok;
+  ctx.fillText('С СУП: U_пр = I_СУП · R_СУП', xOf(1150), yOf(0.3 * 1150 * Rsup) - 10);
+
+  // Operating points
+  [[IkzCur * Rpe, C.danger], [0.3 * IkzCur * Rsup, C.ok]].forEach(([u, col]) => {
+    const px = xOf(IkzCur), py = yOf(u);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+  });
+}
+
+// ==================== MODULE III: SIZING CHART ====================
+const SPE_VALS = [6, 10, 16, 25, 35, 50, 70];
+function presetTask2(n) {
+  document.getElementById('m3-sl-spe').value = n === 1 ? 1 : 5; // 10 vs 50 Cu eq
+  updateM3();
+}
+
+function updateM3() {
+  const spe = SPE_VALS[+document.getElementById('m3-sl-spe').value];
+  const half = 0.5 * spe;
+  const res = Math.max(6, Math.min(25, half));
+  const std = [6, 10, 16, 25].find(x => x >= res) || 25;
+
+  document.getElementById('m3-v-spe').textContent = `${spe} мм²`;
+  document.getElementById('m3-spe').textContent = `${spe} мм²`;
+  document.getElementById('m3-half').textContent = `${half.toFixed(1).replace('.', ',')} мм²`;
+  document.getElementById('m3-res').textContent = `${std} мм²`;
+  document.getElementById('m3-note').className = 'marginalia ok';
+  document.getElementById('m3-note').innerHTML = `По ПУЭ-7 п. 1.7.137: половина от ${spe} мм² равна ${half.toFixed(1).replace('.', ',')} мм². С учётом нижнего (6 мм² Cu) и верхнего (25 мм² Cu) пределов принимаем медный проводник ОСУП <b>${std} мм²</b>.`;
+  drawM3Chart(spe, std);
+}
+
+function drawM3Chart(speCur, stdCur) {
+  const cv = document.getElementById('m3Chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 62, r: 24, t: 28, b: 46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxSpe = 70, maxSup = 30;
+  const xOf = s => pad.l + (s / maxSpe) * pw;
+  const yOf = s => pad.t + ph - (s / maxSup) * ph;
+
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted; ctx.font = '11px Georgia';
+  for (let yv = 0; yv <= 30; yv += 5) {
+    const y = yOf(yv); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(yv + ' мм²', 10, y + 4);
+  }
+  for (let xv = 10; xv <= 70; xv += 10) {
+    const x = xOf(xv); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(xv + ' мм²', x - 16, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = C.forest; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Наибольший PE в электроустановке S_PE (мм² Cu экв.)', W / 2 - 155, H - 10);
+
+  // Raw 0.5 * S_PE dashed line
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(60), yOf(30)); ctx.stroke(); ctx.setLineDash([]);
+
+  // Clamped PUE 1.7.137 curve
+  ctx.strokeStyle = C.ok; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(6));
+  ctx.lineTo(xOf(12), yOf(6));
+  ctx.lineTo(xOf(50), yOf(25));
+  ctx.lineTo(xOf(70), yOf(25));
+  ctx.stroke();
+
+  ctx.fillStyle = C.ok; ctx.font = 'bold 12px Georgia';
+  ctx.fillText('Минимум 6 мм² Cu', xOf(2), yOf(6) - 8);
+  ctx.fillText('Максимум 25 мм² Cu', xOf(51), yOf(25) - 8);
+
+  const px = xOf(speCur), py = yOf(stdCur);
+  ctx.fillStyle = C.brass; ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.fillText(`(${speCur} → ${stdCur} мм²)`, Math.min(px + 10, W - 135), py + 18);
+}
+
+// ==================== MODULE IV: QUIZ ====================
+const qBank = [
+  { q: 'Почему ворона на проводе 110 кВ не погибает от удара током?',
+    opts: ['У неё изолирующие лапы', 'Между её лапами разность потенциалов равна нулю (Δφ = 0 В)', 'В ВЛ 110 кВ нет тока'],
+    ans: 1, exp: 'Ток течёт только при наличии разности потенциалов. СУП работает по тому же принципу: уравнивает потенциалы всех доступных металлических частей.' },
+  { q: 'Как правильно подключать газовую трубу к ГЗШ в системе основной СУП?',
+    opts: ['Напрямую до крана', 'Строго ПОСЛЕ диэлектрической (изолирующей) вставки на вводе', 'Газопровод подключать к ГЗШ запрещено'],
+    ans: 1, exp: 'Изолирующая вставка отсекает блуждающие токи и потенциал катодной защиты от уличного газопровода.' },
+  { q: 'Задача 1: без СУП на PE при КЗ 1000 А было 120 В. Сколько осталось с медным проводом СУП 10 мм² длиной 8 м (I_СУП = 300 А)?',
+    opts: ['60 В', '4,2 В', '0 В'],
+    ans: 1, exp: 'R_СУП = 0,0175·8/10 = 0,014 Ом; U_пр = 300·0,014 = 4,2 В (в 28,6 раза ниже!).' },
+  { q: 'Каковы минимальное и максимальное требуемые сечения медного проводника основной СУП по ПУЭ-7 (п. 1.7.137)?',
+    opts: ['От 1,5 до 10 мм²', 'Не менее 6 мм² и не требуется более 25 мм²', 'Не менее 16 мм² и не более 50 мм²'],
+    ans: 1, exp: 'Сечение ОСУП принимается не менее половины наибольшего PE, но в пределах от 6 до 25 мм² Cu (16–35 мм² Al).' },
+  { q: 'Задача 2: в офисе ввод выполнен кабелем АВБбШв 4×120 Al (S_PE ≈ 50 мм² Cu экв.). Какое сечение медной ОСУП выбрать?',
+    opts: ['6 мм²', '25 мм²', '50 мм²'],
+    ans: 1, exp: 'Половина от 50 мм² равна 25 мм² Cu — это верхний предел по ПУЭ-7 п. 1.7.137.' },
+  { q: 'Задача 3: если ввод воды в дом выполнен полипропиленовыми трубами, что нужно подключать к СУП?',
+    opts: ['Саму пластиковую трубу хомутом', 'Металлические коллекторы, бойлер, корпус котла, ванну и арматуру пола', 'Ничего'],
+    ans: 1, exp: 'Пластиковые трубы — изолятор, их не заземляют, но все металлические узлы и корпуса оборудования подлежат уравниванию.' }
+];
+let qCur = 0, qOk = 0, qLock = false;
+function renderQ() {
+  qLock = false; const it = qBank[qCur];
+  document.getElementById('q-prog').textContent = `Билет ${qCur + 1} из ${qBank.length}`;
+  document.getElementById('q-text').textContent = it.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  const d = document.getElementById('q-opts'); d.innerHTML = '';
+  it.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'quiz-opt'; b.textContent = o;
+    b.onclick = () => checkAns(i, b); d.appendChild(b);
+  });
+}
+function checkAns(i, btn) {
+  if (qLock) return; qLock = true; const it = qBank[qCur];
+  const all = document.querySelectorAll('.quiz-opt'); all.forEach(b => b.disabled = true);
+  const e = document.getElementById('q-exp'); e.style.display = 'block';
+  if (i === it.ans) { qOk++; btn.classList.add('correct'); e.className = 'marginalia ok'; e.innerHTML = `<b>Верно!</b> ${it.exp}`; }
+  else { btn.classList.add('wrong'); all[it.ans].classList.add('correct'); e.className = 'marginalia danger'; e.innerHTML = `<b>Неверно.</b> ${it.exp}`; }
+  document.getElementById('q-stat').textContent = `Правильных ответов: ${qOk} из ${qBank.length}`;
+  const nb = document.getElementById('q-next'); nb.style.display = 'inline-block';
+  nb.textContent = qCur < qBank.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
+}
+function nextQ() {
+  if (qCur < qBank.length - 1) qCur++;
+  else { qCur = 0; qOk = 0; document.getElementById('q-stat').textContent = `Правильных ответов: 0 из ${qBank.length}`; }
+  renderQ();
+}
+
+setM1Mode(0);
+updateM2();
+updateM3();
+renderQ();
+
+function animate() {
+  sysT += 0.032;
+  drawM1();
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>

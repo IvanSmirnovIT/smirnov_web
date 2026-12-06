@@ -1,0 +1,362 @@
+# Настройка админ-панели Pages CMS (https://app.pagescms.org)
+# Здесь описано, какие разделы сайта и какие поля можно редактировать в браузере.
+# После каждого сохранения в админке GitHub сам пересобирает и публикует сайт (1–2 минуты).
+
+media:
+  input: assets/uploads
+  output: /assets/uploads
+
+content:
+  # ======================= БЛОГ =======================
+  - name: posts
+    label: "📝 Блог — посты"
+    type: collection
+    path: content/posts
+    format: json
+    filename: "{year}-{month}-{day}-{primary}.json"
+    view:
+      fields: [title, date, category, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: date
+        label: Дата публикации
+        type: date
+        required: true
+      - name: category
+        label: Рубрика
+        type: select
+        options:
+          values: [Новости, Статья, Разбор ошибок, BIM-практика, Нормативная база, Видео]
+      - name: cover
+        label: Обложка (картинка для карточки и шапки поста)
+        type: image
+      - name: excerpt
+        label: Краткое описание (1–2 предложения для карточки в списке)
+        type: text
+      - name: body
+        label: Текст поста
+        type: rich-text
+        options:
+          format: html
+      - name: tags
+        label: Теги
+        type: string
+        list: true
+      - name: slug
+        label: Адрес поста (необязательно, латиницей, например vybor-uzo). Если пусто — создаётся из заголовка
+        type: string
+      - name: draft
+        label: Черновик (не показывать на сайте)
+        type: boolean
+        default: false
+
+  # ======================= КОНТАКТЫ =======================
+  - name: contacts
+    label: "📞 Контакты и соцсети"
+    type: file
+    path: content/data/contacts.json
+    format: json
+    fields:
+      - name: telegramUsername
+        label: Ник в Telegram (без @) — для отправки ТЗ из конструктора
+        type: string
+      - name: email
+        label: Электронная почта
+        type: string
+      - name: platforms
+        label: Площадки (карточки на странице «Контакты»)
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Код площадки (telegram, youtube, vk, rutube, habr)", type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: url, label: Ссылка, type: string }
+
+  # ======================= ПРАКТИКА =======================
+  - name: services
+    label: "🛠 Практика — услуги (5 направлений)"
+    type: file
+    path: content/data/services.json
+    format: json
+    fields:
+      - name: items
+        label: Услуги
+        type: object
+        list: true
+        fields:
+          - { name: code, label: Код-подпись (например «01 · ЭОМ КВАРТИР»), type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: deliverables, label: Что получает заказчик (пункты), type: string, list: true }
+          - { name: clientValue, label: Польза для заказчика, type: text }
+          - { name: typicalMetrics, label: Типовые показатели, type: string }
+          - { name: presetObj, label: "Конструктор ТЗ: тип объекта", type: string }
+          - { name: presetSec, label: "Конструктор ТЗ: раздел", type: string }
+
+  - name: portfolio
+    label: "🏗 Практика — портфолио (кейсы)"
+    type: file
+    path: content/data/portfolio.json
+    format: json
+    fields:
+      - name: items
+        label: Кейсы
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Служебный код (case-01, case-02...)", type: string }
+          - { name: code, label: Подпись (например «КЕЙС 01 · REVIT BIM»), type: string }
+          - name: category
+            label: Категории для фильтра
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: eom, label: ЭОМ }
+                - { value: bim, label: BIM }
+                - { value: asuz, label: АСУЗ }
+                - { value: ss, label: СС }
+                - { value: ahp, label: АХП }
+          - { name: categoryLabel, label: Подпись категории (например «ЭОМ · BIM»), type: string }
+          - { name: area, label: Площадь / мощность, type: string }
+          - { name: highlightMetric, label: Ключевой показатель на карточке, type: string }
+          - { name: title, label: Название объекта, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: image, label: "Изображение (рендер, фото щита). Пусто — рисуется эскиз", type: image }
+          - { name: tags, label: Теги, type: string, list: true }
+          - { name: solutions, label: Ключевые решения, type: text, list: true }
+          - { name: sheets, label: Состав проекта (листы), type: string, list: true }
+          - { name: orderObj, label: "Конструктор ТЗ: тип объекта", type: string }
+          - { name: orderSec, label: "Конструктор ТЗ: раздел", type: string }
+
+  - name: faq
+    label: "❓ Практика — частые вопросы (FAQ)"
+    type: file
+    path: content/data/faq.json
+    format: json
+    fields:
+      - name: items
+        label: Вопросы и ответы
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Вопрос, type: string }
+          - { name: a, label: Ответ, type: text }
+
+  - name: principles
+    label: "📐 Главная — инженерные принципы"
+    type: file
+    path: content/data/principles.json
+    format: json
+    fields:
+      - name: items
+        label: Принципы
+        type: object
+        list: true
+        fields:
+          - { name: num, label: Номер, type: string }
+          - { name: title, label: Заголовок, type: string }
+          - { name: thesis, label: Тезис, type: text }
+          - { name: detail, label: Подробности, type: text }
+
+  # ======================= НАУКА =======================
+  - name: articles
+    label: "📚 Наука — аналитические публикации"
+    type: file
+    path: content/data/articles.json
+    format: json
+    fields:
+      - name: items
+        label: Публикации
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Год, type: string }
+          - { name: title, label: Заголовок, type: string }
+          - { name: tag, label: Метка (например «Статья + Стенд V»), type: string }
+          - { name: standId, label: "Связанный стенд (lec-01…lec-15, nb-01)", type: string }
+          - { name: abstract, label: Аннотация, type: text }
+          - { name: takeaway, label: Инженерный вывод (необязательно), type: text }
+
+  - name: research-directions
+    label: "🔬 Наука — исследовательские направления"
+    type: file
+    path: content/data/research-directions.json
+    format: json
+    fields:
+      - name: items
+        label: Направления
+        type: object
+        list: true
+        fields:
+          - { name: code, label: Код (например «НАПРАВЛЕНИЕ 01»), type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: methods, label: Методы, type: string, list: true }
+          - { name: linkedStandId, label: Связанный стенд, type: string }
+          - { name: standId, label: Стенд (служебное), type: string }
+
+  - name: monograph
+    label: "📖 Наука — части монографии"
+    type: file
+    path: content/data/monograph.json
+    format: json
+    fields:
+      - name: items
+        label: Части
+        type: object
+        list: true
+        fields:
+          - { name: part, label: Часть (например «Часть I»), type: string }
+          - { name: title, label: Название, type: string }
+          - { name: scope, label: Охват (например «Выпуски 1–12»), type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: chapters, label: Главы, type: string, list: true }
+          - { name: keyStandIds, label: "Готовые стенды (lec-01, nb-01...)", type: string, list: true }
+
+  # ======================= ОБУЧЕНИЕ =======================
+  - name: videos
+    label: "🎬 Обучение — видеолекции"
+    type: file
+    path: content/data/videos.json
+    format: json
+    fields:
+      - name: items
+        label: Выпуски
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Служебный код (vid-01...)", type: string }
+          - name: block
+            label: Блок
+            type: select
+            options:
+              values:
+                - { value: block1, label: "Блок I — физика сетей 0,4 кВ" }
+                - { value: block2, label: "Блок II — нормативная база" }
+          - { name: code, label: Номер (например «Выпуск 01»), type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: standId, label: Связанный стенд, type: string }
+          - name: status
+            label: Статус (если указана хоть одна ссылка — показывается «Опубликовано»)
+            type: select
+            options:
+              values:
+                - { value: planned, label: В плане }
+                - { value: recording, label: Идёт запись }
+          - { name: youtube, label: Ссылка YouTube, type: string }
+          - { name: vk, label: Ссылка VK Видео, type: string }
+          - { name: rutube, label: Ссылка RuTube, type: string }
+
+  - name: lookup
+    label: "📋 Обучение — справочник норм"
+    type: file
+    path: content/data/lookup.json
+    format: json
+    fields:
+      - name: items
+        label: Задачи
+        type: object
+        list: true
+        fields:
+          - { name: task, label: Задача, type: text }
+          - name: tags
+            label: Разделы
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: eom, label: ЭОМ }
+                - { value: ss, label: СС }
+                - { value: asuz, label: АСУЗ }
+          - { name: sectionLabel, label: Подпись разделов (например «ЭОМ, СС»), type: string }
+          - { name: doc, label: Документ, type: string }
+          - { name: lookFor, label: Что искать в документе, type: text }
+
+  - name: block1-roadmap
+    label: "🗺 Обучение — план выпусков Блока I"
+    type: file
+    path: content/data/block1-roadmap.json
+    format: json
+    fields:
+      - name: items
+        label: Этапы
+        type: object
+        list: true
+        fields:
+          - { name: stage, label: Этап, type: string }
+          - { name: range, label: Выпуски, type: string }
+          - { name: topics, label: Темы, type: text }
+          - { name: status, label: Статус (например «В плане»), type: string }
+
+  - name: block1-stands
+    label: "⚙️ Служебное — стенды Блока I"
+    type: file
+    path: content/data/block1-stands.json
+    format: json
+    fields:
+      - name: items
+        label: Стенды
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Код (lec-01...)", type: string }
+          - { name: roman, label: Римский номер, type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - { name: tags, label: Теги, type: string, list: true }
+          - name: status
+            label: Статус
+            type: select
+            options:
+              values:
+                - { value: ready, label: Готов }
+                - { value: next, label: Следующий }
+                - { value: plan, label: В плане }
+          - { name: url, label: "Путь к файлу (stands/block1/lec-01.html)", type: string }
+
+  - name: block2-stands
+    label: "⚙️ Служебное — стенды Блока II"
+    type: file
+    path: content/data/block2-stands.json
+    format: json
+    fields:
+      - name: items
+        label: Стенды
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Код (nb-01...)", type: string }
+          - { name: code, label: Подпись (например «Стенд НБ-01»), type: string }
+          - { name: title, label: Название, type: string }
+          - { name: desc, label: Описание, type: text }
+          - name: tags
+            label: Разделы
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: eom, label: ЭОМ }
+                - { value: ss, label: СС }
+                - { value: asuz, label: АСУЗ }
+          - name: status
+            label: Статус
+            type: select
+            options:
+              values:
+                - { value: ready, label: Готов }
+                - { value: next, label: Следующий }
+                - { value: plan, label: В плане }
+          - { name: url, label: "Путь к файлу (stands/block2/nb-01.html)", type: string }
+          - { name: notesId, label: Код конспекта, type: string }
+          - { name: notesUrl, label: Путь к конспекту, type: string }

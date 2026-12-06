@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080A0F">
+<title>Обучение: открытая лаборатория 0,4 кВ, ГОСТ и видеолекции • Смирнов И. С.</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* ==================== LAB HERO & LIVE TELEMETRY ==================== */
+  .lab-hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lab-hero::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(200, 162, 106, 0.11) 0%, rgba(88, 166, 255, 0.05) 45%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .lab-hero-head {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 32px;
+    align-items: end;
+    margin-bottom: 32px;
+  }
+
+  .lab-lead {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--ink-muted, #9BA4B5);
+    max-width: 680px;
+  }
+
+  .lab-status-box {
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    border-radius: var(--radius-md, 12px);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lab-status-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+
+  .lab-live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ok, #3FB950);
+  }
+
+  .lab-live-dot::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok, #3FB950);
+    box-shadow: 0 0 10px rgba(63, 185, 80, 0.75);
+  }
+
+  .lab-status-box p {
+    font-size: 13px;
+    color: var(--ink-muted, #9BA4B5);
+    line-height: 1.5;
+  }
+
+  /* TELEMETRY PROGRESS STRIP */
+  .lab-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .lab-tel-card {
+    text-align: left;
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    border-radius: var(--radius-md, 12px);
+    padding: 18px 20px;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lab-tel-card:hover {
+    border-color: var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: var(--surface-hover, rgba(28, 36, 52, 0.9));
+    transform: translateY(-2px);
+  }
+
+  .lab-tel-kicker {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim, #687387);
+  }
+
+  .lab-tel-val {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(22px, 2.2vw, 28px);
+    color: var(--ink, #F3F5F8);
+    line-height: 1.15;
+  }
+
+  .lab-tel-val span {
+    font-family: var(--font-mono, monospace);
+    font-size: 13px;
+    color: var(--gold, #C8A26A);
+    font-weight: 400;
+  }
+
+  .lab-bar-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .lab-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold, #C8A26A), var(--gold-bright, #E0BE8B));
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lab-bar-fill.ice {
+    background: linear-gradient(90deg, #388BFD, var(--ice, #58A6FF));
+  }
+
+  .lab-bar-fill.ok {
+    background: linear-gradient(90deg, #2EA043, var(--ok, #3FB950));
+  }
+
+  .lab-tel-sub {
+    font-size: 12px;
+    color: var(--ink-muted, #9BA4B5);
+    line-height: 1.4;
+  }
+
+  /* ==================== LEARNING TRACKS ==================== */
+  .tracks-section {
+    margin: 28px 0 34px;
+  }
+
+  .tracks-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .tracks-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tracks-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+
+  .tracks-hint {
+    font-size: 12.5px;
+    color: var(--ink-dim, #687387);
+  }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .track-card {
+    text-align: left;
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    border-radius: var(--radius-md, 12px);
+    padding: 20px 22px;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+  }
+
+  .track-card:hover {
+    border-color: var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: var(--surface-hover, rgba(28, 36, 52, 0.9));
+  }
+
+  .track-card.active {
+    border-color: var(--gold, #C8A26A);
+    background: linear-gradient(160deg, rgba(200, 162, 106, 0.13) 0%, rgba(20, 26, 38, 0.92) 70%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(200, 162, 106, 0.22);
+  }
+
+  .track-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .track-num {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+
+  .track-scope {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border: 1px solid rgba(88, 166, 255, 0.32);
+    color: var(--ice, #58A6FF);
+    background: rgba(88, 166, 255, 0.07);
+  }
+
+  .track-card h3 {
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 400;
+    font-size: 19px;
+    color: var(--ink, #F3F5F8);
+    margin: 6px 0;
+    line-height: 1.25;
+  }
+
+  .track-card p {
+    font-size: 13px;
+    color: var(--ink-muted, #9BA4B5);
+    line-height: 1.52;
+  }
+
+  .track-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule-subtle, rgba(255, 255, 255, 0.05));
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+
+  /* ACTIVE TRACK BANNER */
+  .active-route-banner {
+    display: none;
+    background: linear-gradient(90deg, rgba(200, 162, 106, 0.13), rgba(88, 166, 255, 0.07));
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    border-radius: var(--radius-md, 12px);
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    gap: 14px;
+    flex-direction: column;
+  }
+
+  .active-route-banner.visible {
+    display: flex;
+  }
+
+  .active-route-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .active-route-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .route-step-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 11.5px;
+    padding: 5px 11px;
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: rgba(8, 10, 15, 0.65);
+    color: var(--ink, #F3F5F8);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .route-step-pill:hover {
+    border-color: var(--gold, #C8A26A);
+    color: var(--gold-bright, #E0BE8B);
+    background: rgba(200, 162, 106, 0.14);
+  }
+
+  /* ==================== CARDS & CONTROLS REFINEMENTS ==================== */
+  .results-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11.5px;
+    color: var(--ink-dim, #687387);
+  }
+
+  .stand-step-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 2px 8px;
+    background: rgba(200, 162, 106, 0.16);
+    border: 1px solid var(--gold, #C8A26A);
+    color: var(--gold-bright, #E0BE8B);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ledger-cell.route-highlighted {
+    border-color: rgba(200, 162, 106, 0.42);
+    background: linear-gradient(180deg, rgba(200, 162, 106, 0.06) 0%, transparent 100%);
+  }
+
+  .tag-filter-btn {
+    cursor: pointer;
+    background: transparent;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .tag-filter-btn:hover {
+    border-color: var(--gold, #C8A26A);
+    color: var(--gold-bright, #E0BE8B);
+    background: rgba(200, 162, 106, 0.08);
+  }
+
+  /* ==================== VISUAL STAGE TIMELINE (BLOCK 1 ROADMAP) ==================== */
+  .roadmap-wrap {
+    margin-top: 52px;
+    padding-top: 36px;
+    border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+  }
+
+  .roadmap-timeline {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+    padding-left: 28px;
+  }
+
+  .roadmap-timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--ok, #3FB950) 0%, var(--gold, #C8A26A) 28%, rgba(88, 166, 255, 0.35) 100%);
+  }
+
+  .roadmap-row {
+    position: relative;
+  }
+
+  .roadmap-dot {
+    position: absolute;
+    left: -26px;
+    top: 24px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg, #080A0F);
+    border: 2px solid var(--gold, #C8A26A);
+    z-index: 2;
+  }
+
+  .roadmap-row.completed .roadmap-dot {
+    background: var(--ok, #3FB950);
+    border-color: var(--ok, #3FB950);
+    box-shadow: 0 0 12px rgba(63, 185, 80, 0.65);
+  }
+
+  .roadmap-node {
+    position: relative;
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    border-radius: var(--radius-md, 12px);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 210px 1fr auto;
+    gap: 20px;
+    align-items: start;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .roadmap-node:hover {
+    border-color: var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: var(--surface-hover, rgba(28, 36, 52, 0.9));
+  }
+
+  .roadmap-node.completed {
+    border-color: rgba(63, 185, 80, 0.38);
+    background: linear-gradient(90deg, rgba(63, 185, 80, 0.08) 0%, rgba(20, 26, 38, 0.75) 55%);
+  }
+
+  .roadmap-stage-title {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 18px;
+    color: var(--ink, #F3F5F8);
+    margin-bottom: 4px;
+  }
+
+  .roadmap-range {
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    color: var(--gold, #C8A26A);
+    letter-spacing: 0.08em;
+  }
+
+  .roadmap-topics-text {
+    font-size: 13.5px;
+    color: var(--ink-muted, #9BA4B5);
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+
+  /* ==================== VIDEO PLATFORM PILLS & LOOKUP CHIPS ==================== */
+  .platform-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .platform-pill-muted {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    padding: 4px 9px;
+    border: 1px dashed var(--rule, rgba(255, 255, 255, 0.14));
+    color: var(--ink-dim, #687387);
+  }
+
+  .quick-chips-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+  }
+
+  .quick-chips-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim, #687387);
+    margin-right: 6px;
+  }
+
+  .quick-chip {
+    font-family: var(--font-mono, monospace);
+    font-size: 11.5px;
+    padding: 5px 11px;
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    background: transparent;
+    color: var(--ink-muted, #9BA4B5);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .quick-chip:hover {
+    color: var(--ink, #F3F5F8);
+    border-color: var(--gold, #C8A26A);
+  }
+
+  .quick-chip.active {
+    background: var(--gold, #C8A26A);
+    border-color: var(--gold, #C8A26A);
+    color: #080A0F;
+    font-weight: 600;
+  }
+
+  .norm-bridge-bar {
+    background: var(--surface, rgba(20, 26, 38, 0.72));
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    border-left: 3px solid var(--ice, #58A6FF);
+    padding: 15px 18px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .norm-bridge-bar p {
+    font-size: 13.5px;
+    color: var(--ink-muted, #9BA4B5);
+  }
+
+  .norm-bridge-bar strong {
+    color: var(--ink, #F3F5F8);
+  }
+
+  .doc-code-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .doc-code-btn:hover strong {
+    color: var(--gold-bright, #E0BE8B);
+  }
+
+  .doc-copy-hint {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: var(--ink-dim, #687387);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    padding: 1px 5px;
+  }
+
+  @media (max-width: 960px) {
+    .lab-hero-head { grid-template-columns: 1fr; gap: 20px; }
+    .lab-telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tracks-grid { grid-template-columns: 1fr; }
+    .roadmap-node { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  @media (max-width: 640px) {
+    .lab-telemetry-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<main>
+  <!-- ==================== LAB HERO & PROGRESS TELEMETRY ==================== -->
+  <section class="band lab-hero">
+    <div class="container">
+      <span class="eyebrow">03 — ОТКРЫТАЯ ИНЖЕНЕРНАЯ ЛАБОРАТОРИЯ И БАЗА ЗНАНИЙ</span>
+
+      <div class="lab-hero-head">
+        <div>
+          <h1 class="editorial-h1" style="margin-bottom:16px;">
+            Физика сетей <span class="gold-gradient-text">0,4 кВ</span>, нормативы и видеокурс
+          </h1>
+          <p class="lab-lead">
+            Интерактивная среда для инженеров, проектировщиков ЭОМ / СС / АСУЗ и заказчиков, которые хотят видеть физику процессов своими глазами: живые осциллографы, векторные диаграммы аварий, расчётные симуляторы и систематизированная нормативная база.
+          </p>
+        </div>
+
+        <div class="lab-status-box" data-spotlight>
+          <div class="lab-status-top">
+            <span>Телеметрия лаборатории</span>
+            <span class="lab-live-dot">Открытый доступ</span>
+          </div>
+          <p>
+            Каждый интерактивный стенд запускается прямо в браузере без регистрации, подписок и внешних зависимостей. Любой моделью можно поделиться прямой ссылкой <code style="color:var(--gold,#C8A26A);">?stand=...</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 LIVE TELEMETRY COUNTERS & PROGRESS BARS -->
+      <div class="lab-telemetry-grid" aria-label="Прогресс наполнения лаборатории">
+        <button class="lab-tel-card" type="button" data-spotlight onclick="activateTelemetryTab('block1')">
+          <div class="lab-tel-kicker">
+            <span>Блок I · Физика 0,4 кВ</span>
+            <span id="telB1Pct">18%</span>
+          </div>
+          <div class="lab-tel-val" id="telB1Val">14 / 77 <span>стендов</span></div>
+          <div class="lab-bar-track"><div class="lab-bar-fill" id="telB1Bar" style="width:18.2%;"></div></div>
+          <div class="lab-tel-sub">Готовы лекции I–XIV · Выпуски 15–77 в дорожной карте</div>
+        </button>
+
+        <button class="lab-tel-card" type="button" data-spotlight onclick="activateTelemetryTab('block2')">
+          <div class="lab-tel-kicker">
+            <span>Блок II · ГОСТ и СП</span>
+            <span id="telB2Pct">14%</span>
+          </div>
+          <div class="lab-tel-val" id="telB2Val">1 / 7 <span>нормативов</span></div>
+          <div class="lab-bar-track"><div class="lab-bar-fill ice" id="telB2Bar" style="width:14.3%;"></div></div>
+          <div class="lab-tel-sub">Стенд НБ-01 и конспект цикла стройки опубликованы</div>
+        </button>
+
+        <button class="lab-tel-card" type="button" data-spotlight onclick="activateTelemetryTab('videos')">
+          <div class="lab-tel-kicker">
+            <span>Медиатека курса</span>
+            <span>Синхронно</span>
+          </div>
+          <div class="lab-tel-val" id="telVidVal">15 <span>видеовыпусков</span></div>
+          <div class="lab-bar-track"><div class="lab-bar-fill" style="width:32%;"></div></div>
+          <div class="lab-tel-sub">YouTube · VK Видео · RuTube + мгновенный стенд к уроку</div>
+        </button>
+
+        <button class="lab-tel-card" type="button" data-spotlight onclick="activateTelemetryTab('lookup')">
+          <div class="lab-tel-kicker">
+            <span>Режим доступа</span>
+            <span style="color:var(--ok,#3FB950);">OPEN LAB</span>
+          </div>
+          <div class="lab-tel-val">100% <span>без регистрации</span></div>
+          <div class="lab-bar-track"><div class="lab-bar-fill ok" style="width:100%;"></div></div>
+          <div class="lab-tel-sub" id="telLookupSub">Открытый справочник норм ЭОМ, СС и АСУЗ</div>
+        </button>
+      </div>
+
+      <!-- MANDATORY EDUCATIONAL DISCLAIMER -->
+      <div class="notice-strip">
+        <strong>Учебный материал, не для строительства.</strong> Все интерактивные стенды, видеолекции, расчётные модели и справочные таблицы носят учебно-просветительский характер и не заменяют рабочую проектную документацию, инструментальные замеры электролаборатории и официальные актуальные редакции нормативных документов.
+      </div>
+
+      <!-- ==================== INTERACTIVE LEARNING TRACKS ==================== -->
+      <div class="tracks-section" aria-label="Быстрые маршруты изучения">
+        <div class="tracks-head">
+          <div class="tracks-title-group">
+            <span class="tracks-kicker">Маршруты изучения</span>
+            <span class="tracks-hint">Выберите траекторию, чтобы сфокусировать лабораторию под вашу задачу</span>
+          </div>
+          <button class="text-link" id="resetTrackBtn" type="button" style="display:none;" onclick="clearLearningTrack()">Сбросить маршрут ×</button>
+        </div>
+
+        <div class="tracks-grid">
+          <button class="track-card" id="trackCard-safety" type="button" data-spotlight onclick="selectLearningTrack('safety')">
+            <div>
+              <div class="track-top">
+                <span class="track-num">Маршрут 01 · Безопасность</span>
+                <span class="track-scope">Лекции I, III, V, VI, VIII, X</span>
+              </div>
+              <h3>База безопасности 0,4 кВ</h3>
+              <p>Ключевая шестёрка стендов: природа фазы и нуля, роль PE-жилы, запрет коммутации PEN, точка деления в ВРУ, принцип ОСУП и физика обрыва нейтрали.</p>
+            </div>
+            <div class="track-cta">
+              <span>Собрать 6 стендов по порядку</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button class="track-card" id="trackCard-power" type="button" data-spotlight onclick="selectLearningTrack('power')">
+            <div>
+              <div class="track-top">
+                <span class="track-num">Маршрут 02 · Мощность</span>
+                <span class="track-scope">Лекции XII, XIII, XIV</span>
+              </div>
+              <h3>Расчёт нагрузок и мощности</h3>
+              <p>Почему кабель греется от полной мощности S, как работает вероятностный максимум нагрузок и как применять коэффициенты Кс, Ко, Ки по СП 256 и РТМ.</p>
+            </div>
+            <div class="track-cta">
+              <span>Открыть 3 расчётных стенда</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <button class="track-card" id="trackCard-norms" type="button" data-spotlight onclick="selectLearningTrack('norms')">
+            <div>
+              <div class="track-top">
+                <span class="track-num">Маршрут 03 · Проектирование</span>
+                <span class="track-scope">Блок II + Справочник норм</span>
+              </div>
+              <h3>Вход в проектирование и ГОСТ / СП</h3>
+              <p>От исходно-разрешительной документации и ТУ до Стадии «П» (ПП РФ № 87), рабочей документации СПДС (ГОСТ Р 21.101) и навигатора норм ЭОМ / СС / АСУЗ.</p>
+            </div>
+            <div class="track-cta">
+              <span>Перейти к Блоку II и нормам</span>
+              <span>→</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 4 INTERACTIVE TABS ==================== -->
+      <div id="eduWorkspace">
+        <div class="edu-nav" role="tablist" aria-label="Подразделы обучения">
+          <button class="edu-tab-btn active" role="tab" aria-selected="true" data-edutab="block1" id="tabBtn-block1" onclick="switchEduTab('block1')">Стенды 0,4 кВ (14 / 77)</button>
+          <button class="edu-tab-btn" role="tab" aria-selected="false" data-edutab="block2" id="tabBtn-block2" onclick="switchEduTab('block2')">ГОСТы, СНиПы и СП (1 / 7)</button>
+          <button class="edu-tab-btn" role="tab" aria-selected="false" data-edutab="videos" id="tabBtn-videos" onclick="switchEduTab('videos')">Видеолекции (15)</button>
+          <button class="edu-tab-btn" role="tab" aria-selected="false" data-edutab="lookup" id="tabBtn-lookup" onclick="switchEduTab('lookup')">Справочник норм (14)</button>
+        </div>
+
+        <!-- ==================== TAB 1: BLOCK 1 ==================== -->
+        <div class="edu-panel active" id="edu-block1" role="tabpanel">
+          <div class="active-route-banner" id="b1TrackBanner">
+            <div class="active-route-row">
+              <div>
+                <span class="eyebrow" style="margin-bottom:4px;" id="b1TrackEyebrow">АКТИВНЫЙ МАРШРУТ ИЗУЧЕНИЯ</span>
+                <strong id="b1TrackTitle" style="font-family:var(--font-serif);font-size:19px;font-weight:400;">База безопасности 0,4 кВ</strong>
+              </div>
+              <div class="btn-row">
+                <button class="btn sm" type="button" id="b1TrackStartBtn">Запустить 1-й стенд маршрута</button>
+                <button class="btn outline sm" type="button" onclick="clearLearningTrack()">Показать все 14 стендов</button>
+              </div>
+            </div>
+            <div class="active-route-steps" id="b1TrackSteps"></div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="filter-bar" id="b1FilterBar">
+              <button class="filter-tab active" type="button" data-b1cat="all" onclick="setB1Filter('all', this)">Все (14)</button>
+              <button class="filter-tab" type="button" data-b1cat="grounding" onclick="setB1Filter('grounding', this)">Заземление и PEN</button>
+              <button class="filter-tab" type="button" data-b1cat="faults" onclick="setB1Filter('faults', this)">Аварии и защита</button>
+              <button class="filter-tab" type="button" data-b1cat="power" onclick="setB1Filter('power', this)">Мощность и нагрузки</button>
+            </div>
+            <input class="search-input" id="b1Search" type="text" placeholder="Поиск: PEN, ОСУП, обрыв нуля, гармоники, cos φ..." oninput="renderBlock1()">
+          </div>
+
+          <div class="results-meta-bar">
+            <span id="b1ResultsCount">Показано 14 из 14 опубликованных стендов</span>
+            <button class="text-link" id="b1ResetSearchBtn" type="button" style="display:none;" onclick="resetB1Controls()">Сбросить фильтр ×</button>
+          </div>
+
+          <div class="ledger-grid" id="b1CardsGrid"></div>
+
+          <!-- VISUAL STAGE TIMELINE FOR BLOCK1_ROADMAP -->
+          <div class="roadmap-wrap">
+            <div class="section-bar" style="margin-bottom:12px;">
+              <div>
+                <span class="eyebrow">АРХИТЕКТУРА И ДОРОЖНАЯ КАРТА КУРСА</span>
+                <h2 class="editorial-h2">Траектория выпусков 01–77: от базовой физики до системного инжиниринга</h2>
+              </div>
+              <p class="section-note">
+                Первые 14 интерактивных стендов уже доступны выше. Следующие 63 выпуска поэтапно раскрывают аппараты защиты, КЗ, селективность, АСУЗ и высшие гармоники.
+              </p>
+            </div>
+
+            <div class="roadmap-timeline" id="b1RoadmapTimeline"></div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: BLOCK 2 ==================== -->
+        <div class="edu-panel" id="edu-block2" role="tabpanel">
+          <div class="norm-bridge-bar" id="b2BridgeBar">
+            <p>
+              <strong>Навигация по нормам проектирования:</strong> изучайте визуальные стенды жизненного цикла объекта ниже или откройте интерактивную таблицу быстрого поиска нормативов (ПП РФ № 87, ГОСТ Р 21.101, ПУЭ, СП 256, СП 484).
+            </p>
+            <button class="btn outline sm" type="button" onclick="switchEduTab('lookup')">Перейти в справочник норм →</button>
+          </div>
+
+          <div class="controls-bar">
+            <div class="filter-bar" id="b2FilterBar">
+              <button class="filter-tab active" type="button" data-b2tag="all" onclick="setB2Filter('all', this)">Все (7)</button>
+              <button class="filter-tab" type="button" data-b2tag="eom" onclick="setB2Filter('eom', this)">ЭОМ</button>
+              <button class="filter-tab" type="button" data-b2tag="ss" onclick="setB2Filter('ss', this)">СС</button>
+              <button class="filter-tab" type="button" data-b2tag="asuz" onclick="setB2Filter('asuz', this)">АСУЗ</button>
+            </div>
+            <input class="search-input" id="b2Search" type="text" placeholder="Поиск: ПП РФ № 87, ГОСТ Р 21.101, ТУ, ИД, АСУЗ..." oninput="renderBlock2()">
+          </div>
+
+          <div class="ledger-grid" id="b2CardsGrid"></div>
+        </div>
+
+        <!-- ==================== TAB 3: VIDEOS ==================== -->
+        <div class="edu-panel" id="edu-videos" role="tabpanel">
+          <div class="controls-bar">
+            <div class="filter-bar" id="videoFilterBar">
+              <button class="filter-tab active" type="button" data-vidcat="all" onclick="setVideoFilter('all', this)">Все</button>
+              <button class="filter-tab" type="button" data-vidcat="block1" onclick="setVideoFilter('block1', this)">Физика 0,4 кВ</button>
+              <button class="filter-tab" type="button" data-vidcat="block2" onclick="setVideoFilter('block2', this)">ГОСТ / СНиП / СП</button>
+            </div>
+            <input class="search-input" id="videoSearch" type="text" placeholder="Поиск по выпуску: фаза, 230 В, PEN, стройка..." oninput="renderVideos()">
+          </div>
+
+          <div class="results-meta-bar">
+            <span id="videoResultsCount">Все 15 выпусков синхронизированы с интерактивными стендами</span>
+            <a class="text-link" href="contact.html">Площадки и каналы автора →</a>
+          </div>
+
+          <div class="ledger-grid" id="videoCardsGrid"></div>
+        </div>
+
+        <!-- ==================== TAB 4: LOOKUP ==================== -->
+        <div class="edu-panel" id="edu-lookup" role="tabpanel">
+          <div class="norm-bridge-bar">
+            <p>
+              <strong>Прикладной инженерный указатель:</strong> выберите раздел или нажмите на быстрый фильтр ниже, чтобы мгновенно найти нужный ГОСТ, СП или главу ПУЭ-7 и открыть связанный стенд.
+            </p>
+            <button class="btn outline sm" type="button" onclick="openStand('nb-01')">Открыть стенд НБ-01 (Цикл стройки) ↗</button>
+          </div>
+
+          <div class="controls-bar" style="margin-bottom:14px;">
+            <div class="filter-bar" id="lookupFilterBar">
+              <button class="filter-tab active" type="button" data-lktag="all" onclick="setLookupFilter('all', this)">Все</button>
+              <button class="filter-tab" type="button" data-lktag="eom" onclick="setLookupFilter('eom', this)">ЭОМ и 0,4 кВ</button>
+              <button class="filter-tab" type="button" data-lktag="ss" onclick="setLookupFilter('ss', this)">СС / ПБ</button>
+              <button class="filter-tab" type="button" data-lktag="asuz" onclick="setLookupFilter('asuz', this)">АСУЗ</button>
+            </div>
+            <input class="search-input" id="lookupSearch" type="text" placeholder="Поиск: штамп, экспертиза, УЗО, заземление, АПС..." oninput="onLookupSearchInput()">
+          </div>
+
+          <!-- QUICK SEARCH CHIPS -->
+          <div class="quick-chips-bar" id="lookupChipsBar">
+            <span class="quick-chips-label">Быстрый запрос:</span>
+            <button class="quick-chip" type="button" data-chip="ПП РФ № 87" onclick="toggleLookupChip('ПП РФ № 87', this)">ПП РФ № 87</button>
+            <button class="quick-chip" type="button" data-chip="ГОСТ Р 21.101" onclick="toggleLookupChip('ГОСТ Р 21.101', this)">ГОСТ Р 21.101</button>
+            <button class="quick-chip" type="button" data-chip="ПУЭ 1.7" onclick="toggleLookupChip('ПУЭ 1.7', this)">ПУЭ 1.7</button>
+            <button class="quick-chip" type="button" data-chip="СП 256" onclick="toggleLookupChip('СП 256', this)">СП 256</button>
+            <button class="quick-chip" type="button" data-chip="УЗО" onclick="toggleLookupChip('УЗО', this)">УЗО</button>
+            <button class="quick-chip" type="button" data-chip="АПС" onclick="toggleLookupChip('АПС', this)">АПС</button>
+            <button class="text-link" id="clearLookupChipBtn" type="button" style="display:none;margin-left:auto;" onclick="clearLookupFilters()">Сбросить ×</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th>Задача инженера / проектировщика</th>
+                  <th>Раздел</th>
+                  <th>Какой документ открыть</th>
+                  <th>Что именно там искать и связанный стенд</th>
+                </tr>
+              </thead>
+              <tbody id="lookupTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<script src="assets/site-data.js"></script>
+<script src="assets/site-common.js"></script>
+<script>
+let b1Filter = 'all';
+let b2Filter = 'all';
+let videoFilter = 'all';
+let lookupFilter = 'all';
+let activeTrack = null;
+
+const SECTION_LABELS = { eom: 'ЭОМ', ss: 'СС', asuz: 'АСУЗ' };
+
+const B1_CATEGORY_MAP = {
+  grounding: ['lec-03', 'lec-04', 'lec-05', 'lec-06', 'lec-07', 'lec-08', 'lec-09', 'lec-11'],
+  faults: ['lec-01', 'lec-03', 'lec-05', 'lec-07', 'lec-08', 'lec-09', 'lec-10'],
+  power: ['lec-02', 'lec-12', 'lec-13', 'lec-14']
+};
+
+const LEARNING_TRACKS = {
+  safety: {
+    title: 'Маршрут 01 · База безопасности 0,4 кВ (6 ключевых стендов)',
+    eyebrow: 'АКТИВНЫЙ МАРШРУТ · БЕЗОПАСНОСТЬ И ЗАЩИТА',
+    ids: ['lec-01', 'lec-03', 'lec-05', 'lec-06', 'lec-08', 'lec-10']
+  },
+  power: {
+    title: 'Маршрут 02 · Расчёт нагрузок и мощности (3 расчётных стенда)',
+    eyebrow: 'АКТИВНЫЙ МАРШРУТ · МОЩНОСТЬ И СП 256',
+    ids: ['lec-12', 'lec-13', 'lec-14']
+  }
+};
+
+function notifyEffects() {
+  if (typeof refreshVisualEffects === 'function') {
+    refreshVisualEffects();
+  }
+}
+
+function matchesQuery(haystack, query) {
+  if (!query) return true;
+  const hay = String(haystack || '').toLowerCase();
+  return query.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+}
+
+function updateTelemetryAndTabs() {
+  const b1Ready = Array.isArray(BLOCK1_STANDS) ? BLOCK1_STANDS.filter(s => s.status === 'ready').length : 14;
+  const b1Total = 77;
+  const b1Pct = Math.round((b1Ready / b1Total) * 100);
+
+  const b2Total = Array.isArray(BLOCK2_STANDS) ? BLOCK2_STANDS.length : 7;
+  const b2Ready = Array.isArray(BLOCK2_STANDS) ? BLOCK2_STANDS.filter(s => s.status === 'ready').length : 1;
+  const b2Pct = Math.round((b2Ready / b2Total) * 100);
+
+  const vidTotal = Array.isArray(VIDEO_LECTURES) ? VIDEO_LECTURES.length : 15;
+  const lkTotal = Array.isArray(LOOKUP_DOCS) ? LOOKUP_DOCS.length : 11;
+
+  document.getElementById('telB1Pct').textContent = b1Pct + '%';
+  document.getElementById('telB1Val').innerHTML = `${b1Ready} / ${b1Total} <span>стендов</span>`;
+  document.getElementById('telB1Bar').style.width = ((b1Ready / b1Total) * 100).toFixed(1) + '%';
+
+  document.getElementById('telB2Pct').textContent = b2Pct + '%';
+  document.getElementById('telB2Val').innerHTML = `${b2Ready} / ${b2Total} <span>нормативов</span>`;
+  document.getElementById('telB2Bar').style.width = ((b2Ready / b2Total) * 100).toFixed(1) + '%';
+
+  document.getElementById('telVidVal').innerHTML = `${vidTotal} <span>видеовыпусков</span>`;
+  document.getElementById('telLookupSub').textContent = `Справочник из ${lkTotal} ключевых норм ЭОМ, СС и АСУЗ`;
+
+  document.getElementById('tabBtn-block1').textContent = `Стенды 0,4 кВ (${b1Ready} / ${b1Total})`;
+  document.getElementById('tabBtn-block2').textContent = `ГОСТы, СНиПы и СП (${b2Ready} / ${b2Total})`;
+  document.getElementById('tabBtn-videos').textContent = `Видеолекции (${vidTotal})`;
+  document.getElementById('tabBtn-lookup').textContent = `Справочник норм (${lkTotal})`;
+}
+
+function switchEduTab(tabId, skipHash) {
+  const valid = ['block1', 'block2', 'videos', 'lookup'];
+  const target = valid.includes(tabId) ? tabId : 'block1';
+
+  document.querySelectorAll('.edu-nav .edu-tab-btn').forEach(b => {
+    const isAct = b.dataset.edutab === target;
+    b.classList.toggle('active', isAct);
+    b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('.edu-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'edu-' + target);
+  });
+
+  if (!skipHash) {
+    try {
+      const u = new URL(window.location.href);
+      u.hash = '#' + target;
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+
+  notifyEffects();
+}
+
+function activateTelemetryTab(tabId) {
+  switchEduTab(tabId);
+  const ws = document.getElementById('eduWorkspace');
+  if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectLearningTrack(trackKey) {
+  if (activeTrack === trackKey) {
+    clearLearningTrack();
+    return;
+  }
+
+  activeTrack = trackKey;
+  document.querySelectorAll('.track-card').forEach(c => {
+    c.classList.toggle('active', c.id === 'trackCard-' + trackKey);
+  });
+  document.getElementById('resetTrackBtn').style.display = 'inline-block';
+
+  if (trackKey === 'safety' || trackKey === 'power') {
+    b1Filter = 'all';
+    document.getElementById('b1Search').value = '';
+    document.querySelectorAll('#b1FilterBar .filter-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.b1cat === 'all');
+    });
+    switchEduTab('block1');
+    renderBlock1();
+  } else if (trackKey === 'norms') {
+    b2Filter = 'all';
+    document.getElementById('b2Search').value = '';
+    document.querySelectorAll('#b2FilterBar .filter-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.b2tag === 'all');
+    });
+    switchEduTab('block2');
+    renderBlock2();
+  }
+
+  const ws = document.getElementById('eduWorkspace');
+  if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearLearningTrack() {
+  activeTrack = null;
+  document.querySelectorAll('.track-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('resetTrackBtn').style.display = 'none';
+  renderBlock1();
+  renderBlock2();
+}
+
+function setB1Filter(mode, btn) {
+  if (activeTrack === 'safety' || activeTrack === 'power') {
+    activeTrack = null;
+    document.querySelectorAll('.track-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('resetTrackBtn').style.display = 'none';
+  }
+  b1Filter = mode;
+  document.querySelectorAll('#b1FilterBar .filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBlock1();
+}
+
+function filterB1ByTag(tagText) {
+  const input = document.getElementById('b1Search');
+  input.value = tagText;
+  renderBlock1();
+}
+
+function resetB1Controls() {
+  b1Filter = 'all';
+  document.getElementById('b1Search').value = '';
+  document.querySelectorAll('#b1FilterBar .filter-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.b1cat === 'all');
+  });
+  if (activeTrack === 'safety' || activeTrack === 'power') {
+    clearLearningTrack();
+  } else {
+    renderBlock1();
+  }
+}
+
+function renderBlock1() {
+  const q = (document.getElementById('b1Search').value || '').trim().toLowerCase();
+  const trackObj = (activeTrack && LEARNING_TRACKS[activeTrack]) ? LEARNING_TRACKS[activeTrack] : null;
+  const banner = document.getElementById('b1TrackBanner');
+
+  if (trackObj) {
+    banner.classList.add('visible');
+    document.getElementById('b1TrackEyebrow').textContent = trackObj.eyebrow;
+    document.getElementById('b1TrackTitle').textContent = trackObj.title;
+    const firstId = trackObj.ids[0];
+    document.getElementById('b1TrackStartBtn').onclick = () => openStand(firstId);
+    document.getElementById('b1TrackSteps').innerHTML = trackObj.ids.map((id, idx) => {
+      const st = BLOCK1_STANDS.find(s => s.id === id);
+      if (!st) return '';
+      return `<button class="route-step-pill" type="button" onclick="openStand('${st.id}')">${idx + 1}. Лекция ${st.roman}</button>`;
+    }).join('<span style="color:var(--ink-dim,#687387);font-family:var(--font-mono);">→</span>');
+  } else {
+    banner.classList.remove('visible');
+  }
+
+  let baseList = BLOCK1_STANDS.slice();
+  if (trackObj) {
+    baseList = trackObj.ids
+      .map(id => BLOCK1_STANDS.find(s => s.id === id))
+      .filter(Boolean);
+  } else if (b1Filter !== 'all' && B1_CATEGORY_MAP[b1Filter]) {
+    const allowed = B1_CATEGORY_MAP[b1Filter];
+    baseList = baseList.filter(item => allowed.includes(item.id));
+  }
+
+  const filtered = baseList.filter(item => {
+    return matchesQuery(item.roman + ' ' + item.title + ' ' + item.desc + ' ' + item.tags.join(' '), q);
+  });
+
+  const hasCustomFilter = Boolean(q || b1Filter !== 'all' || trackObj);
+  document.getElementById('b1ResetSearchBtn').style.display = hasCustomFilter ? 'inline-block' : 'none';
+  document.getElementById('b1ResultsCount').textContent = trackObj
+    ? `Маршрут активен: показано ${filtered.length} из ${trackObj.ids.length} стендов траектории`
+    : `Показано ${filtered.length} из ${BLOCK1_STANDS.length} опубликованных стендов`;
+
+  const grid = document.getElementById('b1CardsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="padding:28px;color:var(--ink-muted);grid-column:1/-1;">Стенды по вашему запросу не найдены. Попробуйте сбросить фильтр или изменить ключевое слово.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    const stepIdx = trackObj ? trackObj.ids.indexOf(item.id) : -1;
+    const stepBadge = stepIdx >= 0
+      ? `<span class="stand-step-badge">Шаг ${stepIdx + 1} / ${trackObj.ids.length}</span>`
+      : '';
+
+    return `
+      <article class="ledger-cell ${stepIdx >= 0 ? 'route-highlighted' : ''}" data-spotlight>
+        <div>
+          <div class="ledger-top">
+            <span class="ledger-code">Блок I · Лекция ${item.roman}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${stepBadge}
+              <span class="ledger-status ready">Готов</span>
+            </div>
+          </div>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <div class="inline-tags">
+            ${item.tags.map(t => `<button class="inline-tag tag-filter-btn" type="button" onclick="filterB1ByTag('${t.replace(/'/g, "\\'")}')" title="Фильтровать по теме">${t}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ledger-actions">
+          <button class="btn sm" type="button" onclick="openStand('${item.id}')">Открыть стенд</button>
+          <button class="btn outline sm" type="button" onclick="copyStandLink('${item.id}')">Скопировать ссылку</button>
+          <a class="text-link" href="${item.url}" target="_blank" rel="noopener" style="margin-left:auto;">В новой вкладке ↗</a>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  notifyEffects();
+}
+
+function renderRoadmap() {
+  const host = document.getElementById('b1RoadmapTimeline');
+  if (!host || !Array.isArray(BLOCK1_ROADMAP)) return;
+
+  const readyCount = BLOCK1_STANDS.filter(s => s.status === 'ready').length;
+  const completedNode = `
+    <div class="roadmap-row completed">
+      <span class="roadmap-dot" aria-hidden="true"></span>
+      <article class="roadmap-node completed" data-spotlight>
+        <div>
+          <div class="roadmap-stage-title">Этапы 1–2 (база)</div>
+          <div class="roadmap-range" style="color:var(--ok,#3FB950);">Выпуски 01–${readyCount}</div>
+        </div>
+        <div>
+          <p class="roadmap-topics-text">
+            Фундаментальная электродинамика 230/400 В, PE и заземляющие устройства, режим PEN, ГЗШ, системы TN-C-S / TT / IT, ОСУП и ДСУП, физика обрыва нуля, мощности P/Q/S и вероятностный расчёт нагрузок.
+          </p>
+          <div class="inline-tags" style="margin-top:6px;">
+            <span class="inline-tag">Осциллографы 50/150 Гц</span>
+            <span class="inline-tag">Векторные диаграммы</span>
+            <span class="inline-tag">СП 256 и ПУЭ 1.7</span>
+          </div>
+        </div>
+        <div>
+          <span class="ledger-status ready">Опубликовано (${readyCount})</span>
+        </div>
+      </article>
+    </div>
+  `;
+
+  const upcomingNodes = BLOCK1_ROADMAP.map(row => {
+    const topicParts = row.topics.split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+    return `
+      <div class="roadmap-row">
+        <span class="roadmap-dot" aria-hidden="true"></span>
+        <article class="roadmap-node" data-spotlight>
+          <div>
+            <div class="roadmap-stage-title">${row.stage}</div>
+            <div class="roadmap-range">${row.range}</div>
+          </div>
+          <div>
+            <p class="roadmap-topics-text">${row.topics}</p>
+            <div class="inline-tags" style="margin-top:6px;">
+              ${topicParts.map(tp => `<span class="inline-tag">${tp}</span>`).join('')}
+            </div>
+          </div>
+          <div>
+            <span class="ledger-status">${row.status}</span>
+          </div>
+        </article>
+      </div>
+    `;
+  }).join('');
+
+  host.innerHTML = completedNode + upcomingNodes;
+}
+
+function setB2Filter(tag, btn) {
+  b2Filter = tag;
+  document.querySelectorAll('#b2FilterBar .filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBlock2();
+}
+
+function jumpToLookupFromB2(query) {
+  switchEduTab('lookup');
+  const input = document.getElementById('lookupSearch');
+  input.value = query || '';
+  syncChipHighlights(query || '');
+  renderLookup();
+}
+
+function renderBlock2() {
+  const q = (document.getElementById('b2Search').value || '').trim().toLowerCase();
+  const filtered = BLOCK2_STANDS.filter(item => {
+    if (b2Filter !== 'all' && !item.tags.includes(b2Filter)) return false;
+    if (!q) return true;
+    return (item.code + ' ' + item.title + ' ' + item.desc + ' ' + item.tags.join(' ')).toLowerCase().includes(q);
+  });
+
+  const bridge = document.getElementById('b2BridgeBar');
+  if (bridge) {
+    bridge.style.borderLeftColor = activeTrack === 'norms' ? 'var(--gold, #C8A26A)' : 'var(--ice, #58A6FF)';
+  }
+
+  const grid = document.getElementById('b2CardsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="padding:28px;color:var(--ink-muted);grid-column:1/-1;">Стенды Блока II по вашему запросу не найдены.</div>';
+    return;
+  }
+
+  const lookupHints = {
+    'nb-02': 'ГОСТ Р 50571',
+    'nb-03': 'ПУЭ',
+    'nb-04': 'ПП РФ № 87',
+    'nb-05': 'ГОСТ Р 21.101',
+    'nb-06': 'СП 256',
+    'nb-07': 'ГОСТ 21.110'
+  };
+
+  grid.innerHTML = filtered.map(item => {
+    const isReady = item.status === 'ready';
+    const isNext = item.status === 'next';
+    const statusTxt = isReady ? 'Готов' : (isNext ? 'Следующий' : 'В плане');
+    const statusCls = isReady ? 'ready' : (isNext ? 'wip' : '');
+    const hintQuery = lookupHints[item.id] || '';
+
+    const actions = isReady
+      ? `<button class="btn sm" type="button" onclick="openStand('${item.id}')">Открыть стенд</button>
+         <button class="btn outline sm" type="button" onclick="openStand('${item.notesId}')">Конспект</button>
+         <button class="text-link" type="button" onclick="copyStandLink('${item.id}')">Ссылка</button>`
+      : `<span style="font-size:12.5px;color:var(--ink-dim);">${isNext ? 'Готовится к публикации следующим' : 'В очереди разработки'}</span>
+         <button class="text-link" type="button" style="margin-left:auto;" onclick="jumpToLookupFromB2('${hintQuery}')">Нормы в справочнике →</button>`;
+
+    return `
+      <article class="ledger-cell ${isReady && activeTrack === 'norms' ? 'route-highlighted' : ''}" data-spotlight>
+        <div>
+          <div class="ledger-top">
+            <span class="ledger-code">Блок II · ${item.code}</span>
+            <span class="ledger-status ${statusCls}">${statusTxt}</span>
+          </div>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <div class="inline-tags">${item.tags.map(t => `<span class="inline-tag">${SECTION_LABELS[t] || t}</span>`).join('')}</div>
+        </div>
+        <div class="ledger-actions">${actions}</div>
+      </article>
+    `;
+  }).join('');
+
+  notifyEffects();
+}
+
+function setVideoFilter(mode, btn) {
+  videoFilter = mode;
+  document.querySelectorAll('#videoFilterBar .filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderVideos();
+}
+
+function renderVideos() {
+  const q = (document.getElementById('videoSearch').value || '').trim().toLowerCase();
+  const filtered = VIDEO_LECTURES.filter(v => {
+    if (videoFilter !== 'all' && v.block !== videoFilter) return false;
+    if (!q) return true;
+    return (v.code + ' ' + v.title + ' ' + v.desc).toLowerCase().includes(q);
+  });
+
+  document.getElementById('videoResultsCount').textContent =
+    `Показано ${filtered.length} из ${VIDEO_LECTURES.length} видеовыпусков · к каждому доступен интерактивный стенд`;
+
+  const grid = document.getElementById('videoCardsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="padding:28px;color:var(--ink-muted);grid-column:1/-1;">Видеовыпуски по запросу не найдены.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(v => {
+    const hasLinks = Boolean(v.youtube || v.vk || v.rutube);
+    const statusTxt = hasLinks ? 'Опубликовано' : (v.status === 'recording' ? 'Идёт запись' : 'В плане');
+    const statusCls = hasLinks ? 'ready' : (v.status === 'recording' ? 'wip' : '');
+    const blockLabel = v.block === 'block2' ? 'ГОСТ / СНиП / СП' : 'Физика 0,4 кВ';
+
+    const platformHtml = hasLinks
+      ? [
+          v.youtube ? `<a class="btn outline sm" href="${v.youtube}" target="_blank" rel="noopener">YouTube ↗</a>` : '',
+          v.vk ? `<a class="btn outline sm" href="${v.vk}" target="_blank" rel="noopener">VK Видео ↗</a>` : '',
+          v.rutube ? `<a class="btn outline sm" href="${v.rutube}" target="_blank" rel="noopener">RuTube ↗</a>` : ''
+        ].filter(Boolean).join('')
+      : `<span class="platform-pill-muted">YouTube · готовится</span>
+         <span class="platform-pill-muted">VK Видео · готовится</span>
+         <span class="platform-pill-muted">RuTube · готовится</span>`;
+
+    return `
+      <article class="ledger-cell" data-spotlight>
+        <div>
+          <div class="ledger-top">
+            <span class="ledger-code">${v.code} · ${blockLabel}</span>
+            <span class="ledger-status ${statusCls}">${statusTxt}</span>
+          </div>
+          <h3>${v.title}</h3>
+          <p>${v.desc}</p>
+          <div class="platform-row">${platformHtml}</div>
+        </div>
+        <div class="ledger-actions">
+          <button class="btn sm" type="button" onclick="openStand('${v.standId}')">Открыть стенд к лекции</button>
+          <button class="text-link" type="button" onclick="copyStandLink('${v.standId}')">Ссылка на стенд</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  notifyEffects();
+}
+
+function setLookupFilter(tag, btn) {
+  lookupFilter = tag;
+  document.querySelectorAll('#lookupFilterBar .filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderLookup();
+}
+
+function syncChipHighlights(val) {
+  const normVal = (val || '').trim().toLowerCase();
+  document.querySelectorAll('#lookupChipsBar .quick-chip').forEach(ch => {
+    ch.classList.toggle('active', Boolean(normVal) && ch.dataset.chip.toLowerCase() === normVal);
+  });
+  document.getElementById('clearLookupChipBtn').style.display =
+    (normVal || lookupFilter !== 'all') ? 'inline-block' : 'none';
+}
+
+function toggleLookupChip(query, btn) {
+  const input = document.getElementById('lookupSearch');
+  if (input.value.trim().toLowerCase() === query.toLowerCase()) {
+    input.value = '';
+  } else {
+    input.value = query;
+  }
+  syncChipHighlights(input.value);
+  renderLookup();
+}
+
+function onLookupSearchInput() {
+  const val = document.getElementById('lookupSearch').value;
+  syncChipHighlights(val);
+  renderLookup();
+}
+
+function clearLookupFilters() {
+  lookupFilter = 'all';
+  document.getElementById('lookupSearch').value = '';
+  document.querySelectorAll('#lookupFilterBar .filter-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.lktag === 'all');
+  });
+  syncChipHighlights('');
+  renderLookup();
+}
+
+function resolveRelatedStandForDoc(docStr, taskStr) {
+  const text = (docStr + ' ' + taskStr).toLowerCase();
+  if (text.includes('пп рф № 87') || text.includes('21.101') || text.includes('21.110')) return { id: 'nb-01', label: 'Стенд НБ-01' };
+  if (text.includes('60479')) return { id: 'lec-01', label: 'Лекция I' };
+  if (text.includes('50571.5.52')) return { id: 'lec-05', label: 'Лекция V' };
+  if (text.includes('50571.1')) return { id: 'lec-07', label: 'Лекция VII' };
+  if (text.includes('50571.5.54')) return { id: 'lec-03', label: 'Лекция III' };
+  if (text.includes('61643')) return { id: 'lec-10', label: 'Лекция X' };
+  if (text.includes('153-34.21.122')) return { id: 'lec-11', label: 'Лекция XI' };
+  if (text.includes('гл. 1.7') || text.includes('суп')) return { id: 'lec-08', label: 'Лекция VIII' };
+  if (text.includes('сп 256')) return { id: 'lec-14', label: 'Лекция XIV' };
+  return null;
+}
+
+function copyDocTitle(docName) {
+  copyTextFallback(docName).then(() => showToast('Документ скопирован: ' + docName));
+}
+
+function renderLookup() {
+  const q = (document.getElementById('lookupSearch').value || '').trim().toLowerCase();
+  syncChipHighlights(document.getElementById('lookupSearch').value);
+
+  const filtered = LOOKUP_DOCS.filter(row => {
+    if (lookupFilter !== 'all' && !row.tags.includes(lookupFilter)) return false;
+    return matchesQuery(row.task + ' ' + row.sectionLabel + ' ' + row.doc + ' ' + row.lookFor, q);
+  });
+
+  const tbody = document.getElementById('lookupTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--ink-muted);padding:24px;">По вашему запросу нормативы не найдены. Попробуйте сбросить фильтры.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(row => {
+    const rel = resolveRelatedStandForDoc(row.doc, row.task);
+    const standBtn = (rel && findStandById(rel.id))
+      ? `<div style="margin-top:8px;"><button class="text-link" type="button" onclick="openStand('${rel.id}')">Открыть ${rel.label} ↗</button></div>`
+      : '';
+
+    return `
+      <tr>
+        <td style="color:var(--ink,#F3F5F8);font-weight:500;">${row.task}</td>
+        <td style="font-family:var(--font-mono);color:var(--gold,#C8A26A);white-space:nowrap;">${row.sectionLabel}</td>
+        <td>
+          <button class="doc-code-btn" type="button" onclick="copyDocTitle('${row.doc.replace(/'/g, "\\'")}')" title="Скопировать название норматива">
+            <strong>${row.doc}</strong>
+            <span class="doc-copy-hint">копия</span>
+          </button>
+        </td>
+        <td style="color:var(--ink-muted);">
+          <div>${row.lookFor}</div>
+          ${standBtn}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.addEventListener('hashchange', () => {
+  const h = (window.location.hash || '').replace('#', '');
+  if (['block1', 'block2', 'videos', 'lookup'].includes(h)) switchEduTab(h, true);
+});
+
+(function initEducation() {
+  initChrome('education');
+  updateTelemetryAndTabs();
+  renderBlock1();
+  renderRoadmap();
+  renderBlock2();
+  renderVideos();
+  renderLookup();
+
+  const h = (window.location.hash || '').replace('#', '');
+  if (['block1', 'block2', 'videos', 'lookup'].includes(h)) switchEduTab(h, true);
+  checkStandQueryOnLoad();
+  notifyEffects();
+})();
+</script>
+</body>
+</html>
