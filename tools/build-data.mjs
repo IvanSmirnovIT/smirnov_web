@@ -12,6 +12,7 @@ const postsDir = path.join(root, 'content', 'posts');
 // wrap: true  — файл хранит массив в поле "items" (так его удобнее редактировать в админке)
 export const DATA_MAP = [
   { name: 'CONTACT_CONFIG', file: 'contacts.json', wrap: false },
+  { name: 'SITE_TEXTS', file: 'site-texts.json', wrap: false },
   { name: 'ENGINEERING_PRINCIPLES', file: 'principles.json', wrap: true },
   { name: 'SERVICES_DATA', file: 'services.json', wrap: true },
   { name: 'PORTFOLIO_CASES', file: 'portfolio.json', wrap: true },

@@ -44,6 +44,15 @@ function initChrome(activeKey) {
 
   const readyCount = getReadyStandsCount();
 
+  const ct = (typeof SITE_TEXTS !== 'undefined' && SITE_TEXTS && SITE_TEXTS.common) ? SITE_TEXTS.common : {};
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const brandName = esc(ct.brandName || 'Смирнов И. С.');
+  const brandSub = esc(ct.brandSub || 'Инженер-энергетик · BIM MEP · 0,4 кВ');
+  const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
+  const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
+  const footerNotice = esc(ct.footerNotice || 'Интерактивные стенды, конспекты и справочные таблицы предназначены для образовательных и научно-аналитических целей и не заменяют рабочую документацию конкретного объекта.');
+  const footerCopy = esc(ct.footerCopy || '© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА, НАУКА И ОБРАЗОВАНИЕ 0,4 кВ');
+
   const headerHost = document.getElementById('siteHeader');
   if (headerHost) {
     headerHost.className = 'site-header';
@@ -52,8 +61,8 @@ function initChrome(activeKey) {
         <a class="brand-lockup" href="index.html">
           ${brandMarkHtml}
           <span class="brand-wordmark">
-            Смирнов И. С.
-            <small>Инженер-энергетик · BIM MEP · 0,4 кВ</small>
+            ${brandName}
+            <small>${brandSub}</small>
           </span>
         </a>
         <nav class="nav-menu" aria-label="Основное меню">${linksHtml}</nav>
@@ -79,12 +88,12 @@ function initChrome(activeKey) {
             <a class="brand-lockup" href="index.html">
               ${brandMarkHtml}
               <span class="brand-wordmark">
-                Смирнов И. С.
-                <small>ЭОМ · АСУЗ · СС · АХП · BIM MEP</small>
+                ${brandName}
+                <small>${footerSub}</small>
               </span>
             </a>
             <p class="footer-brand-desc">
-              Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.
+              ${footerDesc}
             </p>
             <div class="inline-tags" style="margin-top:14px;">
               <span class="inline-tag">230 / 400 В · 50 Гц</span>
@@ -119,14 +128,14 @@ function initChrome(activeKey) {
           <div>
             <span class="footer-col-title">Статус материалов</span>
             <div class="footer-notice-box">
-              <strong>Учебный материал, не для строительства.</strong> Интерактивные стенды, конспекты и справочные таблицы предназначены для образовательных и научно-аналитических целей и не заменяют рабочую документацию конкретного объекта.
+              <strong>Учебный материал, не для строительства.</strong> ${footerNotice}
             </div>
             <a class="text-link" href="contact.html">Сформировать ТЗ на проект →</a>
           </div>
         </div>
 
         <div class="footer-inner">
-          <span>© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА, НАУКА И ОБРАЗОВАНИЕ 0,4 кВ</span>
+          <span>${footerCopy}</span>
           <span>ЭОМ · АСУЗ · СС · АХП · Учебный материал, не для строительства</span>
         </div>
       </div>
@@ -163,7 +172,24 @@ function initChrome(activeKey) {
     document.body.appendChild(toast);
   }
 
+  applySiteTexts();
   initVisualEffects();
+}
+
+function applySiteTexts() {
+  if (typeof SITE_TEXTS === 'undefined' || !SITE_TEXTS) return;
+  document.querySelectorAll('[data-edit]').forEach(el => {
+    const parts = (el.getAttribute('data-edit') || '').split('.');
+    if (parts.length !== 2) return;
+    const sec = SITE_TEXTS[parts[0]];
+    if (!sec || typeof sec[parts[1]] !== 'string') return;
+    const nextVal = sec[parts[1]].trim();
+    if (!nextVal) return;
+    const currentNorm = el.textContent.replace(/\s+/g, ' ').trim();
+    if (nextVal !== currentNorm) {
+      el.textContent = nextVal;
+    }
+  });
 }
 
 function toggleMobileNav() {

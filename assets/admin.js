@@ -246,6 +246,7 @@ function switchTab(tab) {
   const host = document.getElementById('admMain');
   host.innerHTML = '<p class="adm-muted">Загрузка...</p>';
   if (tab === 'posts') renderPostsTab();
+  else if (tab === 'texts') renderTextsTab();
   else if (tab === 'media') renderMediaTab();
   else if (tab === 'portfolio') renderPortfolioTab();
   else if (tab === 'services') renderServicesTab();
@@ -620,6 +621,165 @@ async function saveCurrentPost() {
     alert(e.message);
   } finally {
     btn.disabled = false;
+  }
+}
+
+// ==================== 1Б. ТЕКСТЫ ВСЕХ СТРАНИЦ ====================
+const TEXT_SECTIONS = [
+  {
+    id: 'common',
+    label: 'Шапка и подвал',
+    fields: [
+      { key: 'brandName', label: 'Имя / бренд в шапке' },
+      { key: 'brandSub', label: 'Подпись под именем в шапке' },
+      { key: 'footerSub', label: 'Подпись под именем в подвале' },
+      { key: 'footerDesc', label: 'Описание в подвале сайта', multi: true },
+      { key: 'footerNotice', label: 'Текст уведомления «Статус материалов» в подвале', multi: true },
+      { key: 'footerCopy', label: 'Нижняя строка копирайта' }
+    ]
+  },
+  {
+    id: 'home',
+    label: 'Главная',
+    fields: [
+      { key: 'eyebrow', label: 'Верхняя плашка (над заголовком)' },
+      { key: 'role', label: 'Должность / специализация' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст под заголовком', multi: true },
+      { key: 'btnPractice', label: 'Кнопка 1 (Портфолио)' },
+      { key: 'btnLab', label: 'Кнопка 2 (Лаборатория)' },
+      { key: 'btnBrief', label: 'Кнопка 3 (Быстрое ТЗ)' },
+      { key: 'jumpPulse', label: 'Ссылка-переход к симулятору' },
+      { key: 'portraitName', label: 'Имя на фото автора' },
+      { key: 'portraitSub', label: 'Подпись на фото автора' },
+      { key: 'portraitFooterLeft', label: 'Левая подпись под фото' },
+      { key: 'portraitFooterRight', label: 'Правая подпись под фото' }
+    ]
+  },
+  {
+    id: 'portfolio',
+    label: 'Портфолио',
+    fields: [
+      { key: 'eyebrow', label: 'Надзаголовок' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст', multi: true },
+      { key: 'btnBrief', label: 'Кнопка 1' },
+      { key: 'btnPortfolio', label: 'Кнопка 2' },
+      { key: 'servicesTitle', label: 'Заголовок блока «5 направлений»' },
+      { key: 'portfolioTitle', label: 'Заголовок блока «Портфолио объектов»' },
+      { key: 'faqTitle', label: 'Заголовок блока «Частые вопросы»' },
+      { key: 'ctaTitle', label: 'Заголовок блока призыва внизу страницы', multi: true },
+      { key: 'ctaDesc', label: 'Текст блока призыва внизу страницы', multi: true }
+    ]
+  },
+  {
+    id: 'education',
+    label: 'Обучение',
+    fields: [
+      { key: 'eyebrow', label: 'Надзаголовок' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст', multi: true }
+    ]
+  },
+  {
+    id: 'research',
+    label: 'Наука',
+    fields: [
+      { key: 'eyebrow', label: 'Надзаголовок' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст', multi: true },
+      { key: 'quote', label: 'Цитата в рамке справа', multi: true },
+      { key: 'quoteMeta', label: 'Подпись под цитатой' },
+      { key: 'ctaTitle', label: 'Заголовок блока внизу страницы', multi: true },
+      { key: 'ctaDesc', label: 'Текст блока внизу страницы', multi: true }
+    ]
+  },
+  {
+    id: 'blog',
+    label: 'Блог',
+    fields: [
+      { key: 'eyebrow', label: 'Надзаголовок' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст', multi: true }
+    ]
+  },
+  {
+    id: 'contact',
+    label: 'Контакты',
+    fields: [
+      { key: 'eyebrow', label: 'Надзаголовок' },
+      { key: 'h1', label: 'Главный заголовок (H1)', multi: true },
+      { key: 'lead', label: 'Вводный текст', multi: true },
+      { key: 'builderTitle', label: 'Заголовок конструктора ТЗ' },
+      { key: 'builderNote', label: 'Пояснение справа от заголовка', multi: true }
+    ]
+  }
+];
+
+let activeTextSection = 'common';
+
+async function renderTextsTab(useCache) {
+  const host = document.getElementById('admMain');
+  const { data } = useCache && dataCache['content/data/site-texts.json']
+    ? dataCache['content/data/site-texts.json']
+    : await ghGetJson('content/data/site-texts.json');
+
+  const secObj = TEXT_SECTIONS.find(s => s.id === activeTextSection) || TEXT_SECTIONS[0];
+  const values = data[secObj.id] || {};
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div>
+        <h2>Тексты всех страниц сайта</h2>
+        <p class="adm-muted">Выберите страницу ниже, измените любой заголовок, подпись или абзац и нажмите «Сохранить тексты».</p>
+      </div>
+      <button class="btn" type="button" onclick="saveSiteTexts()">Сохранить тексты</button>
+    </div>
+
+    <div class="filter-bar" style="margin-bottom:18px;">
+      ${TEXT_SECTIONS.map(s => `
+        <button class="filter-tab ${s.id === secObj.id ? 'active' : ''}" type="button" onclick="switchTextSection('${s.id}')">${escapeHtml(s.label)}</button>
+      `).join('')}
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head"><strong>Страница: ${escapeHtml(secObj.label)}</strong></div>
+      ${secObj.fields.map(f => `
+        <div class="adm-field">
+          <label class="adm-label">${escapeHtml(f.label)}</label>
+          ${f.multi
+            ? `<textarea class="adm-textarea st-input" data-st-key="${f.key}">${escapeHtml(values[f.key] || '')}</textarea>`
+            : `<input class="adm-input st-input" data-st-key="${f.key}" value="${escapeHtml(values[f.key] || '')}">`
+          }
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function collectTextsFromDom() {
+  const cache = dataCache['content/data/site-texts.json'];
+  if (!cache) return;
+  if (!cache.data[activeTextSection]) cache.data[activeTextSection] = {};
+  document.querySelectorAll('.st-input').forEach(el => {
+    const k = el.getAttribute('data-st-key');
+    if (k) cache.data[activeTextSection][k] = el.value.trim();
+  });
+}
+
+function switchTextSection(secId) {
+  collectTextsFromDom();
+  activeTextSection = secId;
+  renderTextsTab(true);
+}
+
+async function saveSiteTexts() {
+  collectTextsFromDom();
+  try {
+    await ghSaveJson('content/data/site-texts.json', dataCache['content/data/site-texts.json'].data, 'Обновление текстов сайта');
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
   }
 }
 
