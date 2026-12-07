@@ -13,6 +13,8 @@ const postsDir = path.join(root, 'content', 'posts');
 export const DATA_MAP = [
   { name: 'CONTACT_CONFIG', file: 'contacts.json', wrap: false },
   { name: 'SITE_TEXTS', file: 'site-texts.json', wrap: false },
+  { name: 'COURSES_DATA', file: 'courses.json', wrap: true },
+  { name: 'COURSE_04KV', file: 'course-04kv.json', wrap: false },
   { name: 'ENGINEERING_PRINCIPLES', file: 'principles.json', wrap: true },
   { name: 'SERVICES_DATA', file: 'services.json', wrap: true },
   { name: 'PORTFOLIO_CASES', file: 'portfolio.json', wrap: true },

@@ -252,6 +252,7 @@ function switchTab(tab) {
   else if (tab === 'services') renderServicesTab();
   else if (tab === 'faq') renderFaqTab();
   else if (tab === 'videos') renderVideosTab();
+  else if (tab === 'courses') renderCoursesTab();
   else if (tab === 'contacts') renderContactsTab();
 }
 
@@ -1433,6 +1434,201 @@ async function saveVideos() {
   });
   try {
     await ghSaveJson('content/data/videos.json', dataCache['content/data/videos.json'].data, 'Обновление видеолекций');
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+// ==================== 6Б. КУРСЫ И 77 ЛЕКЦИЙ 0,4 кВ ====================
+let admLessonIdx = 0;
+
+async function renderCoursesTab(useCache) {
+  const host = document.getElementById('admMain');
+  const [coursesEntry, c04Entry] = await Promise.all([
+    useCache && dataCache['content/data/courses.json'] ? dataCache['content/data/courses.json'] : ghGetJson('content/data/courses.json'),
+    useCache && dataCache['content/data/course-04kv.json'] ? dataCache['content/data/course-04kv.json'] : ghGetJson('content/data/course-04kv.json')
+  ]);
+  const items = coursesEntry.data.items || [];
+  const lessons = (c04Entry.data && c04Entry.data.lessons) || [];
+  const curLesson = lessons[admLessonIdx] || lessons[0];
+  const qs = (curLesson && Array.isArray(curLesson.questions)) ? curLesson.questions : [];
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div>
+        <h2>Курсы в разделе «Обучение» (${items.length})</h2>
+        <p class="adm-muted">Управляйте бесплатными и платными курсами, а также темами и тестами курса 0,4 кВ.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn outline" type="button" onclick="addCourseItem()">+ Добавить курс</button>
+        <button class="btn" type="button" onclick="saveCourses()">Сохранить курсы</button>
+      </div>
+    </div>
+    ${items.map((c, i) => `
+      <div class="adm-subcard" data-cr-idx="${i}">
+        <div class="adm-subcard-head">
+          <strong>Курс #${i + 1}: ${escapeHtml(c.title || 'Новый курс')}</strong>
+          <button class="adm-danger-btn" type="button" onclick="removeCourseItem(${i})">Удалить</button>
+        </div>
+        <div class="adm-grid-2">
+          <div class="adm-field"><label class="adm-label">Название курса</label><input class="adm-input cr-title" value="${escapeHtml(c.title || '')}"></div>
+          <div class="adm-field"><label class="adm-label">Метка сверху (например Курс 02 · В разработке)</label><input class="adm-input cr-badge" value="${escapeHtml(c.badge || '')}"></div>
+          <div class="adm-field"><label class="adm-label">Доступ</label>
+            <select class="adm-select cr-access">
+              <option value="free" ${c.access === 'free' ? 'selected' : ''}>Бесплатный</option>
+              <option value="paid" ${c.access === 'paid' ? 'selected' : ''}>Платный</option>
+            </select>
+          </div>
+          <div class="adm-field"><label class="adm-label">Статус</label>
+            <select class="adm-select cr-status">
+              <option value="open" ${c.status === 'open' ? 'selected' : ''}>Открыт</option>
+              <option value="dev" ${c.status === 'dev' ? 'selected' : ''}>В разработке</option>
+            </select>
+          </div>
+          <div class="adm-field"><label class="adm-label">Подпись цены / статуса (внизу карточки)</label><input class="adm-input cr-price" value="${escapeHtml(c.priceLabel || '')}" placeholder="Платный курс · В разработке"></div>
+          <div class="adm-field"><label class="adm-label">Текст кнопки</label><input class="adm-input cr-btn" value="${escapeHtml(c.actionLabel || '')}" placeholder="Записаться в лист ожидания →"></div>
+        </div>
+        <div class="adm-field"><label class="adm-label">Описание курса</label><textarea class="adm-textarea cr-desc">${escapeHtml(c.desc || '')}</textarea></div>
+        <div class="adm-grid-2">
+          <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Темы / теги (через запятую)</label><input class="adm-input cr-topics" value="${escapeHtml((c.topics || []).join(', '))}"></div>
+          <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Ссылка кнопки (если пусто — окно предзаписи)</label><input class="adm-input cr-url" value="${escapeHtml(c.actionUrl || '')}" placeholder="#course-04kv или https://..."></div>
+        </div>
+      </div>
+    `).join('')}
+
+    ${curLesson ? `
+      <div class="adm-subcard" style="margin-top:26px;">
+        <div class="adm-subcard-head">
+          <strong>Темы и тесты курса 0,4 кВ (${lessons.length} тем)</strong>
+          <button class="btn sm" type="button" onclick="saveCourse04Lesson()">Сохранить лекцию</button>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label">Выберите тему лекции</label>
+          <select class="adm-select" onchange="switchAdmLesson(parseInt(this.value,10))">
+            ${lessons.map((l, li) => `<option value="${li}" ${li === admLessonIdx ? 'selected' : ''}>${String(l.num).padStart(2, '0')}. ${escapeHtml(l.title)} ${l.status === 'ready' ? '(Готова)' : '(В разработке)'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="adm-grid-2">
+          <div class="adm-field"><label class="adm-label">Название лекции</label><input class="adm-input" id="lsAdmTitle" value="${escapeHtml(curLesson.title || '')}"></div>
+          <div class="adm-field"><label class="adm-label">Статус</label>
+            <select class="adm-select" id="lsAdmStatus">
+              <option value="ready" ${curLesson.status === 'ready' ? 'selected' : ''}>Готова (открыта ученикам)</option>
+              <option value="planned" ${curLesson.status !== 'ready' ? 'selected' : ''}>В разработке</option>
+            </select>
+          </div>
+          <div class="adm-field"><label class="adm-label">Код стенда (например lec-01)</label><input class="adm-input" id="lsAdmStand" value="${escapeHtml(curLesson.standId || '')}"></div>
+          <div class="adm-field"><label class="adm-label">Код видео (например vid-01)</label><input class="adm-input" id="lsAdmVideo" value="${escapeHtml(curLesson.videoId || '')}"></div>
+        </div>
+        <div class="adm-field"><label class="adm-label">Краткое содержание лекции</label><textarea class="adm-textarea" id="lsAdmSummary" style="min-height:110px;">${escapeHtml(curLesson.summary || '')}</textarea></div>
+        <div class="adm-subcard-head" style="margin-top:10px;">
+          <strong>Вопросы по теме (${qs.length})</strong>
+          <button class="btn outline sm" type="button" onclick="addAdmQuestion()">+ Добавить вопрос</button>
+        </div>
+        ${qs.map((q, qi) => `
+          <div class="adm-subcard" data-aq-idx="${qi}" style="background:#0B0E15;padding:12px;margin-bottom:8px;">
+            <div class="adm-field"><label class="adm-label">Вопрос ${qi + 1}</label><input class="adm-input aq-q" value="${escapeHtml(q.q || '')}"></div>
+            <div class="adm-grid-2">
+              <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Варианты (по 1 на строке)</label><textarea class="adm-textarea aq-opts" style="min-height:84px;">${escapeHtml((q.options || []).join('\n'))}</textarea></div>
+              <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Номер правильного ответа (с 1)</label><input class="adm-input aq-corr" type="number" min="1" value="${(q.correct || 0) + 1}"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function collectAdmLessonFromDom() {
+  const c04 = dataCache['content/data/course-04kv.json'];
+  if (!c04 || !c04.data.lessons[admLessonIdx]) return;
+  const l = c04.data.lessons[admLessonIdx];
+  const t = document.getElementById('lsAdmTitle');
+  if (!t) return;
+  l.title = t.value.trim();
+  l.status = document.getElementById('lsAdmStatus').value;
+  l.standId = document.getElementById('lsAdmStand').value.trim();
+  l.videoId = document.getElementById('lsAdmVideo').value.trim();
+  l.summary = document.getElementById('lsAdmSummary').value.trim();
+  const qs = [];
+  document.querySelectorAll('[data-aq-idx]').forEach(box => {
+    const qText = box.querySelector('.aq-q').value.trim();
+    const opts = box.querySelector('.aq-opts').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const corr = Math.max(0, (parseInt(box.querySelector('.aq-corr').value, 10) || 1) - 1);
+    if (qText) qs.push({ q: qText, options: opts, correct: corr });
+  });
+  l.questions = qs;
+}
+
+function switchAdmLesson(idx) {
+  collectAdmLessonFromDom();
+  admLessonIdx = idx;
+  renderCoursesTab(true);
+}
+
+function addAdmQuestion() {
+  collectAdmLessonFromDom();
+  const l = dataCache['content/data/course-04kv.json'].data.lessons[admLessonIdx];
+  if (!Array.isArray(l.questions)) l.questions = [];
+  l.questions.push({ q: '', options: ['Вариант 1', 'Вариант 2', 'Вариант 3', 'Вариант 4'], correct: 0 });
+  renderCoursesTab(true);
+}
+
+async function saveCourse04Lesson() {
+  collectAdmLessonFromDom();
+  try {
+    await ghSaveJson('content/data/course-04kv.json', dataCache['content/data/course-04kv.json'].data, 'Обновление лекции курса 0,4 кВ');
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+function collectCoursesFromDom() {
+  const items = dataCache['content/data/courses.json'].data.items;
+  document.querySelectorAll('[data-cr-idx]').forEach(card => {
+    const i = parseInt(card.dataset.crIdx, 10);
+    items[i].title = card.querySelector('.cr-title').value.trim();
+    items[i].badge = card.querySelector('.cr-badge').value.trim();
+    items[i].access = card.querySelector('.cr-access').value;
+    items[i].status = card.querySelector('.cr-status').value;
+    items[i].priceLabel = card.querySelector('.cr-price').value.trim();
+    items[i].actionLabel = card.querySelector('.cr-btn').value.trim();
+    items[i].desc = card.querySelector('.cr-desc').value.trim();
+    items[i].topics = card.querySelector('.cr-topics').value.split(',').map(s => s.trim()).filter(Boolean);
+    items[i].actionUrl = card.querySelector('.cr-url').value.trim();
+  });
+}
+
+function addCourseItem() {
+  collectCoursesFromDom();
+  const items = dataCache['content/data/courses.json'].data.items;
+  items.push({
+    id: 'course-' + (items.length + 1),
+    badge: 'Курс ' + String(items.length + 1).padStart(2, '0') + ' · В разработке',
+    title: 'Новый курс',
+    desc: '',
+    access: 'paid',
+    status: 'dev',
+    priceLabel: 'Платный курс · В разработке',
+    topics: [],
+    actionLabel: 'Записаться в лист ожидания →',
+    actionUrl: ''
+  });
+  renderCoursesTab(true);
+}
+
+function removeCourseItem(idx) {
+  if (!confirm('Удалить этот курс?')) return;
+  collectCoursesFromDom();
+  dataCache['content/data/courses.json'].data.items.splice(idx, 1);
+  renderCoursesTab(true);
+}
+
+async function saveCourses() {
+  collectCoursesFromDom();
+  try {
+    await ghSaveJson('content/data/courses.json', dataCache['content/data/courses.json'].data, 'Обновление курсов');
   } catch (e) {
     setStatus(e.message, 'err');
     alert(e.message);

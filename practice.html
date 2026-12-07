@@ -1505,12 +1505,10 @@ function setCardPhoto(caseId, idx, ev) {
 
   const card = document.getElementById(caseId);
   if (!card) return;
-  const img = card.querySelector('.case-sketch img');
+  card.querySelectorAll('.case-sketch img.case-slide').forEach((img, si) => {
+    img.classList.toggle('active', si === next);
+  });
   const cnt = card.querySelector('.case-photo-count');
-  if (img) {
-    img.src = photos[next].url;
-    img.alt = photos[next].caption || c.title;
-  }
   if (cnt) {
     cnt.textContent = `📷 ${next + 1} / ${photos.length}`;
   }
@@ -1531,12 +1529,15 @@ function renderPortfolio() {
     const metric = c.highlightMetric || FALLBACK_CASE_METRICS[c.id] || 'Проверено расчётом';
     const photos = getCasePhotos(c);
     const pIdx = Math.min(cardPhotoIndex[c.id] || 0, Math.max(0, photos.length - 1));
-    const coverUrl = photos.length ? photos[pIdx].url : '';
     const stageTxt = getCaseStageBadge(c);
     const multi = photos.length > 1;
     const spanFull = (filtered.length % 2 === 1 && idx === filtered.length - 1 && filtered.length > 1)
       ? 'style="grid-column: 1 / -1;"'
       : '';
+
+    const mediaHtml = photos.length
+      ? photos.map((ph, pi) => `<img class="case-contain case-slide ${pi === pIdx ? 'active' : ''}" src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || c.title)}" decoding="async">`).join('')
+      : buildCaseSketch(c);
 
     return `
       <article class="ledger-cell" id="${escapeHtml(c.id)}" data-spotlight ${spanFull}>
@@ -1547,7 +1548,7 @@ function renderPortfolio() {
             ${multi ? `<button class="case-hit-zone next" type="button" onclick="stepCardPhoto('${escapeHtml(c.id)}', 1, event)" aria-label="Следующее фото"><span class="case-hit-chevron">›</span></button>` : ''}
             ${multi ? `<span class="case-photo-count">📷 ${pIdx + 1} / ${photos.length}</span>` : ''}
             ${multi ? `<div class="case-dots">${photos.map((_, di) => `<button class="case-dot ${di === pIdx ? 'active' : ''}" type="button" onclick="setCardPhoto('${escapeHtml(c.id)}', ${di}, event)" aria-label="Фото ${di + 1}"></button>`).join('')}</div>` : ''}
-            ${coverUrl ? `<img class="case-contain" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(c.title)}">` : buildCaseSketch(c)}
+            ${mediaHtml}
           </div>
           <div class="ledger-top">
             <span class="ledger-code">${escapeHtml(c.code)}${c.year ? ' · ' + escapeHtml(c.year) : ''}</span>
@@ -1579,16 +1580,15 @@ function renderModalGallery() {
   const multi = activeModalPhotos.length > 1;
   host.innerHTML = `
     <div class="case-gallery-stage">
-      <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" onclick="openCaseLightbox()">
+      ${activeModalPhotos.map((ph, idx) => `<img class="case-slide ${idx === activeModalPhotoIdx ? 'active' : ''}" src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption)}" onclick="openCaseLightbox()" decoding="async">`).join('')}
       ${multi ? `<button class="case-hit-zone prev" type="button" onclick="stepCaseGallery(-1)" aria-label="Предыдущее фото"><span class="case-hit-chevron">‹</span></button>` : ''}
       ${multi ? `<button class="case-hit-zone next" type="button" onclick="stepCaseGallery(1)" aria-label="Следующее фото"><span class="case-hit-chevron">›</span></button>` : ''}
       <button class="case-gallery-zoom" type="button" onclick="openCaseLightbox()">Во весь экран ⤢</button>
     </div>
-    ${(p.caption || p.kind || multi) ? `
-      <div class="case-gallery-caption">
-        <span>${p.kind ? `<strong style="color:var(--gold);margin-right:8px;">[${escapeHtml(p.kind)}]</strong>` : ''}${escapeHtml(p.caption || '')}</span>
-        ${multi ? `<span>${activeModalPhotoIdx + 1} / ${activeModalPhotos.length}</span>` : ''}
-      </div>` : ''}
+    <div class="case-gallery-caption" id="caseModalGalCap">
+      <span>${p.kind ? `<strong style="color:var(--gold);margin-right:8px;">[${escapeHtml(p.kind)}]</strong>` : ''}${escapeHtml(p.caption || '')}</span>
+      ${multi ? `<span>${activeModalPhotoIdx + 1} / ${activeModalPhotos.length}</span>` : ''}
+    </div>
     ${multi ? `
       <div class="case-gallery-thumbs">
         ${activeModalPhotos.map((item, idx) => `
@@ -1598,17 +1598,29 @@ function renderModalGallery() {
         `).join('')}
       </div>` : ''}
   `;
-  const lb = document.getElementById('caseLightbox');
-  if (lb && lb.classList.contains('open')) {
-    document.getElementById('caseLightboxImg').src = p.url;
-    document.getElementById('caseLightboxCap').textContent = (p.kind ? `[${p.kind}] ` : '') + (p.caption || '');
-  }
 }
 
 function setCaseGalleryIdx(idx) {
   if (!activeModalPhotos.length) return;
   activeModalPhotoIdx = (idx + activeModalPhotos.length) % activeModalPhotos.length;
-  renderModalGallery();
+  const p = activeModalPhotos[activeModalPhotoIdx];
+  const host = document.getElementById('caseModalSketch');
+  host.querySelectorAll('.case-gallery-stage img.case-slide').forEach((img, si) => {
+    img.classList.toggle('active', si === activeModalPhotoIdx);
+  });
+  host.querySelectorAll('.case-thumb-btn').forEach((btn, bi) => {
+    btn.classList.toggle('active', bi === activeModalPhotoIdx);
+  });
+  const cap = document.getElementById('caseModalGalCap');
+  if (cap) {
+    const multi = activeModalPhotos.length > 1;
+    cap.innerHTML = `<span>${p.kind ? `<strong style="color:var(--gold);margin-right:8px;">[${escapeHtml(p.kind)}]</strong>` : ''}${escapeHtml(p.caption || '')}</span>${multi ? `<span>${activeModalPhotoIdx + 1} / ${activeModalPhotos.length}</span>` : ''}`;
+  }
+  const lb = document.getElementById('caseLightbox');
+  if (lb && lb.classList.contains('open')) {
+    document.getElementById('caseLightboxImg').src = p.url;
+    document.getElementById('caseLightboxCap').textContent = (p.kind ? `[${p.kind}] ` : '') + (p.caption || '');
+  }
 }
 
 function stepCaseGallery(delta) {
