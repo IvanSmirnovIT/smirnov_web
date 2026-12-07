@@ -67,9 +67,9 @@ function initChrome(activeKey) {
         </a>
         <nav class="nav-menu" aria-label="Основное меню">${linksHtml}</nav>
         <div class="header-right">
-          <a class="header-live-pill" href="education.html" title="Открытая интерактивная лаборатория 0,4 кВ">
+          <a class="header-live-pill" href="education.html" title="Раздел обучения и курсы по сетям 0,4 кВ">
             <span class="live-dot" aria-hidden="true"></span>
-            <span>Лаборатория · ${readyCount} стендов</span>
+            <span>Обучение · Курс 0,4 кВ</span>
           </a>
           <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
         </div>
@@ -119,9 +119,9 @@ function initChrome(activeKey) {
             <ul class="footer-links">
               <li><a href="practice.html#services">Проектирование ЭОМ и АСУЗ</a></li>
               <li><a href="practice.html#portfolio">Портфолио BIM и CAD объектов</a></li>
-              <li><a href="education.html#block1">Стенды физики сети 0,4 кВ</a></li>
-              <li><a href="education.html#block2">Нормативные стенды ГОСТ и СП</a></li>
-              <li><a href="education.html#lookup">Справочник инженера-проектировщика</a></li>
+              <li><a href="education.html">Курс 0,4 кВ: физика и расчёт сетей</a></li>
+              <li><a href="research.html">Научные направления и монография</a></li>
+              <li><a href="contact.html">Конструктор ТЗ на проект</a></li>
             </ul>
           </div>
 
@@ -509,13 +509,7 @@ function copyActiveStandLink() {
 }
 
 function checkStandQueryOnLoad() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const standParam = params.get('stand');
-    if (standParam && findStandById(standParam)) {
-      openStand(standParam, true);
-    }
-  } catch (e) {}
+  // Доступ к стендам разрешён только внутри открытых лекций в разделе «Обучение».
 }
 
 // Explicit window exports for dynamic inline scripts
@@ -533,10 +527,5 @@ window.addEventListener('keydown', e => {
 });
 
 window.addEventListener('popstate', () => {
-  try {
-    const u = new URL(window.location.href);
-    const stand = u.searchParams.get('stand');
-    if (stand && findStandById(stand)) openStand(stand, true);
-    else closeViewer(true);
-  } catch (e) {}
+  closeViewer(true);
 });
