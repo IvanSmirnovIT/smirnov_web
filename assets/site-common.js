@@ -50,7 +50,7 @@ function initChrome(activeKey) {
   const brandSub = esc(ct.brandSub || 'Инженер-энергетик · BIM MEP · 0,4 кВ');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
   const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
-  const footerNotice = esc(ct.footerNotice || 'Интерактивные стенды, конспекты и справочные таблицы предназначены для образовательных и научно-аналитических целей и не заменяют рабочую документацию конкретного объекта.');
+  const footerNotice = esc(ct.footerNotice || 'Учебные материалы, конспекты и справочные таблицы предназначены для образовательных и научно-аналитических целей и не заменяют рабочую документацию конкретного объекта.');
   const footerCopy = esc(ct.footerCopy || '© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА, НАУКА И ОБРАЗОВАНИЕ 0,4 кВ');
 
   const headerHost = document.getElementById('siteHeader');
@@ -107,7 +107,7 @@ function initChrome(activeKey) {
             <ul class="footer-links">
               <li><a href="index.html">Главная и симулятор 0,4 кВ</a></li>
               <li><a href="practice.html">Портфолио и проектная практика</a></li>
-              <li><a href="education.html">Открытая лаборатория и ГОСТ</a></li>
+              <li><a href="education.html">Обучение и курсы 0,4 кВ</a></li>
               <li><a href="research.html">Научная работа и монография</a></li>
               <li><a href="blog.html">Блог: новости и статьи</a></li>
               <li><a href="contact.html">Конструктор ТЗ и контакты</a></li>
