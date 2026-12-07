@@ -239,6 +239,7 @@ function openWorkspace() {
 function switchTab(tab) {
   activeTab = tab;
   editingPost = null;
+  editingPfIdx = null;
   document.querySelectorAll('.adm-nav-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
   });
@@ -622,16 +623,42 @@ async function saveCurrentPost() {
   }
 }
 
-// ==================== 2. ФОТО И АВТОР ====================
+// ==================== 2. ФОТО, ЛОГОТИП И АВТОР ====================
 async function renderMediaTab() {
   const host = document.getElementById('admMain');
-  const uploads = (await ghListDir('assets/uploads')).filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+  const [{ data: contacts }, rawUploads] = await Promise.all([
+    ghGetJson('content/data/contacts.json'),
+    ghListDir('assets/uploads')
+  ]);
+  const uploads = rawUploads.filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+  const currentLogo = contacts.logo || '';
 
   host.innerHTML = `
     <div class="adm-head-row">
       <div>
-        <h2>Фотографии и портрет автора</h2>
-        <p class="adm-muted">Замените главное фото на первой странице или загрузите картинки для статей.</p>
+        <h2>Логотип, портрет и фотографии</h2>
+        <p class="adm-muted">Управляйте логотипом в шапке сайта, главным фото автора и общей галереей картинок.</p>
+      </div>
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head">
+        <strong>Логотип в шапке сайта (вместо монограммы «ИС»)</strong>
+      </div>
+      <div class="adm-img-box">
+        ${currentLogo
+          ? `<img class="adm-img-preview" id="brandLogoPreview" src="${escapeHtml(imgDisplaySrc(currentLogo))}" style="width:68px;height:68px;object-fit:contain;padding:4px;">`
+          : `<div class="brand-monogram" id="brandLogoFallback" style="width:54px;height:54px;font-size:16px;">ИС</div>`}
+        <div>
+          <p class="adm-muted" style="margin-bottom:10px;">Рекомендуется PNG или SVG на прозрачном фоне (квадрат или близкий формат).</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn sm" style="cursor:pointer;">
+              Загрузить логотип
+              <input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" style="display:none;" onchange="uploadBrandLogo(this.files[0])">
+            </label>
+            ${currentLogo ? `<button class="adm-danger-btn" type="button" onclick="resetBrandLogo()">Вернуть «ИС»</button>` : ''}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -677,6 +704,33 @@ async function renderMediaTab() {
   `;
 }
 
+async function uploadBrandLogo(file) {
+  if (!file) return;
+  try {
+    const rel = await ghUploadImage(file);
+    const entry = dataCache['content/data/contacts.json'] || await ghGetJson('content/data/contacts.json');
+    entry.data.logo = rel;
+    await ghSaveJson('content/data/contacts.json', entry.data, 'Обновлён логотип в шапке');
+    renderMediaTab();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+async function resetBrandLogo() {
+  if (!confirm('Убрать загруженный логотип и вернуть монограмму «ИС»?')) return;
+  try {
+    const entry = dataCache['content/data/contacts.json'] || await ghGetJson('content/data/contacts.json');
+    entry.data.logo = '';
+    await ghSaveJson('content/data/contacts.json', entry.data, 'Возвращена монограмма ИС в шапке');
+    renderMediaTab();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
 async function replaceAuthorPhoto(file) {
   if (!file) return;
   try {
@@ -714,7 +768,28 @@ async function deleteMedia(path, sha) {
   }
 }
 
-// ==================== 3. ПОРТФОЛИО ====================
+// ==================== 3. ПОРТФОЛИО (ОБЪЕКТЫ, ГАЛЕРЕЯ, ЖИЗНЕННЫЙ ЦИКЛ) ====================
+const PF_CATS = [
+  { id: 'eom', label: 'ЭОМ' },
+  { id: 'bim', label: 'BIM / Revit' },
+  { id: 'asuz', label: 'АСУЗ' },
+  { id: 'ss', label: 'СС' },
+  { id: 'ahp', label: 'АХП' }
+];
+
+const PF_PHOTO_KINDS = ['BIM 3D', 'Чертёж / схема', 'Фото щита / СМР', 'Готовый объект', 'ПНР / ЭТЛ', 'Другое'];
+
+const DEFAULT_LIFECYCLE = [
+  { stage: '01. Предпроектное обследование и ТЗ', status: 'done', date: '', note: 'Сбор исходных данных, ТУ, планов БТИ / дизайн-проекта.' },
+  { stage: '02. Концепция и 3D BIM-модель (LOD 350)', status: 'done', date: '', note: 'Расчёт нагрузок, баланс фаз, проверка коллизий с ОВ/ВК.' },
+  { stage: '03. Рабочая документация (Стадия «Р»)', status: 'done', date: '', note: 'Однолинейные схемы, планы трасс, спецификация по ГОСТ 21.110.' },
+  { stage: '04. Сборка щитов и СМР', status: 'done', date: '', note: 'Комплектация НКУ, монтаж кабельных линий, расключение.' },
+  { stage: '05. Авторский надзор', status: 'done', date: '', note: 'Контроль соответствия монтажа проекту и корректировка узлов.' },
+  { stage: '06. ПНР, ЭТЛ и исполнительная документация', status: 'done', date: '', note: 'Замеры петли фаза-ноль, Rизол, УЗО и передача ИД.' }
+];
+
+let editingPfIdx = null;
+
 async function renderPortfolioTab(useCache) {
   const host = document.getElementById('admMain');
   const { data } = useCache && dataCache['content/data/portfolio.json']
@@ -722,84 +797,287 @@ async function renderPortfolioTab(useCache) {
     : await ghGetJson('content/data/portfolio.json');
   const items = data.items || [];
 
+  if (editingPfIdx !== null && items[editingPfIdx]) {
+    renderPortfolioEditor(editingPfIdx);
+    return;
+  }
+  editingPfIdx = null;
+
   host.innerHTML = `
     <div class="adm-head-row">
       <div>
-        <h2>Портфолио — проекты (${items.length})</h2>
-        <p class="adm-muted">Редактируйте описания проектов и загружайте реальные фото/рендеры вместо эскизов.</p>
+        <h2>Портфолио объектов (${items.length})</h2>
+        <p class="adm-muted">Управляйте проектами: добавляйте галереи фотографий любых форматов и этапы жизненного цикла.</p>
       </div>
-      <div style="display:flex;gap:10px;">
-        <button class="btn outline" type="button" onclick="addPortfolioItem()">+ Добавить проект</button>
-        <button class="btn" type="button" onclick="savePortfolio()">Сохранить всё</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn outline" type="button" onclick="addPortfolioItem()">+ Новый объект</button>
+        <button class="btn" type="button" onclick="savePortfolio()">Сохранить изменения</button>
       </div>
     </div>
-    <div id="pfList">
-      ${items.map((c, idx) => `
-        <div class="adm-subcard" data-pf-idx="${idx}">
-          <div class="adm-subcard-head">
-            <strong>Проект #${idx + 1}: ${escapeHtml(c.title || 'Новый проект')}</strong>
-            <button class="adm-danger-btn" type="button" onclick="removePortfolioItem(${idx})">Удалить</button>
-          </div>
-          <div class="adm-grid-2">
-            <div class="adm-field"><label class="adm-label">Название объекта</label><input class="adm-input pf-title" value="${escapeHtml(c.title || '')}"></div>
-            <div class="adm-field"><label class="adm-label">Метка сверху (например КЕЙС 01 · REVIT BIM)</label><input class="adm-input pf-code" value="${escapeHtml(c.code || '')}"></div>
-            <div class="adm-field"><label class="adm-label">Площадь / ввод</label><input class="adm-input pf-area" value="${escapeHtml(c.area || '')}"></div>
-            <div class="adm-field"><label class="adm-label">Ключевой показатель на карточке</label><input class="adm-input pf-metric" value="${escapeHtml(c.highlightMetric || '')}"></div>
-          </div>
-          <div class="adm-field">
-            <label class="adm-label">Фото или рендер проекта (если пусто — рисуется чертёж-эскиз)</label>
-            <div class="adm-img-box">
-              <img class="adm-img-preview pf-img-el" src="${escapeHtml(imgDisplaySrc(c.image))}" style="${c.image ? '' : 'display:none;'}">
-              <label class="btn outline sm" style="cursor:pointer;">
-                Загрузить фото
-                <input type="file" accept="image/*" style="display:none;" onchange="uploadPortfolioPhoto(${idx}, this.files[0])">
-              </label>
-              <button class="adm-danger-btn pf-clear-btn" type="button" style="${c.image ? '' : 'display:none;'}" onclick="clearPortfolioPhoto(${idx})">Убрать фото</button>
-              <input type="hidden" class="pf-image" value="${escapeHtml(c.image || '')}">
+    <div class="adm-list">
+      ${items.map((c, idx) => {
+        const thumb = c.image || (Array.isArray(c.gallery) && c.gallery[0] && c.gallery[0].url) || '';
+        const photoCount = (Array.isArray(c.gallery) ? c.gallery.length : 0) || (c.image ? 1 : 0);
+        const lcCount = Array.isArray(c.lifecycle) ? c.lifecycle.length : 0;
+        return `
+          <div class="adm-item-row">
+            ${thumb ? `<img class="adm-item-thumb" src="${escapeHtml(imgDisplaySrc(thumb))}" alt="">` : ''}
+            <div class="adm-item-info">
+              <div class="adm-item-title">${escapeHtml(c.title || 'Новый объект')}</div>
+              <div class="adm-item-meta">
+                <span>${escapeHtml(c.code || '')}</span>
+                ${c.area ? `<span>${escapeHtml(c.area)}</span>` : ''}
+                <span class="adm-badge">📷 ${photoCount} фото</span>
+                ${lcCount ? `<span class="adm-badge">Этапов: ${lcCount}</span>` : ''}
+              </div>
+            </div>
+            <div class="adm-item-actions">
+              <button class="btn outline sm" type="button" onclick="openPortfolioEditor(${idx})">Редактировать</button>
+              <button class="adm-danger-btn" type="button" onclick="removePortfolioItem(${idx})">Удалить</button>
             </div>
           </div>
-          <div class="adm-field"><label class="adm-label">Описание</label><textarea class="adm-textarea pf-desc">${escapeHtml(c.desc || '')}</textarea></div>
-          <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Теги (через запятую)</label><input class="adm-input pf-tags" value="${escapeHtml((c.tags || []).join(', '))}"></div>
-        </div>
-      `).join('')}
+        `;
+      }).join('')}
     </div>
   `;
 }
 
-function collectPortfolioFromDom() {
-  const items = dataCache['content/data/portfolio.json'].data.items;
-  document.querySelectorAll('[data-pf-idx]').forEach(card => {
-    const i = parseInt(card.dataset.pfIdx, 10);
-    items[i].title = card.querySelector('.pf-title').value.trim();
-    items[i].code = card.querySelector('.pf-code').value.trim();
-    items[i].area = card.querySelector('.pf-area').value.trim();
-    items[i].highlightMetric = card.querySelector('.pf-metric').value.trim();
-    items[i].image = card.querySelector('.pf-image').value.trim();
-    items[i].desc = card.querySelector('.pf-desc').value.trim();
-    items[i].tags = card.querySelector('.pf-tags').value.split(',').map(s => s.trim()).filter(Boolean);
-  });
+function openPortfolioEditor(idx) {
+  editingPfIdx = idx;
+  renderPortfolioTab(true);
 }
 
-async function uploadPortfolioPhoto(idx, file) {
-  if (!file) return;
+function closePortfolioEditor() {
+  collectPortfolioEditorFromDom();
+  editingPfIdx = null;
+  renderPortfolioTab(true);
+}
+
+function renderPortfolioEditor(idx) {
+  const host = document.getElementById('admMain');
+  const c = dataCache['content/data/portfolio.json'].data.items[idx];
+  const gallery = Array.isArray(c.gallery) ? c.gallery : [];
+  if (c.image && !gallery.some(g => g.url === c.image)) {
+    gallery.unshift({ url: c.image, caption: c.title || '', kind: 'Готовый объект' });
+    c.gallery = gallery;
+  }
+  const lifecycle = Array.isArray(c.lifecycle) ? c.lifecycle : [];
+  c.lifecycle = lifecycle;
+  const cats = Array.isArray(c.category) ? c.category : [];
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn outline sm" type="button" onclick="closePortfolioEditor()">← К списку объектов</button>
+        <h2>Объект #${idx + 1}</h2>
+      </div>
+      <button class="btn" type="button" onclick="savePortfolioEditor()">Сохранить и опубликовать</button>
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head"><strong>1. Паспорт объекта</strong></div>
+      <div class="adm-grid-2">
+        <div class="adm-field"><label class="adm-label">Название объекта</label><input class="adm-input" id="pfTitle" value="${escapeHtml(c.title || '')}"></div>
+        <div class="adm-field"><label class="adm-label">Метка (например КЕЙС 01 · REVIT BIM)</label><input class="adm-input" id="pfCode" value="${escapeHtml(c.code || '')}"></div>
+        <div class="adm-field"><label class="adm-label">Площадь / ввод (например 118 м² · 15 кВт 3Ф)</label><input class="adm-input" id="pfArea" value="${escapeHtml(c.area || '')}"></div>
+        <div class="adm-field"><label class="adm-label">Ключевой показатель на карточке</label><input class="adm-input" id="pfMetric" value="${escapeHtml(c.highlightMetric || '')}"></div>
+        <div class="adm-field"><label class="adm-label">Год реализации</label><input class="adm-input" id="pfYear" value="${escapeHtml(c.year || '')}" placeholder="2026"></div>
+        <div class="adm-field"><label class="adm-label">Локация / город</label><input class="adm-input" id="pfLocation" value="${escapeHtml(c.location || '')}" placeholder="Москва, ЖК ..."></div>
+        <div class="adm-field"><label class="adm-label">Среда / САПР</label><input class="adm-input" id="pfPlatform" value="${escapeHtml(c.bimPlatform || '')}" placeholder="Autodesk Revit MEP"></div>
+        <div class="adm-field"><label class="adm-label">Текущая стадия (коротко для карточки)</label><input class="adm-input" id="pfStageSummary" value="${escapeHtml(c.stageSummary || '')}" placeholder="Сдан в эксплуатацию"></div>
+      </div>
+
+      <div class="adm-field">
+        <label class="adm-label">Разделы фильтра на сайте</label>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 0;">
+          ${PF_CATS.map(ct => `
+            <label class="adm-check">
+              <input type="checkbox" class="pf-cat-chk" value="${ct.id}" ${cats.includes(ct.id) ? 'checked' : ''}>
+              <span>${ct.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="adm-field"><label class="adm-label">Описание объекта</label><textarea class="adm-textarea" id="pfDesc">${escapeHtml(c.desc || '')}</textarea></div>
+      <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Теги (через запятую)</label><input class="adm-input" id="pfTags" value="${escapeHtml((c.tags || []).join(', '))}"></div>
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head">
+        <strong>2. Фотографии и чертежи объекта (${gallery.length})</strong>
+        <label class="btn sm" style="cursor:pointer;">
+          + Загрузить фото (можно несколько)
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="uploadPortfolioPhotos(${idx}, this.files);this.value='';">
+        </label>
+      </div>
+      <p class="adm-muted" style="margin-bottom:12px;">Поддерживаются любые форматы и пропорции (вертикальные фото щитов, 3D-рендеры, широкие чертежи). Первое фото показывается на обложке.</p>
+      <div id="pfGalleryList">
+        ${gallery.length ? gallery.map((g, gi) => `
+          <div class="adm-item-row" data-gal-idx="${gi}" style="margin-bottom:10px;align-items:flex-start;">
+            <img class="adm-item-thumb" src="${escapeHtml(imgDisplaySrc(g.url))}" style="width:104px;height:78px;object-fit:contain;background:#080B12;">
+            <div style="flex:1;display:grid;gap:8px;">
+              <div class="adm-grid-2">
+                <select class="adm-select pf-gal-kind">
+                  ${PF_PHOTO_KINDS.map(k => `<option value="${escapeHtml(k)}" ${g.kind === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
+                </select>
+                <input class="adm-input pf-gal-cap" value="${escapeHtml(g.caption || '')}" placeholder="Подпись к фото">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${gi > 0 ? `<button class="btn outline sm" type="button" onclick="makePortfolioCover(${idx}, ${gi})">Сделать главным</button>` : '<span class="adm-badge">Главное фото</span>'}
+                <button class="adm-danger-btn" type="button" onclick="removePortfolioPhoto(${idx}, ${gi})">Удалить фото</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<p class="adm-muted">Фотографий пока нет — пока на сайте отображается чертёж-эскиз.</p>'}
+      </div>
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head">
+        <strong>3. Жизненный цикл объекта (${lifecycle.length})</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${!lifecycle.length ? `<button class="btn outline sm" type="button" onclick="fillDefaultLifecycle(${idx})">+ Типовой цикл (6 этапов)</button>` : ''}
+          <button class="btn outline sm" type="button" onclick="addLifecycleStep(${idx})">+ Добавить этап</button>
+        </div>
+      </div>
+      <div id="pfLifecycleList">
+        ${lifecycle.length ? lifecycle.map((s, si) => `
+          <div class="adm-subcard" data-lc-idx="${si}" style="background:#0B0E15;margin-bottom:10px;padding:14px;">
+            <div class="adm-grid-2">
+              <div class="adm-field"><label class="adm-label">Этап</label><input class="adm-input pf-lc-stage" value="${escapeHtml(s.stage || '')}"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:16px;">
+                <div>
+                  <label class="adm-label">Статус</label>
+                  <select class="adm-select pf-lc-status">
+                    <option value="done" ${s.status === 'done' ? 'selected' : ''}>Завершён</option>
+                    <option value="active" ${s.status === 'active' ? 'selected' : ''}>В работе</option>
+                    <option value="plan" ${s.status === 'plan' ? 'selected' : ''}>Планируется</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="adm-label">Срок / дата</label>
+                  <input class="adm-input pf-lc-date" value="${escapeHtml(s.date || '')}" placeholder="Q2 2026">
+                </div>
+                <button class="adm-danger-btn" type="button" onclick="removeLifecycleStep(${idx}, ${si})">✕</button>
+              </div>
+            </div>
+            <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Что выполнено на этапе</label><input class="adm-input pf-lc-note" value="${escapeHtml(s.note || '')}"></div>
+          </div>
+        `).join('') : '<p class="adm-muted">Этапы не заданы. Нажмите «+ Типовой цикл (6 этапов)» или добавьте вручную.</p>'}
+      </div>
+    </div>
+
+    <div class="adm-subcard">
+      <div class="adm-subcard-head"><strong>4. Инженерные решения и листы документации</strong></div>
+      <div class="adm-grid-2">
+        <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Ключевые решения (по 1 пункту на строке)</label><textarea class="adm-textarea" id="pfSolutions" style="min-height:130px;">${escapeHtml((c.solutions || []).join('\n'))}</textarea></div>
+        <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Выданные листы документации (по 1 на строке)</label><textarea class="adm-textarea" id="pfSheets" style="min-height:130px;">${escapeHtml((c.sheets || []).join('\n'))}</textarea></div>
+      </div>
+    </div>
+  `;
+}
+
+function collectPortfolioEditorFromDom() {
+  if (editingPfIdx === null) return;
+  const c = dataCache['content/data/portfolio.json'].data.items[editingPfIdx];
+  if (!c) return;
+  const titleEl = document.getElementById('pfTitle');
+  if (!titleEl) return;
+
+  c.title = titleEl.value.trim();
+  c.code = document.getElementById('pfCode').value.trim();
+  c.area = document.getElementById('pfArea').value.trim();
+  c.highlightMetric = document.getElementById('pfMetric').value.trim();
+  c.year = document.getElementById('pfYear').value.trim();
+  c.location = document.getElementById('pfLocation').value.trim();
+  c.bimPlatform = document.getElementById('pfPlatform').value.trim();
+  c.stageSummary = document.getElementById('pfStageSummary').value.trim();
+  c.desc = document.getElementById('pfDesc').value.trim();
+  c.tags = document.getElementById('pfTags').value.split(',').map(s => s.trim()).filter(Boolean);
+  c.category = [...document.querySelectorAll('.pf-cat-chk:checked')].map(ch => ch.value);
+  c.solutions = document.getElementById('pfSolutions').value.split('\n').map(s => s.trim()).filter(Boolean);
+  c.sheets = document.getElementById('pfSheets').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+  if (Array.isArray(c.gallery)) {
+    document.querySelectorAll('[data-gal-idx]').forEach(row => {
+      const gi = parseInt(row.dataset.galIdx, 10);
+      if (c.gallery[gi]) {
+        c.gallery[gi].kind = row.querySelector('.pf-gal-kind').value;
+        c.gallery[gi].caption = row.querySelector('.pf-gal-cap').value.trim();
+      }
+    });
+    c.image = c.gallery[0] ? c.gallery[0].url : '';
+  }
+
+  if (Array.isArray(c.lifecycle)) {
+    document.querySelectorAll('[data-lc-idx]').forEach(row => {
+      const si = parseInt(row.dataset.lcIdx, 10);
+      if (c.lifecycle[si]) {
+        c.lifecycle[si].stage = row.querySelector('.pf-lc-stage').value.trim();
+        c.lifecycle[si].status = row.querySelector('.pf-lc-status').value;
+        c.lifecycle[si].date = row.querySelector('.pf-lc-date').value.trim();
+        c.lifecycle[si].note = row.querySelector('.pf-lc-note').value.trim();
+      }
+    });
+  }
+}
+
+async function uploadPortfolioPhotos(idx, files) {
+  if (!files || !files.length) return;
   try {
-    collectPortfolioFromDom();
-    const rel = await ghUploadImage(file);
-    dataCache['content/data/portfolio.json'].data.items[idx].image = rel;
+    collectPortfolioEditorFromDom();
+    const c = dataCache['content/data/portfolio.json'].data.items[idx];
+    if (!Array.isArray(c.gallery)) c.gallery = [];
+    for (const f of files) {
+      const rel = await ghUploadImage(f);
+      c.gallery.push({ url: rel, caption: '', kind: 'Готовый объект' });
+    }
+    c.image = c.gallery[0] ? c.gallery[0].url : '';
     renderPortfolioTab(true);
   } catch (e) {
     alert(e.message);
   }
 }
 
-function clearPortfolioPhoto(idx) {
-  collectPortfolioFromDom();
-  dataCache['content/data/portfolio.json'].data.items[idx].image = '';
+function makePortfolioCover(idx, gi) {
+  collectPortfolioEditorFromDom();
+  const c = dataCache['content/data/portfolio.json'].data.items[idx];
+  const [chosen] = c.gallery.splice(gi, 1);
+  c.gallery.unshift(chosen);
+  c.image = chosen.url;
+  renderPortfolioTab(true);
+}
+
+function removePortfolioPhoto(idx, gi) {
+  collectPortfolioEditorFromDom();
+  const c = dataCache['content/data/portfolio.json'].data.items[idx];
+  c.gallery.splice(gi, 1);
+  c.image = c.gallery[0] ? c.gallery[0].url : '';
+  renderPortfolioTab(true);
+}
+
+function fillDefaultLifecycle(idx) {
+  collectPortfolioEditorFromDom();
+  dataCache['content/data/portfolio.json'].data.items[idx].lifecycle = JSON.parse(JSON.stringify(DEFAULT_LIFECYCLE));
+  renderPortfolioTab(true);
+}
+
+function addLifecycleStep(idx) {
+  collectPortfolioEditorFromDom();
+  const c = dataCache['content/data/portfolio.json'].data.items[idx];
+  if (!Array.isArray(c.lifecycle)) c.lifecycle = [];
+  c.lifecycle.push({ stage: '', status: 'done', date: '', note: '' });
+  renderPortfolioTab(true);
+}
+
+function removeLifecycleStep(idx, si) {
+  collectPortfolioEditorFromDom();
+  dataCache['content/data/portfolio.json'].data.items[idx].lifecycle.splice(si, 1);
   renderPortfolioTab(true);
 }
 
 function addPortfolioItem() {
-  collectPortfolioFromDom();
   const items = dataCache['content/data/portfolio.json'].data.items;
   items.push({
     id: 'case-' + String(items.length + 1).padStart(2, '0'),
@@ -808,28 +1086,39 @@ function addPortfolioItem() {
     categoryLabel: 'ЭОМ',
     area: '',
     highlightMetric: '',
-    title: 'Новый проект',
+    year: String(new Date().getFullYear()),
+    location: '',
+    bimPlatform: 'Autodesk Revit MEP',
+    stageSummary: 'В работе',
+    title: 'Новый объект',
     desc: '',
     image: '',
+    gallery: [],
+    lifecycle: JSON.parse(JSON.stringify(DEFAULT_LIFECYCLE)),
     tags: [],
     solutions: [],
     sheets: [],
     orderObj: 'Квартира / апартаменты',
     orderSec: 'ЭОМ (Электроснабжение и щит)'
   });
+  editingPfIdx = items.length - 1;
   renderPortfolioTab(true);
 }
 
 function removePortfolioItem(idx) {
-  if (!confirm('Удалить этот проект из портфолио?')) return;
-  collectPortfolioFromDom();
+  if (!confirm('Удалить этот объект из портфолио?')) return;
   dataCache['content/data/portfolio.json'].data.items.splice(idx, 1);
+  editingPfIdx = null;
   renderPortfolioTab(true);
+}
+
+async function savePortfolioEditor() {
+  collectPortfolioEditorFromDom();
+  await savePortfolio();
 }
 
 async function savePortfolio() {
   try {
-    collectPortfolioFromDom();
     await ghSaveJson('content/data/portfolio.json', dataCache['content/data/portfolio.json'].data, 'Обновление портфолио');
   } catch (e) {
     setStatus(e.message, 'err');

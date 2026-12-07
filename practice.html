@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
-<title>Проектная практика, BIM и портфолио • Смирнов И. С.</title>
+<title>Портфолио объектов, жизненный цикл и BIM • Смирнов И. С.</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/site.css">
@@ -512,7 +512,7 @@
   <!-- ==================== 1. DEEP HERO & KPI STRIP ==================== -->
   <section class="band prac-hero-wrap">
     <div class="container">
-      <span class="eyebrow">02 — ПРОЕКТНАЯ ПРАКТИКА · BIM MEP · РАБОЧАЯ ДОКУМЕНТАЦИЯ</span>
+      <span class="eyebrow">02 — ПОРТФОЛИО ОБЪЕКТОВ · BIM MEP · ПОЛНЫЙ ЖИЗНЕННЫЙ ЦИКЛ</span>
 
       <div class="bento-grid" style="align-items:stretch;margin-bottom:28px;">
         <div class="bento-col-8" data-reveal>
@@ -787,8 +787,10 @@
       <button class="btn outline sm" type="button" onclick="closeCaseModal()">Закрыть ✕</button>
     </div>
 
-    <div class="prac-modal-blueprint" id="caseModalSketch"></div>
+    <div class="prac-modal-blueprint" id="caseModalSketch" style="border:0;background:transparent;"></div>
+    <div id="caseModalMeta"></div>
     <p id="caseModalSummary" style="font-size:14.5px;color:var(--ink-muted);line-height:1.6;"></p>
+    <div id="caseModalLifecycle"></div>
 
     <div class="modal-cols">
       <div>
@@ -806,6 +808,18 @@
     <div class="btn-row" style="justify-content:space-between;align-items:center;">
       <span id="caseModalMetric" style="font-family:var(--font-mono,monospace);font-size:11.5px;color:var(--gold-bright,#E0BE8B);"></span>
       <a class="btn copper" id="caseModalOrderLink" href="contact.html">Сформировать ТЗ по похожему проекту →</a>
+    </div>
+  </div>
+</div>
+
+<div class="case-lightbox" id="caseLightbox" onclick="if(event.target===this)closeCaseLightbox()">
+  <img id="caseLightboxImg" src="" alt="">
+  <div class="case-lightbox-bar">
+    <span id="caseLightboxCap"></span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn outline sm" type="button" onclick="stepCaseGallery(-1)">←</button>
+      <button class="btn outline sm" type="button" onclick="stepCaseGallery(1)">→</button>
+      <button class="btn sm" type="button" onclick="closeCaseLightbox()">Закрыть ✕</button>
     </div>
   </div>
 </div>
@@ -1496,6 +1510,36 @@ function setPortfolioFilter(cat, btn) {
   renderPortfolio();
 }
 
+function getCasePhotos(c) {
+  const list = [];
+  const seen = new Set();
+  if (c.image) {
+    seen.add(c.image);
+    list.push({ url: c.image, caption: c.title || '', kind: 'Обложка' });
+  }
+  if (Array.isArray(c.gallery)) {
+    c.gallery.forEach(g => {
+      if (g && g.url && !seen.has(g.url)) {
+        seen.add(g.url);
+        list.push({ url: g.url, caption: g.caption || '', kind: g.kind || '' });
+      }
+    });
+  }
+  return list;
+}
+
+function getCaseStageBadge(c) {
+  if (c.stageSummary) return c.stageSummary;
+  if (Array.isArray(c.lifecycle) && c.lifecycle.length) {
+    const active = c.lifecycle.find(s => s.status === 'active');
+    if (active) return active.stage;
+    const done = c.lifecycle.filter(s => s.status === 'done');
+    if (done.length === c.lifecycle.length) return 'Объект завершён';
+    if (done.length) return done[done.length - 1].stage;
+  }
+  return '';
+}
+
 function renderPortfolio() {
   const host = document.getElementById('portfolioGrid');
   if (!host || typeof PORTFOLIO_CASES === 'undefined') return;
@@ -1504,6 +1548,9 @@ function renderPortfolio() {
   host.innerHTML = filtered.map((c, idx) => {
     const contactUrl = 'contact.html?obj=' + encodeURIComponent(c.orderObj) + '&sec=' + encodeURIComponent(c.orderSec);
     const metric = c.highlightMetric || FALLBACK_CASE_METRICS[c.id] || 'Проверено расчётом';
+    const photos = getCasePhotos(c);
+    const coverUrl = photos.length ? photos[0].url : '';
+    const stageTxt = getCaseStageBadge(c);
     const spanFull = (filtered.length % 2 === 1 && idx === filtered.length - 1 && filtered.length > 1)
       ? 'style="grid-column: 1 / -1;"'
       : '';
@@ -1513,18 +1560,20 @@ function renderPortfolio() {
         <div>
           <div class="case-sketch">
             <span class="prac-highlight-badge">${escapeHtml(metric)}</span>
-            ${c.image ? `<img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}">` : buildCaseSketch(c)}
+            ${photos.length > 1 ? `<span class="case-photo-count">📷 ${photos.length} фото</span>` : ''}
+            ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(c.title)}">` : buildCaseSketch(c)}
           </div>
           <div class="ledger-top">
-            <span class="ledger-code">${escapeHtml(c.code)}</span>
+            <span class="ledger-code">${escapeHtml(c.code)}${c.year ? ' · ' + escapeHtml(c.year) : ''}</span>
             <span class="ledger-status">${escapeHtml(c.area)}</span>
           </div>
+          ${stageTxt ? `<div style="margin-bottom:8px;"><span class="case-stage-pill">● ${escapeHtml(stageTxt)}</span></div>` : ''}
           <h3>${escapeHtml(c.title)}</h3>
           <p>${escapeHtml(c.desc)}</p>
           <div class="inline-tags">${(c.tags || []).map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('')}</div>
         </div>
         <div class="ledger-actions" style="justify-content:space-between;">
-          <button class="btn sm" type="button" onclick="openCaseModal('${escapeHtml(c.id)}')">Состав и решения</button>
+          <button class="btn sm" type="button" onclick="openCaseModal('${escapeHtml(c.id)}')">Паспорт объекта и фото</button>
           <a class="text-link" href="${contactUrl}">Похожий проект →</a>
         </div>
       </article>
@@ -1534,6 +1583,65 @@ function renderPortfolio() {
   if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
 }
 
+let activeModalPhotos = [];
+let activeModalPhotoIdx = 0;
+
+function renderModalGallery() {
+  const host = document.getElementById('caseModalSketch');
+  const p = activeModalPhotos[activeModalPhotoIdx];
+  if (!p) return;
+  const multi = activeModalPhotos.length > 1;
+  host.innerHTML = `
+    <div class="case-gallery-stage">
+      <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption)}" onclick="openCaseLightbox()">
+      ${multi ? `<button class="case-gallery-nav prev" type="button" onclick="stepCaseGallery(-1)" aria-label="Предыдущее фото">←</button>` : ''}
+      ${multi ? `<button class="case-gallery-nav next" type="button" onclick="stepCaseGallery(1)" aria-label="Следующее фото">→</button>` : ''}
+      <button class="case-gallery-zoom" type="button" onclick="openCaseLightbox()">Во весь экран ⤢</button>
+    </div>
+    ${(p.caption || p.kind || multi) ? `
+      <div class="case-gallery-caption">
+        <span>${p.kind ? `<strong style="color:var(--gold);margin-right:8px;">[${escapeHtml(p.kind)}]</strong>` : ''}${escapeHtml(p.caption || '')}</span>
+        ${multi ? `<span>${activeModalPhotoIdx + 1} / ${activeModalPhotos.length}</span>` : ''}
+      </div>` : ''}
+    ${multi ? `
+      <div class="case-gallery-thumbs">
+        ${activeModalPhotos.map((item, idx) => `
+          <button class="case-thumb-btn ${idx === activeModalPhotoIdx ? 'active' : ''}" type="button" onclick="setCaseGalleryIdx(${idx})" title="${escapeHtml(item.caption || 'Фото ' + (idx + 1))}">
+            <img src="${escapeHtml(item.url)}" alt="">
+          </button>
+        `).join('')}
+      </div>` : ''}
+  `;
+  const lb = document.getElementById('caseLightbox');
+  if (lb && lb.classList.contains('open')) {
+    document.getElementById('caseLightboxImg').src = p.url;
+    document.getElementById('caseLightboxCap').textContent = (p.kind ? `[${p.kind}] ` : '') + (p.caption || '');
+  }
+}
+
+function setCaseGalleryIdx(idx) {
+  if (!activeModalPhotos.length) return;
+  activeModalPhotoIdx = (idx + activeModalPhotos.length) % activeModalPhotos.length;
+  renderModalGallery();
+}
+
+function stepCaseGallery(delta) {
+  setCaseGalleryIdx(activeModalPhotoIdx + delta);
+}
+
+function openCaseLightbox() {
+  const p = activeModalPhotos[activeModalPhotoIdx];
+  if (!p) return;
+  document.getElementById('caseLightboxImg').src = p.url;
+  document.getElementById('caseLightboxCap').textContent = (p.kind ? `[${p.kind}] ` : '') + (p.caption || '');
+  document.getElementById('caseLightbox').classList.add('open');
+}
+
+function closeCaseLightbox() {
+  const lb = document.getElementById('caseLightbox');
+  if (lb) lb.classList.remove('open');
+}
+
 function openCaseModal(caseId) {
   if (typeof PORTFOLIO_CASES === 'undefined') return;
   const c = PORTFOLIO_CASES.find(x => x.id === caseId);
@@ -1541,10 +1649,52 @@ function openCaseModal(caseId) {
   const metric = c.highlightMetric || FALLBACK_CASE_METRICS[c.id] || '';
   document.getElementById('caseModalCode').textContent = c.code + ' · ' + c.area;
   document.getElementById('caseModalTitle').textContent = c.title;
-  document.getElementById('caseModalSketch').innerHTML = c.image
-    ? `<img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title)}">`
-    : buildCaseSketch(c);
+
+  activeModalPhotos = getCasePhotos(c);
+  activeModalPhotoIdx = 0;
+  if (activeModalPhotos.length) {
+    renderModalGallery();
+  } else {
+    document.getElementById('caseModalSketch').innerHTML = buildCaseSketch(c);
+  }
+
+  const stageTxt = getCaseStageBadge(c);
+  const metaCells = [
+    c.location ? { k: 'Локация / объект', v: c.location } : null,
+    c.year ? { k: 'Год реализации', v: c.year } : null,
+    c.bimPlatform ? { k: 'Среда / САПР', v: c.bimPlatform } : null,
+    stageTxt ? { k: 'Стадия жизненного цикла', v: stageTxt } : null
+  ].filter(Boolean);
+  document.getElementById('caseModalMeta').innerHTML = metaCells.length
+    ? `<div class="case-meta-bar">${metaCells.map(m => `<div class="case-meta-cell"><small>${escapeHtml(m.k)}</small><span>${escapeHtml(m.v)}</span></div>`).join('')}</div>`
+    : '';
+
   document.getElementById('caseModalSummary').textContent = c.desc;
+
+  const lcHost = document.getElementById('caseModalLifecycle');
+  if (Array.isArray(c.lifecycle) && c.lifecycle.length) {
+    lcHost.innerHTML = `
+      <div class="case-lifecycle">
+        <span class="field-label" style="margin-bottom:0;color:var(--gold);">Жизненный цикл объекта</span>
+        <div class="case-lifecycle-list">
+          ${c.lifecycle.map(s => `
+            <div class="case-lc-step ${escapeHtml(s.status || 'done')}">
+              <span class="case-lc-dot" aria-hidden="true"></span>
+              <div>
+                <div class="case-lc-head">
+                  <span>${escapeHtml(s.stage || '')}</span>
+                  ${s.date ? `<span class="case-lc-date">${escapeHtml(s.date)}</span>` : ''}
+                </div>
+                ${s.note ? `<div class="case-lc-note">${escapeHtml(s.note)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  } else {
+    lcHost.innerHTML = '';
+  }
+
   document.getElementById('caseModalSolutions').innerHTML = (c.solutions || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
   document.getElementById('caseModalSheets').innerHTML = (c.sheets || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
   document.getElementById('caseModalTags').innerHTML = (c.tags || []).map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('');
@@ -1554,6 +1704,7 @@ function openCaseModal(caseId) {
 }
 
 function closeCaseModal() {
+  closeCaseLightbox();
   const modal = document.getElementById('caseModal');
   if (modal) modal.classList.remove('open');
 }

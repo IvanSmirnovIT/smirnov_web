@@ -23,12 +23,20 @@ function initChrome(activeKey) {
 
   const navItems = [
     { key: 'home', label: 'Главная', href: 'index.html' },
-    { key: 'practice', label: 'Практика', href: 'practice.html' },
+    { key: 'practice', label: 'Портфолио', href: 'practice.html' },
     { key: 'education', label: 'Обучение', href: 'education.html' },
     { key: 'research', label: 'Наука', href: 'research.html' },
     { key: 'blog', label: 'Блог', href: 'blog.html' },
     { key: 'contact', label: 'Контакты', href: 'contact.html' }
   ];
+
+  const brandLogo = (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG && CONTACT_CONFIG.logo)
+    ? String(CONTACT_CONFIG.logo).trim()
+    : '';
+  const safeLogo = brandLogo && !/^(javascript|data:text)/i.test(brandLogo) ? brandLogo : '';
+  const brandMarkHtml = safeLogo
+    ? `<span class="brand-monogram brand-monogram-img" aria-hidden="true"><img src="${safeLogo.replace(/"/g, '&quot;')}" alt=""></span>`
+    : `<span class="brand-monogram" aria-hidden="true">ИС</span>`;
 
   const linksHtml = navItems.map(item =>
     `<a class="nav-item ${item.key === activeKey ? 'active' : ''}" href="${item.href}">${item.label}</a>`
@@ -42,7 +50,7 @@ function initChrome(activeKey) {
     headerHost.innerHTML = `
       <div class="container header-inner">
         <a class="brand-lockup" href="index.html">
-          <span class="brand-monogram" aria-hidden="true">ИС</span>
+          ${brandMarkHtml}
           <span class="brand-wordmark">
             Смирнов И. С.
             <small>Инженер-энергетик · BIM MEP · 0,4 кВ</small>
@@ -69,7 +77,7 @@ function initChrome(activeKey) {
         <div class="footer-grid">
           <div>
             <a class="brand-lockup" href="index.html">
-              <span class="brand-monogram" aria-hidden="true">ИС</span>
+              ${brandMarkHtml}
               <span class="brand-wordmark">
                 Смирнов И. С.
                 <small>ЭОМ · АСУЗ · СС · АХП · BIM MEP</small>
@@ -89,7 +97,7 @@ function initChrome(activeKey) {
             <span class="footer-col-title">Разделы портала</span>
             <ul class="footer-links">
               <li><a href="index.html">Главная и симулятор 0,4 кВ</a></li>
-              <li><a href="practice.html">Проектная практика и кейсы</a></li>
+              <li><a href="practice.html">Портфолио и проектная практика</a></li>
               <li><a href="education.html">Открытая лаборатория и ГОСТ</a></li>
               <li><a href="research.html">Научная работа и монография</a></li>
               <li><a href="blog.html">Блог: новости и статьи</a></li>
