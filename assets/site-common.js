@@ -71,6 +71,7 @@ function initChrome(activeKey) {
             <span class="live-dot" aria-hidden="true"></span>
             <span>Обучение · Курс 0,4 кВ</span>
           </a>
+          <button class="header-live-pill" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal()">Войти</button>
           <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
         </div>
       </div>
@@ -108,7 +109,7 @@ function initChrome(activeKey) {
               <li><a href="index.html">Главная и симулятор 0,4 кВ</a></li>
               <li><a href="practice.html">Портфолио и проектная практика</a></li>
               <li><a href="education.html">Обучение и курсы 0,4 кВ</a></li>
-              <li><a href="research.html">Научная работа и монография</a></li>
+              <li><a href="research.html">Исследования и методика</a></li>
               <li><a href="blog.html">Блог: новости и статьи</a></li>
               <li><a href="contact.html">Конструктор ТЗ и контакты</a></li>
             </ul>
@@ -120,7 +121,7 @@ function initChrome(activeKey) {
               <li><a href="practice.html#services">Проектирование ЭОМ и АСУЗ</a></li>
               <li><a href="practice.html#portfolio">Портфолио BIM и CAD объектов</a></li>
               <li><a href="education.html">Курс 0,4 кВ: физика и расчёт сетей</a></li>
-              <li><a href="research.html">Научные направления и монография</a></li>
+              <li><a href="research.html">Исследовательские направления и статьи</a></li>
               <li><a href="contact.html">Конструктор ТЗ на проект</a></li>
             </ul>
           </div>
@@ -174,6 +175,20 @@ function initChrome(activeKey) {
 
   applySiteTexts();
   initVisualEffects();
+  loadAuthScripts();
+}
+
+function loadAuthScripts() {
+  if (window._authScriptsLoaded) return;
+  window._authScriptsLoaded = true;
+  const s1 = document.createElement('script');
+  s1.src = 'assets/auth-config.js';
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = 'assets/supabase-auth.js';
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
 }
 
 function applySiteTexts() {
