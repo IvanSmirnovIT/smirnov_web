@@ -1454,6 +1454,8 @@ async function renderContactsTab() {
       <div class="adm-grid-2">
         <div class="adm-field"><label class="adm-label">Ник в Telegram (без @ — для кнопки отправки ТЗ)</label><input class="adm-input" id="cTg" value="${escapeHtml(data.telegramUsername || '')}" placeholder="ivansmirnov"></div>
         <div class="adm-field"><label class="adm-label">Электронная почта</label><input class="adm-input" id="cEmail" value="${escapeHtml(data.email || '')}" placeholder="kabinet.smirnov@gmail.com"></div>
+        <div class="adm-field"><label class="adm-label">Ссылка для консультации: Смирнов И. С. (Telegram / WhatsApp / тел.)</label><input class="adm-input" id="cSmirnovUrl" value="${escapeHtml(data.smirnovConsultUrl || '')}" placeholder="https://t.me/..."></div>
+        <div class="adm-field"><label class="adm-label">Ссылка для заказа проекта: Баранов М. М. (DOMOTICA)</label><input class="adm-input" id="cDirectorUrl" value="${escapeHtml(data.domoticaDirectorUrl || '')}" placeholder="https://t.me/... или https://domotica..."></div>
       </div>
     </div>
 
@@ -1474,6 +1476,8 @@ async function saveContacts() {
   const d = dataCache['content/data/contacts.json'].data;
   d.telegramUsername = document.getElementById('cTg').value.trim().replace(/^@/, '');
   d.email = document.getElementById('cEmail').value.trim();
+  d.smirnovConsultUrl = document.getElementById('cSmirnovUrl').value.trim();
+  d.domoticaDirectorUrl = document.getElementById('cDirectorUrl').value.trim();
   document.querySelectorAll('[data-pl-idx]').forEach(card => {
     const i = parseInt(card.dataset.plIdx, 10);
     d.platforms[i].title = card.querySelector('.pl-title').value.trim();
