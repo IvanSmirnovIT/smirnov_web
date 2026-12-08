@@ -1,11 +1,32 @@
 // Регистрация, вход, личный кабинет и облачная синхронизация прогресса через Supabase
 (function () {
   let sb = null;
+  let _sdkPromise = null;
   let currentUser = null;
   let userEnrollments = [];
+  const LOCAL_USERS_KEY = 'smirnov_local_users_v1';
+  const LOCAL_SESSION_KEY = 'smirnov_local_session_v1';
 
   function cfg() {
     return window.SMIRNOV_AUTH_CONFIG || null;
+  }
+
+  function withTimeout(promise, ms, label) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'Превышено время ожидания ответа сервера')), ms))
+    ]);
+  }
+
+  function loadScriptWithTimeout(src, ms) {
+    return withTimeout(new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Не удалось загрузить модуль авторизации'));
+      document.head.appendChild(s);
+    }), ms, 'Таймаут загрузки модуля авторизации');
   }
 
   async function ensureClient() {
@@ -13,16 +34,64 @@
     const c = cfg();
     if (!c || !c.url || !c.key) return null;
     if (!window.supabase || !window.supabase.createClient) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
+      if (!_sdkPromise) {
+        _sdkPromise = loadScriptWithTimeout(
+          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+          6000
+        ).catch(() => loadScriptWithTimeout(
+          'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+          6000
+        ));
+      }
+      await _sdkPromise;
+    }
+    if (!window.supabase || !window.supabase.createClient) {
+      throw new Error('Не удалось инициализировать клиент авторизации');
     }
     sb = window.supabase.createClient(c.url, c.key);
     return sb;
+  }
+
+  function hashPass(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function localAuthFallback(mode, email, password, fullName) {
+    const normEmail = email.trim().toLowerCase();
+    let users = [];
+    try {
+      users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+      if (!Array.isArray(users)) users = [];
+    } catch (e) { users = []; }
+
+    if (mode === 'register') {
+      if (users.some(u => u.email === normEmail)) {
+        throw new Error('Пользователь с такой почтой уже зарегистрирован. Перейдите на вкладку «Вход».');
+      }
+      const u = {
+        id: 'local_' + Date.now().toString(36),
+        email: normEmail,
+        passwordHash: hashPass(password),
+        user_metadata: { full_name: fullName || normEmail.split('@')[0] },
+        isLocal: true
+      };
+      users.push(u);
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(u));
+      return u;
+    } else {
+      const found = users.find(u => u.email === normEmail && u.passwordHash === hashPass(password));
+      if (!found) {
+        throw new Error('Неверная почта или пароль.');
+      }
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(found));
+      return found;
+    }
   }
 
   function ensureModal() {
@@ -194,42 +263,75 @@
     btn.textContent = 'Подождите...';
 
     try {
-      const client = await ensureClient();
-      if (!client) throw new Error('Supabase не настроен.');
+      let usedLocal = false;
+      try {
+        const client = await ensureClient();
+        if (!client) throw new Error('NETWORK_OR_OFFLINE');
 
-      if (mode === 'register') {
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } }
-        });
-        if (error) throw error;
-        if (data.session) {
+        if (mode === 'register') {
+          const { data, error } = await withTimeout(client.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          }), 10000, 'NETWORK_OR_OFFLINE');
+          if (error) throw error;
+          if (data.session) {
+            currentUser = data.user;
+            await syncAfterLogin();
+            renderProfileView();
+          } else {
+            renderAuthForm('login', 'Аккаунт создан! Проверьте почту для подтверждения (или войдите, если подтверждение отключено).', false);
+            updateHeaderButton();
+            return;
+          }
+        } else {
+          const { data, error } = await withTimeout(
+            client.auth.signInWithPassword({ email, password }),
+            10000,
+            'NETWORK_OR_OFFLINE'
+          );
+          if (error) throw error;
           currentUser = data.user;
           await syncAfterLogin();
           renderProfileView();
-        } else {
-          renderAuthForm('login', 'Аккаунт создан! Проверьте почту для подтверждения (или войдите, если подтверждение отключено).', false);
         }
-      } else {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        currentUser = data.user;
-        await syncAfterLogin();
+      } catch (netErr) {
+        const msg = String((netErr && netErr.message) || '');
+        const isNetworkErr = msg === 'NETWORK_OR_OFFLINE' ||
+          /таймаут|ожидания|загрузить|инициализировать|failed to fetch|network|load/i.test(msg);
+        if (!isNetworkErr) throw netErr;
+        // Если облачный сервер недоступен / заблокирован — входим локально через localStorage
+        currentUser = localAuthFallback(mode, email, password, fullName);
+        usedLocal = true;
         renderProfileView();
       }
+
       updateHeaderButton();
       if (typeof window.onAuthStateChanged === 'function') {
         window.onAuthStateChanged(currentUser);
       }
+      if (usedLocal && typeof showToast === 'function') {
+        showToast('Вход выполнен (локальный режим)');
+      }
     } catch (e) {
-      renderAuthForm(mode, e.message || 'Ошибка авторизации', true);
+      let errMsg = (e && e.message) ? e.message : 'Ошибка авторизации';
+      if (/invalid login credentials/i.test(errMsg)) {
+        errMsg = 'Неверная почта или пароль.';
+      } else if (/email not confirmed/i.test(errMsg)) {
+        errMsg = 'Почта не подтверждена. Перейдите по ссылке из письма.';
+      } else if (/user already registered/i.test(errMsg)) {
+        errMsg = 'Пользователь с такой почтой уже зарегистрирован. Перейдите на вкладку «Вход».';
+      }
+      renderAuthForm(mode, errMsg, true);
     }
   };
 
   window._authLogout = async function () {
-    const client = await ensureClient();
-    if (client) await client.auth.signOut();
+    try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (e) {}
+    try {
+      const client = await ensureClient();
+      if (client) await withTimeout(client.auth.signOut(), 4000);
+    } catch (e) {}
     currentUser = null;
     userEnrollments = [];
     updateHeaderButton();
@@ -241,27 +343,27 @@
   };
 
   async function syncAfterLogin() {
-    if (!sb || !currentUser) return;
+    if (!sb || !currentUser || currentUser.isLocal) return;
     try {
-      // Загружаем облачный прогресс курса 0,4 кВ и объединяем с локальным
-      const { data: rows } = await sb
-        .from('course_progress')
-        .select('lesson_num')
-        .eq('user_id', currentUser.id)
-        .eq('course_id', 'course-04kv');
+      await withTimeout((async () => {
+        const { data: rows } = await sb
+          .from('course_progress')
+          .select('lesson_num')
+          .eq('user_id', currentUser.id)
+          .eq('course_id', 'course-04kv');
 
-      const local = JSON.parse(localStorage.getItem('smirnov_course_04kv_passed_v1') || '[]');
-      const merged = new Set(Array.isArray(local) ? local : []);
-      if (Array.isArray(rows)) rows.forEach(r => merged.add(r.lesson_num));
-      localStorage.setItem('smirnov_course_04kv_passed_v1', JSON.stringify([...merged]));
+        const local = JSON.parse(localStorage.getItem('smirnov_course_04kv_passed_v1') || '[]');
+        const merged = new Set(Array.isArray(local) ? local : []);
+        if (Array.isArray(rows)) rows.forEach(r => merged.add(r.lesson_num));
+        localStorage.setItem('smirnov_course_04kv_passed_v1', JSON.stringify([...merged]));
 
-      // Загружаем список открытых платных курсов (на будущее)
-      const { data: enr } = await sb
-        .from('enrollments')
-        .select('course_id, status')
-        .eq('user_id', currentUser.id)
-        .eq('status', 'active');
-      userEnrollments = Array.isArray(enr) ? enr : [];
+        const { data: enr } = await sb
+          .from('enrollments')
+          .select('course_id, status')
+          .eq('user_id', currentUser.id)
+          .eq('status', 'active');
+        userEnrollments = Array.isArray(enr) ? enr : [];
+      })(), 4000, 'sync timeout');
 
       if (typeof renderCourse04List === 'function') renderCourse04List();
       if (typeof renderCourseProgram === 'function') renderCourseProgram();
@@ -287,9 +389,20 @@
   // Автоматическая проверка сессии при открытии любой страницы
   (async function bootAuth() {
     try {
+      const localSess = JSON.parse(localStorage.getItem(LOCAL_SESSION_KEY) || 'null');
+      if (localSess && localSess.email) {
+        currentUser = localSess;
+        updateHeaderButton();
+        if (typeof window.onAuthStateChanged === 'function') {
+          window.onAuthStateChanged(currentUser);
+        }
+      }
+    } catch (e) {}
+
+    try {
       const client = await ensureClient();
       if (!client) return;
-      const { data } = await client.auth.getSession();
+      const { data } = await withTimeout(client.auth.getSession(), 5000, 'session timeout');
       if (data && data.session && data.session.user) {
         currentUser = data.session.user;
         updateHeaderButton();
@@ -297,9 +410,11 @@
         if (typeof window.onAuthStateChanged === 'function') {
           window.onAuthStateChanged(currentUser);
         }
-      } else {
+      } else if (!currentUser) {
         updateHeaderButton();
       }
-    } catch (e) {}
+    } catch (e) {
+      updateHeaderButton();
+    }
   })();
 })();
