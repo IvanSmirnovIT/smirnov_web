@@ -2226,15 +2226,6 @@ function onQuizOptionChange(qi) {
   }
 }
 
-function goQuizStep(targetIdx) {
-  if (quizState.submitted) return;
-  saveCurrentStepAnswerFromDom();
-  const total = quizState.questions.length;
-  if (targetIdx < 0 || targetIdx >= total) return;
-  quizState.stepIdx = targetIdx;
-  renderQuizStep();
-}
-
 function nextQuizStep() {
   if (quizState.submitted) return;
   saveCurrentStepAnswerFromDom();
@@ -2293,9 +2284,9 @@ function renderQuizStep() {
     const cls = [
       'quiz-dot-btn',
       idx === qi ? 'current' : '',
-      isQuizQuestionAnswered(idx) ? 'answered' : ''
+      idx < qi && isQuizQuestionAnswered(idx) ? 'answered' : ''
     ].filter(Boolean).join(' ');
-    return `<button type="button" id="quizDot-${idx}" class="${cls}" onclick="goQuizStep(${idx})" title="Вопрос ${idx + 1}">${idx + 1}</button>`;
+    return `<span id="quizDot-${idx}" class="${cls}" aria-label="Вопрос ${idx + 1}">${idx + 1}</span>`;
   }).join('');
 
   listEl.innerHTML = `
@@ -2317,8 +2308,7 @@ function renderQuizStep() {
         `).join('')}
       </div>
     </div>
-    <div class="quiz-step-nav">
-      <button class="btn outline sm" type="button" onclick="goQuizStep(${qi - 1})" ${qi === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>← Назад</button>
+    <div class="quiz-step-nav" style="justify-content:flex-end;">
       <button class="btn ${isLast ? 'copper' : ''}" type="button" onclick="nextQuizStep()">${isLast ? 'Завершить тест и узнать результат ✓' : 'Следующий вопрос →'}</button>
     </div>
   `;
