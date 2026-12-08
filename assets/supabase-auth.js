@@ -54,16 +54,39 @@
 
   function updateHeaderButton() {
     const btn = document.getElementById('authHeaderBtn');
-    if (!btn) return;
-    if (currentUser) {
-      const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email || 'Кабинет';
-      btn.textContent = name.split('@')[0];
-      btn.classList.add('logged-in');
-      btn.title = 'Личный кабинет: ' + (currentUser.email || '');
-    } else {
-      btn.textContent = 'Войти';
-      btn.classList.remove('logged-in');
-      btn.title = 'Войти или зарегистрироваться';
+    const mob = document.getElementById('mobileDrawerAuth');
+    if (btn) {
+      if (currentUser) {
+        const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email || 'Кабинет';
+        btn.textContent = name.split(/\s+/)[0].split('@')[0].slice(0, 14);
+        btn.classList.add('logged-in');
+        btn.onclick = () => window.openAuthModal('profile');
+        btn.title = 'Личный кабинет: ' + (currentUser.email || '');
+      } else {
+        btn.textContent = 'Регистрация';
+        btn.classList.remove('logged-in');
+        btn.onclick = () => window.openAuthModal('register');
+        btn.title = 'Войти или зарегистрироваться';
+      }
+    }
+    if (mob) {
+      if (currentUser) {
+        const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email || 'Ученик';
+        mob.innerHTML = `
+          <div style="font-size:12.5px;color:var(--ink-muted);">Вы вошли как <strong style="color:var(--ink);">${esc(name)}</strong></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn sm" href="education.html" style="flex:1;justify-content:center;">Мои курсы</a>
+            <button class="btn outline sm" type="button" onclick="window._authLogout()">Выйти</button>
+          </div>
+        `;
+      } else {
+        mob.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();window.openAuthModal('register')">Регистрация</button>
+            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();window.openAuthModal('login')">Войти</button>
+          </div>
+        `;
+      }
     }
   }
 
@@ -125,13 +148,24 @@
     `;
   }
 
-  window.openAuthModal = async function () {
+  window.isUserAuthenticated = function () {
+    return Boolean(currentUser);
+  };
+
+  window.getCurrentUser = function () {
+    return currentUser;
+  };
+
+  window.openAuthModal = async function (initialMode, reasonText) {
     ensureModal();
+    const bodyEl = document.getElementById('authBody');
+    if (bodyEl) bodyEl.dataset.reason = reasonText ? String(reasonText) : '';
     document.getElementById('authModal').classList.add('open');
     if (currentUser) {
       renderProfileView();
     } else {
-      renderAuthForm('login');
+      const mode = initialMode === 'register' ? 'register' : 'login';
+      renderAuthForm(mode, reasonText || '', false);
     }
   };
 
@@ -185,6 +219,9 @@
         renderProfileView();
       }
       updateHeaderButton();
+      if (typeof window.onAuthStateChanged === 'function') {
+        window.onAuthStateChanged(currentUser);
+      }
     } catch (e) {
       renderAuthForm(mode, e.message || 'Ошибка авторизации', true);
     }
@@ -198,6 +235,9 @@
     updateHeaderButton();
     closeAuthModal();
     if (typeof showToast === 'function') showToast('Вы вышли из аккаунта');
+    if (typeof window.onAuthStateChanged === 'function') {
+      window.onAuthStateChanged(null);
+    }
   };
 
   async function syncAfterLogin() {
@@ -224,6 +264,8 @@
       userEnrollments = Array.isArray(enr) ? enr : [];
 
       if (typeof renderCourse04List === 'function') renderCourse04List();
+      if (typeof renderCourseProgram === 'function') renderCourseProgram();
+      if (typeof renderCourses === 'function') renderCourses();
     } catch (e) {}
   }
 
@@ -252,6 +294,11 @@
         currentUser = data.session.user;
         updateHeaderButton();
         await syncAfterLogin();
+        if (typeof window.onAuthStateChanged === 'function') {
+          window.onAuthStateChanged(currentUser);
+        }
+      } else {
+        updateHeaderButton();
       }
     } catch (e) {}
   })();

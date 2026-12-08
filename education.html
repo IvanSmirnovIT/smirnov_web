@@ -755,9 +755,21 @@
             <h2 class="editorial-h2">Программы обучения</h2>
           </div>
           <p class="section-note">
-            Нажмите на открытую программу, чтобы изучить лекции, запустить интерактивные стенды и пройти проверку знаний.
+            Доступ к программам обучения, лекциям, стендам и тестам открывается после регистрации или входа в кабинет.
           </p>
         </div>
+
+        <div class="auth-gate-banner" id="eduAuthGateBanner" style="display:none;">
+          <div>
+            <strong>Доступ к курсам — только для зарегистрированных пользователей</strong>
+            <p>Зарегистрируйтесь или войдите в аккаунт, чтобы открыть лекции, интерактивные стенды и сохранять прогресс прохождения.</p>
+          </div>
+          <div class="btn-row" style="flex-shrink:0;">
+            <button class="btn sm" type="button" onclick="if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
+            <button class="btn outline sm" type="button" onclick="if(window.openAuthModal)openAuthModal('login')">Войти</button>
+          </div>
+        </div>
+
         <div class="courses-grid" id="coursesGrid"></div>
       </div>
     </div>
@@ -776,7 +788,7 @@
           <h1 class="editorial-h1" style="margin-bottom:12px;" id="c04ViewTitle">Инженерный курс 0,4 кВ: физика, защита и расчёт сетей</h1>
           <p class="lab-lead" id="c04ViewDesc"></p>
         </div>
-        <div class="course-progress-box" style="margin:0;min-width:290px;">
+        <div class="course-progress-box" style="margin:0;width:100%;max-width:380px;">
           <div class="course-progress-top">
             <span id="c04ProgressLabel">Пройдено 0 из 77 лекций</span>
             <span id="c04ProgressPct">0%</span>
@@ -1728,28 +1740,59 @@ function getLessonsForModule(mod, lessons, modules) {
   });
 }
 
+let pendingAuthOpen = null; // { courseId, lessonNum }
+
+function checkEduAuth() {
+  return typeof window.isUserAuthenticated === 'function' && window.isUserAuthenticated();
+}
+
+function updateEduAuthBanner() {
+  const banner = document.getElementById('eduAuthGateBanner');
+  if (banner) {
+    banner.style.display = checkEduAuth() ? 'none' : 'flex';
+  }
+}
+
+function requestCourseAccess(courseId, lessonNum) {
+  if (checkEduAuth()) {
+    openCourseView(courseId, 'lessons');
+    if (Number.isFinite(lessonNum) && lessonNum > 0) openLessonPage(lessonNum);
+    return;
+  }
+  pendingAuthOpen = { courseId: courseId || 'course-04kv', lessonNum: lessonNum || null };
+  if (typeof window.openAuthModal === 'function') {
+    window.openAuthModal('register', 'Для доступа к курсам, лекциям и тестам необходимо зарегистрироваться или войти в аккаунт.');
+  }
+}
+
 function renderCourses() {
   const host = document.getElementById('coursesGrid');
   if (!host) return;
 
+  updateEduAuthBanner();
+  const authed = checkEduAuth();
   const list = getCoursesList();
   host.innerHTML = list.map(c => {
     const isOpen = c.status === 'open';
     const pillCls = isOpen ? 'free' : 'paid';
-    const pillTxt = isOpen ? 'Опубликован' : 'Скоро · В разработке';
+    const pillTxt = isOpen ? (authed ? 'Опубликован' : 'Для зарегистрированных') : 'Скоро · В разработке';
     const iconSvg = COURSE_ICONS[c.id] || COURSE_ICONS['course-04kv'];
 
     let progressLine = c.priceLabel || (isOpen ? 'Опубликован' : 'В разработке');
-    if (isOpen) {
+    if (isOpen && authed) {
       const prog = getCourseProgram(c.id);
       const passedCount = getPassedLessons(c.id).length;
       if (passedCount > 0 && prog.lessons.length) {
         progressLine = `Ваш прогресс: ${passedCount} из ${prog.lessons.length} лекций`;
       }
+    } else if (isOpen && !authed) {
+      progressLine = 'Требуется регистрация или вход';
     }
 
     const actionHtml = isOpen
-      ? `<button class="btn sm" type="button" onclick="openCourseView('${escHtml(c.id)}', 'lessons')">${escHtml(c.actionLabel || 'Открыть программу →')}</button>`
+      ? (authed
+          ? `<button class="btn sm" type="button" onclick="requestCourseAccess('${escHtml(c.id)}')">${escHtml(c.actionLabel || 'Открыть программу →')}</button>`
+          : `<button class="btn sm" type="button" onclick="requestCourseAccess('${escHtml(c.id)}')">Войти / Регистрация →</button>`)
       : `<span class="course-locked-tag" aria-disabled="true">🔒 Скоро в доступе</span>`;
 
     return `
@@ -1777,7 +1820,7 @@ function renderCourses() {
   host.querySelectorAll('[data-open-course]').forEach(card => {
     card.addEventListener('click', e => {
       if (!e.target.closest('button,a')) {
-        openCourseView(card.getAttribute('data-open-course'), 'lessons');
+        requestCourseAccess(card.getAttribute('data-open-course'));
       }
     });
   });
@@ -1802,6 +1845,10 @@ function openCourse04View(initialTab) {
 }
 
 function openCourseView(courseId, initialTab) {
+  if (!checkEduAuth()) {
+    requestCourseAccess(courseId || 'course-04kv');
+    return;
+  }
   activeCourseId = courseId || 'course-04kv';
   activeLessonNum = null;
   const prog = getCourseProgram(activeCourseId);
@@ -2055,6 +2102,10 @@ function buildVideoEmbedHtml(lesson) {
 
 // ==================== СТРАНИЦА КОНКРЕТНОЙ ЛЕКЦИИ ====================
 function openLessonPage(num) {
+  if (!checkEduAuth()) {
+    requestCourseAccess(activeCourseId || 'course-04kv', num);
+    return;
+  }
   const prog = getCourseProgram(activeCourseId);
   const l = prog.lessons.find(x => x.num === num);
   if (!l) return;
@@ -2314,6 +2365,28 @@ function backToCourseProgram() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+window.onAuthStateChanged = function (user) {
+  updateEduAuthBanner();
+  renderCourses();
+  if (user) {
+    if (pendingAuthOpen) {
+      const target = pendingAuthOpen;
+      pendingAuthOpen = null;
+      openCourseView(target.courseId, 'lessons');
+      if (Number.isFinite(target.lessonNum) && target.lessonNum > 0) {
+        openLessonPage(target.lessonNum);
+      }
+    }
+  } else {
+    pendingAuthOpen = null;
+    const cView = document.getElementById('course04View');
+    const lView = document.getElementById('lessonPageView');
+    if ((cView && cView.style.display !== 'none') || (lView && lView.style.display !== 'none')) {
+      closeCourse04View();
+    }
+  }
+};
+
 (function initEducation() {
   initChrome('education');
   renderCourses();
@@ -2326,13 +2399,21 @@ function backToCourseProgram() {
   if (qCourse) {
     const found = getCoursesList().find(c => c.id === qCourse && c.status === 'open');
     if (found) {
-      openCourseView(found.id, 'lessons');
-      if (Number.isFinite(qLesson) && qLesson > 0) {
-        openLessonPage(qLesson);
+      if (checkEduAuth()) {
+        openCourseView(found.id, 'lessons');
+        if (Number.isFinite(qLesson) && qLesson > 0) {
+          openLessonPage(qLesson);
+        }
+      } else {
+        pendingAuthOpen = { courseId: found.id, lessonNum: Number.isFinite(qLesson) ? qLesson : null };
       }
     }
   } else if (['lessons', 'block1', 'block2', 'videos', 'lookup'].includes(h)) {
-    openCourseView('course-04kv', 'lessons');
+    if (checkEduAuth()) {
+      openCourseView('course-04kv', 'lessons');
+    } else {
+      pendingAuthOpen = { courseId: 'course-04kv', lessonNum: null };
+    }
   }
 
   notifyEffects();

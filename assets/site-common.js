@@ -71,11 +71,19 @@ function initChrome(activeKey) {
             <span class="live-dot" aria-hidden="true"></span>
             <span>Обучение · Курс 0,4 кВ</span>
           </a>
-          <button class="header-live-pill" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal()">Войти</button>
+          <button class="header-auth-btn" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
           <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
         </div>
       </div>
-      <div class="mobile-drawer" id="mobileDrawer">${linksHtml}</div>
+      <div class="mobile-drawer" id="mobileDrawer">
+        ${linksHtml}
+        <div class="mobile-drawer-auth" id="mobileDrawerAuth">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
+            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('login')">Войти</button>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -532,6 +540,8 @@ if (typeof window !== 'undefined') {
   window.initVisualEffects = initVisualEffects;
   window.refreshVisualEffects = refreshVisualEffects;
   window.toggleAccordion = toggleAccordion;
+  window.isUserAuthenticated = window.isUserAuthenticated || (() => false);
+  window.getCurrentUser = window.getCurrentUser || (() => null);
 }
 
 window.addEventListener('keydown', e => {
