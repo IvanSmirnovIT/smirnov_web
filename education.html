@@ -2165,7 +2165,7 @@ function openLessonPage(num) {
     `;
   }
 
-  // 5. Блок тестирования
+  // 5. Блок тестирования (пошаговый вывод по 1 вопросу, ответы в конце)
   const qs = Array.isArray(l.questions) ? l.questions : [];
   const threshold = Math.min(qs.length, Math.max(1, Number(l.passThreshold || prog.passThreshold || 8)));
   document.getElementById('lsQuizHeading').textContent = `4. Проверка знаний (${qs.length} вопросов)`;
@@ -2173,47 +2173,190 @@ function openLessonPage(num) {
     ? `Порог зачёта: ${threshold} из ${qs.length}`
     : 'Тест не задан';
 
-  renderLessonQuizItems(qs);
+  quizState.questions = qs;
+  quizState.threshold = threshold;
+  quizState.stepIdx = 0;
+  quizState.answers = qs.map(() => []);
+  quizState.submitted = false;
 
   const banner = document.getElementById('lsQuizBanner');
   banner.className = 'quiz-result-banner';
   banner.textContent = '';
   if (alreadyPassed) {
     banner.className = 'quiz-result-banner pass';
-    banner.textContent = '✓ Тест по этой лекции успешно сдан. Лекция отмечена как пройденная, переход к следующей лекции открыт.';
+    banner.textContent = '✓ Тест по этой лекции уже сдан ранее. Вы можете перейти к следующей лекции или пройти тест ещё раз.';
   }
 
-  document.getElementById('lsRetryBtn').style.display = 'none';
-  document.getElementById('lsCheckBtn').style.display = qs.length ? '' : 'none';
+  renderQuizStep();
   updateNextLessonBtn(alreadyPassed || qs.length === 0);
 
   updateUrlState(activeCourseId, l.num, '');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function renderLessonQuizItems(qs) {
+const quizState = {
+  questions: [],
+  threshold: 8,
+  stepIdx: 0,
+  answers: [],
+  submitted: false
+};
+
+function isQuizQuestionAnswered(qi) {
+  return Array.isArray(quizState.answers[qi]) && quizState.answers[qi].length > 0;
+}
+
+function saveCurrentStepAnswerFromDom() {
+  const qi = quizState.stepIdx;
+  const item = quizState.questions[qi];
+  if (!item) return;
+  const checked = [...document.querySelectorAll(`input[name="q_${qi}"]:checked`)];
+  quizState.answers[qi] = checked.map(el => parseInt(el.value, 10)).sort((a, b) => a - b);
+}
+
+function onQuizOptionChange(qi) {
+  const checked = [...document.querySelectorAll(`input[name="q_${qi}"]:checked`)];
+  quizState.answers[qi] = checked.map(el => parseInt(el.value, 10)).sort((a, b) => a - b);
+  const dot = document.getElementById('quizDot-' + qi);
+  if (dot) dot.classList.toggle('answered', quizState.answers[qi].length > 0);
+  const banner = document.getElementById('lsQuizBanner');
+  if (banner && !quizState.submitted && banner.classList.contains('fail')) {
+    banner.className = 'quiz-result-banner';
+    banner.textContent = '';
+  }
+}
+
+function goQuizStep(targetIdx) {
+  if (quizState.submitted) return;
+  saveCurrentStepAnswerFromDom();
+  const total = quizState.questions.length;
+  if (targetIdx < 0 || targetIdx >= total) return;
+  quizState.stepIdx = targetIdx;
+  renderQuizStep();
+}
+
+function nextQuizStep() {
+  if (quizState.submitted) return;
+  saveCurrentStepAnswerFromDom();
+  const qi = quizState.stepIdx;
+  if (!isQuizQuestionAnswered(qi)) {
+    const banner = document.getElementById('lsQuizBanner');
+    banner.className = 'quiz-result-banner fail';
+    banner.textContent = `Выберите вариант ответа на вопрос ${qi + 1}, чтобы перейти дальше.`;
+    return;
+  }
+  const banner = document.getElementById('lsQuizBanner');
+  if (banner) {
+    banner.className = 'quiz-result-banner';
+    banner.textContent = '';
+  }
+  if (qi + 1 < quizState.questions.length) {
+    quizState.stepIdx = qi + 1;
+    renderQuizStep();
+  } else {
+    checkLessonQuiz();
+  }
+}
+
+function renderQuizStep() {
   const listEl = document.getElementById('lsQuizList');
+  const checkBtn = document.getElementById('lsCheckBtn');
+  const retryBtn = document.getElementById('lsRetryBtn');
+  const qs = quizState.questions;
+
   if (!qs.length) {
     listEl.innerHTML = '<p style="font-size:13.5px;color:var(--ink-muted);">Вопросы теста для этой лекции ещё не добавлены.</p>';
+    if (checkBtn) checkBtn.style.display = 'none';
+    if (retryBtn) retryBtn.style.display = 'none';
     return;
   }
 
+  if (quizState.submitted) {
+    renderQuizResults();
+    return;
+  }
+
+  const qi = quizState.stepIdx;
+  const total = qs.length;
+  const item = qs[qi];
+  const isMulti = item.type === 'multi' || (Array.isArray(item.correctMultiple) && item.correctMultiple.length > 1);
+  const inputType = isMulti ? 'checkbox' : 'radio';
+  const hint = isMulti ? '<span class="quiz-type-hint">несколько вариантов</span>' : '';
+  const selected = new Set(quizState.answers[qi] || []);
+  const pct = Math.round(((qi + 1) / total) * 100);
+  const isLast = qi === total - 1;
+
+  if (checkBtn) checkBtn.style.display = 'none';
+  if (retryBtn) retryBtn.style.display = 'none';
+
+  const dotsHtml = qs.map((_, idx) => {
+    const cls = [
+      'quiz-dot-btn',
+      idx === qi ? 'current' : '',
+      isQuizQuestionAnswered(idx) ? 'answered' : ''
+    ].filter(Boolean).join(' ');
+    return `<button type="button" id="quizDot-${idx}" class="${cls}" onclick="goQuizStep(${idx})" title="Вопрос ${idx + 1}">${idx + 1}</button>`;
+  }).join('');
+
+  listEl.innerHTML = `
+    <div class="quiz-stepper-head">
+      <span class="quiz-step-label">Вопрос ${qi + 1} из ${total}</span>
+      <div class="quiz-dots">${dotsHtml}</div>
+    </div>
+    <div class="quiz-progress-track">
+      <div class="quiz-progress-fill" style="width:${pct}%;"></div>
+    </div>
+    <div class="quiz-item" id="quizItem-${qi}">
+      <div class="quiz-q">${qi + 1}. ${escHtml(item.q)}${hint}</div>
+      <div class="quiz-opts">
+        ${(item.options || []).map((opt, oi) => `
+          <label class="quiz-opt">
+            <input type="${inputType}" name="q_${qi}" value="${oi}" ${selected.has(oi) ? 'checked' : ''} onchange="onQuizOptionChange(${qi})">
+            <span>${escHtml(opt)}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+    <div class="quiz-step-nav">
+      <button class="btn outline sm" type="button" onclick="goQuizStep(${qi - 1})" ${qi === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>← Назад</button>
+      <button class="btn ${isLast ? 'copper' : ''}" type="button" onclick="nextQuizStep()">${isLast ? 'Завершить тест и узнать результат ✓' : 'Следующий вопрос →'}</button>
+    </div>
+  `;
+}
+
+function renderQuizResults() {
+  const listEl = document.getElementById('lsQuizList');
+  const qs = quizState.questions;
+
   listEl.innerHTML = qs.map((item, qi) => {
-    const isMulti = item.type === 'multi' || (Array.isArray(item.correctMultiple) && item.correctMultiple.length > 1);
-    const inputType = isMulti ? 'checkbox' : 'radio';
-    const hint = isMulti ? '<span class="quiz-type-hint">несколько вариантов</span>' : '';
+    const chosenVals = (quizState.answers[qi] || []).slice().sort((a, b) => a - b);
+    const isMulti = item.type === 'multi' || (Array.isArray(item.correctMultiple) && item.correctMultiple.length > 0);
+    let expected = [Number(item.correct || 0)];
+    let isRight = false;
+
+    if (isMulti && Array.isArray(item.correctMultiple)) {
+      expected = item.correctMultiple.map(Number).sort((a, b) => a - b);
+      isRight = chosenVals.length === expected.length && chosenVals.every((v, idx) => v === expected[idx]);
+    } else {
+      isRight = chosenVals.length === 1 && chosenVals[0] === expected[0];
+    }
+
+    const opts = item.options || [];
+    const chosenText = chosenVals.length
+      ? chosenVals.map(i => opts[i] || `Вариант ${i + 1}`).join('; ')
+      : 'Ответ не выбран';
+    const rightText = expected.map(i => opts[i] || `Вариант ${i + 1}`).join('; ');
+
     return `
-      <div class="quiz-item" id="quizItem-${qi}">
-        <div class="quiz-q">${qi + 1}. ${escHtml(item.q)}${hint}</div>
-        <div class="quiz-opts">
-          ${(item.options || []).map((opt, oi) => `
-            <label class="quiz-opt">
-              <input type="${inputType}" name="q_${qi}" value="${oi}">
-              <span>${escHtml(opt)}</span>
-            </label>
-          `).join('')}
+      <div class="quiz-item ${isRight ? 'ok' : 'bad'}" id="quizItem-${qi}">
+        <div class="quiz-q">${qi + 1}. ${escHtml(item.q)}</div>
+        <div style="font-size:13px;color:var(--ink-muted);margin-bottom:4px;">
+          Ваш ответ: <strong style="color:var(--ink);">${escHtml(chosenText)}</strong>
         </div>
-        <div class="quiz-feedback-note" id="quizNote-${qi}"></div>
+        <div class="quiz-feedback-note" style="color:${isRight ? 'var(--ok)' : '#FFA198'};">
+          ${isRight ? '✓ Верный ответ' : '✕ Ошибка'}
+        </div>
+        ${!isRight ? `<div class="quiz-correct-answer">Правильный ответ: ${escHtml(rightText)}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -2254,29 +2397,27 @@ function checkLessonQuiz() {
   const l = prog.lessons.find(x => x.num === activeLessonNum);
   if (!l || !Array.isArray(l.questions) || !l.questions.length) return;
 
-  const qs = l.questions;
+  if (!quizState.submitted) saveCurrentStepAnswerFromDom();
+
+  const qs = quizState.questions;
   const unanswered = [];
   qs.forEach((_, qi) => {
-    const chosen = document.querySelectorAll(`input[name="q_${qi}"]:checked`);
-    if (!chosen.length) unanswered.push(qi + 1);
+    if (!isQuizQuestionAnswered(qi)) unanswered.push(qi + 1);
   });
 
   if (unanswered.length) {
+    const firstMissingIdx = unanswered[0] - 1;
+    quizState.stepIdx = firstMissingIdx;
+    renderQuizStep();
     const banner = document.getElementById('lsQuizBanner');
     banner.className = 'quiz-result-banner fail';
-    banner.textContent = `Пожалуйста, ответьте на все вопросы теста. Пропущены вопросы: ${unanswered.join(', ')}.`;
-    const firstMissing = document.getElementById('quizItem-' + (unanswered[0] - 1));
-    if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    banner.textContent = `Ответьте на все вопросы перед завершением. Пропущены вопросы: ${unanswered.join(', ')}.`;
     return;
   }
 
   let correctCount = 0;
   qs.forEach((item, qi) => {
-    const box = document.getElementById('quizItem-' + qi);
-    const note = document.getElementById('quizNote-' + qi);
-    const checkedEls = [...document.querySelectorAll(`input[name="q_${qi}"]:checked`)];
-    const chosenVals = checkedEls.map(el => parseInt(el.value, 10)).sort((a, b) => a - b);
-
+    const chosenVals = (quizState.answers[qi] || []).slice().sort((a, b) => a - b);
     const isMulti = item.type === 'multi' || (Array.isArray(item.correctMultiple) && item.correctMultiple.length > 0);
     let isRight = false;
     if (isMulti && Array.isArray(item.correctMultiple)) {
@@ -2285,28 +2426,18 @@ function checkLessonQuiz() {
     } else {
       isRight = chosenVals.length === 1 && chosenVals[0] === Number(item.correct || 0);
     }
-
-    box.classList.remove('ok', 'bad');
-    if (isRight) {
-      correctCount++;
-      box.classList.add('ok');
-      if (note) {
-        note.style.color = 'var(--ok)';
-        note.textContent = '✓ Верный ответ';
-      }
-    } else {
-      box.classList.add('bad');
-      if (note) {
-        note.style.color = '#FFA198';
-        note.textContent = '✕ Ошибка — проверьте материал конспекта и стенда';
-      }
-    }
+    if (isRight) correctCount++;
   });
+
+  quizState.submitted = true;
+  renderQuizResults();
 
   const total = qs.length;
   const threshold = Math.min(total, Math.max(1, Number(l.passThreshold || prog.passThreshold || 8)));
   const banner = document.getElementById('lsQuizBanner');
   const retryBtn = document.getElementById('lsRetryBtn');
+  const checkBtn = document.getElementById('lsCheckBtn');
+  if (checkBtn) checkBtn.style.display = 'none';
 
   if (correctCount >= threshold) {
     markLessonPassed(l.num, activeCourseId);
@@ -2323,7 +2454,7 @@ function checkLessonQuiz() {
     showToast(`Лекция ${String(l.num).padStart(2, '0')} пройдена (${correctCount}/${total})!`);
   } else {
     banner.className = 'quiz-result-banner fail';
-    banner.textContent = `Тест не сдан. Правильных ответов: ${correctCount} из ${total} (для зачёта нужно минимум ${threshold}). Изучите отмеченные вопросы и попробуйте снова.`;
+    banner.textContent = `Тест не сдан. Правильных ответов: ${correctCount} из ${total} (для зачёта нужно минимум ${threshold}). Разберите ошибки выше и попробуйте снова.`;
     retryBtn.style.display = '';
     updateNextLessonBtn(false);
   }
@@ -2333,7 +2464,11 @@ function retryLessonQuiz() {
   const prog = getCourseProgram(activeCourseId);
   const l = prog.lessons.find(x => x.num === activeLessonNum);
   if (!l || !Array.isArray(l.questions)) return;
-  renderLessonQuizItems(l.questions);
+  quizState.questions = l.questions;
+  quizState.stepIdx = 0;
+  quizState.answers = l.questions.map(() => []);
+  quizState.submitted = false;
+  renderQuizStep();
   const banner = document.getElementById('lsQuizBanner');
   banner.className = 'quiz-result-banner';
   banner.textContent = '';
