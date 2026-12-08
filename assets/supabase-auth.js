@@ -37,10 +37,10 @@
       if (!_sdkPromise) {
         _sdkPromise = loadScriptWithTimeout(
           'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
-          6000
+          4000
         ).catch(() => loadScriptWithTimeout(
           'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js',
-          6000
+          4000
         ));
       }
       await _sdkPromise;
@@ -273,7 +273,7 @@
             email,
             password,
             options: { data: { full_name: fullName } }
-          }), 10000, 'NETWORK_OR_OFFLINE');
+          }), 6000, 'NETWORK_OR_OFFLINE');
           if (error) throw error;
           if (data.session) {
             currentUser = data.user;
@@ -287,7 +287,7 @@
         } else {
           const { data, error } = await withTimeout(
             client.auth.signInWithPassword({ email, password }),
-            10000,
+            6000,
             'NETWORK_OR_OFFLINE'
           );
           if (error) throw error;

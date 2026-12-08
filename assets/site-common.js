@@ -190,10 +190,10 @@ function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
   const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js';
+  s1.src = 'assets/auth-config.js?v=20261208';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js';
+    s2.src = 'assets/supabase-auth.js?v=20261208';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
