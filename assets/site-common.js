@@ -555,16 +555,16 @@ window.addEventListener('popstate', () => {
   closeViewer(true);
 });
 
-/* ==================== ELECTRIC SPLASH PRELOADER (~3s) ==================== */
-(function initElectricSplash() {
+/* ==================== VIDEO SPLASH PRELOADER (~3s, NO TEXT) ==================== */
+(function initVideoSplash() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__smirnovSplashStarted) return;
   window.__smirnovSplashStarted = true;
 
   try {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('smirnov_splash_v1') === '1') return;
-    sessionStorage.setItem('smirnov_splash_v1', '1');
+    if (sessionStorage.getItem('smirnov_splash_v2') === '1') return;
+    sessionStorage.setItem('smirnov_splash_v2', '1');
   } catch (_) {}
 
   const DURATION_MS = 3000;
@@ -577,228 +577,58 @@ window.addEventListener('popstate', () => {
     splash.className = 'site-splash';
     splash.setAttribute('role', 'presentation');
     splash.innerHTML = `
-      <canvas class="splash-canvas" id="splashElectricCanvas" aria-hidden="true"></canvas>
-      <div class="splash-center">
-        <div class="splash-emblem-wrap">
-          <div class="splash-emblem-glow" aria-hidden="true"></div>
-          <img class="splash-emblem-img" src="assets/icon.svg" alt="Смирнов И. С." width="108" height="108">
-        </div>
-        <div class="splash-brand">Смирнов И. С.</div>
-        <div class="splash-sub">0,4 кВ · BIM MEP · Проектирование</div>
-        <div class="splash-bar-track"><div class="splash-bar-fill" id="splashBarFill"></div></div>
+      <div class="splash-video-stage">
+        <video class="splash-video" src="assets/splash-intro.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
       </div>
     `;
 
     document.body.classList.add('splash-active');
     document.body.appendChild(splash);
 
-    const canvas = splash.querySelector('#splashElectricCanvas');
-    const barFill = splash.querySelector('#splashBarFill');
-    const ctx = canvas ? canvas.getContext('2d') : null;
-
-    let w = window.innerWidth;
-    let h = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    function resize() {
-      if (!canvas || !ctx) return;
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    // Electric spark particles orbiting the logo
-    const sparks = Array.from({ length: 34 }, () => ({
-      angle: Math.random() * Math.PI * 2,
-      radius: 74 + Math.random() * 82,
-      speed: (0.4 + Math.random() * 1.1) * (Math.random() < 0.5 ? 1 : -1),
-      size: 1 + Math.random() * 1.8,
-      gold: Math.random() < 0.42,
-      phase: Math.random() * Math.PI * 2
-    }));
-
-    function drawBolt(x1, y1, x2, y2, displace, colorGlow, colorCore, alpha) {
-      if (!ctx) return;
-      const pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
-      let stepDisp = displace;
-      for (let iter = 0; iter < 4; iter++) {
-        const next = [pts[0]];
-        for (let i = 0; i < pts.length - 1; i++) {
-          const a = pts[i];
-          const b = pts[i + 1];
-          const mx = (a.x + b.x) * 0.5;
-          const my = (a.y + b.y) * 0.5;
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
-          const offset = (Math.random() - 0.5) * stepDisp;
-          next.push({ x: mx + nx * offset, y: my + ny * offset });
-          next.push(b);
-        }
-        pts.length = 0;
-        for (let k = 0; k < next.length; k++) pts.push(next[k]);
-        stepDisp *= 0.56;
-      }
-
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      // Outer corona glow
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = colorGlow;
-      ctx.globalAlpha = alpha * 0.42;
-      ctx.lineWidth = 4.2;
-      ctx.stroke();
-
-      // Sharp electric core
-      ctx.strokeStyle = colorCore;
-      ctx.globalAlpha = alpha * 0.92;
-      ctx.lineWidth = 1.35;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    const startTime = performance.now();
-    let rafId = 0;
+    const video = splash.querySelector('.splash-video');
     let closing = false;
+    let timerId = null;
 
     function finishSplash() {
       if (closing) return;
       closing = true;
-      if (barFill) barFill.style.width = '100%';
+      clearTimeout(timerId);
       splash.classList.add('is-leaving');
       document.body.classList.remove('splash-active');
-      window.removeEventListener('resize', resize);
       setTimeout(() => {
-        cancelAnimationFrame(rafId);
+        if (video) {
+          try { video.pause(); } catch (_) {}
+        }
         if (splash.parentNode) splash.parentNode.removeChild(splash);
       }, 900);
     }
 
-    // Allow tap/click to skip early
     splash.addEventListener('click', finishSplash);
 
-    function frame(now) {
-      rafId = requestAnimationFrame(frame);
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / DURATION_MS);
+    if (video) {
+      video.muted = true;
+      video.playsInline = true;
+      const revealVideo = () => {
+        splash.classList.add('is-playing');
+      };
+      video.addEventListener('playing', revealVideo, { once: true });
+      video.addEventListener('canplay', revealVideo, { once: true });
+      video.addEventListener('ended', finishSplash, { once: true });
+      video.addEventListener('error', finishSplash, { once: true });
 
-      if (barFill && !closing) {
-        barFill.style.width = (progress * 100).toFixed(1) + '%';
-      }
-
-      if (ctx) {
-        ctx.clearRect(0, 0, w, h);
-
-        const isMobile = w < 640;
-        const cx = w * 0.5;
-        // Center electrical corona directly on the emblem (slightly above vertical center)
-        const cy = h * 0.5 - (isMobile ? 46 : 54);
-        const baseR = isMobile ? 62 : 76;
-        const surge = progress > 0.85 ? 1 + (progress - 0.85) * 2.2 : 1;
-
-        // Subtle electromagnetic phase rings
-        const ringRadii = [baseR * 1.18 * surge, baseR * 1.56 * surge, baseR * 2.02 * surge];
-        ringRadii.forEach((r, idx) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = idx === 1 ? 'rgba(200, 162, 106, 0.24)' : 'rgba(88, 166, 255, 0.20)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash(idx === 1 ? [6, 10] : [2, 8]);
-          ctx.lineDashOffset = (idx % 2 === 0 ? 1 : -1) * elapsed * 0.028;
-          ctx.stroke();
-          ctx.restore();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          revealVideo();
         });
-
-        // 3 orbiting 120-degree phase nodes (L1, L2, L3)
-        const nodeAngles = [];
-        for (let p = 0; p < 3; p++) {
-          const a = elapsed * 0.0017 + (p * Math.PI * 2) / 3;
-          const r = baseR * 1.24 * surge;
-          const nx = cx + Math.cos(a) * r;
-          const ny = cy + Math.sin(a) * r;
-          nodeAngles.push({ x: nx, y: ny, a });
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = p === 0 ? '#E0BE8B' : '#79C0FF';
-          ctx.shadowColor = p === 0 ? '#E0BE8B' : '#58A6FF';
-          ctx.shadowBlur = 14;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Dynamic electric arcs crackling around the emblem
-        const arcCount = isMobile ? 5 : 7;
-        for (let i = 0; i < arcCount; i++) {
-          const a1 = elapsed * 0.0014 * (i % 2 === 0 ? 1 : -1.2) + i * 1.15 + Math.sin(elapsed * 0.005 + i) * 0.35;
-          const span = 0.55 + Math.random() * 0.65;
-          const r1 = baseR * (0.96 + Math.random() * 0.14) * surge;
-          const r2 = baseR * (1.28 + Math.random() * 0.42) * surge;
-          const x1 = cx + Math.cos(a1) * r1;
-          const y1 = cy + Math.sin(a1) * r1;
-          const x2 = cx + Math.cos(a1 + span) * r2;
-          const y2 = cy + Math.sin(a1 + span) * r2;
-          const isGold = i % 3 === 0;
-          drawBolt(
-            x1, y1, x2, y2,
-            isMobile ? 22 : 30,
-            isGold ? '#C8A26A' : '#58A6FF',
-            isGold ? '#FFF2D6' : '#E6F3FF',
-            0.55 + Math.random() * 0.4
-          );
-        }
-
-        // Occasional radial corona discharge outward
-        if (Math.random() < 0.42) {
-          const a = Math.random() * Math.PI * 2;
-          const rStart = baseR * 0.98 * surge;
-          const rEnd = baseR * (1.75 + Math.random() * 0.85) * surge;
-          drawBolt(
-            cx + Math.cos(a) * rStart,
-            cy + Math.sin(a) * rStart,
-            cx + Math.cos(a + (Math.random() - 0.5) * 0.35) * rEnd,
-            cy + Math.sin(a + (Math.random() - 0.5) * 0.35) * rEnd,
-            26,
-            '#58A6FF',
-            '#FFFFFF',
-            0.65
-          );
-        }
-
-        // Floating plasma sparks
-        for (let i = 0; i < sparks.length; i++) {
-          const sp = sparks[i];
-          const a = sp.angle + elapsed * 0.00055 * sp.speed;
-          const r = (sp.radius * (isMobile ? 0.78 : 1)) * surge + Math.sin(elapsed * 0.003 + sp.phase) * 6;
-          const sx = cx + Math.cos(a) * r;
-          const sy = cy + Math.sin(a) * r;
-          const alpha = 0.25 + 0.55 * Math.abs(Math.sin(elapsed * 0.004 + sp.phase));
-          ctx.fillStyle = sp.gold ? `rgba(224, 190, 139, ${alpha})` : `rgba(88, 166, 255, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
-
-      if (elapsed >= DURATION_MS && !closing) {
-        finishSplash();
-      }
+      // Fallback reveal in case canplay already fired synchronously
+      requestAnimationFrame(() => {
+        if (video.readyState >= 2) revealVideo();
+      });
     }
 
-    rafId = requestAnimationFrame(frame);
+    timerId = setTimeout(finishSplash, DURATION_MS);
   }
 
   if (document.body) {
