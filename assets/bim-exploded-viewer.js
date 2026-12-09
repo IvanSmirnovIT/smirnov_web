@@ -2,14 +2,14 @@
  * Cinematic 3D BIM Hero Backdrop (Three.js + GLTFLoader)
  * Pure atmospheric architectural choreography — no UI control chrome.
  *
- * Scenario (56s seamless loop):
- * 0.0 –  5.0 s : Establishing wide orbit with solid walls
- * 5.0 –  9.5 s : Smooth wall dissolve into luminous transparent wireframe skeleton
- * 9.5 – 24.5 s : Zoom-in & 15-second slow orbital sweep around the model,
- *                sequentially highlighting cable routes, devices, and switchboards
- * 24.5 – 45.5 s : Slow walkthrough INSIDE the wireframe house inspecting each real
- *                 switchboard (ВРУ -> 1ЩР -> 2ЩР) with golden 3D highlight beacon
- * 45.5 – 56.0 s : Graceful pull-back to wide orbit & smooth seamless loop
+ * Scenario (62s seamless loop):
+ *  0.0 –  5.0 s : Establishing wide orbit with solid walls
+ *  5.0 –  9.5 s : Smooth wall dissolve into luminous transparent wireframe skeleton
+ *  9.5 – 24.5 s : Zoom-in & 15-second slow orbital sweep around the model,
+ *                 sequentially highlighting cable routes, devices, and switchboards
+ * 24.5 – 51.5 s : Silky walkthrough INSIDE the wireframe house with orbital turns
+ *                 around each switchboard (ВРУ -> 1ЩР -> 2ЩР) + golden 3D highlight beacon
+ * 51.5 – 62.0 s : Graceful pull-back to wide orbit & smooth seamless loop
  */
 
 const PANELS = [
@@ -18,7 +18,7 @@ const PANELS = [
   { name: '2ЩР', pos: [-9.02, 7.79, -1.94], size: [0.75, 0.85, 0.58] }
 ];
 
-const CYCLE_SEC = 56.0;
+const CYCLE_SEC = 62.0;
 
 function clamp01(v) {
   return v < 0 ? 0 : (v > 1 ? 1 : v);
@@ -183,6 +183,7 @@ async function initHeroBim3D(heroSection) {
     let mouseY = 0;
 
     heroSection.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
       const r = heroSection.getBoundingClientRect();
       targetMouseX = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
       targetMouseY = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
@@ -280,7 +281,7 @@ async function initHeroBim3D(heroSection) {
     // Helper: compute orbital camera pos around center
     const camPos = new THREE.Vector3();
     const camLook = new THREE.Vector3();
-    const curPos = new THREE.Vector3(28, 19.5, 17);
+    const curPos = new THREE.Vector3(28.5, 19.5, 17.5);
     const curLook = new THREE.Vector3(-2.5, 4.2, 0);
 
     function orbitPoint(angle, radius, height, out) {
@@ -288,7 +289,16 @@ async function initHeroBim3D(heroSection) {
       return out;
     }
 
-    // Walkthrough keyframes inside the transparent house (24.5s -> 45.5s)
+    function panelOrbitPoint(center, angle, radius, dy, out) {
+      out.set(
+        center.x + Math.cos(angle) * radius,
+        center.y + dy,
+        center.z + Math.sin(angle) * radius
+      );
+      return out;
+    }
+
+    // Walkthrough keyframes inside the transparent house (24.5s -> 51.5s)
     const pVru = new THREE.Vector3(...PANELS[0].pos);
     const p1sr = new THREE.Vector3(...PANELS[1].pos);
     const p2sr = new THREE.Vector3(...PANELS[2].pos);
@@ -316,11 +326,11 @@ async function initHeroBim3D(heroSection) {
         const k = smootherstep(5.0, 9.5, t);
         wallOpacity = lerp(0.94, 0.045, k);
         edgeOpacity = lerp(0.22, 0.52, k);
-      } else if (t < 51.5) {
+      } else if (t < 57.0) {
         wallOpacity = 0.045;
         edgeOpacity = 0.52;
       } else {
-        const k = smootherstep(51.5, 56.0, t);
+        const k = smootherstep(57.0, 62.0, t);
         wallOpacity = lerp(0.045, 0.94, k);
         edgeOpacity = lerp(0.52, 0.22, k);
       }
@@ -337,7 +347,7 @@ async function initHeroBim3D(heroSection) {
       const conduitPulse = pulseBell(t, 10.5, 15.2);
       const devicePulse = pulseBell(t, 15.0, 19.8);
       const equipOrbitPulse = pulseBell(t, 19.5, 24.8);
-      const equipWalkthroughBoost = smootherstep(24.5, 26.5, t) * (1 - smootherstep(44.5, 46.5, t));
+      const equipWalkthroughBoost = smootherstep(24.5, 26.5, t) * (1 - smootherstep(50.5, 52.5, t));
 
       const cEm = baseGlow + conduitPulse * 0.95;
       const dEm = baseGlow + devicePulse * 1.05;
@@ -347,7 +357,7 @@ async function initHeroBim3D(heroSection) {
       for (let i = 0; i < deviceMats.length; i++) deviceMats[i].emissiveIntensity = dEm;
       for (let i = 0; i < equipMats.length; i++) equipMats[i].emissiveIntensity = eEm;
 
-      // 3. Camera choreography
+      // 3. Camera choreography with smooth orbital turns around each switchboard
       let activePanelIdx = -1;
       let panelFocusStrength = 0;
 
@@ -355,75 +365,57 @@ async function initHeroBim3D(heroSection) {
         // Act 1 & 2: Wide establishing orbit + wall dissolve
         const u = t / 9.5;
         const angle = lerp(0.55, 0.95, u);
-        const radius = lerp(33.5, 29.5, smoothstep(5.0, 9.5, t));
-        const h = lerp(19.5, 17.5, smoothstep(5.0, 9.5, t));
+        const radius = lerp(33.5, 29.5, smootherstep(5.0, 9.5, t));
+        const h = lerp(19.5, 17.5, smootherstep(5.0, 9.5, t));
         orbitPoint(angle, radius, h, camPos);
         camLook.set(frameOffsetX, 4.2, 0);
       } else if (t < 24.5) {
         // Act 3: Zoom in & 15-second slow orbital sweep around the model
         const u = (t - 9.5) / 15.0;
-        const zoomK = smootherstep(0.0, 0.24, u);
+        const zoomK = smootherstep(0.0, 0.28, u);
         const angle = lerp(0.95, 4.65, u);
-        const radius = lerp(29.5, 21.5, zoomK) + Math.sin(u * Math.PI * 2) * 1.2;
-        const h = lerp(17.5, 12.2, zoomK) + Math.sin(u * Math.PI) * 1.5;
+        const radius = lerp(29.5, 21.5, zoomK) + Math.sin(u * Math.PI * 2) * 1.1;
+        const h = lerp(17.5, 12.2, zoomK) + Math.sin(u * Math.PI) * 1.4;
         orbitPoint(angle, radius, h, camPos);
         camLook.set(frameOffsetX * 0.7, lerp(4.2, 4.8, zoomK), 0);
-      } else if (t < 31.5) {
-        // Act 4a: Glide inside toward ВРУ (-5.71, 4.24, 7.45)
-        const u = (t - 24.5) / 7.0;
-        const k = smootherstep(0, 1, u);
+      } else if (t < 34.0) {
+        // Act 4a: Glide inside to ВРУ + full smooth 320° orbit around the switchboard
+        const u = (t - 24.5) / 9.5;
         orbitPoint(4.65, 21.5, 12.2, vTmpA);
-        // Approach arc around ВРУ
-        const sweep = lerp(-0.35, 0.35, k);
-        vTmpB.set(pVru.x + 3.8 + Math.sin(sweep) * 1.1, pVru.y + 0.75, pVru.z + 3.1 * Math.cos(sweep));
-        camPos.lerpVectors(vTmpA, vTmpB, smootherstep(0, 0.58, u));
-        if (u > 0.58) {
-          const s = (u - 0.58) / 0.42;
-          camPos.set(
-            pVru.x + 3.4 - s * 0.6,
-            pVru.y + 0.65 - s * 0.15,
-            pVru.z + 2.9 - s * 0.9
-          );
-        }
+        const orbAngle = lerp(0.75, 0.75 + Math.PI * 1.85, smootherstep(0.18, 1.0, u));
+        const orbR = lerp(4.2, 3.1, smootherstep(0.0, 0.45, u));
+        const orbDy = 0.65 + Math.sin(u * Math.PI) * 0.35;
+        panelOrbitPoint(pVru, orbAngle, orbR, orbDy, vTmpB);
+        camPos.lerpVectors(vTmpA, vTmpB, smootherstep(0.0, 0.48, u));
         vLookA.set(frameOffsetX * 0.7, 4.8, 0);
-        camLook.lerpVectors(vLookA, pVru, smootherstep(0, 0.45, u));
+        camLook.lerpVectors(vLookA, pVru, smootherstep(0.0, 0.38, u));
         activePanelIdx = 0;
-        panelFocusStrength = pulseBell(t, 26.2, 31.4);
-      } else if (t < 38.5) {
-        // Act 4b: Slow pass through the interior corridor to 1ЩР (-9.15, 4.35, -1.55)
-        const u = (t - 31.5) / 7.0;
-        const k = smootherstep(0, 1, u);
-        vTmpA.set(pVru.x + 2.8, pVru.y + 0.5, pVru.z + 2.0);
-        // Interior pass point -> close-up on 1ЩР
-        const midX = -4.2;
-        const midY = 4.9;
-        const midZ = 2.6;
-        vTmpB.set(p1sr.x + 3.6, p1sr.y + 0.55, p1sr.z + 1.45 - k * 0.8);
-        // Quadratic Bezier through corridor
-        const inv = 1 - k;
-        camPos.set(
-          inv * inv * vTmpA.x + 2 * inv * k * midX + k * k * vTmpB.x,
-          inv * inv * vTmpA.y + 2 * inv * k * midY + k * k * vTmpB.y,
-          inv * inv * vTmpA.z + 2 * inv * k * midZ + k * k * vTmpB.z
-        );
-        camLook.lerpVectors(pVru, p1sr, smootherstep(0.05, 0.62, u));
+        panelFocusStrength = pulseBell(t, 26.2, 33.8);
+      } else if (t < 43.0) {
+        // Act 4b: Smooth pass through interior corridor + 240° orbit around 1ЩР
+        const u = (t - 34.0) / 9.0;
+        panelOrbitPoint(pVru, 0.75 + Math.PI * 1.85, 3.1, 0.65, vTmpA);
+        const orbAngle = lerp(0.45, 0.45 + Math.PI * 1.35, smootherstep(0.25, 1.0, u));
+        panelOrbitPoint(p1sr, orbAngle, 3.1, 0.6 + Math.sin(u * Math.PI) * 0.25, vTmpB);
+        camPos.lerpVectors(vTmpA, vTmpB, smootherstep(0.0, 0.55, u));
+        camLook.lerpVectors(pVru, p1sr, smootherstep(0.05, 0.48, u));
         activePanelIdx = 1;
-        panelFocusStrength = pulseBell(t, 33.2, 38.4);
-      } else if (t < 45.5) {
-        // Act 4c: Graceful vertical rise to 2nd floor -> 2ЩР (-9.02, 7.79, -1.94)
-        const u = (t - 38.5) / 7.0;
-        const k = smootherstep(0, 1, u);
-        vTmpA.set(p1sr.x + 3.6, p1sr.y + 0.55, p1sr.z + 0.65);
-        vTmpB.set(p2sr.x + 3.4 - k * 0.5, p2sr.y + 0.6, p2sr.z + 2.1 - k * 0.6);
-        camPos.lerpVectors(vTmpA, vTmpB, k);
-        camLook.lerpVectors(p1sr, p2sr, smootherstep(0.05, 0.55, u));
+        panelFocusStrength = pulseBell(t, 35.8, 42.8);
+      } else if (t < 51.5) {
+        // Act 4c: Graceful rise to 2nd floor + 220° orbit around 2ЩР
+        const u = (t - 43.0) / 8.5;
+        panelOrbitPoint(p1sr, 0.45 + Math.PI * 1.35, 3.1, 0.6, vTmpA);
+        const orbAngle = lerp(0.8, 0.8 + Math.PI * 1.25, smootherstep(0.22, 1.0, u));
+        panelOrbitPoint(p2sr, orbAngle, 3.0, 0.6 + Math.sin(u * Math.PI) * 0.2, vTmpB);
+        camPos.lerpVectors(vTmpA, vTmpB, smootherstep(0.0, 0.55, u));
+        camLook.lerpVectors(p1sr, p2sr, smootherstep(0.05, 0.48, u));
         activePanelIdx = 2;
-        panelFocusStrength = pulseBell(t, 40.0, 45.2);
+        panelFocusStrength = pulseBell(t, 44.6, 51.2);
       } else {
         // Act 5: Smooth pull-back out of the house to wide orbital shot (seamless loop to angle=0.55)
-        const u = (t - 45.5) / 10.5;
+        const u = (t - 51.5) / 10.5;
         const k = smootherstep(0, 1, u);
-        vTmpA.set(p2sr.x + 2.9, p2sr.y + 0.6, p2sr.z + 1.5);
+        panelOrbitPoint(p2sr, 0.8 + Math.PI * 1.25, 3.0, 0.6, vTmpA);
         const endAngle = 0.55 + Math.PI * 2;
         const startAngle = 5.1;
         const curAngle = lerp(startAngle, endAngle, k);
@@ -456,26 +448,28 @@ async function initHeroBim3D(heroSection) {
 
     function tick(now) {
       requestAnimationFrame(tick);
-      const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
 
       if (!modelReady || !inView || document.hidden) return;
 
       elapsed = (elapsed + dt) % CYCLE_SEC;
 
-      // Smooth pointer parallax
-      mouseX += (targetMouseX - mouseX) * 0.04;
-      mouseY += (targetMouseY - mouseY) * 0.04;
+      // Smooth pointer parallax + framerate-independent silky camera damping
+      const mouseAlpha = 1 - Math.exp(-2.4 * dt);
+      const camAlpha = 1 - Math.exp(-2.8 * dt);
+
+      mouseX += (targetMouseX - mouseX) * mouseAlpha;
+      mouseY += (targetMouseY - mouseY) * mouseAlpha;
 
       evaluateScenario(elapsed);
 
-      // Silky camera damping + subtle parallax offset
-      curPos.lerp(camPos, 0.08);
-      curLook.lerp(camLook, 0.08);
+      curPos.lerp(camPos, camAlpha);
+      curLook.lerp(camLook, camAlpha);
 
       camera.position.set(
-        curPos.x + mouseX * 0.9,
-        curPos.y - mouseY * 0.55,
+        curPos.x + mouseX * 0.85,
+        curPos.y - mouseY * 0.5,
         curPos.z
       );
       camera.lookAt(curLook);
