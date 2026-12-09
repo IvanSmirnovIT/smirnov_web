@@ -563,11 +563,11 @@ window.addEventListener('popstate', () => {
 
   try {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('smirnov_splash_v2') === '1') return;
-    sessionStorage.setItem('smirnov_splash_v2', '1');
+    if (sessionStorage.getItem('smirnov_splash_v3') === '1') return;
+    sessionStorage.setItem('smirnov_splash_v3', '1');
   } catch (_) {}
 
-  const DURATION_MS = 3000;
+  const DURATION_MS = 3400;
 
   function mount() {
     if (!document.body || document.getElementById('siteSplash')) return;
@@ -578,7 +578,7 @@ window.addEventListener('popstate', () => {
     splash.setAttribute('role', 'presentation');
     splash.innerHTML = `
       <div class="splash-video-stage">
-        <video class="splash-video" src="assets/splash-intro.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+        <video class="splash-video" src="assets/splash-intro.mp4?v=20261209d" autoplay muted playsinline webkit-playsinline preload="auto"></video>
       </div>
     `;
 
