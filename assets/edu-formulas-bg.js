@@ -1,7 +1,7 @@
 /**
- * "Live Glass" Vector Formulas Backdrop (Canvas 2D)
- * Razor-sharp, Retina-ready electrical engineering formulas drifting in 3 depth planes
- * with soft gold/ice-blue luminance, gentle fade-in/out cycles, and pointer parallax.
+ * "Live Glass" 3D Depth-Flight Formulas Backdrop (Canvas 2D)
+ * Formulas emerge from deep space, slowly approach in 3D perspective,
+ * and dissolve into translucent mist using a thin, graceful font.
  */
 (function initEduFormulasBg() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -23,6 +23,11 @@
     { text: 'I∆n ≤ 30 мА · t ≤ 0,4 с',            accent: 'gold' }
   ];
 
+  function smoothstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
   function boot() {
     const canvas = document.getElementById('eduFormulasCanvas');
     const host = document.getElementById('eduMainView');
@@ -36,28 +41,35 @@
     let h = 600;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let particles = [];
+    let nextFormulaIdx = 0;
+
+    function spawnParticle(initialZ) {
+      const f = FORMULAS[nextFormulaIdx % FORMULAS.length];
+      nextFormulaIdx++;
+
+      // Normalized direction away from vanishing center, avoiding dead center overlap
+      const angle = (nextFormulaIdx * 2.3999632) + (Math.random() - 0.5) * 0.35;
+      const radial = 0.22 + Math.random() * 0.68;
+      return {
+        text: f.text,
+        accent: f.accent,
+        nx: Math.cos(angle) * radial,
+        ny: Math.sin(angle) * radial * 0.72,
+        z: typeof initialZ === 'number' ? initialZ : (0.94 + Math.random() * 0.14),
+        speed: 0.042 + Math.random() * 0.026, // Slow, calm approach
+        baseFont: 15 + Math.random() * 4,
+        maxAlpha: 0.32 + Math.random() * 0.16
+      };
+    }
 
     function buildParticles() {
       const isMobile = w < 680;
-      const count = isMobile ? 10 : 18;
+      const count = isMobile ? 11 : 18;
       particles = [];
-
       for (let i = 0; i < count; i++) {
-        const f = FORMULAS[i % FORMULAS.length];
-        const depth = (i % 3) / 2;
-        const baseSize = isMobile ? (12 + depth * 5) : (14 + depth * 8);
-        particles.push({
-          text: f.text,
-          accent: f.accent,
-          depth,
-          size: baseSize,
-          x: (0.08 + ((i * 0.6180339) % 0.84)) * w,
-          y: (0.10 + (((i * 0.381966) + 0.17) % 0.76)) * h,
-          vx: (0.15 + depth * 0.22) * (i % 2 === 0 ? 1 : -1) * (isMobile ? 0.65 : 1),
-          vy: -(0.08 + depth * 0.14),
-          phase: i * 0.95,
-          freq: 0.36 + (i % 4) * 0.11
-        });
+        // Stagger initial depths evenly from far (1.0) to near (0.14)
+        const z = 0.14 + (i / count) * 0.86;
+        particles.push(spawnParticle(z));
       }
     }
 
@@ -79,6 +91,7 @@
       window.addEventListener('resize', resize, { passive: true });
     }
 
+    // Subtle pointer parallax (desktop)
     let targetPx = 0;
     let targetPy = 0;
     let px = 0;
@@ -109,15 +122,16 @@
       if (!inView || document.hidden) return;
 
       const t = now * 0.001;
-      px += (targetPx - px) * 0.05;
-      py += (targetPy - py) * 0.05;
+      px += (targetPx - px) * 0.04;
+      py += (targetPy - py) * 0.04;
 
       ctx.clearRect(0, 0, w, h);
 
       // Subtle architectural blueprint grid
-      const step = w < 680 ? 44 : 56;
+      const isMobile = w < 680;
+      const step = isMobile ? 44 : 56;
       ctx.save();
-      ctx.strokeStyle = 'rgba(130, 165, 215, 0.045)';
+      ctx.strokeStyle = 'rgba(130, 165, 215, 0.04)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let gx = (w % step) * 0.5; gx < w; gx += step) {
@@ -131,17 +145,17 @@
       ctx.stroke();
       ctx.restore();
 
-      // Subtle drifting 3-phase sine wave across upper background
+      // Subtle drifting 3-phase sine wave
       ctx.save();
-      const baseY = h * 0.52;
+      const waveBaseY = h * 0.54;
       for (let ph = 0; ph < 3; ph++) {
         ctx.beginPath();
         ctx.strokeStyle = ph === 0
-          ? 'rgba(224, 190, 139, 0.075)'
-          : (ph === 1 ? 'rgba(88, 166, 255, 0.075)' : 'rgba(63, 185, 80, 0.055)');
-        ctx.lineWidth = 1.25;
-        for (let x = 0; x <= w; x += 12) {
-          const y = baseY + Math.sin(x * 0.0085 - t * 0.75 + ph * (Math.PI * 2 / 3)) * (26 + ph * 4);
+          ? 'rgba(224, 190, 139, 0.06)'
+          : (ph === 1 ? 'rgba(88, 166, 255, 0.06)' : 'rgba(63, 185, 80, 0.045)');
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += 14) {
+          const y = waveBaseY + Math.sin(x * 0.0085 - t * 0.65 + ph * (Math.PI * 2 / 3)) * (24 + ph * 4);
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -149,41 +163,57 @@
       }
       ctx.restore();
 
-      // Render drifting glass-etched formulas
+      // Vanishing center slightly right on desktop to frame hero cleanly
+      const cx = w * (isMobile ? 0.5 : 0.58) - px * 18;
+      const cy = h * 0.46 - py * 12;
+      const spreadX = w * 0.52;
+      const spreadY = h * 0.48;
+
+      // Sort far-to-near for clean translucency layering
+      particles.sort((a, b) => b.z - a.z);
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         if (!reducedMotion) {
-          p.x += p.vx * dt * 18;
-          p.y += p.vy * dt * 14;
-          if (p.x < -160) p.x = w + 120;
-          if (p.x > w + 160) p.x = -120;
-          if (p.y < -40) p.y = h + 30;
-          if (p.y > h + 40) p.y = -30;
+          p.z -= p.speed * dt;
+          if (p.z <= 0.06) {
+            particles[i] = spawnParticle(1.0);
+            continue;
+          }
         }
 
-        const wave = 0.5 + 0.5 * Math.sin(t * p.freq + p.phase);
-        const alpha = (0.18 + p.depth * 0.26) * (0.5 + 0.5 * wave);
+        // Perspective projection: grows smoothly as z -> 0
+        const persp = 0.42 / (p.z + 0.16);
+        const screenX = cx + p.nx * spreadX * persp;
+        const screenY = cy + p.ny * spreadY * persp;
+        const fontSize = Math.max(9, p.baseFont * persp * (isMobile ? 0.82 : 1.0));
 
-        const drawX = p.x - px * (8 + p.depth * 18);
-        const drawY = p.y - py * (5 + p.depth * 12);
+        // Slow emergence from deep mist (z: 1.0 -> 0.72) and slow dissolve near viewer (z: 0.36 -> 0.06)
+        const fadeIn = smoothstep(1.0, 0.72, p.z);
+        const fadeOut = 1 - smoothstep(0.36, 0.06, p.z);
+        const alpha = p.maxAlpha * fadeIn * fadeOut;
+
+        if (alpha <= 0.008) continue;
 
         ctx.save();
-        ctx.font = `italic 500 ${p.size}px Georgia, "Times New Roman", serif`;
+        // Thin, graceful font for numerals and math symbols
+        ctx.font = `italic 300 ${fontSize.toFixed(1)}px "Segoe UI Light", "Helvetica Neue", "Roboto", "Arial", sans-serif`;
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
         const isGold = p.accent === 'gold';
         ctx.fillStyle = isGold
           ? `rgba(224, 190, 139, ${alpha})`
-          : `rgba(120, 184, 255, ${alpha})`;
+          : `rgba(130, 190, 255, ${alpha})`;
 
-        if (p.depth >= 0.5) {
+        if (p.z < 0.65) {
           ctx.shadowColor = isGold
-            ? `rgba(200, 162, 106, ${alpha * 0.78})`
-            : `rgba(88, 166, 255, ${alpha * 0.78})`;
-          ctx.shadowBlur = 14;
+            ? `rgba(200, 162, 106, ${alpha * 0.7})`
+            : `rgba(88, 166, 255, ${alpha * 0.7})`;
+          ctx.shadowBlur = 12 * (1 - p.z);
         }
 
-        ctx.fillText(p.text, drawX, drawY);
+        ctx.fillText(p.text, screenX, screenY);
         ctx.restore();
       }
     }
