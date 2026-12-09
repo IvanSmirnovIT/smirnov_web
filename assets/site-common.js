@@ -58,19 +58,11 @@ function initChrome(activeKey) {
     headerHost.className = 'site-header';
     headerHost.innerHTML = `
       <div class="container header-inner">
-        <a class="brand-lockup" href="index.html">
+        <a class="brand-lockup" href="index.html" aria-label="${brandName}">
           ${brandMarkHtml}
-          <span class="brand-wordmark">
-            ${brandName}
-            <small>${brandSub}</small>
-          </span>
         </a>
         <nav class="nav-menu" aria-label="Основное меню">${linksHtml}</nav>
         <div class="header-right">
-          <a class="header-live-pill" href="education.html" title="Раздел обучения и курсы по сетям 0,4 кВ">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span>Обучение · Курс 0,4 кВ</span>
-          </a>
           <button class="header-auth-btn" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
           <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
         </div>
