@@ -47,13 +47,42 @@ function renderPost() {
   const p = posts[idx];
   const newer = posts[idx - 1];
   const older = posts[idx + 1];
-  document.title = p.title + ' • Блог • Смирнов И. С.';
-  const meta = document.createElement('meta');
-  meta.name = 'description';
-  meta.content = p.excerpt || makeExcerpt(p.body, 160);
-  document.head.appendChild(meta);
-
+  const desc = p.excerpt || makeExcerpt(p.body, 160);
+  const fullUrl = 'https://smirnovbim.ru/post.html?p=' + encodeURIComponent(p.slug);
   const coverSrc = safeSrc(p.cover);
+  const fullImg = coverSrc ? ('https://smirnovbim.ru/' + coverSrc.replace(/^\/+/, '')) : 'https://smirnovbim.ru/assets/author.jpg';
+
+  document.title = p.title + ' • Смирнов И. С.';
+  const addMeta = (attr, key, val) => {
+    const m = document.createElement('meta');
+    m.setAttribute(attr, key);
+    m.content = val;
+    document.head.appendChild(m);
+  };
+  addMeta('name', 'description', desc);
+  addMeta('property', 'og:type', 'article');
+  addMeta('property', 'og:locale', 'ru_RU');
+  addMeta('property', 'og:title', p.title);
+  addMeta('property', 'og:description', desc);
+  addMeta('property', 'og:url', fullUrl);
+  addMeta('property', 'og:image', fullImg);
+  const canon = document.createElement('link');
+  canon.rel = 'canonical';
+  canon.href = fullUrl;
+  document.head.appendChild(canon);
+  const ld = document.createElement('script');
+  ld.type = 'application/ld+json';
+  ld.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: p.title,
+    description: desc,
+    datePublished: p.date || undefined,
+    image: fullImg,
+    mainEntityOfPage: fullUrl,
+    author: { '@type': 'Person', name: 'Смирнов И. С.', url: 'https://smirnovbim.ru/' }
+  });
+  document.head.appendChild(ld);
   host.innerHTML = `
     <a class="post-back" href="blog.html">← Все посты</a>
     <div class="post-meta">

@@ -115,9 +115,62 @@ function buildBlogData() {
     ''
   ];
   fs.writeFileSync(path.join(root, 'assets', 'blog-data.js'), out.join('\n'), 'utf8');
-  return posts.length;
+  return posts;
+}
+
+function xmlEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildSitemap(posts) {
+  const SITE = 'https://smirnovbim.ru';
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${SITE}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${SITE}/practice.html`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${SITE}/education.html`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${SITE}/research.html`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${SITE}/blog.html`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${SITE}/contact.html`, lastmod: today, changefreq: 'monthly', priority: '0.7' }
+  ];
+
+  // Добавляем готовые интерактивные стенды
+  for (const standFile of ['block1-stands.json', 'block2-stands.json']) {
+    const full = path.join(dataDir, standFile);
+    if (!fs.existsSync(full)) continue;
+    const data = readJson(full);
+    for (const item of (data.items || [])) {
+      if (item && item.status === 'ready' && item.url) {
+        urls.push({ loc: `${SITE}/${item.url.replace(/^\/+/, '')}`, lastmod: today, changefreq: 'monthly', priority: '0.75' });
+      }
+      if (item && item.status === 'ready' && item.notesUrl) {
+        urls.push({ loc: `${SITE}/${item.notesUrl.replace(/^\/+/, '')}`, lastmod: today, changefreq: 'monthly', priority: '0.65' });
+      }
+    }
+  }
+
+  // Добавляем все опубликованные посты блога
+  for (const p of posts) {
+    urls.push({
+      loc: `${SITE}/post.html?p=${encodeURIComponent(p.slug)}`,
+      lastmod: p.date || today,
+      changefreq: 'monthly',
+      priority: '0.75'
+    });
+  }
+
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map(u => `  <url><loc>${xmlEsc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`),
+    '</urlset>',
+    ''
+  ];
+  fs.writeFileSync(path.join(root, 'sitemap.xml'), lines.join('\n'), 'utf8');
+  return urls.length;
 }
 
 buildSiteData();
-const count = buildBlogData();
-console.log(`Готово: assets/site-data.js (${DATA_MAP.length} разделов) и assets/blog-data.js (${count} постов).`);
+const posts = buildBlogData();
+const urlCount = buildSitemap(posts);
+console.log(`Готово: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов) и sitemap.xml (${urlCount} URL).`);
