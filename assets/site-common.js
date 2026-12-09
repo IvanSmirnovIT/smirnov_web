@@ -563,11 +563,12 @@ window.addEventListener('popstate', () => {
 
   try {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('smirnov_splash_v3') === '1') return;
-    sessionStorage.setItem('smirnov_splash_v3', '1');
+    if (sessionStorage.getItem('smirnov_splash_v4') === '1') return;
+    sessionStorage.setItem('smirnov_splash_v4', '1');
   } catch (_) {}
 
-  const DURATION_MS = 3400;
+  const DURATION_MS = 3200;
+  const MAX_WAIT_MS = 6500;
 
   function mount() {
     if (!document.body || document.getElementById('siteSplash')) return;
@@ -578,7 +579,7 @@ window.addEventListener('popstate', () => {
     splash.setAttribute('role', 'presentation');
     splash.innerHTML = `
       <div class="splash-video-stage">
-        <video class="splash-video" src="assets/splash-intro.mp4?v=20261209d" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+        <video class="splash-video" src="assets/splash-intro.mp4?v=20261209e" autoplay muted playsinline webkit-playsinline preload="auto"></video>
       </div>
     `;
 
@@ -587,12 +588,15 @@ window.addEventListener('popstate', () => {
 
     const video = splash.querySelector('.splash-video');
     let closing = false;
-    let timerId = null;
+    let started = false;
+    let playTimerId = null;
+    let maxTimerId = null;
 
     function finishSplash() {
       if (closing) return;
       closing = true;
-      clearTimeout(timerId);
+      clearTimeout(playTimerId);
+      clearTimeout(maxTimerId);
       splash.classList.add('is-leaving');
       document.body.classList.remove('splash-active');
       setTimeout(() => {
@@ -603,15 +607,26 @@ window.addEventListener('popstate', () => {
       }, 900);
     }
 
+    function revealVideo() {
+      if (started || closing) return;
+      started = true;
+      splash.classList.add('is-playing');
+      clearTimeout(playTimerId);
+      playTimerId = setTimeout(finishSplash, DURATION_MS);
+    }
+
     splash.addEventListener('click', finishSplash);
 
     if (video) {
+      video.defaultMuted = true;
       video.muted = true;
       video.playsInline = true;
-      const revealVideo = () => {
-        splash.classList.add('is-playing');
-      };
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+
       video.addEventListener('playing', revealVideo, { once: true });
+      video.addEventListener('loadeddata', revealVideo, { once: true });
       video.addEventListener('canplay', revealVideo, { once: true });
       video.addEventListener('ended', finishSplash, { once: true });
       video.addEventListener('error', finishSplash, { once: true });
@@ -619,16 +634,18 @@ window.addEventListener('popstate', () => {
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
+          // If mobile power-saver blocks autoplay, still show video frame cleanly
           revealVideo();
         });
       }
-      // Fallback reveal in case canplay already fired synchronously
       requestAnimationFrame(() => {
         if (video.readyState >= 2) revealVideo();
       });
+    } else {
+      playTimerId = setTimeout(finishSplash, DURATION_MS);
     }
 
-    timerId = setTimeout(finishSplash, DURATION_MS);
+    maxTimerId = setTimeout(finishSplash, MAX_WAIT_MS);
   }
 
   if (document.body) {
