@@ -179,7 +179,9 @@ function buildBlogPostsHtml(posts) {
 <meta property="og:image" content="${xmlEsc(ogImg)}">
 <script type="application/ld+json">${ldJson}</script>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/blog.css">
 </head>
