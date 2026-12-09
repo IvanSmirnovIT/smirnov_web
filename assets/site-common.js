@@ -24,7 +24,7 @@ function initChrome(activeKey) {
   const navItems = [
     { key: 'home', label: 'Главная', href: 'index.html' },
     { key: 'practice', label: 'Портфолио', href: 'practice.html' },
-    { key: 'education', label: 'Обучение', href: 'education.html' },
+    { key: 'education', label: 'База знаний', href: 'education.html' },
     { key: 'research', label: 'Наука', href: 'research.html' },
     { key: 'blog', label: 'Блог', href: 'blog.html' },
     { key: 'contact', label: 'Контакты', href: 'contact.html' }
@@ -50,8 +50,8 @@ function initChrome(activeKey) {
   const brandSub = esc(ct.brandSub || 'Инженер-энергетик · BIM MEP · 0,4 кВ');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
   const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
-  const footerNotice = esc(ct.footerNotice || 'Учебные материалы, конспекты и справочные таблицы предназначены для образовательных и научно-аналитических целей и не заменяют рабочую документацию конкретного объекта.');
-  const footerCopy = esc(ct.footerCopy || '© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА, НАУКА И ОБРАЗОВАНИЕ 0,4 кВ');
+  const footerNotice = esc(ct.footerNotice || 'Справочные материалы, конспекты и таблицы предназначены для практического ознакомления и не заменяют рабочую документацию конкретного объекта.');
+  const footerCopy = esc(ct.footerCopy || '© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА И БАЗА ЗНАНИЙ 0,4 КВ');
 
   const headerHost = document.getElementById('siteHeader');
   if (headerHost) {
