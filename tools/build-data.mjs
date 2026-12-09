@@ -122,6 +122,114 @@ function xmlEsc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function formatDateRu(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  return `${parseInt(m[3], 10)} ${MONTHS_RU[parseInt(m[2], 10) - 1] || ''} ${m[1]}`;
+}
+
+function stripTags(html) {
+  return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function buildBlogPostsHtml(posts) {
+  const SITE = 'https://smirnovbim.ru';
+  const blogOutDir = path.join(root, 'blog');
+  fs.mkdirSync(blogOutDir, { recursive: true });
+  for (const old of fs.readdirSync(blogOutDir)) {
+    if (old.endsWith('.html')) fs.unlinkSync(path.join(blogOutDir, old));
+  }
+
+  for (let i = 0; i < posts.length; i++) {
+    const p = posts[i];
+    const newer = posts[i - 1];
+    const older = posts[i + 1];
+    const desc = p.excerpt || stripTags(p.body).slice(0, 170);
+    const pageUrl = `${SITE}/blog/${encodeURIComponent(p.slug)}.html`;
+    const coverRel = p.cover ? p.cover.replace(/^\/+/, '') : '';
+    const ogImg = coverRel ? `${SITE}/${coverRel}` : `${SITE}/assets/author.jpg`;
+    const ldJson = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: p.title,
+      description: desc,
+      datePublished: p.date || undefined,
+      image: ogImg,
+      mainEntityOfPage: pageUrl,
+      author: { '@type': 'Person', name: 'Смирнов И. С.', url: `${SITE}/` }
+    }).replace(/</g, '\\u003c');
+
+    const html = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080A0F">
+<base href="../">
+<title>${xmlEsc(p.title)} • Смирнов И. С.</title>
+<meta name="description" content="${xmlEsc(desc)}">
+<link rel="canonical" href="${xmlEsc(pageUrl)}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Смирнов И. С. · BIM MEP и сети 0,4 кВ">
+<meta property="og:title" content="${xmlEsc(p.title)}">
+<meta property="og:description" content="${xmlEsc(desc)}">
+<meta property="og:url" content="${xmlEsc(pageUrl)}">
+<meta property="og:image" content="${xmlEsc(ogImg)}">
+<script type="application/ld+json">${ldJson}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/blog.css">
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<main>
+  <section class="band">
+    <div class="container">
+      <article class="post-wrap">
+        <a class="post-back" href="blog.html">← Все посты</a>
+        <div class="post-meta">
+          ${p.category ? `<span class="post-cat">${xmlEsc(p.category)}</span>` : ''}
+          <span>${xmlEsc(formatDateRu(p.date))}</span>
+        </div>
+        <h1 class="post-title">${xmlEsc(p.title)}</h1>
+        ${p.excerpt ? `<p class="post-lead">${xmlEsc(p.excerpt)}</p>` : ''}
+        ${coverRel ? `<div class="post-hero-img"><img src="${xmlEsc(coverRel)}" alt="${xmlEsc(p.title)}"></div>` : ''}
+        <div class="post-body">${p.body}</div>
+        ${(p.tags && p.tags.length) ? `<div class="post-tags">${p.tags.map(t => `<span class="inline-tag">${xmlEsc(t)}</span>`).join('')}</div>` : ''}
+        <div class="post-footer-bar">
+          <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку на пост</button>
+          <a class="text-link" href="contact.html">Обсудить задачу / ТЗ →</a>
+        </div>
+        ${(newer || older) ? `<nav class="post-nav" aria-label="Другие посты">
+          ${older ? `<a href="blog/${encodeURIComponent(older.slug)}.html"><small>← Предыдущий</small><span>${xmlEsc(older.title)}</span></a>` : '<div></div>'}
+          ${newer ? `<a class="next" href="blog/${encodeURIComponent(newer.slug)}.html"><small>Следующий →</small><span>${xmlEsc(newer.title)}</span></a>` : '<div></div>'}
+        </nav>` : ''}
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooter"></footer>
+
+<script src="assets/site-data.js"></script>
+<script src="assets/site-common.js"></script>
+<script>
+  initChrome('blog');
+  const cp = document.getElementById('copyPostLink');
+  if (cp) cp.addEventListener('click', () => copyTextFallback(window.location.href).then(() => showToast('Ссылка на пост скопирована')));
+</script>
+</body>
+</html>
+`;
+    fs.writeFileSync(path.join(blogOutDir, `${p.slug}.html`), html, 'utf8');
+  }
+}
+
 function buildSitemap(posts) {
   const SITE = 'https://smirnovbim.ru';
   const today = new Date().toISOString().slice(0, 10);
@@ -149,10 +257,10 @@ function buildSitemap(posts) {
     }
   }
 
-  // Добавляем все опубликованные посты блога
+  // Добавляем все опубликованные посты блога (статические HTML-страницы)
   for (const p of posts) {
     urls.push({
-      loc: `${SITE}/post.html?p=${encodeURIComponent(p.slug)}`,
+      loc: `${SITE}/blog/${encodeURIComponent(p.slug)}.html`,
       lastmod: p.date || today,
       changefreq: 'monthly',
       priority: '0.75'
@@ -172,5 +280,6 @@ function buildSitemap(posts) {
 
 buildSiteData();
 const posts = buildBlogData();
+buildBlogPostsHtml(posts);
 const urlCount = buildSitemap(posts);
-console.log(`Готово: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов) и sitemap.xml (${urlCount} URL).`);
+console.log(`Готово: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов в /blog/) и sitemap.xml (${urlCount} URL).`);

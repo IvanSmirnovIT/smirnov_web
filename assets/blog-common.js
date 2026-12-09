@@ -28,7 +28,7 @@ function formatDate(iso) {
 }
 
 function postUrl(p) {
-  return 'post.html?p=' + encodeURIComponent(p.slug);
+  return 'blog/' + encodeURIComponent(p.slug) + '.html';
 }
 
 function safeSrc(src) {
