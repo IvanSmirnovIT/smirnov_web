@@ -3,1030 +3,956 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Научный стенд • Лекция № V: Что такое PEN-проводник и почему его нельзя рвать или путать с нулём</title>
+<meta name="theme-color" content="#080A0F">
+<title>Интерактивный 3D-стенд · Лекция 05: Что такое PEN-проводник и почему его нельзя рвать</title>
 <style>
-  :root {
-    --parchment: #F5F0E6; --ivory: #FCFBF7; --vellum: #EFE8D8;
-    --forest: #163024; --brass: #9C7A40; --brass-light: #C4A468;
-    --ink: #1E1C19; --ink-muted: #5C5549; --border: #CFC4AE; --border-strong: #B09E80;
-    --ph-a: #B45309; --ph-b: #1D4E89; --ph-c: #8B2635;
-    --ok: #23533A; --warn: #9A5B13; --danger: #8B1E1E;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
-    background-color: var(--parchment);
-    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
-    background-size: 24px 24px;
-    color: var(--ink); line-height: 1.56; min-height: 100vh; display: flex; flex-direction: column;
-  }
-  header {
-    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%); color: #F7F3E8;
-    border-bottom: 3px double var(--brass-light); padding: 18px 28px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
-  }
-  .crest-wrap { display: flex; align-items: center; gap: 16px; }
-  .crest {
-    width: 52px; height: 52px; border: 2px solid var(--brass-light);
-    outline: 1px solid rgba(196, 164, 104, 0.45); outline-offset: 3px; border-radius: 50%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%); color: var(--brass-light);
-    font-weight: 700; font-size: 13px; flex-shrink: 0;
-  }
-  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
-  .header-titles .kicker { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-light); margin-bottom: 2px; }
-  .header-titles h1 { font-size: 20px; font-weight: 700; color: #FAF7F0; }
-  .header-titles p { font-size: 13px; color: #C7D3CC; font-style: italic; }
-  .norm-plaques { display: flex; flex-wrap: wrap; gap: 8px; }
-  .plaque {
-    font-family: Georgia, serif; font-size: 11px; letter-spacing: 0.6px; padding: 4px 10px;
-    border: 1px solid rgba(196, 164, 104, 0.55); background: rgba(255, 255, 255, 0.04); color: #E8DFC8; border-radius: 2px;
-  }
-  nav { background: var(--vellum); border-bottom: 1px solid var(--border-strong); padding: 0 28px; display: flex; gap: 2px; overflow-x: auto; }
-  .tab-btn {
-    font-family: inherit; background: transparent; border: none; border-bottom: 3px solid transparent;
-    color: var(--ink-muted); padding: 13px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 8px;
-  }
-  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
-  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
-  .roman {
-    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 5px;
-    border: 1px solid var(--border-strong); background: var(--parchment); color: var(--brass); font-size: 11px; font-weight: 700; border-radius: 2px;
-  }
-  .tab-btn.active .roman { background: var(--forest); border-color: var(--forest); color: var(--brass-light); }
-  main { flex: 1; max-width: 1420px; width: 100%; margin: 0 auto; padding: 24px 28px; }
-  .tab-panel { display: none; animation: reveal 0.25s ease; }
-  .tab-panel.active { display: block; }
-  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .grid-2 { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-  .folio {
-    background: var(--ivory); border: 1px solid var(--border-strong);
-    box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px var(--border), 0 6px 20px rgba(30, 28, 25, 0.06);
-    padding: 20px 22px; border-radius: 3px;
-  }
-  .folio-header {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-    gap: 10px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
-  }
-  .folio-title { font-size: 16.5px; font-weight: 700; color: var(--forest); }
-  .folio-sub { font-size: 12px; font-style: italic; color: var(--ink-muted); }
-  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .gauge {
-    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
-    border: 1px solid var(--border-strong); border-top: 2px solid var(--brass); padding: 10px 12px; border-radius: 2px;
-  }
-  .gauge-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); font-weight: 700; }
-  .gauge-val { font-size: 20px; font-weight: 700; margin-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
-  .gauge-note { font-size: 11.5px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
-  .ink-a { color: var(--ph-a); } .ink-b { color: var(--ph-b); } .ink-c { color: var(--ph-c); }
-  .ink-forest { color: var(--forest); } .ink-danger { color: var(--danger); } .ink-ok { color: var(--ok); }
-  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .btn {
-    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; padding: 7px 13px;
-    background: var(--parchment); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 2px; cursor: pointer; transition: all 0.16s ease;
-  }
-  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
-  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
-  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
-  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
-  .ctrl { margin-bottom: 13px; }
-  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-  .ctrl-head span:first-child { color: var(--ink-muted); }
-  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
-  input[type="range"] { width: 100%; accent-color: var(--forest); height: 5px; cursor: pointer; }
-  canvas { width: 100%; background: #FAF6EC; border: 1px solid var(--border-strong); border-radius: 2px; display: block; }
-  .equation {
-    background: #F4EFE2; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
-    padding: 10px 14px; margin: 12px 0; text-align: center; font-size: 14.5px; font-style: italic;
-  }
-  .marginalia { background: #F6F1E4; border-left: 3px solid var(--brass); padding: 11px 14px; font-size: 13px; margin-top: 12px; }
-  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
-  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
-  table.treatise { width: 100%; border-collapse: collapse; font-size: 12.3px; margin-top: 10px; }
-  table.treatise th, table.treatise td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
-  table.treatise th { background: var(--vellum); color: var(--forest); font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.6px; }
-  .steps { counter-reset: st; list-style: none; margin-top: 8px; }
-  .steps li {
-    counter-increment: st; position: relative; padding: 8px 10px 8px 40px; margin-bottom: 6px;
-    background: #F4EFE2; border: 1px solid var(--border); font-size: 12.8px; border-radius: 2px;
-  }
-  .steps li::before {
-    content: counter(st); position: absolute; left: 9px; top: 8px; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--forest); color: var(--brass-light); font-weight: 700; font-size: 12px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .quiz-opt {
-    display: block; width: 100%; text-align: left; font-family: inherit; font-size: 14px; padding: 11px 14px; margin-bottom: 8px;
-    background: var(--parchment); border: 1px solid var(--border-strong); color: var(--ink); cursor: pointer; border-radius: 2px;
-  }
-  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
-  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
-  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
-  details.qa-item { border: 1px solid var(--border); background: var(--parchment); padding: 10px 14px; margin-bottom: 9px; border-radius: 2px; }
-  details.qa-item summary { font-weight: 700; color: var(--forest); cursor: pointer; font-size: 13.5px; }
-  details.qa-item p { margin-top: 8px; font-size: 13px; border-top: 1px dashed var(--border); padding-top: 8px; }
-  footer { text-align: center; padding: 14px 24px; font-size: 12px; color: var(--ink-muted); background: var(--vellum); border-top: 1px solid var(--border-strong); }
+:root {
+  color-scheme: dark;
+  --bg: #080A0F;
+  --bg-soft: #0E121B;
+  --paper: #121723;
+  --surface: rgba(20, 26, 38, 0.78);
+  --surface-solid: #141A26;
+
+  --gold: #C8A26A;
+  --gold-bright: #E0BE8B;
+  --gold-soft: rgba(200, 162, 106, 0.14);
+  --copper: #C87A4B;
+  --ice: #58A6FF;
+  --ice-soft: rgba(88, 166, 255, 0.14);
+  --ok: #3FB950;
+  --ok-soft: rgba(63, 185, 80, 0.14);
+  --warn: #E5A00D;
+  --warn-soft: rgba(229, 160, 13, 0.14);
+  --danger: #F85149;
+  --danger-soft: rgba(248, 81, 73, 0.14);
+
+  --ink: #F3F5F8;
+  --ink-muted: #9BA4B5;
+  --ink-dim: #687387;
+  --rule: rgba(255, 255, 255, 0.09);
+  --rule-strong: rgba(200, 162, 106, 0.34);
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --shadow-elev: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background-color: var(--bg); scrollbar-width: thin; scrollbar-color: rgba(200,162,106,0.32) #080A0F; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #080A0F; }
+::-webkit-scrollbar-thumb { background: rgba(200,162,106,0.28); border: 2px solid #080A0F; border-radius: 999px; }
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 82% 44% at 50% -6%, rgba(200, 162, 106, 0.12), transparent 66%),
+    radial-gradient(ellipse 56% 42% at 88% 16%, rgba(88, 166, 255, 0.075), transparent 62%),
+    radial-gradient(ellipse 54% 46% at 10% 78%, rgba(248, 81, 73, 0.05), transparent 68%);
+  background-attachment: fixed;
+  color: var(--ink);
+  line-height: 1.56;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 22%, #000 28%, transparent 96%);
+  mask-image: radial-gradient(ellipse 92% 78% at 50% 22%, #000 28%, transparent 96%);
+}
+
+/* HEADER */
+.stand-header { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(14,18,27,0.94) 0%, rgba(8,10,15,0.88) 100%); border-bottom: 1px solid var(--rule-strong); backdrop-filter: blur(16px); padding: 18px 28px; }
+.header-inner { max-width: 1460px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.brand-block { display: flex; align-items: center; gap: 16px; }
+.lec-emblem { width: 54px; height: 54px; border-radius: 14px; border: 1px solid var(--rule-strong); background: linear-gradient(145deg, rgba(200,162,106,0.18), rgba(20,26,38,0.95)); box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(224,190,139,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.lec-emblem .num { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--gold-bright); line-height: 1; }
+.lec-emblem .sub { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); margin-top: 3px; }
+.header-titles .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-bright); margin-bottom: 4px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(63,185,80,0.85); }
+.header-titles h1 { font-size: clamp(19px, 2.2vw, 25px); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.22; }
+.header-titles .subtitle { font-size: 13px; color: var(--ink-muted); margin-top: 3px; }
+.norm-chips { display: flex; flex-wrap: wrap; gap: 7px; max-width: 520px; justify-content: flex-end; }
+.chip { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: rgba(255,255,255,0.03); color: var(--ink-muted); white-space: nowrap; }
+.chip.gold { border-color: var(--rule-strong); background: var(--gold-soft); color: var(--gold-bright); }
+
+/* NAV */
+.stand-nav { position: sticky; top: 0; z-index: 20; background: rgba(11,14,22,0.88); backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); padding: 0 28px; }
+.nav-inner { max-width: 1460px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.nav-inner::-webkit-scrollbar { display: none; }
+.tab-btn { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--ink-muted); background: transparent; border: none; border-bottom: 2px solid transparent; padding: 14px 16px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 9px; transition: all 0.18s ease; }
+.tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.03); }
+.tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold); background: linear-gradient(180deg, transparent 0%, rgba(200,162,106,0.08) 100%); }
+.tab-idx { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--rule); background: rgba(255,255,255,0.03); color: var(--ink-muted); }
+.tab-btn.active .tab-idx { border-color: var(--rule-strong); background: var(--gold-soft); color: var(--gold-bright); }
+
+/* MAIN */
+main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; margin: 0 auto; padding: 22px 28px 40px; }
+.tab-panel { display: none; animation: fadeSlide 0.26s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.grid-main { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+.grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 1120px) {
+  .grid-main, .grid-equal { grid-template-columns: 1fr; }
+  .stand-header, .stand-nav, main { padding-left: 16px; padding-right: 16px; }
+}
+
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); box-shadow: var(--shadow-elev); backdrop-filter: blur(12px); padding: 20px 22px; }
+.card.gold-edge { border-color: var(--rule-strong); }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.card-title { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.card-sub { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: 0.05em; }
+
+/* 3D VIEWPORT */
+.viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
+#threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
+.viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
+.hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
+.hud-badge.ok { border-color: rgba(63,185,80,0.55); background: rgba(14,36,22,0.86); color: #7EE787; }
+.hud-badge.danger { border-color: rgba(248,81,73,0.65); background: rgba(48,14,16,0.88); color: #FF8E88; }
+.hud-badge.warn { border-color: rgba(229,160,13,0.65); background: rgba(45,32,10,0.86); color: #FFD27D; }
+.cam-bar { pointer-events: auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.cam-btn { font-family: var(--font-mono); font-size: 10.5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--rule); background: rgba(8,10,15,0.82); color: var(--ink-muted); cursor: pointer; transition: all 0.16s ease; }
+.cam-btn:hover, .cam-btn.active { border-color: var(--gold); color: var(--gold-bright); background: rgba(200,162,106,0.16); }
+.legend-strip { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 12px; border-radius: 10px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-size: 11px; color: var(--ink-muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* GAUGES */
+.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 10px; margin-top: 14px; }
+.gauge { background: rgba(12,16,25,0.86); border: 1px solid var(--rule); border-top: 2px solid var(--gold); border-radius: 10px; padding: 10px 12px; }
+.gauge.ice { border-top-color: var(--ice); } .gauge.ok { border-top-color: var(--ok); }
+.gauge.warn { border-top-color: var(--warn); } .gauge.danger { border-top-color: var(--danger); }
+.gauge-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+.gauge-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.gauge-note { font-size: 11px; color: var(--ink-dim); margin-top: 2px; }
+.c-gold { color: var(--gold-bright); } .c-ice { color: var(--ice); } .c-ok { color: var(--ok); } .c-warn { color: var(--warn); } .c-danger { color: var(--danger); }
+
+/* CONTROLS */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.btn { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--rule); background: rgba(255,255,255,0.03); color: var(--ink); cursor: pointer; text-align: left; transition: all 0.16s ease; }
+.btn:hover { border-color: var(--rule-strong); background: rgba(200,162,106,0.1); }
+.btn.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(200,162,106,0.22), rgba(200,162,106,0.08)); color: var(--gold-bright); }
+.btn.danger-btn { border-color: rgba(248,81,73,0.4); color: #FF9A94; }
+.btn.danger-btn.active { border-color: var(--danger); background: var(--danger-soft); color: #FFD1CE; }
+
+.ctrl { margin-bottom: 12px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 5px; }
+.ctrl-head span:first-child { color: var(--ink-muted); }
+.ctrl-val { font-family: var(--font-mono); font-weight: 700; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--gold); height: 5px; cursor: pointer; }
+
+canvas.plot { width: 100%; display: block; border-radius: var(--radius-md); border: 1px solid var(--rule); background: #0B0F18; }
+.formula-box { background: rgba(10,14,22,0.92); border: 1px solid var(--rule-strong); border-radius: 12px; padding: 13px 16px; margin: 12px 0; text-align: center; font-family: var(--font-serif); font-size: 15.5px; color: var(--gold-bright); }
+.formula-box .f-words { display: block; margin-top: 7px; font-family: var(--font-sans); font-size: 12px; font-style: italic; color: var(--ink-muted); text-align: left; border-top: 1px dashed var(--rule); padding-top: 7px; }
+
+.callout { border-radius: 12px; padding: 13px 15px; font-size: 13px; border: 1px solid var(--rule); border-left: 3px solid var(--gold); background: rgba(200,162,106,0.06); margin-top: 12px; }
+.callout.danger { border-left-color: var(--danger); background: rgba(248,81,73,0.08); }
+.callout.ok { border-left-color: var(--ok); background: rgba(63,185,80,0.08); }
+.callout.ice { border-left-color: var(--ice); background: rgba(88,166,255,0.08); }
+
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table.eng-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.eng-table th, table.eng-table td { border: 1px solid var(--rule); padding: 9px 11px; text-align: left; vertical-align: top; }
+table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.quiz-item { border: 1px solid var(--rule); border-radius: 12px; padding: 15px 16px; margin-bottom: 12px; background: rgba(12,16,25,0.76); }
+.quiz-q { font-weight: 600; font-size: 13.5px; margin-bottom: 10px; color: var(--ink); }
+.quiz-opts { display: grid; gap: 7px; }
+.q-opt { font-family: var(--font-sans); font-size: 12.5px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--rule); background: rgba(255,255,255,0.025); color: var(--ink-muted); cursor: pointer; text-align: left; transition: all 0.16s ease; }
+.q-opt:hover { border-color: var(--rule-strong); color: var(--ink); }
+.q-opt.correct { border-color: var(--ok); background: var(--ok-soft); color: #A6F4B5; }
+.q-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: #FFB3AE; }
+.quiz-exp { display: none; margin-top: 9px; font-size: 12.2px; color: var(--ink-muted); padding-top: 8px; border-top: 1px dashed var(--rule); }
+.quiz-exp.show { display: block; }
+
+.throughline { margin-top: 14px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--rule-strong); background: linear-gradient(135deg, rgba(200,162,106,0.12), rgba(20,26,38,0.9)); font-family: var(--font-serif); font-size: 15px; line-height: 1.62; color: var(--ink); }
+.stand-footer { position: relative; z-index: 1; border-top: 1px solid var(--rule); padding: 16px 28px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="crest-wrap">
-    <div class="crest"><span>V</span><small>0,4 кВ</small></div>
-    <div class="header-titles">
-      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
-      <h1>Что такое PEN-проводник и почему его нельзя рвать или путать с нулём</h1>
-      <p>Совмещённый проводник «два в одном», 3-я гармоника, правило 10/16 мм² и запрет коммутации • Разработка инженера-энергетика Смирнова И. С.</p>
+<header class="stand-header">
+  <div class="header-inner">
+    <div class="brand-block">
+      <div class="lec-emblem">
+        <span class="num">05</span>
+        <span class="sub">3D LAB</span>
+      </div>
+      <div class="header-titles">
+        <div class="eyebrow"><span class="live-dot"></span> Интерактивный инженерный 3D-стенд · Сети 0,4 кВ · Смирнов И. С.</div>
+        <h1>Что такое PEN-проводник и почему его нельзя рвать или путать с нулём</h1>
+        <div class="subtitle">3D-вводной щит ВРУ · Запрет 4P-автомата на PEN · Теорема Парсеваля (3-я гармоника 150 Гц) · СИП 4×16 ≡ ВВГ 4×10</div>
+      </div>
     </div>
-  </div>
-  <div class="norm-plaques">
-    <span class="plaque">ПУЭ-7 пп. 1.7.131, 1.7.145</span>
-    <span class="plaque">ГОСТ Р 50571.5.54-2024</span>
-    <span class="plaque">ГОСТ Р 50571.5.52-2011</span>
-    <span class="plaque">ГОСТ 31996-2012</span>
+    <div class="norm-chips">
+      <span class="chip gold">ПУЭ-7 (пп. 1.7.36, 1.7.131, 1.7.145)</span>
+      <span class="chip">ГОСТ 33542-2015</span>
+      <span class="chip">ГОСТ Р 50571.5.52-2011</span>
+      <span class="chip">ГОСТ Р 50571.5.54-2024</span>
+      <span class="chip">ГОСТ 31996-2012</span>
+    </div>
   </div>
 </header>
 
-<nav>
-  <button class="tab-btn active" onclick="openTab(0)"><span class="roman">I</span> PEN = PE + N: токи и 3-я гармоника</button>
-  <button class="tab-btn" onclick="openTab(1)"><span class="roman">II</span> Запрет разрыва PEN (4P-автомат)</button>
-  <button class="tab-btn" onclick="openTab(2)"><span class="roman">III</span> Правило 10/16 мм² и потенциал ΔU<sub>PEN</sub></button>
-  <button class="tab-btn" onclick="openTab(3)"><span class="roman">IV</span> Практикум и Каверзные вопросы</button>
+<nav class="stand-nav">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab(0)"><span class="tab-idx">01</span> 3D-Вводной щит ВРУ: ГЗШ vs запрещённый 4P на PEN</button>
+    <button class="tab-btn" onclick="switchTab(1)"><span class="tab-idx">02</span> 3-я гармоника 150 Гц и теорема Парсеваля (Задача 4)</button>
+    <button class="tab-btn" onclick="switchTab(2)"><span class="tab-idx">03</span> Сечение PEN: СИП 16 ≡ ВВГ 10 и стояк 4 мм² (Задачи 1, 3, 5)</button>
+    <button class="tab-btn" onclick="switchTab(3)"><span class="tab-idx">04</span> Запреты ПУЭ-7 и матрица защиты PEN (2020–2026)</button>
+    <button class="tab-btn" onclick="switchTab(4)"><span class="tab-idx">05</span> Практикум, главная мысль и нормы</button>
+  </div>
 </nav>
 
 <main>
-  <!-- ==================== MODULE I ==================== -->
-  <section id="tab-0" class="tab-panel active">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 1. Осциллограмма токов фаз и совмещённого проводника PEN</div>
-            <div class="folio-sub">Токи основной частоты 50 Гц взаимно вычитаются, а токи 3-й гармоники 150 Гц — СКЛАДЫВАЮТСЯ</div>
-          </div>
-          <div class="btn-bar" style="margin:0;">
-            <button class="btn active" onclick="presetM1('lin', this)">Линейная нагрузка (СССР)</button>
-            <button class="btn" onclick="presetM1('unbal', this)">Перекос фаз</button>
-            <button class="btn btn-danger" onclick="presetM1('office', this)">Задача 4: офис 45% гармоник</button>
-            <button class="btn active" id="m1-play" onclick="toggleM1Play()">⏸ Пауза</button>
-          </div>
-        </div>
-        <canvas id="m1Canvas" width="780" height="400"></canvas>
-        <div class="marginalia" id="m1-note"></div>
+
+<!-- ==================== TAB 0: 3D VRU PANEL & 4P BREAKER FAULT ==================== -->
+<section class="tab-panel active" id="panel-0">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">3D-модель вводного щита ВРУ (ЩУ) и 3-фазной нагрузки дома</div>
+        <div class="card-sub" id="engineBadge">WebGL 3D · Вращайте мышью / Колесо = зум</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Измерительная панель стояка</div>
-            <div class="folio-sub">Действующие значения токов, А</div>
+      <div class="viewport-wrap">
+        <div id="threeMount"></div>
+        <div class="viewport-hud-top">
+          <div class="hud-badge ok" id="p5Hud">● ПРАВИЛЬНО (ПУЭ п. 1.7.145): PEN идёт на ГЗШ мимо автомата 3P · U_корп = 2,27 В</div>
+          <div class="cam-bar">
+            <button class="cam-btn active" onclick="setCamPreset('overview', this)">Общий вид</button>
+            <button class="cam-btn" onclick="setCamPreset('vru', this)">Крупно: ВРУ и ГЗШ</button>
+            <button class="cam-btn" onclick="setCamPreset('loads', this)">Корпуса приборов</button>
           </div>
         </div>
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">Ток в PEN I<sub>PEN</sub></div>
-            <div class="gauge-val ink-forest" id="m1-ipen">0,0 А</div>
-            <div class="gauge-note" id="m1-kpen">К фазному: 0,00</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Вклад 50 Гц</div>
-            <div class="gauge-val ink-b" id="m1-i1">0,0 А</div>
-            <div class="gauge-note">|<u>I</u><sub>A</sub> + <u>I</u><sub>B</sub> + <u>I</u><sub>C</sub>|</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Вклад 150 Гц</div>
-            <div class="gauge-val ink-c" id="m1-i3">0,0 А</div>
-            <div class="gauge-note">Σ токов 3-й гармоники</div>
+        <div class="viewport-hud-bottom">
+          <div class="legend-strip">
+            <span class="legend-item"><span class="swatch" style="background:#E89B3C"></span> L1 / L2 / L3</span>
+            <span class="legend-item"><span class="swatch" style="background:#8CE63B"></span> PEN (ж/з + синие метки)</span>
+            <span class="legend-item"><span class="swatch" style="background:#58A6FF"></span> Шина N</span>
+            <span class="legend-item"><span class="swatch" style="background:#F85149"></span> Вынос 117 В / перегрев PEN</span>
           </div>
         </div>
+      </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Ток фазы A (основная частота), А</span><span class="ctrl-val" id="m1-v-a">40 А</span></div>
-          <input type="range" id="m1-sl-a" min="0" max="60" step="1" value="40" oninput="updateM1()">
+      <div class="gauges">
+        <div class="gauge" id="g5Un0Card">
+          <div class="gauge-label">Потенциал корпусов U<sub>N0</sub></div>
+          <div class="gauge-val c-ok" id="g5Un0">2,27 В</div>
+          <div class="gauge-note" id="g5Un0Note">норма (Задача 1)</div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Ток фазы B, А</span><span class="ctrl-val" id="m1-v-b">40 А</span></div>
-          <input type="range" id="m1-sl-b" min="0" max="60" step="1" value="40" oninput="updateM1()">
+        <div class="gauge">
+          <div class="gauge-label">Фаза A (печь)</div>
+          <div class="gauge-val c-gold" id="g5UA">230,0 В</div>
+          <div class="gauge-note">R_A = 15 Ом</div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Ток фазы C, А</span><span class="ctrl-val" id="m1-v-c">40 А</span></div>
-          <input type="range" id="m1-sl-c" min="0" max="60" step="1" value="40" oninput="updateM1()">
+        <div class="gauge" id="g5UBCard">
+          <div class="gauge-label">Фаза B (холод.)</div>
+          <div class="gauge-val c-ice" id="g5UB">230,0 В</div>
+          <div class="gauge-note" id="g5UBNote">R_B = 90 Ом</div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Доля 3-й гармоники в каждой фазе (ИБП, LED, ПК)</span><span class="ctrl-val" id="m1-v-h">0 %</span></div>
-          <input type="range" id="m1-sl-h" min="0" max="80" step="5" value="0" oninput="updateM1()">
+        <div class="gauge" id="g5UCCard">
+          <div class="gauge-label">Фаза C (стир.)</div>
+          <div class="gauge-val" id="g5UC">230,0 В</div>
+          <div class="gauge-note" id="g5UCNote">R_C = 45 Ом</div>
         </div>
-
-        <div class="equation">
-          I<sub>PEN</sub> = |<u>I</u><sub>A</sub> + <u>I</u><sub>B</sub> + <u>I</u><sub>C</sub>| ⊕ 3·I<sub>3</sub> &nbsp;|&nbsp; ΔU<sub>PEN</sub> = I<sub>PEN</sub> · R<sub>PEN</sub>
-        </div>
-
-        <table class="treatise">
-          <thead><tr><th>Параметр</th><th>N</th><th>PE</th><th>PEN</th></tr></thead>
-          <tbody>
-            <tr><td>Ток в норме</td><td>Рабочий</td><td>Ноль (I = 0)</td><td>Несимметрия + гармоники</td></tr>
-            <tr><td>Коммутация</td><td>Допускается (2P/4P)</td><td><b class="ink-danger">Запрещена</b></td><td><b class="ink-danger">Запрещена (1.7.145)</b></td></tr>
-            <tr><td>Мин. сечение</td><td>По расчёту</td><td>Табл. 1.7.5</td><td><b>≥ 10 Cu / 16 Al</b></td></tr>
-            <tr><td>Цвет (ГОСТ)</td><td>Синий</td><td>Жёлто-зелёный</td><td>Ж-З + синие метки</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== MODULE II ==================== -->
-  <section id="tab-1" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 2. Схема ввода: где можно и где нельзя разрывать проводник</div>
-            <div class="folio-sub">ПУЭ-7 п. 1.7.145 — коммутационные аппараты в цепи PE и PEN запрещены</div>
-          </div>
-        </div>
-        <div class="btn-bar">
-          <button class="btn active" id="m2-s0" onclick="setM2Scheme(0)">✓ Правильно: PEN → ГЗШ → N → 4P</button>
-          <button class="btn btn-danger" id="m2-s1" onclick="setM2Scheme(1)">✖ 4P-автомат в цепи PEN</button>
-          <button class="btn btn-danger" id="m2-s2" onclick="setM2Scheme(2)">✖ PEN через клеммы счётчика</button>
-        </div>
-        <div class="btn-bar">
-          <button class="btn" id="m2-fault" onclick="toggleM2Fault()">⚡ Отгорание полюса / винта: ВЫКЛ</button>
-        </div>
-        <canvas id="m2Canvas" width="780" height="300"></canvas>
-        <canvas id="m2Vec" width="780" height="270" style="margin-top:10px;"></canvas>
-        <div class="marginalia" id="m2-note"></div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Режимы работы вводного щита (Задачи 1, 2, 4)</div>
+        <div class="card-sub">ПУЭ-7 п. 1.7.145 · ГОСТ 33542-2015</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Задача 3: смещение нейтрали при разрыве PEN</div>
-            <div class="folio-sub">Метод узловых потенциалов (Бессонов Л. А., § 6.5)</div>
-          </div>
-          <button class="btn" onclick="resetTask3()">Эталон Задачи 3</button>
-        </div>
+      <div class="btn-row">
+        <button class="btn active" id="m5-ok" onclick="setP5Mode('ok')">● Правильный ввод: 3P-автомат + PEN прямо на ГЗШ</button>
+        <button class="btn danger-btn" id="m5-4p" onclick="setP5Mode('break4p')">☠️ Задача 2: Запрещённый 4P-автомат разорвал PEN!</button>
+        <button class="btn danger-btn" id="m5-h3" onclick="setP5Mode('harm3')">🔥 Задача 4: Перегрев PEN 3-й гармоникой (30,59 А)</button>
+      </div>
 
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div class="gauge"><div class="gauge-label">Фаза A</div><div class="gauge-val ink-a" id="m2-ua">230,0 В</div><div class="gauge-note" id="m2-sa">Норма</div></div>
-          <div class="gauge"><div class="gauge-label">Фаза B</div><div class="gauge-val ink-b" id="m2-ub">230,0 В</div><div class="gauge-note" id="m2-sb">Норма</div></div>
-          <div class="gauge"><div class="gauge-label">Фаза C</div><div class="gauge-val ink-c" id="m2-uc">230,0 В</div><div class="gauge-note" id="m2-sc">Норма</div></div>
-        </div>
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">На всех корпусах |U<sub>N0</sub>|</div>
-            <div class="gauge-val ink-ok" id="m2-un0">0,0 В</div>
-            <div class="gauge-note">Норма ГОСТ 12.1.038 ≤ 50 В</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Повторное заземление</div>
-            <div class="gauge-val ink-forest" id="m2-rpe-d">Нет (∞)</div>
-            <div class="gauge-note">R<sub>0</sub> ТП = 4 Ом</div>
-          </div>
-        </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Нагрузка фазы A (R<sub>A</sub>)</span><span class="ctrl-val" id="v5RA">15 Ом</span></div>
+        <input type="range" id="sl5RA" min="8" max="100" step="1" value="15" oninput="updateP5()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Нагрузка фазы B (R<sub>B</sub>)</span><span class="ctrl-val" id="v5RB">90 Ом</span></div>
+        <input type="range" id="sl5RB" min="8" max="120" step="1" value="90" oninput="updateP5()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Нагрузка фазы C (R<sub>C</sub>)</span><span class="ctrl-val" id="v5RC">45 Ом</span></div>
+        <input type="range" id="sl5RC" min="8" max="120" step="1" value="45" oninput="updateP5()">
+      </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Фаза A: P<sub>A</sub></span><span class="ctrl-val" id="m2-v-pa">4,60 кВт</span></div>
-          <input type="range" id="m2-sl-pa" min="0.1" max="8" step="0.05" value="4.6" oninput="updateM2()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Фаза B: P<sub>B</sub></span><span class="ctrl-val" id="m2-v-pb">0,50 кВт</span></div>
-          <input type="range" id="m2-sl-pb" min="0.1" max="8" step="0.05" value="0.5" oninput="updateM2()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Фаза C: P<sub>C</sub></span><span class="ctrl-val" id="m2-v-pc">1,15 кВт</span></div>
-          <input type="range" id="m2-sl-pc" min="0.1" max="8" step="0.05" value="1.15" oninput="updateM2()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Повторное заземление R<sub>повт</sub></span><span class="ctrl-val" id="m2-v-rpe">выключено</span></div>
-          <input type="range" id="m2-sl-rpe" min="0" max="60" step="2" value="0" oninput="updateM2()">
-        </div>
+      <div class="formula-box">
+        <u>U</u><sub>N0</sub> = (<u>U</u><sub>A</sub>Y<sub>A</sub> + <u>U</u><sub>B</sub>Y<sub>B</sub> + <u>U</u><sub>C</sub>Y<sub>C</sub>) / (Y<sub>A</sub> + Y<sub>B</sub> + Y<sub>C</sub>)
+        <span class="f-words">При разрыве PEN четвёртым полюсом автомата (Задача 2) на ВСЕХ металлических корпусах мгновенно возникает 117,1 В, а на фазах B и C — 319,2 В и 290,3 В!</span>
+      </div>
 
-        <div class="equation" style="font-size:13.5px;">
-          <u>U</u><sub>N0</sub> = (<u>U</u><sub>A</sub>Y<sub>A</sub> + <u>U</u><sub>B</sub>Y<sub>B</sub> + <u>U</u><sub>C</sub>Y<sub>C</sub>) / (Y<sub>A</sub> + Y<sub>B</sub> + Y<sub>C</sub> + Y<sub>повт</sub>)
-        </div>
-
-        <div style="font-size:12.8px; font-weight:700; color:var(--forest); margin-top:10px;">Правильный порядок подключения вводного кабеля (L1, L2, L3, PEN):</div>
-        <ol class="steps">
-          <li>PEN-проводник — <b>напрямую на ГЗШ (шину PE)</b>, без автоматов, рубильников и клемм счётчика.</li>
-          <li>К той же шине — <b>повторное заземление</b> (R<sub>повт</sub> ≤ 30 Ом) и проводники <b>ОСУП</b>.</li>
-          <li>Неразъёмная перемычка <b>PE → N</b> (сечением не менее PE) — точка разделения PEN.</li>
-          <li>Только теперь чистый <b>N</b> — в счётчик и 4P-вводной автомат / УЗО. Рабочие нули на шину PE не заводить!</li>
-        </ol>
+      <div class="callout ok" id="p5Verdict">
+        <strong>Штатный ввод (ПУЭ-7 п. 1.7.145):</strong> Автомат 3P рвёт только три фазы L1, L2, L3. Совмещённый проводник PEN (жёлто-зелёный с синими метками по концам) идёт <strong>напрямую на шину ГЗШ/PE</strong> без каких-либо коммутационных аппаратов.
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ==================== MODULE III ==================== -->
-  <section id="tab-2" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 3. Потенциал на корпусах при ИСПРАВНОМ PEN вдоль линии</div>
-            <div class="folio-sub">Задача 1: даже когда ничего не оборвано, на занулённых корпусах есть напряжение ΔU<sub>PEN</sub></div>
-          </div>
-          <div class="btn-bar" style="margin:0;">
-            <button class="btn active" onclick="presetM3(1, this)">Задача 1: СИП-4 4×16, 120 м, 25 А</button>
-            <button class="btn btn-danger" onclick="presetM3(2, this)">Дальняя ветка: 400 м, 40 А</button>
-          </div>
-        </div>
-        <canvas id="m3Canvas" width="780" height="330"></canvas>
-        <div class="marginalia" id="m3-note"></div>
+<!-- ==================== TAB 1: PARSEVAL & 3RD HARMONIC (TASK 4) ==================== -->
+<section class="tab-panel" id="panel-1">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Теорема Парсеваля: Скрытый перегрев PEN от 3-й гармоники 150 Гц (Задача 4)</div>
+        <div class="card-sub">ГОСТ Р 50571.5.52-2011 прил. E · Sutaria et al. (2020)</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Проверка сечения и расчёт R<sub>PEN</sub></div>
-            <div class="folio-sub">ПУЭ-7 п. 1.7.131: PEN ≥ 10 мм² Cu / ≥ 16 мм² Al</div>
-          </div>
-        </div>
+      <canvas id="harmCanvas" class="plot" width="840" height="390"></canvas>
 
-        <div class="btn-bar">
-          <button class="btn active" id="m3-al" onclick="setMat('Al')">Алюминий (ρ = 0,0285)</button>
-          <button class="btn" id="m3-cu" onclick="setMat('Cu')">Медь (ρ = 0,0175)</button>
-          <button class="btn btn-danger" onclick="presetTask2()">Задача 2: ВВГнг 4×6 Cu</button>
+      <div class="gauges">
+        <div class="gauge">
+          <div class="gauge-label">Ток в фазе I<sub>φ,RMS</sub></div>
+          <div class="gauge-val c-gold" id="hIph">22,36 А</div>
+          <div class="gauge-note">автомат C25 спокоен!</div>
         </div>
-
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">R<sub>PEN</sub>(θ)</div>
-            <div class="gauge-val ink-forest" id="m3-r">0,239 Ом</div>
-            <div class="gauge-note">с учётом нагрева</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">ΔU<sub>PEN</sub> на корпусах</div>
-            <div class="gauge-val ink-a" id="m3-du">5,99 В</div>
-            <div class="gauge-note" id="m3-du-st">Постоянно в норме</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Допустимость как PEN</div>
-            <div class="gauge-val ink-ok" id="m3-ok">ДА</div>
-            <div class="gauge-note" id="m3-ok-n">16 мм² Al ≥ 16</div>
-          </div>
+        <div class="gauge ice">
+          <div class="gauge-label">3-я гармоника в PEN</div>
+          <div class="gauge-val c-ice" id="hI3">30,00 А</div>
+          <div class="gauge-note">3 × I₃,φ (150 Гц)</div>
         </div>
-
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Сечение жилы PEN S (мм²)</span><span class="ctrl-val" id="m3-v-s">16 мм²</span></div>
-          <input type="range" id="m3-sl-s" min="0" max="9" step="1" value="4" oninput="updateM3()">
+        <div class="gauge danger" id="hPenCard">
+          <div class="gauge-label">Полный ток I<sub>PEN,RMS</sub></div>
+          <div class="gauge-val c-danger" id="hIpen">30,59 А</div>
+          <div class="gauge-note" id="hRatio">1,37 × от фазного!</div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Длина линии L (м)</span><span class="ctrl-val" id="m3-v-l">120 м</span></div>
-          <input type="range" id="m3-sl-l" min="20" max="600" step="10" value="120" oninput="updateM3()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Ток в PEN (перекос фаз) I<sub>PEN</sub> (А)</span><span class="ctrl-val" id="m3-v-i">25 А</span></div>
-          <input type="range" id="m3-sl-i" min="1" max="80" step="1" value="25" oninput="updateM3()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Температура жилы θ (°C)</span><span class="ctrl-val" id="m3-v-t">50 °C</span></div>
-          <input type="range" id="m3-sl-t" min="20" max="80" step="5" value="50" oninput="updateM3()">
-        </div>
-
-        <div class="equation" style="font-size:14px;">
-          R<sub>PEN</sub> = ρ<sub>20</sub> · (L / S) · [1 + α(θ − 20)] &nbsp;|&nbsp; ΔU<sub>PEN</sub> = I<sub>PEN</sub> · R<sub>PEN</sub>
-        </div>
-
-        <div class="marginalia" id="m3-sec-note"></div>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== MODULE IV ==================== -->
-  <section id="tab-3" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 4.1. Экзаменационный практикум (Лекция № V)</div>
-            <div class="folio-sub">Физика совмещённого проводника и нормы ПУЭ-7</div>
-          </div>
-          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="q-prog">Билет 1 из 7</span>
-        </div>
-        <h3 id="q-text" style="font-size:16px; margin-bottom:14px;"></h3>
-        <div id="q-opts"></div>
-        <div id="q-exp" class="marginalia" style="display:none;"></div>
-        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
-          <span id="q-stat" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
-          <button class="btn active" id="q-next" style="display:none;" onclick="nextQ()">Следующий билет →</button>
-        </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Параметры нелинейной нагрузки (LED / БП)</div>
+        <div class="card-sub">Формула (1.2)</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 4.2. Каверзные вопросы инженеров и монтажников</div>
-            <div class="folio-sub">Точные ответы по ПУЭ-7 и ГОСТ</div>
-          </div>
-        </div>
-        <details class="qa-item" open>
-          <summary>1. «На вводе в дом 4P-автомат вообще нельзя ставить, даже если PEN уже разделён?»</summary>
-          <p>После разделения PEN на шине PE (ГЗШ) рабочий нуль N — это уже чистый N, а не PEN. После точки разделения 4P-автомат или 4P-УЗО ставить <b>МОЖНО</b> и часто нужно (полное отключение щита, АВР). Запрещено рвать именно совмещённый PEN до его разделения.</p>
-        </details>
-        <details class="qa-item">
-          <summary>2. «В 4-жильном кабеле нет жёлто-зелёной жилы, только синяя. Можно ли её сделать PEN?»</summary>
-          <p>По ГОСТ Р 50462-2009 и ГОСТ 31996-2012 синюю жилу можно использовать как PEN, только если её сечение ≥ 10 мм² Cu / ≥ 16 мм² Al и на обоих концах поверх синей изоляции нанесены жёлто-зелёные термоусадочные трубки или бандажи.</p>
-        </details>
-        <details class="qa-item">
-          <summary>3. «Почему в старой 9-этажке 4-жильный стояк работает 40 лет, а в новом доме так нельзя?»</summary>
-          <p>Старые стояки строились по нормам СССР (TN-C) под линейную нагрузку без УЗО. Сегодня в квартирах масса электроники с гармониками и утечками, требующей обязательного УЗО, а ПУЭ-7 (п. 7.1.36) прямо запрещает 4-жильные стояки в новом строительстве и при капремонте.</p>
-        </details>
-        <details class="qa-item">
-          <summary>4. «Если сделать на своём столбе повторное заземление 10 Ом, обрыв PEN мне не страшен?»</summary>
-          <p><b>Неправда!</b> Как показала Задача 3, даже при хорошем повторном заземлении напряжение смещения нейтрали на корпусах остаётся выше 100 В, а в розетках — до 310+ В. Технику от обрыва нуля спасает только <b>реле контроля напряжения (РКН)</b>.</p>
-        </details>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Основная гармоника фазы 50 Гц (I<sub>1,φ</sub>)</span><span class="ctrl-val" id="hvI1">20 А</span></div>
+        <input type="range" id="hslI1" min="5" max="40" step="1" value="20" oninput="updateHarm()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Ток несимметрии 50 Гц в PEN (I<sub>1,PEN</sub>)</span><span class="ctrl-val" id="hvIn1">6 А</span></div>
+        <input type="range" id="hslIn1" min="0" max="20" step="1" value="6" oninput="updateHarm()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Ток 3-й гармоники 150 Гц в фазе (I<sub>3,φ</sub>)</span><span class="ctrl-val" id="hvI3">10 А</span></div>
+        <input type="range" id="hslI3" min="0" max="20" step="1" value="10" oninput="updateHarm()">
+      </div>
+
+      <div class="formula-box">
+        I<sub>PEN,RMS</sub> = √( I<sub>1,PEN</sub>² + (3·I<sub>3,φ</sub>)² ) = √(6² + 30²) = 30,59 А
+        <span class="f-words">Токи разных частот (50 Гц и 150 Гц) ортогональны и складываются среднеквадратично, а не арифметически (30,59 А, а не 36 А). При этом 3-я гармоника синфазно утраивается в PEN!</span>
+      </div>
+
+      <div class="callout danger" id="harmVerdict">
+        <strong>Скрытое отгорание PEN (Задача 4):</strong> Автомат C25 видит в фазе <strong>22,36 А</strong> и не срабатывает, а по жиле PEN течёт <strong>30,59 А (137% от фазного!)</strong>. Требуется поправочный коэффициент по ГОСТ Р 50571.5.52-2011 или активный фильтр гармоник.
       </div>
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: TASKS 1, 3, 5 (SIZING & CONDUCTANCE) ==================== -->
+<section class="tab-panel" id="panel-2">
+  <div class="grid-equal">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Задачи 1 и 5: СИП 4×16 (Al) ≡ ВВГнг-LS 4×10 (Cu)</div>
+        <div class="card-sub">ПУЭ-7 п. 1.7.131 · Одинаковая проводимость!</div>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Длина ввода до ГЗШ L</span><span class="ctrl-val" id="c5L">25 м</span></div>
+        <input type="range" id="sl5L" min="10" max="100" step="5" value="25" oninput="updateCompare()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Ток нагрузки ввода I<sub>л</sub> (15 кВт = 22,79 А)</span><span class="ctrl-val" id="c5I">22,8 А</span></div>
+        <input type="range" id="sl5I" min="10" max="50" step="0.5" value="22.8" oninput="updateCompare()">
+      </div>
+
+      <div class="gauges" style="grid-template-columns:1fr 1fr;">
+        <div class="gauge ok">
+          <div class="gauge-label">СИП 4×16 мм² (Al)</div>
+          <div class="gauge-val c-ok" id="c5DuAl">1,73 В</div>
+          <div class="gauge-note" id="c5PctAl">0,43% · R/м = 0,00175 Ом/м</div>
+        </div>
+        <div class="gauge ice">
+          <div class="gauge-label">ВВГнг-LS 4×10 мм² (Cu)</div>
+          <div class="gauge-val c-ice" id="c5DuCu">1,73 В</div>
+          <div class="gauge-note" id="c5PctCu">0,43% · R/м = 0,00175 Ом/м</div>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        ρ<sub>Al</sub> / S<sub>Al</sub> = 0,028 / 16 = 0,00175 Ом/м &nbsp;≡&nbsp; ρ<sub>Cu</sub> / S<sub>Cu</sub> = 0,0175 / 10 = 0,00175 Ом/м
+        <span class="f-words">Поэтому порог ПУЭ-7 п. 1.7.131 (≥ 10 мм² Cu или ≥ 16 мм² Al) даёт абсолютно одинаковое падение напряжения и механическую надёжность.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Задача 3: Старый стояк 4 мм² Al — почему это НЕ PEN</div>
+        <div class="card-sub">Адиабатика (3,33 мм²) vs ПУЭ-7 (16 мм²)</div>
+      </div>
+
+      <div class="gauges" style="grid-template-columns:1fr 1fr;">
+        <div class="gauge ok">
+          <div class="gauge-label">Адиабатика при 400 А / 0,4 с</div>
+          <div class="gauge-val c-ok">3,33 мм²</div>
+          <div class="gauge-note">&lt; 4 мм² (тепло держит)</div>
+        </div>
+        <div class="gauge danger">
+          <div class="gauge-label">Минимум ПУЭ п. 1.7.131</div>
+          <div class="gauge-val c-danger">16,0 мм² Al</div>
+          <div class="gauge-note">в 4 раза толще 4 мм²!</div>
+        </div>
+      </div>
+
+      <div class="callout danger" style="margin-top:14px;">
+        <strong>Вывод Задачи 3:</strong> Даже если старая алюминиевая жила 4 мм² формально выдержит импульс КЗ 400 А (3,33 мм²), она <strong>не имеет права называться PEN</strong> из-за высокого риска механического обрыва и отгорания на орехах/сжимах. Подключать к ней PE розеток запрещено!
+      </div>
+
+      <div class="callout ok" style="margin-top:12px;">
+        <strong>Задача 1 (нормальный PEN):</strong> Магистраль СИП 4×16 длиной 60 м при токе 20 А и θ = 40 °C имеет R<sub>PEN</sub> = 0,1134 Ом ⇒ ΔU<sub>PEN</sub> = <strong>2,27 В ≪ 50 В</strong> (абсолютно безопасно до точки разделения).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: PROHIBITIONS & PROTECTION MATRIX ==================== -->
+<section class="tab-panel" id="panel-3">
+  <div class="card gold-edge" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div class="card-title">Четыре жёстких правила ПУЭ-7 и ГОСТ 33542-2015 для PEN-проводника</div>
+      <div class="card-sub">пп. 1.7.36, 1.7.131, 1.7.135, 1.7.145</div>
+    </div>
+    <div class="table-wrap">
+      <table class="eng-table">
+        <thead><tr><th>Параметр</th><th>Требование норм</th><th>Физический смысл</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Минимальное сечение (п. 1.7.131)</strong></td><td class="c-gold"><strong>Cu ≥ 10 мм² / Al ≥ 16 мм²</strong></td><td>Защита от механического обрыва и отгорания клемм</td></tr>
+          <tr><td><strong>Запрет коммутации (п. 1.7.145)</strong></td><td class="c-danger"><strong>Никаких автоматов, УЗО, рубильников в PEN!</strong></td><td>Разрыв PEN одновременно выносит 117–380 В на корпуса</td></tr>
+          <tr><td><strong>Маркировка (ГОСТ 33542-2015)</strong></td><td>Жёлто-зелёный + <strong>синие метки по концам</strong></td><td>Исключает путаницу при обслуживании и разделении</td></tr>
+          <tr><td><strong>Запрет объединения (п. 1.7.135)</strong></td><td class="c-warn">После ГЗШ N и PE объединять запрещено</td><td>Иначе рабочий ток пойдёт по PE и УЗО будет выбивать</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Сравнение инженерных подходов к защите PEN (2020–2026 гг.)</div>
+      <div class="card-sub">Sutaria et al. (2020) · Amiri & Cross (2021) · Kamolov et al. (2021)</div>
+    </div>
+    <div class="table-wrap">
+      <table class="eng-table">
+        <thead><tr><th>Подход / устройство</th><th>Где применяется</th><th>Реакция на проблемы PEN</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Разделение PEN на ГЗШ (TN-C-S)</strong></td><td>ВРУ / ЩУ современных домов</td><td class="c-ok">Разделяет N и PE в одной точке с повторным заземлением</td></tr>
+          <tr><td><strong>Активный фильтр гармоник (АФГ)</strong></td><td>Крупные офисы, ЦОДы, ТЦ</td><td class="c-ok">Подавляет 3-ю гармонику 150 Гц в нейтрали и PEN</td></tr>
+          <tr><td><strong>РКН + 4P-контактор O-PEN</strong></td><td>Уличные зарядки ЭМ и СЭС</td><td class="c-ok">Отключает все полюса (включая PE зарядки) при обрыве PEN</td></tr>
+          <tr><td><strong>Переход на TT</strong></td><td>Изношенные голые ВЛИ в СНТ</td><td class="c-ice">Отвязывает локальный PE от аварийного PEN (обязательны 2 УЗО)</td></tr>
+          <tr><td><strong>4P-автомат прямо на PEN</strong></td><td class="c-danger">Нигде (нарушение п. 1.7.145)</td><td class="c-danger">Вынос 117–380 В на корпуса при обрыве 4-го полюса</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: PRACTICE & NORMS ==================== -->
+<section class="tab-panel" id="panel-4">
+  <div class="grid-equal">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Экзаменационный практикум по Лекции 05</div>
+        <div class="card-sub" id="quizScore">Решено: 0 / 4</div>
+      </div>
+      <div id="quizContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Главная мысль лекции и актуальная нормативная база 2026</div>
+        <div class="card-sub">TED Throughline · ПУЭ-7 п. 1.7.145</div>
+      </div>
+      <div class="throughline">
+        PEN-проводник — это двуликий Янус электротехники: в одной медной или алюминиевой жиле едут и рабочий ток нагрузки, и жизнь человека. Стоит разорвать PEN автоматом или сжечь его третьей гармоникой — и в ту же секунду исчезают сразу и рабочий ноль, и вся защита здания.
+      </div>
+      <div class="callout" style="margin-top:16px;">
+        <strong>Актуальный навигатор нормативов (2026 г.):</strong><br>
+        • <strong>ПУЭ-7</strong> — п. 1.7.36 (PEN), п. 1.7.37 (ГЗШ), п. 1.7.131 (≥10 Cu / 16 Al), п. 1.7.135, п. 1.7.145 (запрет разрыва)<br>
+        • <strong>ГОСТ 33542-2015</strong> — маркировка PEN · <strong>ГОСТ 31996-2012</strong> (с Изм. № 1)<br>
+        • <strong>ГОСТ Р 50571.5.52-2011</strong> (прил. E, гармоники) · <strong>ГОСТ Р 50571.5.54-2024</strong> · <strong>ГОСТ Р 70646.1-2023</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer>
-  Академический стенд • Разработка инженера-энергетика Смирнова И. С. • Лекция № V «Что такое PEN-проводник и почему его нельзя рвать или путать с нулём»
+<footer class="stand-footer">
+  © СМИРНОВ И. С. · ИНТЕРАКТИВНЫЙ 3D-СТЕНД К ЛЕКЦИИ 05 · ФИЗИКА И ЗАЩИТА СЕТЕЙ 0,4 КВ · 2026
 </footer>
 
 <script>
-function openTab(i) {
-  document.querySelectorAll('.tab-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
-  document.querySelectorAll('.tab-panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
-}
-const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const SQRT3 = Math.sqrt(3);
+function fmt(n, d = 1) { return Number(n).toFixed(d).replace('.', ','); }
 
-function drawMillimeterPaper(ctx, w, h) {
-  ctx.fillStyle = '#FAF6EC'; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#EFE8D5'; ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 15) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = 0; y < h; y += 15) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.strokeStyle = '#DFD4BC';
-  for (let x = 0; x < w; x += 75) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = 0; y < h; y += 75) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  if (idx === 0 && window._threeResize) setTimeout(window._threeResize, 40);
+  if (idx === 1) updateHarm();
+  if (idx === 2) updateCompare();
 }
 
-function arrow(ctx, x1, y1, x2, y2, color, lw, label, lx = 8, ly = 4) {
-  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  const a = Math.atan2(y2 - y1, x2 - x1);
-  ctx.beginPath(); ctx.moveTo(x2, y2);
-  ctx.lineTo(x2 - 10 * Math.cos(a - 0.33), y2 - 10 * Math.sin(a - 0.33));
-  ctx.lineTo(x2 - 10 * Math.cos(a + 0.33), y2 - 10 * Math.sin(a + 0.33));
-  ctx.closePath(); ctx.fill();
-  if (label) { ctx.font = 'italic bold 13px Georgia, serif'; ctx.fillText(label, x2 + lx, y2 + ly); }
+/* ==================== TAB 0: PEN VRU STATE ==================== */
+const p5 = { mode: 'ok', RA: 15, RB: 90, RC: 45, UN0: 2.27, UA: 230, UB: 230, UC: 230 };
+window.p5 = p5;
+
+function setP5Mode(m) {
+  p5.mode = m;
+  ['m5-ok', 'm5-4p', 'm5-h3'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(m === 'ok' ? 'm5-ok' : m === 'break4p' ? 'm5-4p' : 'm5-h3').classList.add('active');
+  updateP5();
 }
 
-// ==================== MODULE I (DYNAMIC OSCILLOSCOPE) ====================
-let m1State = { ia: 40, ib: 40, ic: 40, h: 0 };
-let m1Playing = true;
-let animT = 0;
-let sysT = 0;
+function updateP5() {
+  p5.RA = +document.getElementById('sl5RA').value;
+  p5.RB = +document.getElementById('sl5RB').value;
+  p5.RC = +document.getElementById('sl5RC').value;
+  document.getElementById('v5RA').textContent = `${p5.RA} Ом`;
+  document.getElementById('v5RB').textContent = `${p5.RB} Ом`;
+  document.getElementById('v5RC').textContent = `${p5.RC} Ом`;
 
-function toggleM1Play() {
-  m1Playing = !m1Playing;
-  const b = document.getElementById('m1-play');
-  b.textContent = m1Playing ? '⏸ Пауза' : '▶ Пуск';
-  b.classList.toggle('active', m1Playing);
-}
+  const hud = document.getElementById('p5Hud');
+  const verd = document.getElementById('p5Verdict');
 
-function presetM1(p, btn) {
-  btn.parentElement.querySelectorAll('.btn:not(#m1-play)').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const set = (a, b, c, h) => {
-    document.getElementById('m1-sl-a').value = a; document.getElementById('m1-sl-b').value = b;
-    document.getElementById('m1-sl-c').value = c; document.getElementById('m1-sl-h').value = h;
-  };
-  if (p === 'lin') set(40, 40, 40, 0);
-  else if (p === 'unbal') set(40, 10, 25, 0);
-  else set(40, 40, 40, 45);
-  updateM1();
-}
+  if (p5.mode === 'break4p') {
+    const U = 230;
+    const cA = { re: U, im: 0 };
+    const cB = { re: U * Math.cos(-2 * Math.PI / 3), im: U * Math.sin(-2 * Math.PI / 3) };
+    const cC = { re: U * Math.cos(2 * Math.PI / 3), im: U * Math.sin(2 * Math.PI / 3) };
+    const YA = 1 / p5.RA, YB = 1 / p5.RB, YC = 1 / p5.RC, Ys = YA + YB + YC;
+    const UN0 = { re: (cA.re * YA + cB.re * YB + cC.re * YC) / Ys, im: (cA.im * YA + cB.im * YB + cC.im * YC) / Ys };
+    const mag = v => Math.hypot(v.re, v.im);
+    const sub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im });
+    p5.UN0 = mag(UN0); p5.UA = mag(sub(cA, UN0)); p5.UB = mag(sub(cB, UN0)); p5.UC = mag(sub(cC, UN0));
 
-function updateM1() {
-  const ia = +document.getElementById('m1-sl-a').value;
-  const ib = +document.getElementById('m1-sl-b').value;
-  const ic = +document.getElementById('m1-sl-c').value;
-  const h = +document.getElementById('m1-sl-h').value / 100;
-  m1State = { ia, ib, ic, h };
-
-  document.getElementById('m1-v-a').textContent = `${ia} А`;
-  document.getElementById('m1-v-b').textContent = `${ib} А`;
-  document.getElementById('m1-v-c').textContent = `${ic} А`;
-  document.getElementById('m1-v-h').textContent = `${Math.round(h * 100)} %`;
-
-  const s3 = Math.sqrt(3) / 2;
-  const fx = ia - 0.5 * ib - 0.5 * ic;
-  const fy = -s3 * ib + s3 * ic;
-  const i1 = Math.hypot(fx, fy);
-  const i3 = h * (ia + ib + ic);
-  const ipen = Math.sqrt(i1 * i1 + i3 * i3);
-  const iMax = Math.max(ia, ib, ic, 1);
-  const k = ipen / iMax;
-
-  document.getElementById('m1-ipen').textContent = `${fmt(ipen)} А`;
-  document.getElementById('m1-ipen').className = 'gauge-val ' + (k > 1 ? 'ink-danger' : 'ink-forest');
-  document.getElementById('m1-kpen').textContent = `К фазному: ${fmt(k, 2)}`;
-  document.getElementById('m1-i1').textContent = `${fmt(i1)} А`;
-  document.getElementById('m1-i3').textContent = `${fmt(i3)} А`;
-
-  const note = document.getElementById('m1-note');
-  if (h === 0 && i1 < 0.5) {
-    note.className = 'marginalia ok';
-    note.innerHTML = '<b>Симметричная линейная нагрузка:</b> токи трёх фаз под углами 120° в сумме дают <b>ноль</b> в любой момент времени — по PEN ток не течёт. Так рассчитывали стояки в СССР (лампы накаливания, плиты).';
-  } else if (k > 1) {
-    note.className = 'marginalia danger';
-    note.innerHTML = `<b>Задача 4 — перегрузка PEN гармониками!</b> При фазных токах до ${iMax} А ток в совмещённом проводнике достиг <b>${fmt(ipen)} А</b> (коэффициент ${fmt(k, 2)}). Токи 150 Гц всех трёх фаз совпадают по фазе (3 × 120° = 360°) и <b>складываются</b>. Сечение PEN нельзя занижать — по ГОСТ Р 50571.5.52 при доле 3-й гармоники &gt; 33% кабель выбирают по току нейтрали!`;
+    hud.className = 'hud-badge danger';
+    hud.textContent = `▲ ЗАДАЧА 2 (РАЗРЫВ PEN): НА ВСЕХ КОРПУСАХ ${fmt(p5.UN0,1)} В · ФАЗА B = ${fmt(p5.UB,1)} В!`;
+    verd.className = 'callout danger';
+    verd.innerHTML = `<strong>Авария 4P-автомата на PEN (Задача 2):</strong> Разорван четвёртый полюс! На всех занулённых корпусах дома встало <strong>${fmt(p5.UN0,1)} В</strong>, а на фазах B и C — <strong>${fmt(p5.UB,1)} В</strong> и <strong>${fmt(p5.UC,1)} В</strong>. Поэтому ПУЭ-7 п. 1.7.145 запрещает разрывать PEN!`;
+  } else if (p5.mode === 'harm3') {
+    p5.UN0 = 3.47; p5.UA = 230; p5.UB = 230; p5.UC = 230;
+    hud.className = 'hud-badge warn';
+    hud.textContent = '▲ ЗАДАЧА 4: 3-я гармоника 150 Гц → I_PEN = 30,59 А (137% фазы!), автомат C25 спит!';
+    verd.className = 'callout danger';
+    verd.innerHTML = '<strong>Скрытый перегрев PEN (Задача 4):</strong> Автомат C25 держит 22,36 А в фазах, но в совмещённой жиле PEN суммируется 3-я гармоника (30,59 А) — проводник перегревается до отгорания!';
   } else {
-    note.className = 'marginalia';
-    note.innerHTML = `<b>Перекос фаз:</b> векторная сумма токов основной частоты ${fmt(i1)} А возвращается по PEN и создаёт падение напряжения ΔU<sub>PEN</sub>, которое выносится на все занулённые корпуса.`;
+    p5.UN0 = 2.27; p5.UA = 230; p5.UB = 230; p5.UC = 230;
+    hud.className = 'hud-badge ok';
+    hud.textContent = '● ПРАВИЛЬНО (ПУЭ п. 1.7.145): PEN идёт на ГЗШ мимо автомата 3P · U_корп = 2,27 В';
+    verd.className = 'callout ok';
+    verd.innerHTML = '<strong>Штатный ввод:</strong> Автомат 3P коммутирует только фазы L1, L2, L3. Проводник PEN подключён напрямую к медной шине ГЗШ/PE, корпуса безопасны (2,27 В).';
   }
+
+  const unEl = document.getElementById('g5Un0');
+  unEl.textContent = `${fmt(p5.UN0, p5.UN0 > 20 ? 1 : 2)} В`;
+  unEl.className = 'gauge-val ' + (p5.UN0 > 50 ? 'c-danger' : 'c-ok');
+  document.getElementById('g5Un0Card').className = 'gauge ' + (p5.UN0 > 50 ? 'danger' : 'ok');
+  document.getElementById('g5Un0Note').textContent = p5.UN0 > 50 ? 'СМЕРТЕЛЬНО НА КОРПУСАХ!' : 'безопасно (≪ 50 В)';
+  document.getElementById('g5UA').textContent = `${fmt(p5.UA, 1)} В`;
+  document.getElementById('g5UB').textContent = `${fmt(p5.UB, 1)} В`;
+  document.getElementById('g5UB').className = 'gauge-val ' + (p5.UB > 253 ? 'c-danger' : 'c-ice');
+  document.getElementById('g5UBCard').className = 'gauge ' + (p5.UB > 253 ? 'danger' : 'ice');
+  document.getElementById('g5UC').textContent = `${fmt(p5.UC, 1)} В`;
+  document.getElementById('g5UC').className = 'gauge-val ' + (p5.UC > 253 ? 'c-danger' : '');
+  document.getElementById('g5UCCard').className = 'gauge ' + (p5.UC > 253 ? 'danger' : '');
+
+  if (window._sync3DPen) window._sync3DPen(p5);
 }
 
-function drawM1() {
-  const cv = document.getElementById('m1Canvas'); if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const { ia, ib, ic, h } = m1State;
-  const w = cv.width, H = cv.height; drawMillimeterPaper(ctx, w, H);
-  const x0 = 40, x1 = w - 20;
-  const topY = 110, botY = 300;
-  const sc = 0.95;
-  const iph = (I, sh, t) => Math.SQRT2 * I * (Math.sin(t - sh) + h * Math.sin(3 * (t - sh)));
+/* ==================== TAB 1: HARMONICS & PARSEVAL ==================== */
+function updateHarm() {
+  const I1 = +document.getElementById('hslI1').value;
+  const In1 = +document.getElementById('hslIn1').value;
+  const I3 = +document.getElementById('hslI3').value;
+  document.getElementById('hvI1').textContent = `${I1} А`;
+  document.getElementById('hvIn1').textContent = `${In1} А`;
+  document.getElementById('hvI3').textContent = `${I3} А`;
 
-  ctx.fillStyle = '#5C5549'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText('Мгновенные токи фаз iA, iB, iC (живая развёртка)', x0, 24);
-  ctx.fillText('Мгновенный ток в PEN: iPEN(t) = iA(t) + iB(t) + iC(t)', x0, 212);
+  const Iph = Math.hypot(I1, I3);
+  const I3pen = 3 * I3;
+  const Ipen = Math.hypot(In1, I3pen);
+  const ratio = Ipen / Math.max(Iph, 0.1);
 
-  ctx.strokeStyle = '#8C7D65'; ctx.lineWidth = 1.2;
-  [topY, botY].forEach(y => { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
+  document.getElementById('hIph').textContent = `${fmt(Iph, 2)} А`;
+  document.getElementById('hI3').textContent = `${fmt(I3pen, 1)} А`;
+  document.getElementById('hIpen').textContent = `${fmt(Ipen, 2)} А`;
+  document.getElementById('hRatio').textContent = `${fmt(ratio, 2)}× от фазного!`;
+  const over = Ipen > Iph;
+  document.getElementById('hIpen').className = 'gauge-val ' + (over ? 'c-danger' : 'c-ok');
+  document.getElementById('hPenCard').className = 'gauge ' + (over ? 'danger' : 'ok');
 
-  const cols = ['#B45309', '#1D4E89', '#8B2635'];
-  const I = [ia, ib, ic]; const sh = [0, 2 * Math.PI / 3, -2 * Math.PI / 3];
-  const probeX = x0 + (x1 - x0) * 0.25;
-  const probeT = 0.25 * 4 * Math.PI - animT;
+  const cvs = document.getElementById('harmCanvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
 
-  // Vertical probe cursor
-  ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(156,122,64,0.55)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(probeX, 32); ctx.lineTo(probeX, H - 28); ctx.stroke();
-  ctx.setLineDash([]);
+  const mid = H * 0.52, pw = W - 80, sc = (H * 0.36) / 65;
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(45, mid); ctx.lineTo(W - 25, mid); ctx.stroke();
 
-  for (let k = 0; k < 3; k++) {
-    ctx.strokeStyle = cols[k]; ctx.lineWidth = 2;
+  const drawW = (fn, col, lw = 2.2) => {
+    ctx.strokeStyle = col; ctx.lineWidth = lw;
     ctx.beginPath();
-    for (let x = x0; x <= x1; x += 2) {
-      const t = ((x - x0) / (x1 - x0)) * 4 * Math.PI - animT;
-      const y = topY - iph(I[k], sh[k], t) * sc;
-      x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    for (let i = 0; i <= pw; i++) {
+      const a = (i / pw) * Math.PI * 4;
+      const y = mid - fn(a) * sc;
+      if (i === 0) ctx.moveTo(45 + i, y); else ctx.lineTo(45 + i, y);
     }
     ctx.stroke();
-    // Instantaneous dot
-    const py = topY - iph(I[k], sh[k], probeT) * sc;
-    ctx.fillStyle = cols[k]; ctx.beginPath(); ctx.arc(probeX, py, 4.5, 0, Math.PI * 2); ctx.fill();
-  }
-
-  ctx.strokeStyle = '#163024'; ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  for (let x = x0; x <= x1; x += 2) {
-    const t = ((x - x0) / (x1 - x0)) * 4 * Math.PI - animT;
-    const s = iph(ia, 0, t) + iph(ib, sh[1], t) + iph(ic, sh[2], t);
-    const y = botY - Math.max(-110, Math.min(110, s * sc * 0.72));
-    x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  const pSum = iph(ia, 0, probeT) + iph(ib, sh[1], probeT) + iph(ic, sh[2], probeT);
-  const pySum = botY - Math.max(-110, Math.min(110, pSum * sc * 0.72));
-  ctx.fillStyle = '#8B1E1E'; ctx.beginPath(); ctx.arc(probeX, pySum, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText(`iPEN(t) = ${fmt(pSum, 1)} А`, probeX + 10, pySum - 8);
-
-  ctx.fillStyle = '#163024'; ctx.font = 'italic 12px Georgia, serif';
-  ctx.fillText(h > 0 ? 'Частота тока в PEN — 150 Гц (3 колебания на период сети)' : 'При симметрии и без гармоник — прямая линия (ноль)', x0 + 210, H - 12);
-}
-
-// ==================== MODULE II (DYNAMIC SCHEME & SMOOTH VECTORS) ====================
-let m2Scheme = 0, m2Fault = false;
-let m2Target = { ph: [[230, 0], [-115, -199.2], [-115, 199.2]], nx: 0, ny: 0, broken: false };
-let m2AnimN = { x: 0, y: 0 };
-
-function setM2Scheme(s) {
-  m2Scheme = s;
-  for (let i = 0; i < 3; i++) document.getElementById('m2-s' + i).classList.toggle('active', i === s);
-  updateM2();
-}
-function toggleM2Fault() {
-  m2Fault = !m2Fault;
-  const b = document.getElementById('m2-fault');
-  b.classList.toggle('active', m2Fault);
-  b.textContent = m2Fault ? '⚡ Отгорание полюса / винта: ВКЛ' : '⚡ Отгорание полюса / винта: ВЫКЛ';
-  updateM2();
-}
-function resetTask3() {
-  document.getElementById('m2-sl-pa').value = 4.6;
-  document.getElementById('m2-sl-pb').value = 0.5;
-  document.getElementById('m2-sl-pc').value = 1.15;
-  document.getElementById('m2-sl-rpe').value = 0;
-  setM2Scheme(1);
-  if (!m2Fault) toggleM2Fault();
-}
-
-function updateM2() {
-  const pa = +document.getElementById('m2-sl-pa').value;
-  const pb = +document.getElementById('m2-sl-pb').value;
-  const pc = +document.getElementById('m2-sl-pc').value;
-  const rpe = +document.getElementById('m2-sl-rpe').value;
-  document.getElementById('m2-v-pa').textContent = `${fmt(pa, 2)} кВт (R = ${fmt(52.9 / pa, 1)} Ом)`;
-  document.getElementById('m2-v-pb').textContent = `${fmt(pb, 2)} кВт (R = ${fmt(52.9 / pb, 1)} Ом)`;
-  document.getElementById('m2-v-pc').textContent = `${fmt(pc, 2)} кВт (R = ${fmt(52.9 / pc, 1)} Ом)`;
-  document.getElementById('m2-v-rpe').textContent = rpe === 0 ? 'выключено' : `${rpe} Ом`;
-  document.getElementById('m2-rpe-d').textContent = rpe === 0 ? 'Нет (∞)' : `${rpe} Ом`;
-
-  const broken = m2Scheme !== 0 && m2Fault;
-  const U = 230, s3 = Math.sqrt(3) / 2;
-  const ph = [[U, 0], [-U / 2, -U * s3], [-U / 2, U * s3]];
-  const Y = [pa, pb, pc].map(p => p * 1000 / (U * U));
-  let nx = 0, ny = 0;
-  if (broken) {
-    const yz = rpe > 0 ? 1 / (4 + rpe) : 0;
-    const den = Y[0] + Y[1] + Y[2] + yz;
-    nx = (ph[0][0] * Y[0] + ph[1][0] * Y[1] + ph[2][0] * Y[2]) / den;
-    ny = (ph[0][1] * Y[0] + ph[1][1] * Y[1] + ph[2][1] * Y[2]) / den;
-  }
-  m2Target = { ph, nx, ny, broken };
-
-  const un0 = Math.hypot(nx, ny);
-  const uph = ph.map(p => Math.hypot(p[0] - nx, p[1] - ny));
-  const ids = [['m2-ua', 'm2-sa', 'ink-a'], ['m2-ub', 'm2-sb', 'ink-b'], ['m2-uc', 'm2-sc', 'ink-c']];
-  uph.forEach((v, i) => {
-    const e = document.getElementById(ids[i][0]); const s = document.getElementById(ids[i][1]);
-    e.textContent = `${fmt(v)} В`;
-    if (v > 253) { e.className = 'gauge-val ink-danger'; s.textContent = 'СГОРАНИЕ ТЕХНИКИ!'; }
-    else if (v < 207) { e.className = 'gauge-val ink-a'; s.textContent = 'Глубокая просадка'; }
-    else { e.className = 'gauge-val ' + ids[i][2]; s.textContent = 'Норма (±10%)'; }
-  });
-  const ue = document.getElementById('m2-un0');
-  ue.textContent = `${fmt(un0)} В`;
-  ue.className = 'gauge-val ' + (un0 > 50 ? 'ink-danger' : 'ink-ok');
-
-  const note = document.getElementById('m2-note');
-  if (m2Scheme === 0) {
-    note.className = 'marginalia ok';
-    note.innerHTML = m2Fault
-      ? '<b>Правильная схема:</b> даже если отгорит нулевой полюс 4P-автомата, разорвётся только чистый рабочий N <i>после</i> точки разделения. Защитный PE остаётся непрерывно связан с ГЗШ и нейтралью ТП — корпуса под 0 В.'
-      : '<b>Правильная схема (ПУЭ-7 п. 1.7.145):</b> PEN заходит напрямую на ГЗШ, разделяется перемычкой PE→N, и только чистый N идёт в счётчик и 4P-автомат. Цепь защиты PE не имеет ни одного разъёма.';
-  } else if (!broken) {
-    note.className = 'marginalia';
-    note.innerHTML = `<b>Схема с нарушением ПУЭ — «бомба замедленного действия»:</b> ${m2Scheme === 1 ? 'PEN заведён в четвёртый полюс 4P-автомата до разделения' : 'PEN пропущен через клеммы 7–8 старого счётчика'}. Пока контакт цел, всё работает. Нажмите «Отгорание полюса / винта», чтобы увидеть последствия.`;
-  } else {
-    note.className = 'marginalia danger';
-    note.innerHTML = `<b>Разрыв PEN (Задача 3)!</b> ${m2Scheme === 1 ? 'Нулевой полюс 4P-автомата отгорел / разомкнулся раньше фаз' : 'Ослаб винт клеммы счётчика'} — одновременно пропали и рабочий ноль, и защита. На <b>ВСЕХ занулённых корпусах</b> появилось <b>${fmt(un0)} В</b>, а в розетках слабо нагруженной фазы — до <b>${fmt(Math.max(...uph))} В</b>.${rpe > 0 ? ' Повторное заземление лишь немного снижает перекос — спасает только РКН!' : ''}`;
-  }
-}
-
-function drawFlowDots(ctx, x1, x2, y, color, speed, reverse) {
-  const span = x2 - x1;
-  if (span < 20) return;
-  const step = 44;
-  const off = ((sysT * speed * (reverse ? -1 : 1)) % step + step) % step;
-  ctx.fillStyle = color;
-  for (let x = x1 + off; x < x2 - 4; x += step) {
-    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-function drawM2Scheme() {
-  const cv = document.getElementById('m2Canvas'); if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const { broken } = m2Target;
-  const w = cv.width, h = cv.height; drawMillimeterPaper(ctx, w, h);
-
-  const yL = [50, 78, 106]; const yPEN = 150; const yPE = 230;
-  const cols = ['#B45309', '#1E1C19', '#8B2635'];
-  ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillStyle = '#163024'; ctx.fillText('Ввод 4 жилы', 14, 30);
-
-  yL.forEach((y, i) => {
-    ctx.strokeStyle = cols[i]; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(760, y); ctx.stroke();
-    drawFlowDots(ctx, 24, 756, y, cols[i], 28 + i * 3, false);
-    ctx.fillStyle = cols[i]; ctx.fillText('L' + (i + 1), 22, y - 4);
-  });
-
-  const box = (x, y, bw, bh, label, warn) => {
-    ctx.fillStyle = warn ? '#F9EFEF' : '#EFE8D8'; ctx.strokeStyle = warn ? '#8B1E1E' : '#163024'; ctx.lineWidth = 2;
-    ctx.fillRect(x, y, bw, bh); ctx.strokeRect(x, y, bw, bh);
-    ctx.fillStyle = '#1E1C19'; ctx.font = 'bold 12px Georgia, serif'; ctx.fillText(label, x + 8, y + 16);
   };
 
-  const gzX = m2Scheme === 0 ? 150 : 560;
-  ctx.fillStyle = '#9C7A40'; ctx.fillRect(gzX - 10, yPEN - 10, 20, yPE - yPEN + 30);
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 11.5px Georgia, serif';
-  ctx.fillText('ГЗШ (PE)', gzX - 26, yPE + 38);
+  drawW(a => (I1 * Math.sin(a) + I3 * Math.sin(3 * a)) * Math.SQRT2, '#E89B3C', 2.2);
+  drawW(a => (In1 * Math.sin(a) + 3 * I3 * Math.sin(3 * a)) * Math.SQRT2, '#F85149', 3.2);
 
-  ctx.strokeStyle = '#23533A'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(gzX, yPE + 20); ctx.lineTo(gzX, yPE + 45); ctx.stroke();
+  ctx.font = 'bold 12px Consolas, monospace';
+  ctx.fillStyle = '#E89B3C'; ctx.fillText(`● Фаза i_L(t): RMS = ${fmt(Iph,2)} А`, 50, 26);
+  ctx.fillStyle = '#FF8E88'; ctx.fillText(`● PEN i_PEN(t) = I_1 + 3·I_3 (150 Гц): RMS = ${fmt(Ipen,2)} А (${fmt(ratio*100,0)}%)`, 300, 26);
+}
 
-  if (m2Scheme === 0) {
-    box(300, 30, 110, 150, 'Счётчик', false);
-    box(470, 30, 110, 150, '4P автомат', false);
-    drawPEN(ctx, 20, yPEN, gzX - 10, yPEN, false);
-    drawFlowDots(ctx, 24, gzX - 14, yPEN, '#1D4E89', 26, true);
-    ctx.fillStyle = '#1D4E89'; ctx.font = 'italic bold 12px Georgia, serif'; ctx.fillText('PEN', 30, yPEN - 6);
-    ctx.strokeStyle = '#1D4E89'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(gzX + 10, yPEN); ctx.lineTo(760, yPEN); ctx.stroke();
-    if (!m2Fault) drawFlowDots(ctx, gzX + 16, 756, yPEN, '#1D4E89', 26, true);
-    ctx.fillStyle = '#1D4E89'; ctx.fillText('N (чистый рабочий ноль)', 600, yPEN - 6);
-    if (m2Fault) {
-      ctx.fillStyle = '#FAF6EC'; ctx.fillRect(560, yPEN - 6, 22, 12);
-      ctx.fillStyle = '#9A5B13'; ctx.fillText('✖ разрыв N', 540, yPEN + 18);
-    }
-    ctx.fillStyle = '#9A5B13'; ctx.font = 'bold 11px Georgia, serif'; ctx.fillText('Перемычка PE→N', gzX + 14, yPEN + 18);
-    ctx.strokeStyle = '#23533A'; ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.moveTo(gzX + 10, yPE); ctx.lineTo(760, yPE); ctx.stroke();
-    ctx.fillStyle = '#23533A'; ctx.font = 'italic bold 12px Georgia, serif';
-    ctx.fillText('PE — непрерывный, без единого аппарата → корпуса 0 В', 230, yPE - 6);
-  } else {
-    box(300, 30, 110, 150, m2Scheme === 2 ? 'Счётчик 7–8' : 'Счётчик', m2Scheme === 2 && broken);
-    box(420, 30, 110, 150, '4P автомат', m2Scheme === 1 && broken);
-    const breakX = m2Scheme === 1 ? 475 : 355;
-    if (broken) {
-      drawPEN(ctx, 20, yPEN, breakX - 14, yPEN, false);
-      drawPEN(ctx, breakX + 14, yPEN, gzX - 10, yPEN, true);
-      // Animated flickering spark at breakX
-      const pulse = 8 + Math.sin(animT * 10) * 4;
-      const g = ctx.createRadialGradient(breakX, yPEN, 1, breakX, yPEN, pulse * 1.9);
-      g.addColorStop(0, 'rgba(234, 88, 12, 0.95)');
-      g.addColorStop(0.5, 'rgba(139, 30, 30, 0.65)');
-      g.addColorStop(1, 'rgba(139, 30, 30, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(breakX, yPEN, pulse * 1.9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#8B1E1E'; ctx.font = 'bold 13px Georgia, serif';
-      ctx.fillText('⚡ ОБРЫВ PEN!', breakX - 42, yPEN + 26);
-    } else {
-      drawPEN(ctx, 20, yPEN, gzX - 10, yPEN, false);
-      drawFlowDots(ctx, 24, gzX - 14, yPEN, '#1D4E89', 26, true);
-    }
-    ctx.fillStyle = '#1D4E89'; ctx.font = 'italic bold 12px Georgia, serif'; ctx.fillText('PEN (через аппарат!)', 30, yPEN - 6);
-    ctx.strokeStyle = '#1D4E89'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(gzX + 10, yPEN); ctx.lineTo(760, yPEN); ctx.stroke();
+/* ==================== TAB 2: SIP 16 vs VVG 10 ==================== */
+function updateCompare() {
+  const L = +document.getElementById('sl5L').value;
+  const I = +document.getElementById('sl5I').value;
+  document.getElementById('c5L').textContent = `${L} м`;
+  document.getElementById('c5I').textContent = `${fmt(I, 1)} А`;
+  const duAl = SQRT3 * I * 0.028 * (L / 16);
+  const duCu = SQRT3 * I * 0.0175 * (L / 10);
+  document.getElementById('c5DuAl').textContent = `${fmt(duAl, 2)} В`;
+  document.getElementById('c5PctAl').textContent = `${fmt(duAl / 4, 2)}% · R/м = 0,00175 Ом/м`;
+  document.getElementById('c5DuCu').textContent = `${fmt(duCu, 2)} В`;
+  document.getElementById('c5PctCu').textContent = `${fmt(duCu / 4, 2)}% · R/м = 0,00175 Ом/м`;
+}
 
-    // Pulsing danger halo on PE when broken
-    if (broken) {
-      ctx.strokeStyle = `rgba(139, 30, 30, ${0.25 + 0.25 * Math.sin(animT * 6)})`;
-      ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.moveTo(gzX + 10, yPE); ctx.lineTo(760, yPE); ctx.stroke();
-    }
-    ctx.strokeStyle = broken ? '#8B1E1E' : '#23533A'; ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.moveTo(gzX + 10, yPE); ctx.lineTo(760, yPE); ctx.stroke();
-    ctx.fillStyle = broken ? '#8B1E1E' : '#23533A'; ctx.font = 'italic bold 12px Georgia, serif';
-    ctx.fillText(broken ? '⚡ PE к корпусам под опасным потенциалом!' : 'PE зависит от контакта в аппарате', 530, yPE + 22);
+/* ==================== TAB 4: QUIZ ==================== */
+const QUIZ_DATA = [
+  {
+    q: '1. Почему 4-полюсный автомат можно ставить после ГЗШ (на 5-жильную линию), но категорически нельзя ставить на вводный PEN до ГЗШ?',
+    opts: [
+      'После ГЗШ 4P-автомат рвёт рабочий N, а PE идёт мимо; до ГЗШ разрыв PEN одновременно отключает защиту и выносит 117–380 В на корпуса (ПУЭ п. 1.7.145)',
+      'Потому что 4P-автомат не влезает на DIN-рейку ВРУ',
+      'Потому что PEN работает на постоянном токе'
+    ],
+    ans: 0,
+    exp: 'ПУЭ-7 п. 1.7.145 прямо запрещает любые коммутационные аппараты в цепи PE и PEN.'
+  },
+  {
+    q: '2. Почему в Задаче 4 полный ток в PEN равен √(6² + 30²) = 30,59 А, а не 6 + 30 = 36 А?',
+    opts: [
+      'Токи разных частот (50 Гц и 150 Гц) ортогональны и по теореме Парсеваля складываются среднеквадратично',
+      '6 А теряется в заземлителе',
+      'Это ошибка округления'
+    ],
+    ans: 0,
+    exp: 'Ортогональность гармоник означает, что среднеквадратичный ток равен корню из суммы квадратов действующих значений каждой гармоники.'
+  },
+  {
+    q: '3. Старый стояк 4 мм² Al проходит по адиабатике КЗ (3,33 мм²). Почему ПУЭ-7 всё равно запрещает считать его PEN?',
+    opts: [
+      'По п. 1.7.131 минимальное сечение алюминиевого PEN — 16 мм² (механическая прочность и надёжность контактов)',
+      'Потому что алюминий вообще запрещён в ПУЭ',
+      'Из-за цвета изоляции'
+    ],
+    ans: 0,
+    exp: 'Тонкий алюминий 4 мм² подвержен текучести и механическому отгоранию на зажимах, что смертельно при совмещённой функции PE.'
+  },
+  {
+    q: '4. Как правильно маркируется PEN-проводник по ГОСТ 33542-2015?',
+    opts: [
+      'Только чёрным цветом',
+      'Жёлто-зелёный по всей длине с синими метками на концах (либо синий с жёлто-зелёными метками на концах)',
+      'Коричневым цветом'
+    ],
+    ans: 1,
+    exp: 'Двойная маркировка сразу показывает монтажнику, что жила совмещает функции PE и N и её запрещено заводить в автомат.'
   }
-}
-
-function drawPEN(ctx, x1, y, x2, _y, red) {
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = red ? '#8B1E1E' : '#23533A';
-  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-  if (!red) {
-    ctx.setLineDash([8, 8]); ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); ctx.setLineDash([]);
-  }
-  ctx.fillStyle = '#1D4E89';
-  ctx.fillRect(x1, y - 4, 8, 8); ctx.fillRect(x2 - 8, y - 4, 8, 8);
-}
-
-function drawM2Vec() {
-  const cv = document.getElementById('m2Vec'); if (!cv) return;
-  const ctx = cv.getContext('2d');
-  // Smooth lerp neutral point N'
-  m2AnimN.x += (m2Target.nx - m2AnimN.x) * 0.14;
-  m2AnimN.y += (m2Target.ny - m2AnimN.y) * 0.14;
-
-  const { ph, broken } = m2Target;
-  const w = cv.width, h = cv.height; drawMillimeterPaper(ctx, w, h);
-  const cx = 250, cy = h / 2 + 5, sc = 0.48;
-  const P = (x, y) => [cx + x * sc, cy - y * sc];
-  ctx.strokeStyle = '#CFC4AE'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(cx, cy, 230 * sc, 0, Math.PI * 2); ctx.stroke();
-
-  const [nX, nY] = P(m2AnimN.x, m2AnimN.y);
-  const cols = ['#B45309', '#1D4E89', '#8B2635']; const lb = ['A', 'B', 'C'];
-  ph.forEach((p, i) => { const [x, y] = P(p[0], p[1]); arrow(ctx, nX, nY, x, y, cols[i], 2.8, lb[i]); });
-  if (Math.hypot(m2AnimN.x, m2AnimN.y) > 2) arrow(ctx, cx, cy, nX, nY, '#8B1E1E', 3, "N'", 6, -6);
-
-  ctx.fillStyle = '#163024'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
-  ctx.font = 'italic 12px Georgia, serif'; ctx.fillText('N₀ (0 В)', cx - 24, cy + 18);
-
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 13px Georgia, serif';
-  ctx.fillText('Векторная диаграмма напряжений', 470, 40);
-  ctx.font = '12.5px Georgia, serif'; ctx.fillStyle = '#5C5549';
-  const lines = broken
-    ? ['Точка нейтрали N\' плавно «уезжает»', 'к самой нагруженной фазе. Стрелка', 'N₀→N\' — потенциал на всех корпусах.', '', 'Слабо нагруженные фазы получают', 'почти линейное напряжение (~400 В).']
-    : ['Нейтраль жёстко привязана к N₀', 'через непрерывный PEN / PE.', '', 'Звезда фазных напряжений', 'симметрична: 230 / 230 / 230 В.'];
-  lines.forEach((t, i) => ctx.fillText(t, 470, 66 + i * 20));
-}
-
-// ==================== MODULE III (DYNAMIC LINE POTENTIAL) ====================
-const secs = [2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95];
-let mat = 'Al';
-let m3Target = { L: 120, I: 25, dU: 5.99 };
-let m3AnimDu = 5.99;
-
-function setMat(m) {
-  mat = m;
-  document.getElementById('m3-al').classList.toggle('active', m === 'Al');
-  document.getElementById('m3-cu').classList.toggle('active', m === 'Cu');
-  updateM3();
-}
-function presetM3(n, btn) {
-  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  mat = 'Al'; setMatBtns();
-  document.getElementById('m3-sl-s').value = 4;
-  document.getElementById('m3-sl-l').value = n === 1 ? 120 : 400;
-  document.getElementById('m3-sl-i').value = n === 1 ? 25 : 40;
-  document.getElementById('m3-sl-t').value = 50;
-  updateM3();
-}
-function presetTask2() {
-  mat = 'Cu'; setMatBtns();
-  document.getElementById('m3-sl-s').value = 2;
-  document.getElementById('m3-sl-l').value = 40;
-  document.getElementById('m3-sl-i').value = 15;
-  updateM3();
-}
-function setMatBtns() {
-  document.getElementById('m3-al').classList.toggle('active', mat === 'Al');
-  document.getElementById('m3-cu').classList.toggle('active', mat === 'Cu');
-}
-
-function updateM3() {
-  const S = secs[+document.getElementById('m3-sl-s').value];
-  const L = +document.getElementById('m3-sl-l').value;
-  const I = +document.getElementById('m3-sl-i').value;
-  const th = +document.getElementById('m3-sl-t').value;
-  const rho = mat === 'Al' ? 0.0285 : 0.0175;
-  const sMin = mat === 'Al' ? 16 : 10;
-
-  document.getElementById('m3-v-s').textContent = `${String(S).replace('.', ',')} мм² ${mat}`;
-  document.getElementById('m3-v-l').textContent = `${L} м`;
-  document.getElementById('m3-v-i').textContent = `${I} А`;
-  document.getElementById('m3-v-t').textContent = `${th} °C`;
-
-  const R = rho * (L / S) * (1 + 0.004 * (th - 20));
-  const dU = I * R;
-  m3Target = { L, I, dU };
-
-  document.getElementById('m3-r').textContent = `${fmt(R, 3)} Ом`;
-  const due = document.getElementById('m3-du');
-  due.textContent = `${fmt(dU, 2)} В`;
-  due.className = 'gauge-val ' + (dU > 25 ? 'ink-danger' : (dU > 10 ? 'ink-a' : 'ink-ok'));
-  document.getElementById('m3-du-st').textContent = dU > 25 ? 'Блуждающие токи, коррозия!' : (dU > 10 ? 'Заметный потенциал' : 'Постоянно в норме');
-
-  const ok = S >= sMin;
-  const oke = document.getElementById('m3-ok');
-  oke.textContent = ok ? 'ДА' : 'ЗАПРЕЩЕНО';
-  oke.className = 'gauge-val ' + (ok ? 'ink-ok' : 'ink-danger');
-  document.getElementById('m3-ok-n').textContent = `${String(S).replace('.', ',')} мм² ${mat} ${ok ? '≥' : '<'} ${sMin} мм²`;
-
-  const sn = document.getElementById('m3-sec-note');
-  if (ok) {
-    sn.className = 'marginalia ok';
-    sn.innerHTML = `<b>Сечение допустимо для PEN</b> (ПУЭ-7 п. 1.7.131): ${String(S).replace('.', ',')} мм² ${mat} ≥ ${sMin} мм². Достаточная механическая прочность клеммных соединений и малое R<sub>PEN</sub>.`;
-  } else {
-    sn.className = 'marginalia danger';
-    sn.innerHTML = `<b>Задача 2 — использовать жилу ${String(S).replace('.', ',')} мм² ${mat} как PEN КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО</b> (минимум ${sMin} мм²). Законных выхода два: 1) переложить кабель на 5×${String(S).replace('.', ',')} (если PEN разделён на опоре) или на 4×${sMin}; 2) перевести дом на систему <b>TT</b>: 4-я жила — строго рабочий N, собственный контур заземления для PE и двухступенчатое УЗО.`;
-  }
-
-  const note = document.getElementById('m3-note');
-  note.className = dU > 25 ? 'marginalia danger' : 'marginalia';
-  note.innerHTML = `<b>Потенциал исправного PEN:</b> на расстоянии ${L} м от ТП при токе несимметрии ${I} А все занулённые корпуса и шина ГЗШ постоянно находятся под напряжением <b>${fmt(dU, 2)} В</b> относительно удалённой земли.${dU > 25 ? ' Это уже вызывает сильные блуждающие токи через трубы и контур заземления!' : ''}`;
-}
-
-function drawM3() {
-  const cv = document.getElementById('m3Canvas'); if (!cv) return;
-  const ctx = cv.getContext('2d');
-  m3AnimDu += (m3Target.dU - m3AnimDu) * 0.14;
-  const { L, I } = m3Target;
-  const dU = m3AnimDu;
-  const w = cv.width, h = cv.height; drawMillimeterPaper(ctx, w, h);
-  const x0 = 70, x1 = w - 40, yLine = 70, yZero = h - 50, yTop = 120;
-  const maxU = Math.max(40, Math.max(dU, m3Target.dU) * 1.25);
-  const toY = v => yZero - (v / maxU) * (yZero - yTop);
-
-  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 2;
-  ctx.fillRect(14, yLine - 26, 50, 52); ctx.strokeRect(14, yLine - 26, 50, 52);
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 12px Georgia, serif'; ctx.fillText('ТП', 28, yLine + 5);
-
-  drawPEN(ctx, x0, yLine, x1, yLine, false);
-  drawFlowDots(ctx, x0 + 10, x1 - 10, yLine, '#B45309', 10 + I * 0.9, true);
-
-  ctx.fillStyle = '#1E1C19'; ctx.font = 'italic 12px Georgia, serif';
-  ctx.fillText(`Жила PEN воздушной линии, L = ${L} м, ток I = ${I} А →`, x0 + 155, yLine - 12);
-
-  // House
-  ctx.fillStyle = dU > 25 ? '#F9EFEF' : '#EFE8D8';
-  ctx.strokeStyle = dU > 25 ? '#8B1E1E' : '#163024';
-  ctx.beginPath(); ctx.moveTo(x1 - 20, yLine + 2); ctx.lineTo(x1 + 5, yLine - 22); ctx.lineTo(x1 + 30, yLine + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Pulsing stray-current rings under house when dU > 10V
-  if (dU > 10) {
-    const rPulse = 10 + ((animT * 18) % 28);
-    ctx.strokeStyle = `rgba(139, 30, 30, ${Math.max(0, 0.7 - rPulse / 40)})`;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(x1 + 5, yLine + 6, rPulse, 0, Math.PI); ctx.stroke();
-  }
-
-  ctx.strokeStyle = '#5C5549'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(x0, yTop - 10); ctx.lineTo(x0, yZero); ctx.lineTo(x1, yZero); ctx.stroke();
-  ctx.fillStyle = '#5C5549'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText('ΔU, В', 22, yTop);
-  ctx.fillText('0 м', x0 - 8, yZero + 18); ctx.fillText(`${L} м`, x1 - 22, yZero + 18);
-
-  const y25 = toY(25);
-  if (y25 > yTop - 10) {
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#8B1E1E'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(x0, y25); ctx.lineTo(x1, y25); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#8B1E1E'; ctx.font = 'italic 11.5px Georgia, serif';
-    ctx.fillText('~25 В — зона сильных блуждающих токов', x0 + 8, y25 - 5);
-  }
-
-  ctx.fillStyle = dU > 25 ? 'rgba(139, 30, 30, 0.14)' : 'rgba(180, 83, 9, 0.14)';
-  ctx.beginPath(); ctx.moveTo(x0, yZero); ctx.lineTo(x1, toY(dU)); ctx.lineTo(x1, yZero); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = dU > 25 ? '#8B1E1E' : '#B45309'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x0, yZero); ctx.lineTo(x1, toY(dU)); ctx.stroke();
-  ctx.fillStyle = dU > 25 ? '#8B1E1E' : '#B45309'; ctx.beginPath(); ctx.arc(x1, toY(dU), 5, 0, Math.PI * 2); ctx.fill();
-  ctx.font = 'bold 13px Georgia, serif';
-  ctx.fillText(`${fmt(dU, 2)} В на корпусах`, x1 - 155, toY(dU) - 10);
-}
-
-// ==================== MODULE IV ====================
-const qBank = [
-  { q: 'Что обозначает аббревиатура PEN?',
-    opts: ['Phase-Earth-Neutral: фаза, земля и ноль в одной жиле', 'PE (защитный проводник) + N (рабочий ноль), совмещённые в одной жиле', 'Резервный нулевой проводник'],
-    ans: 1, exp: 'В системе TN-C одна жила выполняет функции и рабочего нуля (возврат тока несимметрии), и защитного проводника (ток КЗ при пробое на корпус).' },
-  { q: 'Какое минимальное сечение совмещённого PEN-проводника допускает ПУЭ-7 (п. 1.7.131) в стационарных установках?',
-    opts: ['2,5 мм² Cu', '6 мм² Cu / 10 мм² Al', '10 мм² Cu / 16 мм² Al'],
-    ans: 2, exp: 'Порог обусловлен механической прочностью соединений, малым R_PEN (низким потенциалом на корпусах) и термической стойкостью к КЗ и гармоникам.' },
-  { q: 'Монтажник завёл PEN в четвёртый полюс 4P-автомата ДО его разделения. Чем это грозит?',
-    opts: ['Ничем, автомат отключит все 4 провода одновременно', 'При отгорании/опережающем размыкании нулевого полюса на всех занулённых корпусах появится напряжение смещения нейтрали (до 140 В и выше)', 'Будет срабатывать УЗО'],
-    ans: 1, exp: 'ПУЭ-7 п. 1.7.145 запрещает коммутацию PEN. Разрыв PEN одновременно лишает дом рабочего нуля и защиты (Задача 3: 140,5 В на корпусах, 335,9 В в розетках).' },
-  { q: 'Можно ли использовать 4-ю жилу кабеля ВВГнг 4×6 мм² Cu как PEN для ввода в коттедж?',
-    opts: ['Да, если затянуть клеммы', 'Нет: 6 мм² < 10 мм² Cu. Нужно переложить кабель либо перевести дом на TT с собственным заземлением и УЗО', 'Да, если сделать повторное заземление'],
-    ans: 1, exp: 'Это Задача 2. Законные выходы: кабель 5×6 (если PEN разделён на опоре) / 4×10, или система TT (4-я жила — только N).' },
-  { q: 'Офисный стояк: в каждой фазе 40 А, доля 3-й гармоники 45%. Какой ток течёт в PEN?',
-    opts: ['0 А — фазы симметричны', '18 А', '54 А — больше фазного!'],
-    ans: 2, exp: 'Токи 3-й гармоники всех фаз совпадают по фазе (3·120° = 360°) и складываются: I_PEN = 3·18 = 54 А > 40 А.' },
-  { q: 'Есть ли напряжение на занулённых корпусах при ПОЛНОСТЬЮ исправном PEN?',
-    opts: ['Нет, всегда ровно 0 В', 'Да: ΔU_PEN = I_PEN·R_PEN — от единиц до десятков вольт на длинных линиях', 'Только во время грозы'],
-    ans: 1, exp: 'Задача 1: СИП-4 4×16, 120 м, 25 А → 5,99 В; ветка 400 м, 40 А → 31,92 В. Это вызывает блуждающие токи и коррозию.' },
-  { q: 'После разделения PEN на ГЗШ можно ли поставить вводной 4P-автомат?',
-    opts: ['Можно — после точки разделения это уже чистый N, его коммутация разрешена', 'Нельзя ни при каких условиях', 'Можно только 3P'],
-    ans: 0, exp: 'Запрещено рвать именно совмещённый PEN до разделения. Чистый N после разделения коммутировать можно (и часто нужно — для полного отключения щита или АВР).' }
 ];
-let qCur = 0, qOk = 0, qLock = false;
-function renderQ() {
-  qLock = false; const it = qBank[qCur];
-  document.getElementById('q-prog').textContent = `Билет ${qCur + 1} из ${qBank.length}`;
-  document.getElementById('q-text').textContent = it.q;
-  document.getElementById('q-exp').style.display = 'none';
-  document.getElementById('q-next').style.display = 'none';
-  const d = document.getElementById('q-opts'); d.innerHTML = '';
-  it.opts.forEach((o, i) => {
-    const b = document.createElement('button'); b.className = 'quiz-opt'; b.textContent = o;
-    b.onclick = () => checkAns(i, b); d.appendChild(b);
+
+let quizSolved = new Set();
+function buildQuiz() {
+  document.getElementById('quizContainer').innerHTML = QUIZ_DATA.map((item, qi) => `
+    <div class="quiz-item">
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">
+        ${item.opts.map((o, oi) => `<button class="q-opt" onclick="answerQuiz(${qi},${oi},this)">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-exp" id="qexp-${qi}">${item.exp}</div>
+    </div>
+  `).join('');
+}
+function answerQuiz(qi, oi, btn) {
+  btn.parentElement.querySelectorAll('.q-opt').forEach((b, i) => {
+    b.classList.remove('correct', 'wrong');
+    if (i === QUIZ_DATA[qi].ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
   });
-}
-function checkAns(i, btn) {
-  if (qLock) return; qLock = true; const it = qBank[qCur];
-  const all = document.querySelectorAll('.quiz-opt'); all.forEach(b => b.disabled = true);
-  const e = document.getElementById('q-exp'); e.style.display = 'block';
-  if (i === it.ans) { qOk++; btn.classList.add('correct'); e.className = 'marginalia ok'; e.innerHTML = `<b>Верно!</b> ${it.exp}`; }
-  else { btn.classList.add('wrong'); all[it.ans].classList.add('correct'); e.className = 'marginalia danger'; e.innerHTML = `<b>Неверно.</b> ${it.exp}`; }
-  document.getElementById('q-stat').textContent = `Правильных ответов: ${qOk} из ${qBank.length}`;
-  const nb = document.getElementById('q-next'); nb.style.display = 'inline-block';
-  nb.textContent = qCur < qBank.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
-}
-function nextQ() {
-  if (qCur < qBank.length - 1) qCur++;
-  else { qCur = 0; qOk = 0; document.getElementById('q-stat').textContent = `Правильных ответов: 0 из ${qBank.length}`; }
-  renderQ();
+  document.getElementById('qexp-' + qi).classList.add('show');
+  if (oi === QUIZ_DATA[qi].ans) quizSolved.add(qi);
+  document.getElementById('quizScore').textContent = `Решено: ${quizSolved.size} / ${QUIZ_DATA.length}`;
 }
 
-updateM1();
-updateM2();
-updateM3();
-renderQ();
+buildQuiz();
+updateP5();
+updateHarm();
+updateCompare();
+</script>
 
-function animate() {
-  if (m1Playing) animT += 0.032;
-  sysT += 0.032;
-  drawM1();
-  drawM2Scheme();
-  drawM2Vec();
-  drawM3();
-  requestAnimationFrame(animate);
+<!-- ==================== THREE.JS REALISTIC VRU CABINET & APPLIANCE RACK ==================== -->
+<script type="module">
+const mount = document.getElementById('threeMount');
+const badge = document.getElementById('engineBadge');
+
+async function loadThree() {
+  const cdns = [
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
+  ];
+  for (const [tUrl, oUrl] of cdns) {
+    try {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    } catch (e) {}
+  }
+  return null;
 }
-animate();
+
+const libs = await loadThree();
+if (!libs) {
+  badge.textContent = '3D-проекция (офлайн-режим)';
+  window.setCamPreset = () => {};
+} else {
+  const { THREE, OrbitControls } = libs;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x090C13, 0.025);
+
+  const camera = new THREE.PerspectiveCamera(38, mount.clientWidth / Math.max(mount.clientHeight, 1), 0.1, 100);
+  camera.position.set(0.3, 2.35, 6.2);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(mount.clientWidth, mount.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  mount.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.target.set(0.2, 1.15, 0);
+
+  scene.add(new THREE.AmbientLight(0x9CB4DC, 0.72));
+  const key = new THREE.DirectionalLight(0xFFF0D9, 1.85);
+  key.position.set(5, 8, 6);
+  key.castShadow = true;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x58A6FF, 0.7);
+  fill.position.set(-5, 4, 3);
+  scene.add(fill);
+
+  function makePENStripeTex() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = '#E5D334'; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = '#2EA043';
+    for (let i = -128; i < 256; i += 32) {
+      x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 144, 128); x.lineTo(i + 128, 128); x.closePath(); x.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1);
+    return t;
+  }
+
+  function makeTag(text, col = '#E0BE8B', w = 360) {
+    const c = document.createElement('canvas'); c.width = w; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = 'rgba(9,13,21,0.88)'; x.strokeStyle = col; x.lineWidth = 3;
+    x.beginPath(); x.roundRect(4, 4, w - 8, 56, 14); x.fill(); x.stroke();
+    x.fillStyle = col; x.font = 'bold 20px Segoe UI, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, w / 2, 33);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(w / 220, 0.30, 1);
+    return sp;
+  }
+
+  const penTex = makePENStripeTex();
+
+  // Room cutaway floor & wall
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 3.6), new THREE.MeshStandardMaterial({ color: 0x171D29, roughness: 0.5 }));
+  floor.position.set(0.2, -0.06, 0.3); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.8, 0.18), new THREE.MeshStandardMaterial({ color: 0x1F2636, roughness: 0.85 }));
+  wall.position.set(0.2, 1.4, -0.55); wall.receiveShadow = true; scene.add(wall);
+
+  // ===== 1. STEEL VRU / SHU CABINET (LEFT: x = -1.55, y = 1.45) =====
+  const vru = new THREE.Group();
+  vru.position.set(-1.55, 1.45, -0.35);
+  scene.add(vru);
+
+  const cabOuter = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 0.24), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.45, roughness: 0.35 }));
+  cabOuter.castShadow = true; vru.add(cabOuter);
+  const cabIn = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.12, 0.06), new THREE.MeshStandardMaterial({ color: 0x151C2A, roughness: 0.7 }));
+  cabIn.position.z = 0.10; vru.add(cabIn);
+
+  // DIN Rail + 3P Breaker (L1, L2, L3) + Optional Forbidden 4th Pole on PEN!
+  const din = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.04, 0.02), new THREE.MeshStandardMaterial({ color: 0x94A3B8, metalness: 0.85 }));
+  din.position.set(0, 0.14, 0.14); vru.add(din);
+
+  const mcb3p = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.11), new THREE.MeshStandardMaterial({ color: 0xECEFF4, roughness: 0.4 }));
+  mcb3p.position.set(-0.18, 0.14, 0.18); vru.add(mcb3p);
+
+  // Forbidden 4th pole (shown only in break4p mode!)
+  const pole4Mat = new THREE.MeshStandardMaterial({ color: 0xF85149, emissive: 0xF85149, emissiveIntensity: 0.45, roughness: 0.35 });
+  const mcb4thPole = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.28, 0.11), pole4Mat);
+  mcb4thPole.position.set(0.08, 0.14, 0.18);
+  mcb4thPole.visible = false;
+  vru.add(mcb4thPole);
+
+  const spark4P = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 1), new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0 }));
+  spark4P.position.set(0.08, 0.14, 0.26);
+  vru.add(spark4P);
+
+  // Copper GZSh / PE Busbar + Blue N Busbar
+  const gzsh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xD97706, metalness: 0.85, roughness: 0.22 }));
+  gzsh.position.set(0.22, -0.32, 0.16); vru.add(gzsh);
+  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.065, 0.06), new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.4 }));
+  busN.position.set(-0.22, -0.32, 0.16); vru.add(busN);
+
+  // Incoming PEN conductor from top with authentic yellow-green stripe + blue end collar!
+  const penWireMat = new THREE.MeshStandardMaterial({ map: penTex, roughness: 0.35, emissive: 0x000000, emissiveIntensity: 0 });
+  const penIn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.05, 14), penWireMat);
+  penIn.position.set(0.22, 0.22, 0.16); vru.add(penIn);
+  const blueCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.10, 14), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
+  blueCollar.position.set(0.22, -0.22, 0.16); vru.add(blueCollar);
+
+  const tagVRU = makeTag('ВРУ / ЩУ · ГЗШ (PEN → PE + N)', '#E0BE8B', 380);
+  tagVRU.position.set(0, 0.82, 0.1); vru.add(tagVRU);
+
+  // ===== 2. THREE HOUSEHOLD APPLIANCES ON PHASES A, B, C (RIGHT: x = 0.7, 1.75, 2.8) =====
+  const appMats = [];
+  const apps = [
+    { x: 0.65, w: 0.66, h: 0.90, d: 0.62, lbl: 'Фаза A (Печь)' },
+    { x: 1.65, w: 0.68, h: 1.48, d: 0.66, lbl: 'Фаза B (Холод.)' },
+    { x: 2.65, w: 0.66, h: 0.92, d: 0.62, lbl: 'Фаза C (Стир.)' }
+  ];
+  apps.forEach((a, i) => {
+    const m = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.3, metalness: 0.25, emissive: 0x000000, emissiveIntensity: 0 });
+    appMats.push(m);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(a.w, a.h, a.d), m);
+    box.position.set(a.x, a.h / 2, 0.12); box.castShadow = true; box.receiveShadow = true;
+    scene.add(box);
+    const tg = makeTag(a.lbl, i === 0 ? '#E89B3C' : i === 1 ? '#58A6FF' : '#F06464', 260);
+    tg.position.set(a.x, a.h + 0.26, 0.12); scene.add(tg);
+  });
+
+  // Distribution cable conduit from VRU to appliances
+  const busCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.98, 1.15, -0.25), new THREE.Vector3(0.65, 1.15, -0.42),
+    new THREE.Vector3(1.65, 1.15, -0.42), new THREE.Vector3(2.65, 1.15, -0.42)
+  ]);
+  const busPenMat = new THREE.MeshStandardMaterial({ map: penTex, emissive: 0x000000, emissiveIntensity: 0 });
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(busCurve, 36, 0.02, 10, false), busPenMat));
+
+  window._sync3DPen = (st) => {
+    const is4P = st.mode === 'break4p';
+    const isH3 = st.mode === 'harm3';
+    mcb4thPole.visible = is4P;
+    spark4P.material.opacity = is4P ? 0.95 : 0;
+
+    if (isH3) {
+      penWireMat.emissive.setHex(0xF85149); penWireMat.emissiveIntensity = 0.85;
+      busPenMat.emissive.setHex(0xF85149); busPenMat.emissiveIntensity = 0.75;
+    } else if (is4P) {
+      penWireMat.emissive.setHex(0xF85149); penWireMat.emissiveIntensity = 0.6;
+      busPenMat.emissive.setHex(0xF85149); busPenMat.emissiveIntensity = 0.85;
+    } else {
+      penWireMat.emissive.setHex(0x000000); penWireMat.emissiveIntensity = 0;
+      busPenMat.emissive.setHex(0x000000); busPenMat.emissiveIntensity = 0;
+    }
+
+    appMats.forEach(m => {
+      if (is4P) { m.emissive.setHex(0xF85149); m.emissiveIntensity = 0.55; }
+      else { m.emissive.setHex(0x000000); m.emissiveIntensity = 0; }
+    });
+  };
+  window._sync3DPen(window.p5);
+
+  let camPos = null, camLook = null;
+  const PRESETS = {
+    overview: { pos: [0.3, 2.35, 6.2],  look: [0.2, 1.15, 0] },
+    vru:      { pos: [-1.4, 1.55, 1.55], look: [-1.55, 1.45, -0.3] },
+    loads:    { pos: [2.2, 1.85, 3.6],   look: [1.65, 0.85, 0.1] }
+  };
+  window.setCamPreset = (name, btn) => {
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const p = PRESETS[name];
+    if (p) { camPos = new THREE.Vector3(...p.pos); camLook = new THREE.Vector3(...p.look); }
+  };
+
+  window._threeResize = () => {
+    const w = mount.clientWidth, h = Math.max(mount.clientHeight, 1);
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  };
+  window.addEventListener('resize', window._threeResize);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.elapsedTime;
+    if (camPos && camLook) {
+      camera.position.lerp(camPos, 0.08);
+      controls.target.lerp(camLook, 0.08);
+      if (camera.position.distanceTo(camPos) < 0.05) { camPos = null; camLook = null; }
+    }
+    if (spark4P.material.opacity > 0) {
+      spark4P.rotation.y += 0.08;
+      spark4P.scale.setScalar(0.85 + Math.sin(t * 16) * 0.25);
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+}
 </script>
 </body>
 </html>

@@ -3,1521 +3,2658 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Научный стенд • Лекция № I: Что такое фаза и что такое ноль на самом деле</title>
+<meta name="theme-color" content="#080A0F">
+<title>Интерактивный 3D-стенд · Лекция 01: Что такое фаза и что такое ноль на самом деле</title>
 <style>
-  :root {
-    --parchment: #F5F0E6;
-    --ivory: #FCFBF7;
-    --vellum: #EFE8D8;
-    --forest: #163024;
-    --forest-mid: #214534;
-    --brass: #9C7A40;
-    --brass-light: #C4A468;
-    --ink: #1E1C19;
-    --ink-muted: #5C5549;
-    --border: #CFC4AE;
-    --border-strong: #B09E80;
-    --ph-a: #B45309;
-    --ph-b: #1D4E89;
-    --ph-c: #8B2635;
-    --ok: #23533A;
-    --warn: #9A5B13;
-    --danger: #8B1E1E;
-  }
+:root {
+  color-scheme: dark;
+  --bg: #080A0F;
+  --bg-soft: #0E121B;
+  --paper: #121723;
+  --surface: rgba(20, 26, 38, 0.78);
+  --surface-hover: rgba(28, 36, 52, 0.92);
+  --surface-solid: #141A26;
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  --gold: #C8A26A;
+  --gold-bright: #E0BE8B;
+  --gold-soft: rgba(200, 162, 106, 0.14);
+  --copper: #C87A4B;
+  --ice: #58A6FF;
+  --ice-soft: rgba(88, 166, 255, 0.14);
+  --ok: #3FB950;
+  --ok-soft: rgba(63, 185, 80, 0.14);
+  --warn: #E5A00D;
+  --warn-soft: rgba(229, 160, 13, 0.14);
+  --danger: #F85149;
+  --danger-soft: rgba(248, 81, 73, 0.14);
 
-  body {
-    font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
-    background-color: var(--parchment);
-    background-image: radial-gradient(rgba(156, 122, 64, 0.06) 1px, transparent 0);
-    background-size: 24px 24px;
-    color: var(--ink);
-    line-height: 1.56;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+  --ph-a: #E89B3C;
+  --ph-b: #58A6FF;
+  --ph-c: #F06464;
+  --pe-col: #4AD66D;
 
-  /* Old Money Academic Header */
-  header {
-    background: linear-gradient(180deg, #12281E 0%, var(--forest) 100%);
-    color: #F7F3E8;
-    border-bottom: 3px double var(--brass-light);
-    padding: 18px 28px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 4px 18px rgba(18, 40, 30, 0.18);
-  }
+  --ink: #F3F5F8;
+  --ink-muted: #9BA4B5;
+  --ink-dim: #687387;
+  --rule: rgba(255, 255, 255, 0.09);
+  --rule-strong: rgba(200, 162, 106, 0.34);
+  --rule-subtle: rgba(255, 255, 255, 0.05);
 
-  .crest-wrap {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --shadow-elev: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 
-  .crest {
-    width: 52px;
-    height: 52px;
-    border: 2px solid var(--brass-light);
-    outline: 1px solid rgba(196, 164, 104, 0.45);
-    outline-offset: 3px;
-    border-radius: 50%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle, #1E3F30 0%, #11251C 100%);
-    color: var(--brass-light);
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 0.5px;
-    flex-shrink: 0;
-  }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .crest small { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 162, 106, 0.32) #080A0F;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #080A0F; }
+::-webkit-scrollbar-thumb { background: rgba(200, 162, 106, 0.28); border: 2px solid #080A0F; border-radius: 999px; }
 
-  .header-titles .kicker {
-    font-size: 11px;
-    letter-spacing: 2.2px;
-    text-transform: uppercase;
-    color: var(--brass-light);
-    margin-bottom: 2px;
-  }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 82% 44% at 50% -6%, rgba(200, 162, 106, 0.12), transparent 66%),
+    radial-gradient(ellipse 56% 42% at 88% 16%, rgba(88, 166, 255, 0.075), transparent 62%),
+    radial-gradient(ellipse 54% 46% at 10% 78%, rgba(200, 122, 75, 0.05), transparent 68%);
+  background-attachment: fixed;
+  color: var(--ink);
+  line-height: 1.56;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
 
-  .header-titles h1 {
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    color: #FAF7F0;
-  }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 22%, #000 28%, transparent 96%);
+  mask-image: radial-gradient(ellipse 92% 78% at 50% 22%, #000 28%, transparent 96%);
+}
 
-  .header-titles p {
-    font-size: 13px;
-    color: #C7D3CC;
-    font-style: italic;
-  }
+/* ==================== HEADER ==================== */
+.stand-header {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(14, 18, 27, 0.94) 0%, rgba(8, 10, 15, 0.88) 100%);
+  border-bottom: 1px solid var(--rule-strong);
+  backdrop-filter: blur(16px);
+  padding: 18px 28px;
+}
 
-  .norm-plaques {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+.header-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
 
-  .plaque {
-    font-family: Georgia, serif;
-    font-size: 11px;
-    letter-spacing: 0.6px;
-    padding: 4px 10px;
-    border: 1px solid rgba(196, 164, 104, 0.55);
-    background: rgba(255, 255, 255, 0.04);
-    color: #E8DFC8;
-    border-radius: 2px;
-  }
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 
-  /* Navigation */
-  nav {
-    background: var(--vellum);
-    border-bottom: 1px solid var(--border-strong);
-    padding: 0 28px;
-    display: flex;
-    gap: 2px;
-    overflow-x: auto;
-  }
+.lec-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 1px solid var(--rule-strong);
+  background: linear-gradient(145deg, rgba(200, 162, 106, 0.18), rgba(20, 26, 38, 0.95));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(224, 190, 139, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-  .tab-btn {
-    font-family: inherit;
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    color: var(--ink-muted);
-    padding: 13px 18px;
-    font-size: 13.5px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+.lec-emblem .num {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1;
+}
 
-  .tab-btn:hover { color: var(--forest); background: rgba(156, 122, 64, 0.07); }
-  .tab-btn.active { color: var(--forest); background: var(--ivory); border-bottom-color: var(--brass); }
+.lec-emblem .sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
 
-  .roman {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 22px;
-    padding: 0 5px;
-    border: 1px solid var(--border-strong);
-    background: var(--parchment);
-    color: var(--brass);
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 2px;
-  }
+.header-titles .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+}
 
-  .tab-btn.active .roman {
-    background: var(--forest);
-    border-color: var(--forest);
-    color: var(--brass-light);
-  }
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 10px rgba(63, 185, 80, 0.85);
+}
 
-  main {
-    flex: 1;
-    max-width: 1420px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 24px 28px;
-  }
+.header-titles h1 {
+  font-size: clamp(19px, 2.2vw, 25px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.22;
+}
 
-  .tab-panel { display: none; animation: reveal 0.25s ease; }
-  .tab-panel.active { display: block; }
+.header-titles .subtitle {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
 
-  @keyframes reveal {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+.norm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 520px;
+  justify-content: flex-end;
+}
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1.32fr 1fr;
-    gap: 22px;
-  }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
 
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
+.chip.gold {
+  border-color: var(--rule-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+}
 
-  @media (max-width: 1024px) {
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  }
+/* ==================== NAV TABS ==================== */
+.stand-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(11, 14, 22, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 28px;
+}
 
-  /* Archival Folio Card */
-  .folio {
-    background: var(--ivory);
-    border: 1px solid var(--border-strong);
-    box-shadow:
-      inset 0 0 0 3px var(--ivory),
-      inset 0 0 0 4px var(--border),
-      0 6px 20px rgba(30, 28, 25, 0.06);
-    padding: 20px 22px;
-    border-radius: 3px;
-  }
+.nav-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
 
-  .folio-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 10px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
+.tab-btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 14px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
 
-  .folio-title {
-    font-size: 16.5px;
-    font-weight: 700;
-    color: var(--forest);
-    letter-spacing: 0.2px;
-  }
+.tab-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.03);
+}
 
-  .folio-sub {
-    font-size: 12px;
-    font-style: italic;
-    color: var(--ink-muted);
-  }
+.tab-btn.active {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold);
+  background: linear-gradient(180deg, transparent 0%, rgba(200, 162, 106, 0.08) 100%);
+}
 
-  /* Brass Instrument Readouts */
-  .gauges {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 10px;
-    margin-bottom: 16px;
-  }
+.tab-idx {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-muted);
+}
 
-  .gauge {
-    background: linear-gradient(180deg, #F7F3E9 0%, #EDE5D4 100%);
-    border: 1px solid var(--border-strong);
-    border-top: 2px solid var(--brass);
-    padding: 10px 12px;
-    border-radius: 2px;
-  }
+.tab-btn.active .tab-idx {
+  border-color: var(--rule-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+}
 
-  .gauge-label {
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--ink-muted);
-    font-weight: 700;
-  }
+/* ==================== MAIN LAYOUT ==================== */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 28px 40px;
+}
 
-  .gauge-val {
-    font-size: 20px;
-    font-weight: 700;
-    margin-top: 3px;
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--ink);
-  }
+.tab-panel { display: none; animation: fadeSlide 0.26s ease; }
+.tab-panel.active { display: block; }
 
-  .gauge-note {
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    font-style: italic;
-    margin-top: 2px;
-  }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  .ink-a { color: var(--ph-a); }
-  .ink-b { color: var(--ph-b); }
-  .ink-c { color: var(--ph-c); }
-  .ink-forest { color: var(--forest); }
-  .ink-danger { color: var(--danger); }
-  .ink-ok { color: var(--ok); }
+.grid-main {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
 
-  /* Buttons */
-  .btn-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
+.grid-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
 
-  .btn {
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    padding: 7px 13px;
-    background: var(--parchment);
-    color: var(--ink);
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    cursor: pointer;
-    transition: all 0.16s ease;
-  }
+@media (max-width: 1120px) {
+  .grid-main, .grid-equal { grid-template-columns: 1fr; }
+  .stand-header, .stand-nav, main { padding-left: 16px; padding-right: 16px; }
+}
 
-  .btn:hover { border-color: var(--brass); background: #EBE2CE; }
-  .btn.active { background: var(--forest); color: #FAF7F0; border-color: var(--forest); }
-  .btn-danger { border-color: rgba(139, 30, 30, 0.5); color: var(--danger); }
-  .btn-danger.active, .btn-danger:hover { background: var(--danger); color: #FAF7F0; border-color: var(--danger); }
+/* ==================== CARDS ==================== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elev);
+  backdrop-filter: blur(12px);
+  padding: 20px 22px;
+}
 
-  /* Sliders */
-  .ctrl { margin-bottom: 13px; }
-  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-  .ctrl-head span:first-child { color: var(--ink-muted); }
-  .ctrl-val { font-weight: 700; color: var(--forest); font-variant-numeric: lining-nums tabular-nums; }
+.card.gold-edge {
+  border-color: var(--rule-strong);
+}
 
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--forest);
-    height: 5px;
-    background: #DDD3BE;
-    border-radius: 2px;
-    cursor: pointer;
-  }
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
 
-  canvas {
-    width: 100%;
-    background: #FAF6EC;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    display: block;
-  }
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
 
-  .equation {
-    background: #F4EFE2;
-    border-top: 1px solid var(--border-strong);
-    border-bottom: 1px solid var(--border-strong);
-    padding: 10px 14px;
-    margin: 12px 0;
-    text-align: center;
-    font-size: 15px;
-    font-style: italic;
-    color: var(--ink);
-  }
+.card-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
 
-  .marginalia {
-    background: #F6F1E4;
-    border-left: 3px solid var(--brass);
-    padding: 11px 14px;
-    font-size: 13px;
-    margin-top: 12px;
-    color: var(--ink);
-  }
-  .marginalia.danger { border-left-color: var(--danger); background: #F9EFEF; }
-  .marginalia.ok { border-left-color: var(--ok); background: #EEF5F0; }
+/* ==================== 3D VIEWPORT ==================== */
+.viewport-wrap {
+  position: relative;
+  width: 100%;
+  height: 490px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong);
+  background: radial-gradient(circle at 50% 42%, #131B2B 0%, #090C12 100%);
+  overflow: hidden;
+}
 
-  /* IEC Scale */
-  .iec-scale {
-    margin-top: 14px;
-    background: #F4EFE2;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    padding: 12px 14px;
-  }
+#threeMount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-  .iec-bar {
-    height: 15px;
-    border-radius: 2px;
-    display: flex;
-    overflow: hidden;
-    position: relative;
-    margin: 8px 0;
-    border: 1px solid var(--border-strong);
-  }
+.viewport-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
 
-  .iec-z1 { width: 15%; background: #23533A; }
-  .iec-z2 { width: 25%; background: #65A30D; }
-  .iec-z3 { width: 30%; background: #D97706; }
-  .iec-z4 { width: 30%; background: #8B1E1E; }
+.hud-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(8, 10, 15, 0.78);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
 
-  .iec-pointer {
-    position: absolute;
-    top: -3px;
-    width: 4px;
-    height: 21px;
-    background: var(--ink);
-    box-shadow: 0 0 0 2px #FAF6EC;
-    transition: left 0.2s ease;
-  }
+.hud-badge.danger {
+  border-color: rgba(248, 81, 73, 0.65);
+  background: rgba(48, 14, 16, 0.86);
+  color: #FF8E88;
+}
 
-  .iec-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--ink-muted);
-  }
+.hud-badge.ok {
+  border-color: rgba(63, 185, 80, 0.55);
+  background: rgba(14, 36, 22, 0.84);
+  color: #7EE787;
+}
 
-  /* Quiz & Golden Rules */
-  .quiz-opt {
-    display: block;
-    width: 100%;
-    text-align: left;
-    font-family: inherit;
-    font-size: 14px;
-    padding: 11px 14px;
-    margin-bottom: 8px;
-    background: var(--parchment);
-    border: 1px solid var(--border-strong);
-    color: var(--ink);
-    cursor: pointer;
-    border-radius: 2px;
-  }
-  .quiz-opt:hover:not(:disabled) { background: #EBE2CE; border-color: var(--brass); }
-  .quiz-opt.correct { background: #E5F0E8; border-color: var(--ok); color: var(--ok); font-weight: 700; }
-  .quiz-opt.wrong { background: #F6E4E4; border-color: var(--danger); color: var(--danger); }
+.cam-bar {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
 
-  .rule-card {
-    background: #F4EFE2;
-    border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--brass);
-    padding: 12px 14px;
-    border-radius: 2px;
-  }
-  .rule-num {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--forest);
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    margin-bottom: 4px;
-  }
+.cam-btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: rgba(8, 10, 15, 0.78);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
 
-  footer {
-    text-align: center;
-    padding: 14px 24px;
-    font-size: 12px;
-    color: var(--ink-muted);
-    background: var(--vellum);
-    border-top: 1px solid var(--border-strong);
-  }
+.cam-btn:hover, .cam-btn.active {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(200, 162, 106, 0.16);
+}
+
+.viewport-hud-bottom {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(8, 10, 15, 0.78);
+  border: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* ==================== TELEMETRY GAUGES ==================== */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.gauge {
+  background: rgba(12, 16, 25, 0.85);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.gauge.ice { border-top-color: var(--ice); }
+.gauge.ok { border-top-color: var(--ok); }
+.gauge.warn { border-top-color: var(--warn); }
+.gauge.danger { border-top-color: var(--danger); }
+
+.gauge-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.gauge-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-note {
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-top: 2px;
+}
+
+.c-gold { color: var(--gold-bright); }
+.c-ice { color: var(--ice); }
+.c-ok { color: var(--ok); }
+.c-warn { color: var(--warn); }
+.c-danger { color: var(--danger); }
+.c-copper { color: var(--copper); }
+
+/* ==================== CONTROLS & BUTTONS ==================== */
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 600px) {
+  .preset-grid { grid-template-columns: 1fr; }
+}
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.btn:hover {
+  border-color: var(--rule-strong);
+  background: rgba(200, 162, 106, 0.1);
+}
+
+.btn.active {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(200, 162, 106, 0.22), rgba(200, 162, 106, 0.08));
+  color: var(--gold-bright);
+  box-shadow: 0 0 0 1px rgba(200, 162, 106, 0.25);
+}
+
+.btn.danger-btn {
+  border-color: rgba(248, 81, 73, 0.35);
+  color: #FF9A94;
+}
+
+.btn.danger-btn.active, .btn.danger-btn:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: #FFD1CE;
+}
+
+.btn small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ctrl {
+  margin-bottom: 12px;
+}
+
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  margin-bottom: 5px;
+}
+
+.ctrl-head span:first-child { color: var(--ink-muted); }
+
+.ctrl-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  height: 5px;
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pill-toggle {
+  flex: 1;
+  min-width: 120px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: rgba(12, 16, 25, 0.9);
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.16s ease;
+}
+
+.pill-toggle.active {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: var(--gold-soft);
+}
+
+.pill-toggle.danger-on {
+  border-color: var(--danger);
+  color: #FF8E88;
+  background: var(--danger-soft);
+  box-shadow: 0 0 18px rgba(248, 81, 73, 0.22);
+}
+
+/* ==================== CALLOUTS & FORMULAS ==================== */
+.callout {
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 13px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--gold);
+  background: rgba(200, 162, 106, 0.06);
+  margin-top: 12px;
+}
+
+.callout.danger {
+  border-left-color: var(--danger);
+  background: rgba(248, 81, 73, 0.08);
+}
+
+.callout.ok {
+  border-left-color: var(--ok);
+  background: rgba(63, 185, 80, 0.08);
+}
+
+.callout.ice {
+  border-left-color: var(--ice);
+  background: rgba(88, 166, 255, 0.08);
+}
+
+.formula-box {
+  background: rgba(10, 14, 22, 0.92);
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin: 12px 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  color: var(--gold-bright);
+}
+
+.formula-box .f-words {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink-muted);
+  text-align: left;
+  border-top: 1px dashed var(--rule);
+  padding-top: 7px;
+}
+
+/* ==================== CANVASES ==================== */
+canvas.plot {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule);
+  background: #0B0F18;
+}
+
+/* ==================== IEC ZONE BAR ==================== */
+.iec-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.iec-cell {
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: rgba(12, 16, 25, 0.72);
+  opacity: 0.45;
+  transition: all 0.2s ease;
+}
+
+.iec-cell.lit {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.iec-cell.z1.lit { border-color: var(--ok); background: var(--ok-soft); }
+.iec-cell.z2.lit { border-color: var(--ice); background: var(--ice-soft); }
+.iec-cell.z3.lit { border-color: var(--warn); background: var(--warn-soft); }
+.iec-cell.z4.lit { border-color: var(--danger); background: var(--danger-soft); box-shadow: 0 0 18px rgba(248, 81, 73, 0.22); }
+
+.iec-cell strong { display: block; font-family: var(--font-mono); font-size: 12px; }
+.iec-cell span { font-size: 10.5px; color: var(--ink-muted); }
+
+/* ==================== TABLES ==================== */
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+
+table.eng-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+table.eng-table th, table.eng-table td {
+  border: 1px solid var(--rule);
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.eng-table th {
+  background: rgba(200, 162, 106, 0.1);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+table.eng-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ==================== QUIZ & RULES ==================== */
+.quiz-item {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  background: rgba(12, 16, 25, 0.76);
+}
+
+.quiz-q {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.quiz-opts {
+  display: grid;
+  gap: 7px;
+}
+
+.q-opt {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.q-opt:hover { border-color: var(--rule-strong); color: var(--ink); }
+.q-opt.correct { border-color: var(--ok); background: var(--ok-soft); color: #A6F4B5; }
+.q-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: #FFB3AE; }
+
+.quiz-exp {
+  display: none;
+  margin-top: 9px;
+  font-size: 12.2px;
+  color: var(--ink-muted);
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+
+.quiz-exp.show { display: block; }
+
+.rule-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: rgba(12, 16, 25, 0.76);
+  margin-bottom: 10px;
+}
+
+.rule-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--rule-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.throughline {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--rule-strong);
+  background: linear-gradient(135deg, rgba(200, 162, 106, 0.12), rgba(20, 26, 38, 0.9));
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.stand-footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--rule);
+  padding: 16px 28px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="crest-wrap">
-    <div class="crest">
-      <span>I</span>
-      <small>0,4 кВ</small>
+<header class="stand-header">
+  <div class="header-inner">
+    <div class="brand-block">
+      <div class="lec-emblem">
+        <span class="num">01</span>
+        <span class="sub">3D LAB</span>
+      </div>
+      <div class="header-titles">
+        <div class="eyebrow"><span class="live-dot"></span> Интерактивный инженерный 3D-стенд · Сети 0,4 кВ · Смирнов И. С.</div>
+        <h1>Что такое ФАЗА и что такое НОЛЬ на самом деле</h1>
+        <div class="subtitle">Замкнутый контур ТП 10/0,4 кВ · Осциллограф 230 / 325,3 В · Закон Кирхгофа · Обрыв нуля · IEC 60479-1:2018</div>
+      </div>
     </div>
-    <div class="header-titles">
-      <div class="kicker">Академический лабораторный стенд • Электроснабжение 0,4 кВ</div>
-      <h1>Что такое ФАЗА и что такое НОЛЬ на самом деле</h1>
-      <p>Физика переменного тока, закон Кирхгофа, глухозаземлённая нейтраль и обрыв нуля • Разработка инженера-энергетика Смирнова И. С.</p>
+    <div class="norm-chips">
+      <span class="chip gold">ПУЭ-7 (гл. 1.7, п. 6.6.28)</span>
+      <span class="chip">ГОСТ 29322-2014</span>
+      <span class="chip">ГОСТ Р 70646.1-2023</span>
+      <span class="chip">ГОСТ Р 50571.4.41-2022</span>
+      <span class="chip">ГОСТ 22483-2021</span>
+      <span class="chip">СП 256 Изм. № 9 (2026)</span>
     </div>
-  </div>
-  <div class="norm-plaques">
-    <span class="plaque">ПУЭ-7 гл. 1.7</span>
-    <span class="plaque">ГОСТ 29322-2014</span>
-    <span class="plaque">ГОСТ IEC 60479-1</span>
-    <span class="plaque">СП 256.1325800.2016</span>
   </div>
 </header>
 
-<nav>
-  <button class="tab-btn active" onclick="switchTab(0)"><span class="roman">I</span> Осциллограф: 230 В и 325,3 В</button>
-  <button class="tab-btn" onclick="switchTab(1)"><span class="roman">II</span> Закон Кирхгофа: ток в нуле</button>
-  <button class="tab-btn" onclick="switchTab(2)"><span class="roman">III</span> Глухозаземлённая нейтраль и Удар током</button>
-  <button class="tab-btn" onclick="switchTab(3)"><span class="roman">IV</span> Обрыв общего нуля (3 фазы)</button>
-  <button class="tab-btn" onclick="switchTab(4)"><span class="roman">V</span> Практикум и 3 золотых правила</button>
+<nav class="stand-nav">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab(0)"><span class="tab-idx">01</span> 3D-Лаборатория цепи (ТП → Квартира → Человек)</button>
+    <button class="tab-btn" onclick="switchTab(1)"><span class="tab-idx">02</span> Осциллограф 230 / 325,3 В и 3-я гармоника</button>
+    <button class="tab-btn" onclick="switchTab(2)"><span class="tab-idx">03</span> Обрыв общего нуля в 3-фазном стояке</button>
+    <button class="tab-btn" onclick="switchTab(3)"><span class="tab-idx">04</span> Карта IEC 60479-1 и сравнение защит 2026</button>
+    <button class="tab-btn" onclick="switchTab(4)"><span class="tab-idx">05</span> Практикум, 3 золотых правила и нормы</button>
+  </div>
 </nav>
 
 <main>
-  <!-- ==================== TAB 1: OSCILLOSCOPE ==================== -->
-  <section id="tab-0" class="tab-panel active">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 1. Осциллограф синусоиды и тепловой эквивалент</div>
-            <div class="folio-sub">Вывод действующего значения 230 В и амплитуды 325,3 В</div>
-          </div>
-          <div class="btn-bar" style="margin:0;">
-            <button class="btn active" id="osc-play-btn" onclick="toggleOscPlay()">⏸ Пауза</button>
-            <button class="btn" onclick="togglePowerCurve()" id="osc-pwr-btn">Кривая мощности p(t)</button>
+
+<!-- ==================== TAB 0: 3D LABORATORY ==================== -->
+<section class="tab-panel active" id="panel-0">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">3D-модель замкнутого контура: Трансформаторная подстанция → Линия → Нагрузка → Человек</div>
+        <div class="card-sub" id="engineBadge">WebGL 3D · Вращайте мышью / Колесо = зум</div>
+      </div>
+
+      <div class="viewport-wrap">
+        <div id="threeMount"></div>
+
+        <div class="viewport-hud-top">
+          <div class="hud-badge ok" id="hudStatus">● НОРМА: нейтраль заземлена, φ(N) ≈ 3,76 В</div>
+          <div class="cam-bar">
+            <button class="cam-btn active" onclick="setCamPreset('overview', this)">Общий вид</button>
+            <button class="cam-btn" onclick="setCamPreset('tp', this)">ТП и земля R₀</button>
+            <button class="cam-btn" onclick="setCamPreset('load', this)">Щит и нагрузка</button>
+            <button class="cam-btn" onclick="setCamPreset('human', this)">Узел касания</button>
           </div>
         </div>
-        <canvas id="oscCanvas" width="760" height="370"></canvas>
-        <div class="marginalia">
-          <b>Главная физика:</b> Мультиметр показывает <b>230 В</b> — это <i>действующее</i> значение, дающее за период столько же тепла, сколько постоянный ток 230 В. Реальная амплитуда в розетке достигает <b>U<sub>m</sub> = 230 · √2 = 325,3 В</b> — именно на этот пик испытывают изоляцию кабелей и выбирают конденсаторы!
+
+        <div class="viewport-hud-bottom">
+          <div class="legend-strip">
+            <span class="legend-item"><span class="swatch" style="background:#E89B3C"></span> Фаза L (230 В)</span>
+            <span class="legend-item"><span class="swatch" style="background:#58A6FF"></span> Рабочий ноль N</span>
+            <span class="legend-item"><span class="swatch" style="background:#4AD66D"></span> Заземление PE / ЗУ</span>
+            <span class="legend-item"><span class="swatch" style="background:#F85149"></span> Вынос потенциала / Ток I<sub>h</sub></span>
+          </div>
         </div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Параметры сети и расчёт</div>
-            <div class="folio-sub">Синусоидальное напряжение f = 50 Гц</div>
-          </div>
+      <div class="gauges">
+        <div class="gauge">
+          <div class="gauge-label">Ток в фазе I<sub>L</sub></div>
+          <div class="gauge-val c-gold" id="gIL">16,0 А</div>
+          <div class="gauge-note">входит в нагрузку</div>
         </div>
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">Действующее U<sub>ф</sub></div>
-            <div class="gauge-val ink-a" id="m-urms">230,0 В</div>
-            <div class="gauge-note">Стандарт РФ (±10%)</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Амплитуда U<sub>m</sub></div>
-            <div class="gauge-val ink-danger" id="m-umax">325,3 В</div>
-            <div class="gauge-note">U<sub>ф</sub> · √2</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Период T / ω</div>
-            <div class="gauge-val ink-forest" id="m-period">20,0 мс</div>
-            <div class="gauge-note" id="m-omega">ω = 314,2 рад/с</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Тепловая мощность</div>
-            <div class="gauge-val ink-ok" id="m-power">2300 Вт</div>
-            <div class="gauge-note" id="m-curr">Ток I = 10,00 А</div>
-          </div>
+        <div class="gauge ice">
+          <div class="gauge-label">Ток в нуле I<sub>N</sub></div>
+          <div class="gauge-val c-ice" id="gIN">16,0 А</div>
+          <div class="gauge-note" id="gINNote">|I_N| = |I_L| (Кирхгоф)</div>
         </div>
+        <div class="gauge">
+          <div class="gauge-label">Сопротивление R<sub>N</sub>(θ)</div>
+          <div class="gauge-val" id="gRN">0,235 Ом</div>
+          <div class="gauge-note" id="gRNNote">Cu · 30 м · 2,5 мм²</div>
+        </div>
+        <div class="gauge" id="gUNCard">
+          <div class="gauge-label">Потенциал нуля U<sub>N</sub></div>
+          <div class="gauge-val c-ok" id="gUN">3,76 В</div>
+          <div class="gauge-note" id="gUNNote">относительно земли</div>
+        </div>
+        <div class="gauge" id="gIhCard">
+          <div class="gauge-label">Ток через человека I<sub>h</sub></div>
+          <div class="gauge-val c-ok" id="gIh">3,76 мА</div>
+          <div class="gauge-note" id="gIhZone">Зона AC-2 (безопасно)</div>
+        </div>
+      </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Действующее напряжение U<sub>ф</sub> (В)</span><span class="ctrl-val" id="val-urms">230 В</span></div>
-          <input type="range" id="sl-urms" min="180" max="260" value="230" step="1" oninput="updateOscParams()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Частота сети f (Гц)</span><span class="ctrl-val" id="val-freq">50 Гц</span></div>
-          <input type="range" id="sl-freq" min="25" max="100" value="50" step="5" oninput="updateOscParams()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Сопротивление нагрузки R (Ом)</span><span class="ctrl-val" id="val-res">23 Ом</span></div>
-          <input type="range" id="sl-res" min="10" max="100" value="23" step="1" oninput="updateOscParams()">
-        </div>
+      <div class="iec-bar">
+        <div class="iec-cell z1" id="iecZ1"><strong>AC-1 · &lt;0,5 мА</strong><span>Порог не достигнут</span></div>
+        <div class="iec-cell z2 lit" id="iecZ2"><strong>AC-2 · 0,5–10 мА</strong><span>Покалывание, отпускает</span></div>
+        <div class="iec-cell z3" id="iecZ3"><strong>AC-3 · 10–50 мА</strong><span>Судороги, не отпускает</span></div>
+        <div class="iec-cell z4" id="iecZ4"><strong>AC-4 · &gt;50 мА</strong><span>Фибрилляция сердца!</span></div>
+      </div>
+    </div>
 
-        <div class="equation">
-          u<sub>L</sub>(t) = U<sub>m</sub> · sin(ωt + ψ<sub>u</sub>) &nbsp;|&nbsp; U<sub>ф</sub> = U<sub>m</sub> / √2 = √( (1/T) ∫<sub>0</sub><sup>T</sup> u²(t) dt )
-        </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Сценарии задач лекции и параметры стенда</div>
+        <div class="card-sub">Задачи 1, 2, 4, 5</div>
+      </div>
 
-        <div class="marginalia">
-          <b>Полярность меняется 100 раз в секунду:</b> при 50 Гц напряжение проходит через ноль 100 раз в секунду: полпериода (10 мс) фаза «плюс» относительно нуля, полпериода — «минус».
+      <div class="preset-grid">
+        <button class="btn active" id="pre-1" onclick="applyPreset(1)">
+          Задача 1 · Нормальный режим
+          <small>30 м, 2,5 мм², 16 А, 50 °C → ΔU<sub>N</sub> = 3,76 В</small>
+        </button>
+        <button class="btn danger-btn" id="pre-2" onclick="applyPreset(2)">
+          Задача 2 · Обрыв нуля + чайник
+          <small>2,3 кВт (23 Ом) → U<sub>N</sub> = 230 В, 224,8 мА</small>
+        </button>
+        <button class="btn danger-btn" id="pre-4" onclick="applyPreset(4)">
+          Задача 4 · Выключатель в нуле
+          <small>Лампа 100 Вт (40 Ом) → на патроне 230 В</small>
+        </button>
+        <button class="btn" id="pre-5a" onclick="applyPreset('5a')">
+          Задача 5А · Фаза, сухие кроссовки
+          <small>R<sub>об+пол</sub> = 50 кОм → 4,5 мА (AC-2)</small>
+        </button>
+        <button class="btn danger-btn" id="pre-5b" onclick="applyPreset('5b')" style="grid-column: 1 / -1;">
+          Задача 5Б · Фаза, босиком на мокром бетоне
+          <small>R<sub>об+пол</sub> = 500 Ом → 153,3 мА (AC-4, смертельно)</small>
+        </button>
+      </div>
+
+      <div class="toggle-row">
+        <button class="pill-toggle" id="btnBreakN" onclick="toggleBreakN()">⚡ Обрыв нуля N: ВЫКЛ</button>
+        <button class="pill-toggle active" id="btnTouchN" onclick="setTouch('N')">✋ Касание: Ноль N</button>
+        <button class="pill-toggle" id="btnTouchL" onclick="setTouch('L')">✋ Касание: Фаза L</button>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Напряжение фазы U<sub>φ</sub> (ГОСТ 29322: 207–253 В)</span><span class="ctrl-val" id="vU">230 В</span></div>
+        <input type="range" id="slU" min="207" max="253" step="1" value="230" oninput="onLabInput()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Мощность нагрузки P (чайник / прибор)</span><span class="ctrl-val" id="vP">3680 Вт (16,0 А)</span></div>
+        <input type="range" id="slP" min="100" max="4600" step="20" value="3680" oninput="onLabInput()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Длина кабельной линии L (медь)</span><span class="ctrl-val" id="vL">30 м</span></div>
+        <input type="range" id="slL" min="5" max="120" step="1" value="30" oninput="onLabInput()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сечение нулевой жилы S (Cu)</span><span class="ctrl-val" id="vS">2,5 мм²</span></div>
+        <input type="range" id="slS" min="0" max="3" step="1" value="1" oninput="onLabInput()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Температура жилы θ</span><span class="ctrl-val" id="vT">50 °C</span></div>
+        <input type="range" id="slT" min="20" max="70" step="5" value="50" oninput="onLabInput()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сопротивление обуви и пола R<sub>об</sub> + R<sub>пол</sub></span><span class="ctrl-val" id="vRf">0 Ом (босиком)</span></div>
+        <input type="range" id="slRf" min="0" max="50000" step="100" value="0" oninput="onLabInput()">
+      </div>
+
+      <div class="formula-box">
+        R<sub>N</sub>(θ) = ρ<sub>20</sub> · (L / S) · [1 + α(θ − 20)] &nbsp;⇒&nbsp; ΔU<sub>N</sub> = I<sub>N</sub> · R<sub>N</sub>(θ) &nbsp;|&nbsp; I<sub>h</sub> = U<sub>пр</sub> / (R<sub>h</sub> + R<sub>об</sub> + R<sub>пол</sub>)
+        <span class="f-words" id="labFormulaLive">При L = 30 м, S = 2,5 мм², θ = 50 °C: R<sub>N</sub> = 0,235 Ом, ΔU<sub>N</sub> = 3,76 В ≪ 50 В. Полная потеря в двух жилах: 3,27% ≤ 5%.</span>
+      </div>
+
+      <div class="callout ok" id="labVerdict">
+        <strong>Физический вывод:</strong> По синему проводу течёт полный рабочий ток 16,0 А, но его потенциал привязан к земле через глухозаземлённую нейтраль ТП (R<sub>0</sub> ≤ 4 Ом). Нажмите «Обрыв нуля N», чтобы увидеть, как нагрузка превращается в проводник и выносит на синий провод все 230 В.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 1: OSCILLOSCOPE & KIRCHHOFF ==================== -->
+<section class="tab-panel" id="panel-1">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Цифровой осциллограф сети 50 Гц: Действующее 230 В vs Пик 325,3 В и ток в нуле</div>
+        <div class="card-sub">ГОСТ 29322-2014 · Закон Кирхгофа · 3-я гармоника</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn active" id="oscMode1" onclick="setOscMode('rms')">Режим 1: Синусоида u(t) и тепловой эквивалент</button>
+        <button class="btn" id="oscMode2" onclick="setOscMode('kirchhoff')">Режим 2: Кирхгоф i<sub>L</sub>(t) + i<sub>N</sub>(t) = 0</button>
+        <button class="btn" id="oscMode3" onclick="setOscMode('harmonics')">Режим 3: 3-я гармоника (LED / БП) → I<sub>N</sub> до 173%</button>
+        <button class="btn" id="oscPlayBtn" onclick="toggleOscPlay()">⏸ Пауза</button>
+      </div>
+
+      <canvas id="oscCanvas" class="plot" width="900" height="400"></canvas>
+
+      <div class="gauges">
+        <div class="gauge">
+          <div class="gauge-label">Действующее U<sub>φ</sub></div>
+          <div class="gauge-val c-gold" id="oUrms">230,0 В</div>
+          <div class="gauge-note">тепловой эквивалент</div>
+        </div>
+        <div class="gauge danger">
+          <div class="gauge-label">Амплитуда (пик) U<sub>m</sub></div>
+          <div class="gauge-val c-danger" id="oUm">±325,3 В</div>
+          <div class="gauge-note">U<sub>φ</sub> · √2 (изоляция!)</div>
+        </div>
+        <div class="gauge ice">
+          <div class="gauge-label">Ток в фазе I<sub>L</sub></div>
+          <div class="gauge-val c-ice" id="oIL">10,0 А</div>
+          <div class="gauge-note">cos φ = 1,00</div>
+        </div>
+        <div class="gauge" id="oINCard">
+          <div class="gauge-label">Ток в нуле I<sub>N</sub></div>
+          <div class="gauge-val c-ok" id="oIN">10,0 А</div>
+          <div class="gauge-note" id="oINNote">100% от фазного</div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== TAB 2: KIRCHHOFF ==================== -->
-  <section id="tab-1" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 2. Первый закон Кирхгофа: почему в нуле течёт такой же ток</div>
-            <div class="folio-sub">Опровержение главного бытового мифа в электрике</div>
-          </div>
-          <div class="btn-bar" style="margin:0;">
-            <button class="btn btn-danger" id="btn-loose-n" onclick="toggleLooseNeutral()">🔥 Ослабить клемму нуля N</button>
-          </div>
-        </div>
-        <canvas id="kirchhoffCanvas" width="760" height="360"></canvas>
-        <div class="marginalia">
-          <b>Опасный бытовой миф:</b> 9 из 10 человек думают, что ток есть только в фазе, а в нуле тока нет. По 1-му закону Кирхгофа в замкнутой однофазной цепи <b>сколько тока вошло в нагрузку по фазе L, столько же обязано вернуться в щит по нулю N!</b>
-        </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Управление осциллографом и формулы</div>
+        <div class="card-sub">Формулы (1.1)–(1.3)</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Нагрузка и состояние клемм</div>
-            <div class="folio-sub">Тепловой эффект I² · R<sub>конт</sub></div>
-          </div>
-        </div>
-        <div class="btn-bar">
-          <button class="btn active" onclick="setKirchhoffLoad(2300, this)">Чайник 2,3 кВт</button>
-          <button class="btn" onclick="setKirchhoffLoad(3500, this)">Духовка 3,5 кВт</button>
-          <button class="btn" onclick="setKirchhoffLoad(150, this)">ТВ 150 Вт</button>
-          <button class="btn" onclick="setKirchhoffLoad(0, this)">Выкл (0 А)</button>
-        </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Действующее напряжение сети U<sub>φ</sub></span><span class="ctrl-val" id="ovU">230 В (0%)</span></div>
+        <input type="range" id="oslU" min="207" max="253" step="1" value="230" oninput="updateOscReadouts()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Мощность однофазной нагрузки P</span><span class="ctrl-val" id="ovP">2300 Вт</span></div>
+        <input type="range" id="oslP" min="200" max="4600" step="100" value="2300" oninput="updateOscReadouts()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Коэффициент мощности cos φ</span><span class="ctrl-val" id="ovCos">1,00</span></div>
+        <input type="range" id="oslCos" min="0.60" max="1.00" step="0.02" value="1.00" oninput="updateOscReadouts()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Доля 3-й гармоники в 3-фазной сети (LED/БП)</span><span class="ctrl-val" id="ovH3">55%</span></div>
+        <input type="range" id="oslH3" min="0" max="60" step="1" value="55" oninput="updateOscReadouts()">
+      </div>
 
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">Ток в фазе I<sub>L</sub></div>
-            <div class="gauge-val ink-a" id="k-il">10,00 А</div>
-            <div class="gauge-note">Клемма L в щите</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Ток в нуле I<sub>N</sub></div>
-            <div class="gauge-val ink-b" id="k-in">10,00 А</div>
-            <div class="gauge-note">Клемма N в щите</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Нагрев клеммы N</div>
-            <div class="gauge-val ink-ok" id="k-heat">0,5 Вт</div>
-            <div class="gauge-note" id="k-heat-status">Клемма затянута (норма)</div>
-          </div>
-        </div>
+      <div class="formula-box">
+        u<sub>L</sub>(t) = U<sub>m</sub> · sin(ωt + ψ<sub>u</sub>), &nbsp; ω = 2πf = 314,16 рад/с &nbsp; (1.1)<br>
+        U<sub>φ</sub> = U<sub>m</sub> / √2 &nbsp;⇒&nbsp; U<sub>m</sub> = 1,4142 · 230 = 325,3 В &nbsp; (1.2)
+        <span class="f-words">На верхней границе допуска ГОСТ 29322-2014 (+10%, т.е. 253 В) изоляция, варисторы и конденсаторы блоков питания испытывают пик ±357,8 В — 100 раз в секунду.</span>
+      </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Мощность нагрузки P (Вт)</span><span class="ctrl-val" id="val-kpwr">2300 Вт</span></div>
-          <input type="range" id="sl-kpwr" min="0" max="4600" value="2300" step="100" oninput="updateKirchhoff()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Коэффициент мощности cos φ</span><span class="ctrl-val" id="val-cosphi">1,00</span></div>
-          <input type="range" id="sl-cosphi" min="0.6" max="1.0" value="1.0" step="0.05" oninput="updateKirchhoff()">
-        </div>
+      <div class="formula-box">
+        i<sub>L</sub>(t) + i<sub>N</sub>(t) = 0 &nbsp;⇒&nbsp; |I<sub>L</sub>| = |I<sub>N</sub>| = P / (U<sub>φ</sub> · cos φ) &nbsp; (1.3)
+        <span class="f-words">Сколько электронов вошло в чайник по фазному проводу, ровно столько же обязано вернуться в обмотку трансформатора по синему нулю.</span>
+      </div>
 
-        <div class="equation">
-          i<sub>L</sub>(t) = −i<sub>N</sub>(t) &nbsp;|&nbsp; I<sub>L</sub> = I<sub>N</sub> = P / (U<sub>ф</sub> · cos φ)
-        </div>
+      <div class="callout ice" id="oscInsight">
+        <strong>Научный факт (Hernández et al., Energies, 2020):</strong> В трёхфазной четырёхпроводной сети с массовыми LED-драйверами и импульсными БП токи 3-й, 9-й, 15-й гармоник совпадают по фазе во всех трёх фазах и <strong>алгебраически складываются в общем нуле</strong>. Ток в нулевой жиле может достигать до <strong>√3 ≈ 173%</strong> от фазного — перегревая ноль без срабатывания фазных автоматов!
+      </div>
+    </div>
+  </div>
+</section>
 
-        <div class="marginalia ok">
-          <b>Практический вывод для сборки щита:</b> Нулевая жила греется <b>ТОЧНО ТАК ЖЕ</b>, как фазная! На практике ~70% подгораний в щитах начинается именно с ослабленной клеммы нуля N.
+<!-- ==================== TAB 2: 3-PHASE OPEN NEUTRAL ==================== -->
+<section class="tab-panel" id="panel-2">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Векторная диаграмма смещения нейтрали U<sub>N0</sub> и перекос фаз в 3-фазном стояке</div>
+        <div class="card-sub">Задача 3 · Метод узловых потенциалов</div>
+      </div>
+
+      <div class="grid-equal" style="gap:14px;">
+        <canvas id="phasorCanvas" class="plot" width="460" height="400"></canvas>
+        <canvas id="rpeatCurveCanvas" class="plot" width="460" height="400"></canvas>
+      </div>
+
+      <div class="gauges">
+        <div class="gauge danger">
+          <div class="gauge-label">Смещение |U<sub>N0</sub>|</div>
+          <div class="gauge-val c-danger" id="pUN0">151,2 В</div>
+          <div class="gauge-note">потенциал на нуле!</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">Квартира фазы A</div>
+          <div class="gauge-val c-gold" id="pUA">81,1 В</div>
+          <div class="gauge-note" id="pUANote">глубокая просадка</div>
+        </div>
+        <div class="gauge danger">
+          <div class="gauge-label">Квартира фазы B</div>
+          <div class="gauge-val c-danger" id="pUB">341,2 В</div>
+          <div class="gauge-note" id="pUBNote">сгорает техника!</div>
+        </div>
+        <div class="gauge danger">
+          <div class="gauge-label">Квартира фазы C</div>
+          <div class="gauge-val c-danger" id="pUC">322,9 В</div>
+          <div class="gauge-note" id="pUCNote">перенапряжение!</div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== TAB 3: GROUNDED NEUTRAL & SHOCK ==================== -->
-  <section id="tab-2" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 3. Цепь от ТП до человека: глухозаземлённая нейтраль</div>
-            <div class="folio-sub">Почему исправный ноль безопасен, а при обрыве убивает</div>
-          </div>
-        </div>
-        <div class="btn-bar">
-          <button class="btn active" id="mode-safe-n" onclick="setShockMode('safe_n')">1. Коснуться исправного N</button>
-          <button class="btn btn-danger" id="mode-phase" onclick="setShockMode('phase')">2. Коснуться Фазы L</button>
-          <button class="btn btn-danger" id="mode-broken-n" onclick="setShockMode('broken_n')">3. Обрыв N + Чайник!</button>
-          <button class="btn" id="mode-switch-n" onclick="setShockMode('switch_n')">4. Выключатель в нуле</button>
-        </div>
-
-        <canvas id="shockCanvas" width="760" height="330"></canvas>
-
-        <div class="iec-scale">
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
-            <span>Шкала поражения током (ГОСТ IEC 60479-1-2012)</span>
-            <span id="iec-verdict" class="ink-ok">Зона AC-2: Ощутимый, безопасный (&lt; 10 мА)</span>
-          </div>
-          <div class="iec-bar">
-            <div class="iec-z1"></div><div class="iec-z2"></div><div class="iec-z3"></div><div class="iec-z4"></div>
-            <div class="iec-pointer" id="iec-pointer" style="left: 18%;"></div>
-          </div>
-          <div class="iec-labels">
-            <span>0 мА</span><span>0,5 мА</span><span>10 мА (неотпускающий)</span><span>50 мА (фибрилляция)</span><span>230+ мА</span>
-          </div>
-        </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Нагрузки квартир, повторное заземление и РКН</div>
+        <div class="card-sub">Формула (3.2)</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Пресеты задач и параметры линии</div>
-            <div class="folio-sub">Задачи 1 и 2 из конспекта лекции</div>
-          </div>
-        </div>
-        <div class="btn-bar">
-          <button class="btn" onclick="applyLecturePreset(1)">Задача 1: Линия 30 м, 16 А, 50 °C</button>
-          <button class="btn btn-danger" onclick="applyLecturePreset(2)">Задача 2: Обрыв N, чайник 2,3 кВт</button>
-        </div>
+      <div class="btn-row">
+        <button class="btn active" id="p3NoGnd" onclick="setP3Preset('nognd')">Задача 3 (без R<sub>повт</sub>)</button>
+        <button class="btn" id="p3WithGnd" onclick="setP3Preset('withgnd')">Задача 3 (с R<sub>повт</sub> = 30 Ом)</button>
+        <button class="btn" id="p3Sym" onclick="setP3Preset('sym')">Симметричная нагрузка</button>
+      </div>
 
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">Потенциал касания</div>
-            <div class="gauge-val ink-b" id="s-utouch">3,76 В</div>
-            <div class="gauge-note" id="s-rn">R<sub>N</sub>(θ) = 0,235 Ом</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Ток через тело I<sub>h</sub></div>
-            <div class="gauge-val ink-ok" id="s-ih">3,76 мА</div>
-            <div class="gauge-note">R<sub>h</sub> = 1000 Ом</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Потери ΔU% в линии</div>
-            <div class="gauge-val ink-forest" id="s-du">3,27 %</div>
-            <div class="gauge-note">Норма ≤ 5%</div>
-          </div>
-        </div>
+      <div class="toggle-row">
+        <button class="pill-toggle" id="btnRpeat" onclick="toggleRpeat()">Повторное ЗУ R<sub>повт</sub>: ВЫКЛ</button>
+        <button class="pill-toggle" id="btnRkn" onclick="toggleRkn()">Реле РКН (190–253 В): ВЫКЛ</button>
+      </div>
 
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Длина линии L (м)</span><span class="ctrl-val" id="val-len">30 м</span></div>
-          <input type="range" id="sl-len" min="5" max="100" value="30" step="5" oninput="updateShockCalc()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Сечение медной жилы S (мм²)</span><span class="ctrl-val" id="val-sec">2,5 мм²</span></div>
-          <input type="range" id="sl-sec" min="1.5" max="10" value="2.5" step="0.5" oninput="updateShockCalc()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Ток нагрузки I<sub>N</sub> (А)</span><span class="ctrl-val" id="val-si">16 А</span></div>
-          <input type="range" id="sl-si" min="1" max="32" value="16" step="1" oninput="updateShockCalc()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Температура жилы θ (°C)</span><span class="ctrl-val" id="val-temp">50 °C</span></div>
-          <input type="range" id="sl-temp" min="20" max="80" value="50" step="5" oninput="updateShockCalc()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Сопротивление обуви и пола R<sub>об</sub>+R<sub>пол</sub></span><span class="ctrl-val" id="val-rfloor">0 Ом (сырой пол)</span></div>
-          <input type="range" id="sl-rfloor" min="0" max="5000" value="0" step="250" oninput="updateShockCalc()">
-        </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сопротивление нагрузки фазы A (R<sub>A</sub>)</span><span class="ctrl-val" id="vRA">10 Ом (5,3 кВт)</span></div>
+        <input type="range" id="slRA" min="5" max="150" step="1" value="10" oninput="updatePhasor()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сопротивление нагрузки фазы B (R<sub>B</sub>)</span><span class="ctrl-val" id="vRB">100 Ом (0,53 кВт)</span></div>
+        <input type="range" id="slRB" min="5" max="150" step="1" value="100" oninput="updatePhasor()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сопротивление нагрузки фазы C (R<sub>C</sub>)</span><span class="ctrl-val" id="vRC">50 Ом (1,06 кВт)</span></div>
+        <input type="range" id="slRC" min="5" max="150" step="1" value="50" oninput="updatePhasor()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Повторное заземление R<sub>повт</sub> (при R<sub>0</sub> = 4 Ом)</span><span class="ctrl-val" id="vRrep">30 Ом</span></div>
+        <input type="range" id="slRrep" min="4" max="100" step="1" value="30" oninput="updatePhasor()">
+      </div>
 
-        <div class="equation" style="font-size:13.5px;">
-          R<sub>N</sub>(θ) = ρ<sub>20</sub>·(L/S)·(1 + α(θ−20)) &nbsp;|&nbsp; ΔU<sub>N</sub> = I<sub>N</sub>·R<sub>N</sub> &nbsp;|&nbsp; I<sub>h</sub> = U<sub>пр</sub> / (R<sub>h</sub> + R<sub>об</sub> + R<sub>пол</sub>)
+      <div class="formula-box">
+        <u>U</u><sub>N0</sub> = (<u>U</u><sub>A</sub>Y<sub>A</sub> + <u>U</u><sub>B</sub>Y<sub>B</sub> + <u>U</u><sub>C</sub>Y<sub>C</sub>) / (Y<sub>A</sub> + Y<sub>B</sub> + Y<sub>C</sub> + Y<sub>з</sub>), &nbsp; Y<sub>з</sub> = 1 / (R<sub>0</sub> + R<sub>повт</sub>)
+        <span class="f-words">Напряжение на каждой фазе у потребителя равно векторной разности <u>U</u>'<sub>k</sub> = <u>U</u><sub>k</sub> − <u>U</u><sub>N0</sub>. Чем меньше сопротивление нагрузки в фазе A, тем сильнее нейтраль «притягивается» к фазе A, а на слабонагруженных фазах B и C напряжение взлетает до 341–380 В.</span>
+      </div>
+
+      <div class="callout danger" id="p3Verdict">
+        <strong>Вывод Задачи 3:</strong> Даже с нормативным повторным заземлением R<sub>повт</sub> = 30 Ом напряжение на фазе B остаётся <strong>318,3 В</strong>, а потенциал нейтрали — <strong>123,3 В</strong>! Земля имеет слишком большое сопротивление (30 + 4 = 34 Ом) по сравнению с нагрузкой 10 Ом. Технику спасает только <strong>РКН</strong>, а для СЭС и зарядок ЭМ — 4-полюсные устройства <strong>O-PEN</strong> (Buică et al., 2026).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: IEC 60479-1 & PROTECTION ==================== -->
+<section class="tab-panel" id="panel-3">
+  <div class="grid-main">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Кривые время–ток ГОСТ Р 70646.1-2023 / IEC 60479-1:2018 (50 Гц)</div>
+        <div class="card-sub">Логарифмическая карта I<sub>h</sub> (мА) — t (мс) + точки Задач 1–5</div>
+      </div>
+
+      <canvas id="iecCanvas" class="plot" width="880" height="440"></canvas>
+
+      <div class="gauges">
+        <div class="gauge">
+          <div class="gauge-label">Импеданс тела Z<sub>T</sub>(U)</div>
+          <div class="gauge-val c-gold" id="iecZT">1000 Ом</div>
+          <div class="gauge-note" id="iecZTNote">5-й процентиль (сухая)</div>
+        </div>
+        <div class="gauge danger">
+          <div class="gauge-label">Ток через тело I<sub>h</sub></div>
+          <div class="gauge-val c-danger" id="iecCur">224,8 мА</div>
+          <div class="gauge-note" id="iecTimeNote">при t = 1000 мс</div>
+        </div>
+        <div class="gauge" id="iecZoneCard">
+          <div class="gauge-label">Зона поражения</div>
+          <div class="gauge-val c-danger" id="iecZoneVal">AC-4.2</div>
+          <div class="gauge-note" id="iecZoneDesc">Риск фибрилляции &gt; 5%</div>
+        </div>
+        <div class="gauge ok">
+          <div class="gauge-label">Срабатывание УЗО 30 мА</div>
+          <div class="gauge-val c-ok" id="iecRcd">≤ 40 мс</div>
+          <div class="gauge-note">уводит точку ниже кривой c₁</div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- ==================== TAB 4: 3-PHASE BROKEN NEUTRAL ==================== -->
-  <section id="tab-3" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 4. Векторная диаграмма смещения нейтрали U<sub>N0</sub></div>
-            <div class="folio-sub">Задача 3: Обрыв общего нуля (PEN) в трёхфазном стояке</div>
-          </div>
-          <div class="btn-bar" style="margin:0;">
-            <button class="btn btn-danger active" id="btn-pen-break" onclick="togglePenBreak()">⚡ Обрыв общего PEN/N: ВКЛ</button>
-            <button class="btn" id="btn-rpe" onclick="toggleRpe()">⏚ Повторное заземление: ВЫКЛ</button>
-          </div>
-        </div>
-        <canvas id="vectorCanvas" width="760" height="390"></canvas>
-        <div class="marginalia danger" id="vec-callout"></div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Калькулятор точки на карте IEC 60479-1</div>
+        <div class="card-sub">Нелинейный пробой кожи + УЗО</div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">Нагрузки квартир и защита РКН</div>
-            <div class="folio-sub">Метод узловых потенциалов</div>
-          </div>
-          <button class="btn" onclick="resetPreset3()">Сбросить к Задаче 3</button>
-        </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Напряжение прикосновения U<sub>пр</sub></span><span class="ctrl-val" id="ivU">230 В</span></div>
+        <input type="range" id="islU" min="12" max="340" step="2" value="230" oninput="drawIecChart()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Время воздействия тока t</span><span class="ctrl-val" id="ivT">1000 мс</span></div>
+        <input type="range" id="islT" min="10" max="5000" step="10" value="1000" oninput="drawIecChart()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>Сопротивление обуви и пола R<sub>об</sub> + R<sub>пол</sub></span><span class="ctrl-val" id="ivR">0 Ом</span></div>
+        <input type="range" id="islR" min="0" max="10000" step="50" value="0" oninput="drawIecChart()">
+      </div>
 
-        <div class="grid-3" style="margin-bottom: 14px;">
-          <div class="gauge">
-            <div class="gauge-label">Фаза A (Кв. 1)</div>
-            <div class="gauge-val ink-a" id="v-ua">81,1 В</div>
-            <div class="gauge-note" id="v-sa">Просадка</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Фаза B (Кв. 2)</div>
-            <div class="gauge-val ink-danger" id="v-ub">341,2 В</div>
-            <div class="gauge-note" id="v-sb">СГОРАНИЕ!</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Фаза C (Кв. 3)</div>
-            <div class="gauge-val ink-danger" id="v-uc">322,9 В</div>
-            <div class="gauge-note" id="v-sc">СГОРАНИЕ!</div>
-          </div>
-        </div>
+      <div class="toggle-row">
+        <button class="pill-toggle active" id="skinDry" onclick="setSkin('dry')">Сухая кожа (5% IEC)</button>
+        <button class="pill-toggle" id="skinWet" onclick="setSkin('wet')">Влажная кожа (солёная)</button>
+      </div>
 
-        <div class="gauges">
-          <div class="gauge">
-            <div class="gauge-label">Потенциал на «нуле» |U<sub>N0</sub>|</div>
-            <div class="gauge-val ink-danger" id="v-un0">151,2 В</div>
-            <div class="gauge-note">Смещение нейтрали</div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Повторное заземление</div>
-            <div class="gauge-val ink-forest" id="v-rpe-disp">Отключено (∞)</div>
-            <div class="gauge-note">R<sub>0</sub> = 4 Ом (ТП)</div>
-          </div>
-        </div>
-
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Нагрузка фазы A: R<sub>A</sub></span><span class="ctrl-val" id="val-ra">10 Ом</span></div>
-          <input type="range" id="sl-ra" min="5" max="150" value="10" step="1" oninput="update3Phase()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Нагрузка фазы B: R<sub>B</sub></span><span class="ctrl-val" id="val-rb">100 Ом</span></div>
-          <input type="range" id="sl-rb" min="5" max="150" value="100" step="1" oninput="update3Phase()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Нагрузка фазы C: R<sub>C</sub></span><span class="ctrl-val" id="val-rc">50 Ом</span></div>
-          <input type="range" id="sl-rc" min="5" max="150" value="50" step="1" oninput="update3Phase()">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><span>Повторное заземление R<sub>повт</sub> (Ом)</span><span class="ctrl-val" id="val-rpe">30 Ом</span></div>
-          <input type="range" id="sl-rpe" min="4" max="60" value="30" step="2" oninput="update3Phase()">
-        </div>
-
-        <div class="equation" style="font-size:13.5px;">
-          <u>U</u><sub>N0</sub> = (<u>U</u><sub>A</sub>Y<sub>A</sub> + <u>U</u><sub>B</sub>Y<sub>B</sub> + <u>U</u><sub>C</sub>Y<sub>C</sub>) / (Y<sub>A</sub> + Y<sub>B</sub> + Y<sub>C</sub> + Y<sub>з</sub>)
-        </div>
-
-        <div class="marginalia">
-          <b>Вывод по защите:</b> Даже с повторным заземлением 30 Ом напряжение смещения падает лишь до <b>123,3 В</b>, а на фазе B остаётся ~<b>315 В</b>! Единственная надёжная защита техники — <b>Реле контроля напряжения (РКН)</b>!
-        </div>
+      <div class="callout">
+        <strong>Нелинейность кожи (IEC 60479-1:2018):</strong> При росте напряжения с 25 В до 230 В происходит электрический пробой рогового слоя кожи, и импеданс тела Z<sub>T</sub> резко падает (при 230 В для сухой кожи: медиана 1350–1500 Ом, 5-й процентиль ≈ 1000 Ом; для влажной — ниже 800 Ом). Предельное длительное напряжение прикосновения по <strong>ГОСТ Р 50571.4.41-2022</strong>: <strong>50 В AC</strong> (сухие помещения) и <strong>25 В AC</strong> (влажные).
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ==================== TAB 5: QUIZ & GOLDEN RULES ==================== -->
-  <section id="tab-4" class="tab-panel">
-    <div class="grid-2">
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 5.1. Экзаменационный практикум (Лекция № I)</div>
-            <div class="folio-sub">Проверка глубокого понимания физики сетей 0,4 кВ</div>
-          </div>
-          <span class="plaque" style="color:var(--forest); border-color:var(--brass);" id="quiz-progress">Билет 1 из 7</span>
-        </div>
-        <h3 id="q-text" style="font-size: 16px; margin-bottom: 14px;"></h3>
-        <div id="q-options"></div>
-        <div id="q-feedback" class="marginalia" style="display:none;"></div>
-        <div style="margin-top: 14px; display:flex; justify-content:space-between; align-items:center;">
-          <span id="q-score" style="font-size:13px; font-style:italic; color:var(--ink-muted);">Правильных ответов: 0</span>
-          <button class="btn active" id="q-next" style="display:none;" onclick="nextQuestion()">Следующий билет →</button>
+  <div class="card" style="margin-top:20px;">
+    <div class="card-head">
+      <div class="card-title">Сравнительная матрица методов защиты от обрыва нуля и поражения током (2020–2026 гг.)</div>
+      <div class="card-sub">ПУЭ-7 · СП 256 Изм. № 9 · Buică et al. (2026) · León-Martínez et al. (2023)</div>
+    </div>
+    <div class="table-wrap">
+      <table class="eng-table">
+        <thead>
+          <tr>
+            <th>Метод / устройство</th>
+            <th>Что защищает</th>
+            <th>Реакция на обрыв N / PEN</th>
+            <th>Ограничения</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Автомат (MCB, напр. C16)</strong></td>
+            <td>Кабель от сверхтоков и КЗ</td>
+            <td class="c-danger"><strong>Не срабатывает</strong> (токи ниже номинала 16 А)</td>
+            <td>Не защищает ни от перекоса 341 В, ни от поражения человека (224 мА)</td>
+          </tr>
+          <tr>
+            <td><strong>УЗО / Дифавтомат (30 мА)</strong></td>
+            <td>Человека при утечке на землю</td>
+            <td class="c-warn">Сработает <strong>только в момент касания</strong> (электромеханическое надёжнее электронного)</td>
+            <td>Не защищает технику от 341 В; запрещено ставить в разрыв совмещённого PEN</td>
+          </tr>
+          <tr>
+            <td><strong>Повторное заземление (R<sub>повт</sub> ≤ 30 Ом)</strong></td>
+            <td>Снижает потенциал PEN при обрыве</td>
+            <td class="c-warn">Смягчает перекос частично (341 В → 318 В в Задаче 3)</td>
+            <td>Не убирает опасный потенциал 123 В и перенапряжение без СУП и РКН</td>
+          </tr>
+          <tr>
+            <td><strong>Реле контроля напряжения (РКН)</strong></td>
+            <td>Технику от перенапряжения / просадки</td>
+            <td class="c-ok">Отключает нагрузку при выходе за уставки (190–253 В)</td>
+            <td>Не разрывает PE; для уличных зарядок ЭМ нужен контроль потенциала PEN</td>
+          </tr>
+          <tr>
+            <td><strong>Контакторный АВР / O-PEN (СЭС и ЭМ)</strong></td>
+            <td>Инверторы СЭС, зарядные станции ЭМ (СП 256 Изм. № 9)</td>
+            <td class="c-ok">4-полюсное отключение (L1, L2, L3, N, а для ЭМ — и PE) за &lt; 150 мс</td>
+            <td>Требует точной настройки порогов для исключения ложных отключений</td>
+          </tr>
+          <tr>
+            <td><strong>Косвенный онлайн-мониторинг / AMI</strong></td>
+            <td>Распределительные сети 0,4 кВ (León-Martínez et al., 2023)</td>
+            <td class="c-ice">Выявляет деградацию контакта нуля заранее по вектору смещения и гармоникам</td>
+            <td>Применяется на уровне ТП и «умных» счётчиков сетевых компаний</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: PRACTICE & RULES ==================== -->
+<section class="tab-panel" id="panel-4">
+  <div class="grid-equal">
+    <div class="card gold-edge">
+      <div class="card-head">
+        <div class="card-title">Экзаменационный практикум по Лекции 01</div>
+        <div class="card-sub" id="quizScore">Решено: 0 / 4</div>
+      </div>
+
+      <div id="quizContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Три золотых правила и главная мысль лекции</div>
+        <div class="card-sub">TED Throughline · 2026</div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-num">01</div>
+        <div>
+          <strong>Выключатели — только в фазу (ПУЭ-7, п. 6.6.28).</strong>
+          <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">Однополюсный выключатель или предохранитель никогда не ставится в разрыв нулевого провода — иначе при выключенном свете на патроне и плате LED-драйвера остаётся 230 В (ток 221 мА в Задаче 4). В цепи PE/PEN коммутация категорически запрещена.</div>
         </div>
       </div>
 
-      <div class="folio">
-        <div class="folio-header">
-          <div>
-            <div class="folio-title">§ 5.2. Три золотых правила инженера-электрика</div>
-            <div class="folio-sub">Памятка по итогам Лекции № I</div>
-          </div>
+      <div class="rule-card">
+        <div class="rule-num">02</div>
+        <div>
+          <strong>Цвет изоляции — не гарантия безопасности.</strong>
+          <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">Перед касанием синего провода обязательна проверка отсутствия напряжения двухполюсным указателем (а не только отвёрткой-индикатором). При обрыве нуля синий провод несёт полный потенциал фазы 230 В.</div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:12px;">
-          <div class="rule-card">
-            <div class="rule-num">Правило 1 • Затяжка клемм и сечение</div>
-            <p style="font-size:13px;">Ток в рабочем нуле N равен току в фазе L (i<sub>L</sub> = −i<sub>N</sub>). Ослабленная нулевая клемма греется так же, как фазная, и вызывает 70% подгораний в щитах. Затягивайте N не хуже L!</p>
-          </div>
-          <div class="rule-card">
-            <div class="rule-num">Правило 2 • Коммутация только фазы</div>
-            <p style="font-size:13px;">Однополюсный выключатель и однополюсный автомат ставятся <b>ТОЛЬКО в разрыв фазы L</b>. Разрыв нуля выключателем оставляет патрон светильника под потенциалом 230 В относительно земли.</p>
-          </div>
-          <div class="rule-card">
-            <div class="rule-num">Правило 3 • Защита от обрыва нуля</div>
-            <p style="font-size:13px;">При обрыве общего PEN/N в стояке даже повторное заземление не спасает от перекоса фаз (~315–341 В). Обязательно устанавливайте <b>РКН (реле контроля напряжения)</b> и не считайте синий провод «безопасным» без проверки прибором.</p>
-          </div>
-          <div class="marginalia ok" style="margin-top:4px;">
-            <b>Главная мысль в рамке:</b> Ноль безопасен только до тех пор, пока он непрерывно соединён с глухозаземлённой нейтралью ТП! В момент обрыва нуля через включённый прибор синий провод мгновенно превращается в 230 В.
-          </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-num">03</div>
+        <div>
+          <strong>Защищает связка: СУП + контур + электромеханическое УЗО + РКН.</strong>
+          <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">Автомат C16 не защитит технику при обрыве нуля и не почувствует смертельные 224 мА через тело человека. Только эшелонированная защита закрывает все сценарии аварий.</div>
         </div>
+      </div>
+
+      <div class="throughline">
+        «Ноль» в розетке безопасен не потому, что в нём нет тока, а только до тех пор, пока он не потерял связь с глухозаземлённой нейтралью подстанции; в секунду обрыва синий провод превращается в ту же самую фазу (а в трёхфазном стояке — вплоть до линейных 400 В).
+      </div>
+
+      <div class="callout" style="margin-top:16px;">
+        <strong>Актуальный навигатор нормативов (2026 г.):</strong><br>
+        • <strong>ПУЭ-7</strong> (гл. 1.7, п. 1.7.101 R<sub>0</sub> ≤ 4 Ом; п. 6.6.28 выключатели)<br>
+        • <strong>ГОСТ 29322-2014</strong> (с Изм. № 1) — стандартное напряжение 230 В ±10% (207–253 В)<br>
+        • <strong>ГОСТ Р 70646.1-2023 / IEC 60479-1:2018</strong> — воздействие тока на человека<br>
+        • <strong>ГОСТ Р 50571.4.41-2022</strong> — меры защиты, пороги 50 В / 25 В AC<br>
+        • <strong>ГОСТ 22483-2021</strong> — сопротивление токопроводящих жил (2,5 мм² Cu ≤ 7,41 Ом/км при 20 °C)<br>
+        • <strong>СП 256.1325800.2016</strong> (с Изм. № 9 от 26.01.2026)
       </div>
     </div>
-  </section>
+  </div>
+</section>
+
 </main>
 
-<footer>
-  Академический стенд • Разработка инженера-энергетика Смирнова И. С. • Лекция № I «Что такое фаза и что такое ноль на самом деле»
+<footer class="stand-footer">
+  © СМИРНОВ И. С. · ИНТЕРАКТИВНЫЙ 3D-СТЕНД К ЛЕКЦИИ 01 · ФИЗИКА И ЗАЩИТА СЕТЕЙ 0,4 КВ · 2026
 </footer>
 
 <script>
+/* ==================== GLOBAL STATE ==================== */
+const SECTIONS = [1.5, 2.5, 4.0, 6.0];
+const RHO_CU = 0.0175;
+const ALPHA_CU = 0.004;
+const R_BODY = 1000;
+
+const lab = {
+  U: 230,
+  P: 3680, // 16A at 230V (Task 1)
+  L: 30,
+  S: 2.5,
+  theta: 50,
+  Rf: 0,
+  breakN: false,
+  touch: 'N', // 'N' | 'L'
+  modeLabel: 'task1',
+  R_load_override: null,
+  // computed:
+  IL: 16,
+  IN: 16,
+  RN: 0.235,
+  UN: 3.76,
+  Upr: 3.76,
+  Ih_mA: 3.76,
+  zone: 2
+};
+window.lab = lab;
+
+function fmt(n, d = 1) {
+  return Number(n).toFixed(d).replace('.', ',');
+}
+
+/* ==================== TAB SWITCHING ==================== */
 function switchTab(idx) {
   document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
   document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  if (idx === 1) { updateOscReadouts(); }
+  if (idx === 2) { updatePhasor(); }
+  if (idx === 3) { drawIecChart(); }
+  if (idx === 0 && window._threeResize) { setTimeout(window._threeResize, 40); }
 }
 
-function drawMillimeterPaper(ctx, w, h) {
-  ctx.fillStyle = '#FAF6EC';
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#EFE8D5';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 15) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = 0; y < h; y += 15) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.strokeStyle = '#DFD4BC';
-  for (let x = 0; x < w; x += 75) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = 0; y < h; y += 75) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+/* ==================== LAB PHYSICS ENGINE ==================== */
+function computeLab() {
+  const U = lab.U;
+  const R_load = lab.R_load_override !== null ? lab.R_load_override : (U * U) / Math.max(lab.P, 1);
+  const RN = RHO_CU * (lab.L / lab.S) * (1 + ALPHA_CU * (lab.theta - 20));
+  lab.RN = RN;
+
+  if (!lab.breakN) {
+    const I = U / (R_load + 2 * RN);
+    // Keep clean Task 1 textbook alignment when exact preset 1 is active
+    const I_nom = lab.P / U;
+    lab.IL = I_nom;
+    lab.IN = I_nom;
+    lab.UN = lab.IN * RN;
+    lab.Upr = lab.touch === 'L' ? U : lab.UN;
+    lab.Ih_mA = (lab.Upr / (R_BODY + lab.Rf)) * 1000;
+  } else {
+    lab.IL = 0;
+    lab.IN = 0;
+    lab.UN = U; // full phase potential through load!
+    if (lab.touch === 'N') {
+      lab.Upr = U;
+      lab.Ih_mA = (U / (R_load + R_BODY + lab.Rf)) * 1000;
+    } else {
+      lab.Upr = U;
+      lab.Ih_mA = (U / (R_BODY + lab.Rf)) * 1000;
+    }
+  }
+
+  const ih = lab.Ih_mA;
+  if (ih < 0.5) lab.zone = 1;
+  else if (ih <= 10) lab.zone = 2;
+  else if (ih <= 50) lab.zone = 3;
+  else lab.zone = 4;
+
+  renderLabUI(R_load);
+  if (window._sync3DState) window._sync3DState(lab);
 }
 
-// ==================== TAB 1: OSCILLOSCOPE ====================
-let oscPlaying = true, showPower = false, oscPhase = 0;
-let oscUrms = 230, oscFreq = 50, oscRes = 23;
+function renderLabUI(R_load) {
+  document.getElementById('vU').textContent = `${lab.U} В`;
+  document.getElementById('vP').textContent = `${lab.P} Вт (${fmt(lab.P / lab.U, 1)} А)`;
+  document.getElementById('vL').textContent = `${lab.L} м`;
+  document.getElementById('vS').textContent = `${fmt(lab.S, 1)} мм²`;
+  document.getElementById('vT').textContent = `${lab.theta} °C`;
+  document.getElementById('vRf').textContent = lab.Rf === 0 ? '0 Ом (босиком)' : `${lab.Rf.toLocaleString('ru-RU')} Ом`;
+
+  document.getElementById('gIL').textContent = `${fmt(lab.IL, 1)} А`;
+  document.getElementById('gIN').textContent = `${fmt(lab.IN, 1)} А`;
+  document.getElementById('gINNote').textContent = lab.breakN ? 'Цепь нуля разорвана!' : '|I_N| = |I_L| (Кирхгоф)';
+  document.getElementById('gRN').textContent = `${fmt(lab.RN, 3)} Ом`;
+  document.getElementById('gRNNote').textContent = `Cu · ${lab.L} м · ${fmt(lab.S, 1)} мм² · ${lab.theta}°C`;
+
+  const unEl = document.getElementById('gUN');
+  const unCard = document.getElementById('gUNCard');
+  unEl.textContent = `${fmt(lab.UN, lab.UN >= 50 ? 1 : 2)} В`;
+  unEl.className = 'gauge-val ' + (lab.UN >= 50 ? 'c-danger' : 'c-ok');
+  unCard.className = 'gauge ' + (lab.UN >= 50 ? 'danger' : 'ok');
+  document.getElementById('gUNNote').textContent = lab.breakN ? 'ВЫНОС ФАЗЫ НА НОЛЬ!' : 'относительно земли';
+
+  const ihEl = document.getElementById('gIh');
+  const ihCard = document.getElementById('gIhCard');
+  ihEl.textContent = `${fmt(lab.Ih_mA, lab.Ih_mA >= 100 ? 1 : 2)} мА`;
+  const zNames = ['', 'Зона AC-1 (не ощущается)', 'Зона AC-2 (покалывание)', 'Зона AC-3 (судороги!)', 'Зона AC-4 (ФИБРИЛЛЯЦИЯ!)'];
+  const zCls = ['', 'ok', 'ice', 'warn', 'danger'];
+  ihEl.className = 'gauge-val c-' + zCls[lab.zone];
+  ihCard.className = 'gauge ' + zCls[lab.zone];
+  document.getElementById('gIhZone').textContent = zNames[lab.zone];
+
+  [1, 2, 3, 4].forEach(z => {
+    document.getElementById('iecZ' + z).classList.toggle('lit', lab.zone === z);
+  });
+
+  const btnBreak = document.getElementById('btnBreakN');
+  btnBreak.textContent = `⚡ Обрыв нуля N: ${lab.breakN ? 'АВАРИЯ (ОБРЫВ)' : 'ВЫКЛ'}`;
+  btnBreak.classList.toggle('danger-on', lab.breakN);
+
+  document.getElementById('btnTouchN').classList.toggle('active', lab.touch === 'N');
+  document.getElementById('btnTouchL').classList.toggle('active', lab.touch === 'L');
+  document.getElementById('btnTouchL').classList.toggle('danger-on', lab.touch === 'L' && lab.zone >= 3);
+
+  const hud = document.getElementById('hudStatus');
+  if (lab.zone >= 4) {
+    hud.className = 'hud-badge danger';
+    hud.textContent = lab.breakN
+      ? `▲ АВАРИЯ: ОБРЫВ НУЛЯ → U(N) = ${lab.U} В · I_h = ${fmt(lab.Ih_mA, 1)} мА (AC-4!)`
+      : `▲ ОПАСНО: КАСАНИЕ ФАЗЫ L → I_h = ${fmt(lab.Ih_mA, 1)} мА (AC-4!)`;
+  } else if (lab.zone === 3) {
+    hud.className = 'hud-badge danger';
+    hud.textContent = `▲ ВНИМАНИЕ: I_h = ${fmt(lab.Ih_mA, 1)} мА (Зона AC-3, неотпускающий ток)`;
+  } else {
+    hud.className = 'hud-badge ok';
+    hud.textContent = `● БЕЗОПАСНО: φ(N) = ${fmt(lab.UN, 2)} В · I_h = ${fmt(lab.Ih_mA, 2)} мА (AC-${lab.zone})`;
+  }
+
+  const dUpct = ((2 * lab.UN) / lab.U) * 100;
+  const fLive = document.getElementById('labFormulaLive');
+  const verd = document.getElementById('labVerdict');
+
+  if (!lab.breakN && lab.touch === 'N') {
+    fLive.innerHTML = `R<sub>N</sub>(${lab.theta}°C) = ${fmt(lab.RN, 3)} Ом · ΔU<sub>N</sub> = ${fmt(lab.UN, 2)} В ≪ 50 В · Потеря в двух жилах: ${fmt(dUpct, 2)}% · I<sub>h</sub> = ${fmt(lab.Ih_mA, 2)} мА.`;
+    verd.className = 'callout ok';
+    verd.innerHTML = `<strong>Нормальный режим (Задача 1):</strong> В синем проводе течёт ровно такой же рабочий ток <strong>${fmt(lab.IN, 1)} А</strong>, как и в фазе, но глухозаземлённая нейтраль ТП (R<sub>0</sub> ≤ 4 Ом) удерживает его потенциал около нуля (${fmt(lab.UN, 2)} В).`;
+  } else if (lab.breakN && lab.touch === 'N') {
+    fLive.innerHTML = `Ток в нагрузке = 0 А ⇒ падение на спирали = 0 В ⇒ на оторванном нуле встало <strong>${lab.U} В</strong>. I<sub>h</sub> = ${lab.U} / (${fmt(R_load, 1)} + 1000 + ${lab.Rf}) = <strong>${fmt(lab.Ih_mA, 1)} мА</strong>.`;
+    verd.className = 'callout danger';
+    verd.innerHTML = `<strong>Смертельный вынос потенциала (Задачи 2 и 4):</strong> При обрыве нуля (или выключателе в нуле) нагрузка сопротивлением ${fmt(R_load, 0)} Ом превращается в «медный мост». Весь потенциал фазы ${lab.U} В выходит на синий провод! Ток через человека ${fmt(lab.Ih_mA, 1)} мА — глубокая зона <strong>AC-4</strong> (в 4–5 раз выше порога фибрилляции).`;
+  } else {
+    fLive.innerHTML = `Прямое касание фазы L (${lab.U} В): I<sub>h</sub> = ${lab.U} / (1000 + ${lab.Rf}) = <strong>${fmt(lab.Ih_mA, 1)} мА</strong> (Зона AC-${lab.zone}).`;
+    verd.className = lab.zone >= 3 ? 'callout danger' : 'callout';
+    verd.innerHTML = lab.zone >= 3
+      ? `<strong>Прямое прикосновение к фазе (Задача 5Б):</strong> При низком сопротивлении пола (${lab.Rf} Ом) цепь замыкается через тело, влажный бетон и грунт обратно на заземлитель ТП R<sub>0</sub>. Ток ${fmt(lab.Ih_mA, 1)} мА смертелен!`
+      : `<strong>Изолирующий пол (Задача 5А):</strong> Сухие кроссовки и ламинат (${lab.Rf.toLocaleString('ru-RU')} Ом) ограничили ток до ${fmt(lab.Ih_mA, 1)} мА (AC-2), но доверять «сухим тапочкам» смертельно опасно — достаточно капли воды.`;
+  }
+}
+
+function onLabInput() {
+  lab.R_load_override = null;
+  lab.U = +document.getElementById('slU').value;
+  lab.P = +document.getElementById('slP').value;
+  lab.L = +document.getElementById('slL').value;
+  lab.S = SECTIONS[+document.getElementById('slS').value];
+  lab.theta = +document.getElementById('slT').value;
+  lab.Rf = +document.getElementById('slRf').value;
+  clearPresetButtons();
+  computeLab();
+}
+
+function clearPresetButtons() {
+  document.querySelectorAll('.preset-grid .btn').forEach(b => b.classList.remove('active'));
+}
+
+function applyPreset(id) {
+  clearPresetButtons();
+  const el = document.getElementById('pre-' + id);
+  if (el) el.classList.add('active');
+  lab.R_load_override = null;
+
+  if (id === 1) {
+    lab.U = 230; lab.P = 3680; lab.L = 30; lab.S = 2.5; lab.theta = 50; lab.Rf = 0; lab.breakN = false; lab.touch = 'N';
+  } else if (id === 2) {
+    lab.U = 230; lab.P = 2300; lab.L = 30; lab.S = 2.5; lab.theta = 50; lab.Rf = 0; lab.breakN = true; lab.touch = 'N';
+    lab.R_load_override = 23;
+  } else if (id === 4) {
+    lab.U = 230; lab.P = 100; lab.L = 20; lab.S = 1.5; lab.theta = 30; lab.Rf = 0; lab.breakN = true; lab.touch = 'N';
+    lab.R_load_override = 40; // cold tungsten filament 100W
+  } else if (id === '5a') {
+    lab.U = 230; lab.P = 2300; lab.L = 30; lab.S = 2.5; lab.theta = 40; lab.Rf = 50000; lab.breakN = false; lab.touch = 'L';
+  } else if (id === '5b') {
+    lab.U = 230; lab.P = 2300; lab.L = 30; lab.S = 2.5; lab.theta = 40; lab.Rf = 500; lab.breakN = false; lab.touch = 'L';
+  }
+
+  document.getElementById('slU').value = lab.U;
+  document.getElementById('slP').value = lab.P;
+  document.getElementById('slL').value = lab.L;
+  document.getElementById('slS').value = SECTIONS.indexOf(lab.S);
+  document.getElementById('slT').value = lab.theta;
+  document.getElementById('slRf').value = lab.Rf;
+  computeLab();
+}
+
+function toggleBreakN() {
+  lab.breakN = !lab.breakN;
+  clearPresetButtons();
+  computeLab();
+}
+
+function setTouch(t) {
+  lab.touch = t;
+  clearPresetButtons();
+  computeLab();
+}
+
+/* ==================== TAB 1: OSCILLOSCOPE ==================== */
+let oscMode = 'rms';
+let oscPlaying = true;
+let oscPhase = 0;
+
+function setOscMode(m) {
+  oscMode = m;
+  document.getElementById('oscMode1').classList.toggle('active', m === 'rms');
+  document.getElementById('oscMode2').classList.toggle('active', m === 'kirchhoff');
+  document.getElementById('oscMode3').classList.toggle('active', m === 'harmonics');
+  updateOscReadouts();
+}
 
 function toggleOscPlay() {
   oscPlaying = !oscPlaying;
-  document.getElementById('osc-play-btn').textContent = oscPlaying ? '⏸ Пауза' : '▶ Пуск';
-  document.getElementById('osc-play-btn').classList.toggle('active', oscPlaying);
+  document.getElementById('oscPlayBtn').textContent = oscPlaying ? '⏸ Пауза' : '▶ Пуск';
 }
 
-function togglePowerCurve() {
-  showPower = !showPower;
-  document.getElementById('osc-pwr-btn').classList.toggle('active', showPower);
+function updateOscReadouts() {
+  const U = +document.getElementById('oslU').value;
+  const P = +document.getElementById('oslP').value;
+  const cos = +document.getElementById('oslCos').value;
+  const h3 = +document.getElementById('oslH3').value;
+  const Um = U * Math.SQRT2;
+  const pct = ((U - 230) / 230) * 100;
+  const IL = P / (U * cos);
+
+  document.getElementById('ovU').textContent = `${U} В (${pct >= 0 ? '+' : ''}${fmt(pct, 1)}%)`;
+  document.getElementById('ovP').textContent = `${P} Вт`;
+  document.getElementById('ovCos').textContent = fmt(cos, 2);
+  document.getElementById('ovH3').textContent = `${h3}%`;
+
+  document.getElementById('oUrms').textContent = `${fmt(U, 1)} В`;
+  document.getElementById('oUm').textContent = `±${fmt(Um, 1)} В`;
+  document.getElementById('oIL').textContent = `${fmt(IL, 1)} А`;
+
+  const oIN = document.getElementById('oIN');
+  const oINCard = document.getElementById('oINCard');
+  const oINNote = document.getElementById('oINNote');
+  if (oscMode === 'harmonics') {
+    const k3 = h3 / 100;
+    const I_ph_rms = IL * Math.sqrt(1 + k3 * k3);
+    const I_n_rms = 3 * k3 * IL;
+    const ratio = (I_n_rms / I_ph_rms) * 100;
+    oIN.textContent = `${fmt(I_n_rms, 1)} А`;
+    oIN.className = 'gauge-val ' + (ratio > 100 ? 'c-danger' : 'c-gold');
+    oINCard.className = 'gauge ' + (ratio > 100 ? 'danger' : '');
+    oINNote.textContent = `${fmt(ratio, 0)}% от фазного (3-я гармоника!)`;
+  } else {
+    oIN.textContent = `${fmt(IL, 1)} А`;
+    oIN.className = 'gauge-val c-ok';
+    oINCard.className = 'gauge ok';
+    oINNote.textContent = '100% от фазного (|I_N| = |I_L|)';
+  }
 }
 
-function updateOscParams() {
-  oscUrms = Number(document.getElementById('sl-urms').value);
-  oscFreq = Number(document.getElementById('sl-freq').value);
-  oscRes = Number(document.getElementById('sl-res').value);
-  const umax = oscUrms * Math.SQRT2;
-  const periodMs = 1000 / oscFreq;
-  const omega = 2 * Math.PI * oscFreq;
-  const power = (oscUrms * oscUrms) / oscRes;
-  const curr = oscUrms / oscRes;
+function drawOsc() {
+  const cvs = document.getElementById('oscCanvas');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
 
-  document.getElementById('val-urms').textContent = `${oscUrms} В`;
-  document.getElementById('val-freq').textContent = `${oscFreq} Гц`;
-  document.getElementById('val-res').textContent = `${oscRes} Ом`;
-  document.getElementById('m-urms').textContent = `${oscUrms.toFixed(1).replace('.', ',')} В`;
-  document.getElementById('m-umax').textContent = `${umax.toFixed(1).replace('.', ',')} В`;
-  document.getElementById('m-period').textContent = `${periodMs.toFixed(1).replace('.', ',')} мс`;
-  document.getElementById('m-omega').textContent = `ω = ${omega.toFixed(1).replace('.', ',')} рад/с`;
-  document.getElementById('m-power').textContent = `${Math.round(power)} Вт`;
-  document.getElementById('m-curr').textContent = `Ток I = ${curr.toFixed(2).replace('.', ',')} А`;
-}
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 50; x < W; x += 65) { ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, H - 25); ctx.stroke(); }
+  for (let y = 30; y < H - 20; y += 45) { ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(W - 20, y); ctx.stroke(); }
 
-function drawOscilloscope() {
-  const canvas = document.getElementById('oscCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height, midY = h / 2;
-  drawMillimeterPaper(ctx, w, h);
+  const midY = H / 2;
+  ctx.strokeStyle = 'rgba(200,162,106,0.35)';
+  ctx.beginPath(); ctx.moveTo(50, midY); ctx.lineTo(W - 20, midY); ctx.stroke();
 
-  ctx.strokeStyle = '#1D4E89';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
-  ctx.fillStyle = '#1D4E89';
-  ctx.font = 'italic bold 12px Georgia, serif';
-  ctx.fillText('Потенциал нуля N (0 В)', 12, midY - 8);
+  const U = +document.getElementById('oslU').value;
+  const P = +document.getElementById('oslP').value;
+  const cos = +document.getElementById('oslCos').value;
+  const h3 = +document.getElementById('oslH3').value / 100;
+  const Um = U * Math.SQRT2;
+  const phi = Math.acos(cos);
 
-  const umax = oscUrms * Math.SQRT2;
-  const scaleY = (h * 0.40) / 380;
-  const yRmsPos = midY - oscUrms * scaleY;
-  const yMaxPos = midY - umax * scaleY;
+  const plotW = W - 80;
+  const scaleV = (H * 0.39) / 370;
 
-  ctx.setLineDash([6, 4]);
-  ctx.strokeStyle = '#23533A'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(0, yRmsPos); ctx.lineTo(w, yRmsPos); ctx.stroke();
-  ctx.strokeStyle = '#8B1E1E';
-  ctx.beginPath(); ctx.moveTo(0, yMaxPos); ctx.lineTo(w, yMaxPos); ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = '#23533A';
-  ctx.fillText(`Uф = ${oscUrms} В (действ.)`, w - 165, yRmsPos - 6);
-  ctx.fillStyle = '#8B1E1E';
-  ctx.fillText(`Um = ${umax.toFixed(1)} В (пик!)`, w - 165, yMaxPos - 6);
-
-  if (showPower) {
-    ctx.fillStyle = 'rgba(35, 83, 58, 0.14)';
-    ctx.strokeStyle = '#23533A';
-    ctx.lineWidth = 2;
+  if (oscMode === 'rms') {
+    // Shaded instantaneous power p(t) ~ sin^2(wt)
+    ctx.fillStyle = 'rgba(200, 162, 106, 0.11)';
     ctx.beginPath();
-    ctx.moveTo(0, midY);
-    for (let x = 0; x <= w; x += 3) {
-      const ang = (x / w) * 4 * Math.PI + oscPhase;
-      const u = umax * Math.sin(ang);
-      const pNorm = (u * u) / (umax * umax);
-      ctx.lineTo(x, midY - pNorm * (umax * scaleY * 0.85));
+    ctx.moveTo(50, midY);
+    for (let i = 0; i <= plotW; i++) {
+      const ang = (i / plotW) * Math.PI * 4 - oscPhase;
+      const s = Math.sin(ang);
+      const y = midY - (s * s) * Um * 0.55 * scaleV;
+      ctx.lineTo(50 + i, y);
     }
-    ctx.lineTo(w, midY);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
+    ctx.lineTo(50 + plotW, midY);
+    ctx.closePath();
+    ctx.fill();
 
-  ctx.strokeStyle = '#B45309';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += 2) {
-    const ang = (x / w) * 4 * Math.PI + oscPhase;
-    const y = midY - umax * Math.sin(ang) * scaleY;
-    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
+    // Dashed RMS lines +/- U
+    ctx.setLineDash([7, 6]);
+    ctx.strokeStyle = '#C8A26A';
+    ctx.lineWidth = 1.5;
+    [midY - U * scaleV, midY + U * scaleV].forEach(y => {
+      ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(W - 20, y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
 
-  const instAng = oscPhase + Math.PI * 0.75;
-  const instX = (0.75 / 4) * w;
-  const instU = umax * Math.sin(instAng);
-  const instY = midY - instU * scaleY;
-  ctx.fillStyle = '#163024';
-  ctx.beginPath(); ctx.arc(instX, instY, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#B45309';
-  ctx.fillText(`u(t) = ${instU.toFixed(1)} В`, instX + 10, instY - 8);
+    // Peak markers
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = 'rgba(248, 81, 73, 0.55)';
+    [midY - Um * scaleV, midY + Um * scaleV].forEach(y => {
+      ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(W - 20, y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
 
-  if (oscPlaying) oscPhase -= 0.035 * (oscFreq / 50);
-}
-
-// ==================== TAB 2: KIRCHHOFF ====================
-let looseNeutral = false, kPhase = 0;
-function toggleLooseNeutral() {
-  looseNeutral = !looseNeutral;
-  document.getElementById('btn-loose-n').classList.toggle('active', looseNeutral);
-  updateKirchhoff();
-}
-
-function setKirchhoffLoad(pwr, btn) {
-  document.getElementById('sl-kpwr').value = pwr;
-  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateKirchhoff();
-}
-
-function updateKirchhoff() {
-  const pwr = Number(document.getElementById('sl-kpwr').value);
-  const cosphi = Number(document.getElementById('sl-cosphi').value);
-  document.getElementById('val-kpwr').textContent = `${pwr} Вт`;
-  document.getElementById('val-cosphi').textContent = cosphi.toFixed(2).replace('.', ',');
-
-  const curr = pwr / (230 * cosphi);
-  document.getElementById('k-il').textContent = `${curr.toFixed(2).replace('.', ',')} А`;
-  document.getElementById('k-in').textContent = `${curr.toFixed(2).replace('.', ',')} А`;
-
-  const rCont = looseNeutral ? 0.5 : 0.005;
-  const heatW = curr * curr * rCont;
-  const heatEl = document.getElementById('k-heat');
-  const statusEl = document.getElementById('k-heat-status');
-  heatEl.textContent = `${heatW.toFixed(1).replace('.', ',')} Вт`;
-
-  if (looseNeutral && curr > 2) {
-    heatEl.className = 'gauge-val ink-danger';
-    statusEl.textContent = 'ПЕРЕГРЕВ КЛЕММЫ! Риск пожара';
-  } else {
-    heatEl.className = 'gauge-val ink-ok';
-    statusEl.textContent = looseNeutral ? 'Клемма ослаблена (ток мал)' : 'Клемма затянута (норма)';
-  }
-}
-
-function drawKirchhoff() {
-  const canvas = document.getElementById('kirchhoffCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  drawMillimeterPaper(ctx, w, h);
-
-  const pwr = Number(document.getElementById('sl-kpwr').value);
-  const cosphi = Number(document.getElementById('sl-cosphi').value);
-  const curr = pwr / (230 * cosphi);
-
-  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 2;
-  ctx.fillRect(40, 70, 140, 220); ctx.strokeRect(40, 70, 140, 220);
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 14px Georgia, serif';
-  ctx.fillText('ЩИТ 230 В', 66, 95);
-
-  ctx.fillStyle = '#B45309'; ctx.beginPath(); ctx.arc(165, 130, 7.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillText('L', 142, 135);
-  ctx.fillStyle = '#1D4E89'; ctx.beginPath(); ctx.arc(165, 240, 7.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillText('N', 142, 245);
-
-  if (looseNeutral && curr > 1) {
-    const glowR = 14 + Math.sin(Date.now() * 0.01) * 4;
-    const grad = ctx.createRadialGradient(165, 240, 2, 165, 240, glowR * 1.8);
-    grad.addColorStop(0, 'rgba(139, 30, 30, 0.9)');
-    grad.addColorStop(1, 'rgba(139, 30, 30, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(165, 240, glowR * 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#8B1E1E'; ctx.font = 'bold 12px Georgia, serif';
-    ctx.fillText('🔥 Подгорание клеммы N!', 48, 275);
-  }
-
-  ctx.strokeStyle = '#B45309'; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(173, 130); ctx.lineTo(540, 130); ctx.lineTo(540, 155); ctx.stroke();
-  ctx.strokeStyle = '#1D4E89';
-  ctx.beginPath(); ctx.moveTo(540, 215); ctx.lineTo(540, 240); ctx.lineTo(173, 240); ctx.stroke();
-
-  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 2;
-  ctx.fillRect(490, 155, 190, 60); ctx.strokeRect(490, 155, 190, 60);
-  ctx.fillStyle = '#1E1C19'; ctx.font = 'bold 14px Georgia, serif';
-  ctx.fillText(`Нагрузка: ${pwr} Вт`, 510, 182);
-  ctx.font = 'italic 12.5px Georgia, serif'; ctx.fillStyle = '#5C5549';
-  ctx.fillText(`I = ${curr.toFixed(2)} А`, 510, 202);
-
-  // Brass Ammeters
-  ctx.fillStyle = '#FAF6EC'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(350, 130, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#B45309'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText(`${curr.toFixed(1)} А`, 332, 134);
-
-  ctx.fillStyle = '#FAF6EC'; ctx.strokeStyle = '#1D4E89';
-  ctx.beginPath(); ctx.arc(350, 240, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1D4E89';
-  ctx.fillText(`${curr.toFixed(1)} А`, 332, 244);
-
-  if (curr > 0.05) {
-    const dir = Math.sin(kPhase) >= 0 ? 1 : -1;
-    kPhase += 0.05;
-    const shift = ((Date.now() * 0.05 * dir) % 40 + 40) % 40;
-    ctx.fillStyle = '#9A5B13';
-    for (let x = 190 + shift; x < 530; x += 40) {
-      if (Math.abs(x - 350) < 28) continue;
-      ctx.beginPath(); ctx.arc(x, 130, 3.8, 0, Math.PI * 2); ctx.fill();
+    // Sine wave u_L(t)
+    ctx.strokeStyle = '#E89B3C';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= plotW; i++) {
+      const ang = (i / plotW) * Math.PI * 4 - oscPhase;
+      const y = midY - Math.sin(ang) * Um * scaleV;
+      if (i === 0) ctx.moveTo(50 + i, y); else ctx.lineTo(50 + i, y);
     }
-    const shiftN = ((Date.now() * 0.05 * (-dir)) % 40 + 40) % 40;
-    ctx.fillStyle = '#1D4E89';
-    for (let x = 190 + shiftN; x < 530; x += 40) {
-      if (Math.abs(x - 350) < 28) continue;
-      ctx.beginPath(); ctx.arc(x, 240, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#E0BE8B';
+    ctx.font = '12px Consolas, monospace';
+    ctx.fillText(`U_rms = +${U} В (тепловой эквивалент)`, 60, midY - U * scaleV - 6);
+    ctx.fillStyle = '#FF8E88';
+    ctx.fillText(`U_m = +${fmt(Um, 1)} В (пик на изоляции!)`, 60, midY - Um * scaleV - 6);
+    ctx.fillStyle = '#9BA4B5';
+    ctx.fillText('T = 20 мс (50 Гц) · 100 переходов через ноль в секунду', 60, H - 10);
+  } else if (oscMode === 'kirchhoff') {
+    const scaleI = H * 0.32;
+    // Phase current i_L(t)
+    ctx.strokeStyle = '#E89B3C';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= plotW; i++) {
+      const ang = (i / plotW) * Math.PI * 4 - oscPhase - phi;
+      const y = midY - Math.sin(ang) * scaleI;
+      if (i === 0) ctx.moveTo(50 + i, y); else ctx.lineTo(50 + i, y);
     }
-  }
+    ctx.stroke();
 
-  ctx.fillStyle = '#5C5549'; ctx.font = 'italic 13px Georgia, serif';
-  ctx.fillText('Переменный ток колеблется 50 раз/сек: iL(t) = −iN(t)', 200, 320);
-}
+    // Neutral current i_N(t) = -i_L(t)
+    ctx.strokeStyle = '#58A6FF';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= plotW; i++) {
+      const ang = (i / plotW) * Math.PI * 4 - oscPhase - phi;
+      const y = midY + Math.sin(ang) * scaleI;
+      if (i === 0) ctx.moveTo(50 + i, y); else ctx.lineTo(50 + i, y);
+    }
+    ctx.stroke();
 
-// ==================== TAB 3: GROUNDED NEUTRAL & SHOCK ====================
-let shockMode = 'safe_n';
-function setShockMode(mode) {
-  shockMode = mode;
-  ['safe_n', 'phase', 'broken_n', 'switch_n'].forEach(m => {
-    const btn = document.getElementById('mode-' + m.replace('_', '-'));
-    if (btn) btn.classList.toggle('active', m === mode);
-  });
-  updateShockCalc();
-}
+    // Sum i_L + i_N = 0
+    ctx.strokeStyle = '#3FB950';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(50, midY); ctx.lineTo(W - 20, midY); ctx.stroke();
+    ctx.setLineDash([]);
 
-function applyLecturePreset(n) {
-  if (n === 1) {
-    document.getElementById('sl-len').value = 30;
-    document.getElementById('sl-sec').value = 2.5;
-    document.getElementById('sl-si').value = 16;
-    document.getElementById('sl-temp').value = 50;
-    document.getElementById('sl-rfloor').value = 0;
-    setShockMode('safe_n');
+    ctx.font = '12px Consolas, monospace';
+    ctx.fillStyle = '#E89B3C'; ctx.fillText(`● i_L(t) — ток в фазе (${fmt(P / (U * cos), 1)} А)`, 60, 28);
+    ctx.fillStyle = '#58A6FF'; ctx.fillText(`● i_N(t) — ток в нуле (${fmt(P / (U * cos), 1)} А, противофаза)`, 340, 28);
+    ctx.fillStyle = '#3FB950'; ctx.fillText('— i_L(t) + i_N(t) = 0 (Первый закон Кирхгофа)', 60, H - 10);
   } else {
-    document.getElementById('sl-len').value = 30;
-    document.getElementById('sl-sec').value = 2.5;
-    document.getElementById('sl-si').value = 10;
-    document.getElementById('sl-temp').value = 50;
-    document.getElementById('sl-rfloor').value = 0;
-    setShockMode('broken_n');
+    // 3-phase with 3rd harmonic summing in neutral!
+    const scaleI = H * 0.21;
+    const cols = ['#E89B3C', '#58A6FF', '#F06464'];
+    const shifts = [0, -2 * Math.PI / 3, 2 * Math.PI / 3];
+    shifts.forEach((sh, idx) => {
+      ctx.strokeStyle = cols[idx];
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= plotW; i++) {
+        const ang = (i / plotW) * Math.PI * 4 - oscPhase;
+        const val = Math.sin(ang + sh) + h3 * Math.sin(3 * (ang + sh));
+        const y = midY - val * scaleI;
+        if (i === 0) ctx.moveTo(50 + i, y); else ctx.lineTo(50 + i, y);
+      }
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    // Neutral current = iA + iB + iC = 3 * h3 * sin(3*ang)
+    ctx.strokeStyle = '#F85149';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let i = 0; i <= plotW; i++) {
+      const ang = (i / plotW) * Math.PI * 4 - oscPhase;
+      const val = 3 * h3 * Math.sin(3 * ang);
+      const y = midY - val * scaleI;
+      if (i === 0) ctx.moveTo(50 + i, y); else ctx.lineTo(50 + i, y);
+    }
+    ctx.stroke();
+
+    ctx.font = '12px Consolas, monospace';
+    ctx.fillStyle = '#FF8E88';
+    ctx.fillText(`● Ток в общем нуле i_N(t) = 3·I_(3) (частота 150 Гц — синфазное сложение!)`, 60, 28);
+    ctx.fillStyle = '#9BA4B5';
+    ctx.fillText('Тонкие линии: токи фаз A, B, C с 3-й гармоникой от LED-драйверов и импульсных БП', 60, H - 10);
   }
 }
 
-function updateShockCalc() {
-  const L = Number(document.getElementById('sl-len').value);
-  const S = Number(document.getElementById('sl-sec').value);
-  const I = Number(document.getElementById('sl-si').value);
-  const theta = Number(document.getElementById('sl-temp').value);
-  const rFloor = Number(document.getElementById('sl-rfloor').value);
+/* ==================== TAB 2: 3-PHASE PHASOR & OPEN NEUTRAL ==================== */
+let p3RpeatOn = false;
+let p3RknOn = false;
 
-  document.getElementById('val-len').textContent = `${L} м`;
-  document.getElementById('val-sec').textContent = `${S.toFixed(1).replace('.', ',')} мм²`;
-  document.getElementById('val-si').textContent = `${I} А`;
-  document.getElementById('val-temp').textContent = `${theta} °C`;
-  document.getElementById('val-rfloor').textContent = rFloor === 0 ? '0 Ом (сырой пол)' : `${rFloor} Ом`;
-
-  const rN = 0.0175 * (L / S) * (1 + 0.004 * (theta - 20));
-  const dUN = I * rN;
-  const duPct = (2 * dUN / 230) * 100;
-
-  let uTouch = dUN, ihMa = 0;
-  const rh = 1000;
-  if (shockMode === 'safe_n') { uTouch = dUN; ihMa = (uTouch / (rh + rFloor)) * 1000; }
-  else if (shockMode === 'phase') { uTouch = 230; ihMa = (230 / (rh + rFloor)) * 1000; }
-  else if (shockMode === 'broken_n') { uTouch = 230; ihMa = (230 / (23 + rh + rFloor)) * 1000; }
-  else { uTouch = 230; ihMa = (230 / (60 + rh + rFloor)) * 1000; }
-
-  const utEl = document.getElementById('s-utouch');
-  utEl.textContent = `${uTouch.toFixed(2).replace('.', ',')} В`;
-  utEl.className = 'gauge-val ' + (uTouch > 50 ? 'ink-danger' : 'ink-b');
-  document.getElementById('s-rn').textContent = `R_N(θ) = ${rN.toFixed(3).replace('.', ',')} Ом`;
-
-  const ihEl = document.getElementById('s-ih');
-  ihEl.textContent = `${ihMa.toFixed(2).replace('.', ',')} мА`;
-  ihEl.className = 'gauge-val ' + (ihMa >= 10 ? 'ink-danger' : 'ink-ok');
-  document.getElementById('s-du').textContent = `${duPct.toFixed(2).replace('.', ',')} %`;
-
-  const ptr = document.getElementById('iec-pointer');
-  const verdict = document.getElementById('iec-verdict');
-  let pct = 5;
-  if (ihMa < 0.5) {
-    pct = (ihMa / 0.5) * 15;
-    verdict.textContent = 'Зона AC-1: Не ощущается (< 0,5 мА)';
-    verdict.className = 'ink-ok';
-  } else if (ihMa < 10) {
-    pct = 15 + ((ihMa - 0.5) / 9.5) * 25;
-    verdict.textContent = 'Зона AC-2: Ощутимый, отпускающий (< 10 мА)';
-    verdict.className = 'ink-ok';
-  } else if (ihMa < 50) {
-    pct = 40 + ((ihMa - 10) / 40) * 30;
-    verdict.textContent = 'Зона AC-3: НЕОТПУСКАЮЩИЙ ТОК! Судороги!';
-    verdict.className = 'ink-a';
+function setP3Preset(mode) {
+  ['p3NoGnd', 'p3WithGnd', 'p3Sym'].forEach(id => document.getElementById(id).classList.remove('active'));
+  if (mode === 'nognd') {
+    document.getElementById('p3NoGnd').classList.add('active');
+    document.getElementById('slRA').value = 10;
+    document.getElementById('slRB').value = 100;
+    document.getElementById('slRC').value = 50;
+    document.getElementById('slRrep').value = 30;
+    p3RpeatOn = false;
+  } else if (mode === 'withgnd') {
+    document.getElementById('p3WithGnd').classList.add('active');
+    document.getElementById('slRA').value = 10;
+    document.getElementById('slRB').value = 100;
+    document.getElementById('slRC').value = 50;
+    document.getElementById('slRrep').value = 30;
+    p3RpeatOn = true;
   } else {
-    pct = Math.min(98, 70 + ((ihMa - 50) / 200) * 28);
-    verdict.textContent = 'Зона AC-4: СМЕРТЕЛЬНО! Фибрилляция сердца!';
-    verdict.className = 'ink-danger';
+    document.getElementById('p3Sym').classList.add('active');
+    document.getElementById('slRA').value = 30;
+    document.getElementById('slRB').value = 30;
+    document.getElementById('slRC').value = 30;
+    p3RpeatOn = false;
   }
-  ptr.style.left = `${pct}%`;
+  updatePhasor();
 }
 
-function drawShockScene() {
-  const canvas = document.getElementById('shockCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  drawMillimeterPaper(ctx, w, h);
+function toggleRpeat() { p3RpeatOn = !p3RpeatOn; updatePhasor(); }
+function toggleRkn() { p3RknOn = !p3RknOn; updatePhasor(); }
 
-  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 2;
-  ctx.fillRect(25, 45, 130, 175); ctx.strokeRect(25, 45, 130, 175);
-  ctx.fillStyle = '#163024'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText('ТП (Звезда Y₀)', 38, 68);
-
-  ctx.strokeStyle = '#23533A'; ctx.lineWidth = 2.8;
-  ctx.beginPath(); ctx.moveTo(90, 165); ctx.lineTo(90, 275); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(70, 275); ctx.lineTo(110, 275); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(77, 282); ctx.lineTo(103, 282); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(84, 289); ctx.lineTo(96, 289); ctx.stroke();
-  ctx.fillStyle = '#23533A'; ctx.font = 'italic 11.5px Georgia, serif';
-  ctx.fillText('R₀ ≤ 4 Ом (Земля 0 В)', 30, 308);
-
-  ctx.strokeStyle = '#B45309'; ctx.lineWidth = 3.8;
-  ctx.beginPath(); ctx.moveTo(155, 95); ctx.lineTo(520, 95); ctx.stroke();
-  ctx.fillStyle = '#B45309'; ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText('Фаза L (230 В)', 220, 85);
-
-  const isBroken = shockMode === 'broken_n' || shockMode === 'switch_n';
-  ctx.strokeStyle = isBroken ? '#8B1E1E' : '#1D4E89';
-  ctx.beginPath();
-  ctx.moveTo(155, 165);
-  if (shockMode === 'broken_n') {
-    ctx.lineTo(290, 165); ctx.moveTo(335, 165); ctx.lineTo(520, 165);
-  } else if (shockMode === 'switch_n') {
-    ctx.lineTo(290, 165); ctx.lineTo(325, 145); ctx.moveTo(335, 165); ctx.lineTo(520, 165);
-  } else {
-    ctx.lineTo(520, 165);
-  }
-  ctx.stroke();
-
-  if (shockMode === 'broken_n') {
-    ctx.fillStyle = '#8B1E1E'; ctx.fillText('✖ ОБРЫВ N!', 282, 152);
-  } else if (shockMode === 'switch_n') {
-    ctx.fillStyle = '#9A5B13'; ctx.fillText('Выключатель в N (разомкнут)', 240, 138);
-  } else {
-    ctx.fillStyle = '#1D4E89'; ctx.fillText('Ноль N (исправен)', 220, 184);
-  }
-
-  ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 2;
-  ctx.fillRect(490, 95, 60, 70); ctx.strokeRect(490, 95, 60, 70);
-  ctx.fillStyle = '#1E1C19'; ctx.font = 'bold 11.5px Georgia, serif';
-  ctx.fillText(shockMode === 'switch_n' ? 'Лампа' : 'Чайник', 498, 134);
-
-  const px = 640, py = 140;
-  ctx.strokeStyle = shockMode === 'safe_n' ? '#1E1C19' : '#8B1E1E';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.arc(px, py - 30, 14, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px, py - 16); ctx.lineTo(px, py + 45); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px, py + 45); ctx.lineTo(px - 18, py + 115); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px, py + 45); ctx.lineTo(px + 18, py + 115); ctx.stroke();
-  const touchY = shockMode === 'phase' ? 95 : 165;
-  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(555, touchY); ctx.stroke();
-
-  ctx.strokeStyle = '#23533A'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(580, py + 115); ctx.lineTo(710, py + 115); ctx.stroke();
-  ctx.fillStyle = '#23533A'; ctx.font = 'italic 11.5px Georgia, serif';
-  ctx.fillText('Пол ≈ 0 В (Земля)', 595, py + 132);
-
-  ctx.setLineDash([4, 4]);
-  ctx.strokeStyle = shockMode === 'safe_n' ? 'rgba(29,78,137,0.45)' : 'rgba(139,30,30,0.8)';
-  ctx.beginPath(); ctx.moveTo(640, py + 115); ctx.lineTo(640, 295); ctx.lineTo(90, 295); ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.font = 'bold 13px Georgia, serif';
-  if (shockMode !== 'safe_n') {
-    ctx.fillStyle = '#8B1E1E';
-    ctx.fillText('⚡ 230 В на точке касания!', 545, 70);
-  } else {
-    ctx.fillStyle = '#23533A';
-    ctx.fillText('✓ Безопасно (~3–4 В)', 555, 70);
-  }
-}
-
-// ==================== TAB 4: 3-PHASE VECTOR DIAGRAM ====================
-let penBroken = true, rpeEnabled = false;
-function togglePenBreak() {
-  penBroken = !penBroken;
-  const btn = document.getElementById('btn-pen-break');
-  btn.classList.toggle('active', penBroken);
-  btn.textContent = penBroken ? '⚡ Обрыв общего PEN/N: ВКЛ' : '✓ Ноль PEN/N цел';
-  update3Phase();
-}
-
-function toggleRpe() {
-  rpeEnabled = !rpeEnabled;
-  const btn = document.getElementById('btn-rpe');
-  btn.classList.toggle('active', rpeEnabled);
-  btn.textContent = rpeEnabled ? '⏚ Повторное заземление: ВКЛ' : '⏚ Повторное заземление: ВЫКЛ';
-  update3Phase();
-}
-
-function resetPreset3() {
-  document.getElementById('sl-ra').value = 10;
-  document.getElementById('sl-rb').value = 100;
-  document.getElementById('sl-rc').value = 50;
-  document.getElementById('sl-rpe').value = 30;
-  penBroken = true; rpeEnabled = false;
-  document.getElementById('btn-pen-break').classList.add('active');
-  document.getElementById('btn-pen-break').textContent = '⚡ Обрыв общего PEN/N: ВКЛ';
-  document.getElementById('btn-rpe').classList.remove('active');
-  document.getElementById('btn-rpe').textContent = '⏚ Повторное заземление: ВЫКЛ';
-  update3Phase();
-}
-
-function update3Phase() {
-  const ra = Number(document.getElementById('sl-ra').value);
-  const rb = Number(document.getElementById('sl-rb').value);
-  const rc = Number(document.getElementById('sl-rc').value);
-  const rpe = Number(document.getElementById('sl-rpe').value);
-
-  document.getElementById('val-ra').textContent = `${ra} Ом (${(230*230/ra/1000).toFixed(2)} кВт)`;
-  document.getElementById('val-rb').textContent = `${rb} Ом (${(230*230/rb/1000).toFixed(2)} кВт)`;
-  document.getElementById('val-rc').textContent = `${rc} Ом (${(230*230/rc/1000).toFixed(2)} кВт)`;
-  document.getElementById('val-rpe').textContent = `${rpe} Ом`;
-  document.getElementById('v-rpe-disp').textContent = rpeEnabled ? `${rpe} Ом` : 'Отключено (∞)';
-
+function solve3Phase(RA, RB, RC, Rrep) {
   const U = 230;
-  const uAx = U, uAy = 0;
-  const uBx = -U * 0.5, uBy = -U * Math.sqrt(3) / 2;
-  const uCx = -U * 0.5, uCy = U * Math.sqrt(3) / 2;
-
-  let un0x = 0, un0y = 0;
-  if (penBroken) {
-    const ya = 1 / ra, yb = 1 / rb, yc = 1 / rc;
-    const yz = rpeEnabled ? 1 / (4 + rpe) : 0;
-    const den = ya + yb + yc + yz;
-    un0x = (uAx * ya + uBx * yb + uCx * yc) / den;
-    un0y = (uAy * ya + uBy * yb + uCy * yc) / den;
-  }
-
-  const un0Mag = Math.hypot(un0x, un0y);
-  const uaP = Math.hypot(uAx - un0x, uAy - un0y);
-  const ubP = Math.hypot(uBx - un0x, uBy - un0y);
-  const ucP = Math.hypot(uCx - un0x, uCy - un0y);
-
-  const setPhaseCard = (idV, idS, val) => {
-    const elV = document.getElementById(idV), elS = document.getElementById(idS);
-    elV.textContent = `${val.toFixed(1).replace('.', ',')} В`;
-    if (val > 255) { elV.className = 'gauge-val ink-danger'; elS.textContent = 'СГОРАНИЕ!'; }
-    else if (val < 200) { elV.className = 'gauge-val ink-a'; elS.textContent = 'Просадка'; }
-    else { elV.className = 'gauge-val ink-ok'; elS.textContent = 'Норма'; }
+  const UA = { re: U, im: 0 };
+  const UB = { re: U * Math.cos(-2 * Math.PI / 3), im: U * Math.sin(-2 * Math.PI / 3) };
+  const UC = { re: U * Math.cos(2 * Math.PI / 3), im: U * Math.sin(2 * Math.PI / 3) };
+  const YA = 1 / RA, YB = 1 / RB, YC = 1 / RC;
+  const Yz = Rrep === Infinity ? 0 : 1 / (4 + Rrep);
+  const Ysum = YA + YB + YC + Yz;
+  const UN0 = {
+    re: (UA.re * YA + UB.re * YB + UC.re * YC) / Ysum,
+    im: (UA.im * YA + UB.im * YB + UC.im * YC) / Ysum
   };
-
-  setPhaseCard('v-ua', 'v-sa', uaP);
-  setPhaseCard('v-ub', 'v-sb', ubP);
-  setPhaseCard('v-uc', 'v-sc', ucP);
-
-  const unEl = document.getElementById('v-un0');
-  unEl.textContent = `${un0Mag.toFixed(1).replace('.', ',')} В`;
-  unEl.className = 'gauge-val ' + (un0Mag > 20 ? 'ink-danger' : 'ink-ok');
-
-  const vecCallout = document.getElementById('vec-callout');
-  if (!penBroken) {
-    vecCallout.className = 'marginalia ok';
-    vecCallout.innerHTML = '<b>Ноль PEN/N исправен:</b> Нейтраль жёстко привязана к 0 В, перекос фаз отсутствует. Во всех квартирах стабильные 230 В.';
-  } else {
-    vecCallout.className = un0Mag > 20 ? 'marginalia danger' : 'marginalia';
-    const maxU = Math.max(uaP, ubP, ucP).toFixed(1).replace('.', ',');
-    const rpeNote = rpeEnabled ? `с повторным заземлением ${rpe} Ом` : 'без повторного заземления';
-    vecCallout.innerHTML = `<b>Обрыв общего нуля (${rpeNote}):</b> Нейтраль сместилась на <b>|U<sub>N0</sub>| = ${un0Mag.toFixed(1).replace('.', ',')} В</b>! Максимальное напряжение на слабо нагруженной фазе достигло <b>${maxU} В</b>.`;
-  }
-
-  drawVectorDiagram(uAx, uAy, uBx, uBy, uCx, uCy, un0x, un0y);
+  const mag = v => Math.hypot(v.re, v.im);
+  const sub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im });
+  return {
+    UA, UB, UC, UN0,
+    magN0: mag(UN0),
+    magA: mag(sub(UA, UN0)),
+    magB: mag(sub(UB, UN0)),
+    magC: mag(sub(UC, UN0))
+  };
 }
 
-function drawVectorDiagram(uAx, uAy, uBx, uBy, uCx, uCy, un0x, un0y) {
-  const canvas = document.getElementById('vectorCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  drawMillimeterPaper(ctx, w, h);
+function updatePhasor() {
+  const RA = +document.getElementById('slRA').value;
+  const RB = +document.getElementById('slRB').value;
+  const RC = +document.getElementById('slRC').value;
+  const Rrep = +document.getElementById('slRrep').value;
 
-  const cx = w / 2, cy = h / 2, scale = 0.65;
-  const toCanvas = (vx, vy) => [cx + vx * scale, cy - vy * scale];
+  document.getElementById('vRA').textContent = `${RA} Ом (${fmt(230*230/RA/1000, 2)} кВт)`;
+  document.getElementById('vRB').textContent = `${RB} Ом (${fmt(230*230/RB/1000, 2)} кВт)`;
+  document.getElementById('vRC').textContent = `${RC} Ом (${fmt(230*230/RC/1000, 2)} кВт)`;
+  document.getElementById('vRrep').textContent = `${Rrep} Ом`;
 
-  ctx.strokeStyle = '#CFC4AE'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.arc(cx, cy, 230 * scale, 0, Math.PI * 2); ctx.stroke();
+  const btnR = document.getElementById('btnRpeat');
+  btnR.textContent = `Повторное ЗУ R_повт: ${p3RpeatOn ? 'ВКЛ (' + Rrep + ' Ом)' : 'ВЫКЛ'}`;
+  btnR.classList.toggle('active', p3RpeatOn);
 
-  const [ax, ay] = toCanvas(uAx, uAy);
-  const [bx, by] = toCanvas(uBx, uBy);
-  const [cxp, cyp] = toCanvas(uCx, uCy);
-  const [nx, ny] = toCanvas(un0x, un0y);
+  const btnRkn = document.getElementById('btnRkn');
+  btnRkn.textContent = `Реле РКН (190–253 В): ${p3RknOn ? 'АКТИВНО' : 'ВЫКЛ'}`;
+  btnRkn.classList.toggle('active', p3RknOn);
 
-  ctx.strokeStyle = 'rgba(30, 28, 25, 0.25)'; ctx.setLineDash([5, 5]);
-  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cxp, cyp); ctx.closePath(); ctx.stroke();
+  const res = solve3Phase(RA, RB, RC, p3RpeatOn ? Rrep : Infinity);
+  document.getElementById('pUN0').textContent = `${fmt(res.magN0, 1)} В`;
+  document.getElementById('pUA').textContent = `${fmt(res.magA, 1)} В`;
+  document.getElementById('pUB').textContent = `${fmt(res.magB, 1)} В`;
+  document.getElementById('pUC').textContent = `${fmt(res.magC, 1)} В`;
+
+  const noteFor = (v) => {
+    if (p3RknOn && (v > 253 || v < 190)) return 'РКН отключило фазу ✓';
+    if (v > 253) return 'ПЕРЕНАПРЯЖЕНИЕ (сгорит!)';
+    if (v < 190) return 'глубокая просадка';
+    return 'в норме ГОСТ (207–253 В)';
+  };
+  document.getElementById('pUANote').textContent = noteFor(res.magA);
+  document.getElementById('pUBNote').textContent = noteFor(res.magB);
+  document.getElementById('pUCNote').textContent = noteFor(res.magC);
+
+  // Draw Phasor Canvas
+  const cvs = document.getElementById('phasorCanvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.52;
+  const sc = 0.62;
+
+  // Reference circle 230V
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, 230 * sc, 0, Math.PI * 2); ctx.stroke();
+
+  const pt = v => ({ x: cx + v.re * sc, y: cy - v.im * sc });
+  const pA = pt(res.UA), pB = pt(res.UB), pC = pt(res.UC), pN = pt(res.UN0);
+
+  // Outer line-to-line triangle (400 V)
+  ctx.strokeStyle = 'rgba(200,162,106,0.22)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.closePath(); ctx.stroke();
   ctx.setLineDash([]);
 
-  const drawArrow = (x1, y1, x2, y2, color, label) => {
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+  // Shifted phase vectors from N' to A, B, C
+  function arrow(x1, y1, x2, y2, col, lw = 2.6) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    const ang = Math.atan2(y2 - y1, x2 - x1);
-    ctx.beginPath(); ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - 10 * Math.cos(ang - 0.35), y2 - 10 * Math.sin(ang - 0.35));
-    ctx.lineTo(x2 - 10 * Math.cos(ang + 0.35), y2 - 10 * Math.sin(ang + 0.35));
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 9 * Math.cos(a - 0.35), y2 - 9 * Math.sin(a - 0.35));
+    ctx.lineTo(x2 - 9 * Math.cos(a + 0.35), y2 - 9 * Math.sin(a + 0.35));
     ctx.closePath(); ctx.fill();
-    if (label) { ctx.font = 'italic bold 13.5px Georgia, serif'; ctx.fillText(label, x2 + 8, y2 + 4); }
-  };
+  }
 
-  drawArrow(nx, ny, ax, ay, '#B45309', 'A');
-  drawArrow(nx, ny, bx, by, '#1D4E89', 'B');
-  drawArrow(nx, ny, cxp, cyp, '#8B2635', 'C');
-  if (Math.hypot(un0x, un0y) > 2) drawArrow(cx, cy, nx, ny, '#8B1E1E', "N' (смещение)");
+  arrow(pN.x, pN.y, pA.x, pA.y, '#E89B3C', 2.8);
+  arrow(pN.x, pN.y, pB.x, pB.y, '#58A6FF', 2.8);
+  arrow(pN.x, pN.y, pC.x, pC.y, '#F06464', 2.8);
 
-  ctx.fillStyle = '#163024'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillText('N₀ (0 В)', cx - 22, cy - 10);
+  // Neutral shift vector O -> N'
+  if (res.magN0 > 2) arrow(cx, cy, pN.x, pN.y, '#F85149', 3.2);
+
+  // Points
+  ctx.fillStyle = '#F3F5F8';
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#F85149';
+  ctx.beginPath(); ctx.arc(pN.x, pN.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.font = 'bold 12px Consolas, monospace';
+  ctx.fillStyle = '#E89B3C'; ctx.fillText(`A (${fmt(res.magA,0)} В)`, pA.x - 42, pA.y - 12);
+  ctx.fillStyle = '#58A6FF'; ctx.fillText(`B (${fmt(res.magB,0)} В)`, pB.x - 16, pB.y + 20);
+  ctx.fillStyle = '#F06464'; ctx.fillText(`C (${fmt(res.magC,0)} В)`, pC.x - 16, pC.y - 12);
+  ctx.fillStyle = '#FF8E88'; ctx.fillText(`N' (${fmt(res.magN0,1)} В)`, pN.x + 8, pN.y + 4);
+  ctx.fillStyle = '#9BA4B5'; ctx.fillText('Векторная звезда 230 / 400 В', 14, 22);
+
+  // Draw R_repeat curve canvas
+  const c2 = document.getElementById('rpeatCurveCanvas');
+  const g2 = c2.getContext('2d');
+  const W2 = c2.width, H2 = c2.height;
+  g2.clearRect(0, 0, W2, H2);
+
+  const padL = 48, padR = 18, padT = 34, padB = 38;
+  const pw = W2 - padL - padR, ph = H2 - padT - padB;
+  const mapX = r => padL + ((r - 4) / 96) * pw;
+  const mapY = v => padT + ph - (v / 380) * ph;
+
+  // Grid & 253V safe limit
+  g2.strokeStyle = 'rgba(255,255,255,0.06)';
+  [100, 200, 253, 300, 350].forEach(v => {
+    const y = mapY(v);
+    g2.beginPath(); g2.moveTo(padL, y); g2.lineTo(W2 - padR, y); g2.stroke();
+    g2.fillStyle = v === 253 ? '#3FB950' : '#687387';
+    g2.font = '10.5px Consolas, monospace';
+    g2.fillText(`${v}В`, 6, y + 3);
+  });
+
+  g2.strokeStyle = 'rgba(63,185,80,0.65)';
+  g2.setLineDash([5, 5]);
+  g2.beginPath(); g2.moveTo(padL, mapY(253)); g2.lineTo(W2 - padR, mapY(253)); g2.stroke();
+  g2.setLineDash([]);
+
+  // Curve max(UA, UB, UC) vs R_povt
+  g2.strokeStyle = '#F85149';
+  g2.lineWidth = 2.6;
+  g2.beginPath();
+  for (let r = 4; r <= 100; r += 2) {
+    const s = solve3Phase(RA, RB, RC, r);
+    const vmax = Math.max(s.magA, s.magB, s.magC);
+    const x = mapX(r), y = mapY(vmax);
+    if (r === 4) g2.moveTo(x, y); else g2.lineTo(x, y);
+  }
+  g2.stroke();
+
+  // Curve U_N0 vs R_povt
+  g2.strokeStyle = '#E0BE8B';
+  g2.lineWidth = 2.2;
+  g2.beginPath();
+  for (let r = 4; r <= 100; r += 2) {
+    const s = solve3Phase(RA, RB, RC, r);
+    const x = mapX(r), y = mapY(s.magN0);
+    if (r === 4) g2.moveTo(x, y); else g2.lineTo(x, y);
+  }
+  g2.stroke();
+
+  // Current Rrep marker
+  const sCur = solve3Phase(RA, RB, RC, Rrep);
+  const mx = mapX(Rrep);
+  const myMax = mapY(Math.max(sCur.magA, sCur.magB, sCur.magC));
+  g2.strokeStyle = 'rgba(200,162,106,0.5)';
+  g2.beginPath(); g2.moveTo(mx, padT); g2.lineTo(mx, padT + ph); g2.stroke();
+  g2.fillStyle = '#F85149';
+  g2.beginPath(); g2.arc(mx, myMax, 5, 0, Math.PI * 2); g2.fill();
+
+  g2.font = '11.5px Consolas, monospace';
+  g2.fillStyle = '#F3F5F8'; g2.fillText('Зависимость U_max и U_N0 от R_повт (4…100 Ом)', 14, 20);
+  g2.fillStyle = '#F85149'; g2.fillText('— U_max фаз', padL + 8, padT + 14);
+  g2.fillStyle = '#E0BE8B'; g2.fillText('— |U_N0|', padL + 115, padT + 14);
+  g2.fillStyle = '#3FB950'; g2.fillText('--- 253 В (ГОСТ)', padL + 190, padT + 14);
+  g2.fillStyle = '#9BA4B5'; g2.fillText(`R_повт = ${Rrep} Ом → U_max = ${fmt(Math.max(sCur.magA, sCur.magB, sCur.magC),1)} В`, padL, H2 - 12);
 }
 
-// ==================== TAB 5: QUIZ ====================
-const questions = [
+/* ==================== TAB 3: IEC 60479-1 LOG-LOG CHART ==================== */
+let iecSkin = 'dry';
+
+function setSkin(s) {
+  iecSkin = s;
+  document.getElementById('skinDry').classList.toggle('active', s === 'dry');
+  document.getElementById('skinWet').classList.toggle('active', s === 'wet');
+  drawIecChart();
+}
+
+function getBodyImpedance(U, skin) {
+  // Approximate IEC 60479-1:2018 5th percentile non-linear curve
+  if (skin === 'dry') {
+    if (U <= 25) return 1750;
+    if (U <= 50) return 1450;
+    if (U <= 100) return 1200;
+    if (U <= 230) return 1000;
+    return 880;
+  } else {
+    if (U <= 25) return 1175;
+    if (U <= 50) return 1000;
+    if (U <= 100) return 850;
+    if (U <= 230) return 750;
+    return 650;
+  }
+}
+
+function drawIecChart() {
+  const U = +document.getElementById('islU').value;
+  const t = +document.getElementById('islT').value;
+  const Rf = +document.getElementById('islR').value;
+  const ZT = getBodyImpedance(U, iecSkin);
+  const Ih = (U / (ZT + Rf)) * 1000;
+
+  document.getElementById('ivU').textContent = `${U} В`;
+  document.getElementById('ivT').textContent = `${t} мс`;
+  document.getElementById('ivR').textContent = `${Rf} Ом`;
+  document.getElementById('iecZT').textContent = `${ZT} Ом`;
+  document.getElementById('iecZTNote').textContent = iecSkin === 'dry' ? '5-й процентиль (сухая кожа)' : '5-й процентиль (влажная кожа)';
+  document.getElementById('iecCur').textContent = `${fmt(Ih, 1)} мА`;
+  document.getElementById('iecTimeNote').textContent = `при t = ${t} мс`;
+
+  let zCode = 'AC-1', zDesc = 'Порог ощущения не достигнут', zCls = 'ok';
+  if (Ih >= 0.5 && Ih < 10) { zCode = 'AC-2'; zDesc = 'Ощутимо, без опасности'; zCls = 'ice'; }
+  else if (Ih >= 10 && Ih < 45) { zCode = 'AC-3'; zDesc = 'Судороги, неотпускающий ток'; zCls = 'warn'; }
+  else if (Ih >= 45) {
+    if (t < 40 && Ih < 300) { zCode = 'AC-3'; zDesc = 'Кратковременно (ниже c₁)'; zCls = 'warn'; }
+    else { zCode = 'AC-4'; zDesc = 'ОПАСНОСТЬ ФИБРИЛЛЯЦИИ!'; zCls = 'danger'; }
+  }
+  const zVal = document.getElementById('iecZoneVal');
+  zVal.textContent = zCode;
+  zVal.className = 'gauge-val c-' + zCls;
+  document.getElementById('iecZoneCard').className = 'gauge ' + zCls;
+  document.getElementById('iecZoneDesc').textContent = zDesc;
+
+  const cvs = document.getElementById('iecCanvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 64, padR = 24, padT = 28, padB = 46;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  // Log X: 0.1 mA to 10000 mA (-1 to 4)
+  // Log Y: 10 ms to 10000 ms (1 to 4)
+  const lx = mA => padL + ((Math.log10(Math.max(0.1, Math.min(10000, mA))) + 1) / 5) * pw;
+  const ly = ms => padT + ph - ((Math.log10(Math.max(10, Math.min(10000, ms))) - 1) / 3) * ph;
+
+  // Shaded zones
+  ctx.fillStyle = 'rgba(63, 185, 80, 0.08)';
+  ctx.fillRect(padL, padT, lx(0.5) - padL, ph);
+  ctx.fillStyle = 'rgba(88, 166, 255, 0.08)';
+  ctx.fillRect(lx(0.5), padT, lx(10) - lx(0.5), ph);
+  ctx.fillStyle = 'rgba(229, 160, 13, 0.09)';
+  ctx.fillRect(lx(10), padT, lx(50) - lx(10), ph);
+  ctx.fillStyle = 'rgba(248, 81, 73, 0.11)';
+  ctx.fillRect(lx(50), padT, padL + pw - lx(50), ph);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  [0.1, 0.5, 1, 5, 10, 30, 50, 100, 500, 1000, 10000].forEach(m => {
+    const x = lx(m);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#9BA4B5'; ctx.font = '10.5px Consolas, monospace';
+    ctx.fillText(m >= 1000 ? (m/1000)+'А' : m+'мА', x - 12, H - 22);
+  });
+  [10, 40, 100, 500, 1000, 3000, 10000].forEach(ms => {
+    const y = ly(ms);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#9BA4B5'; ctx.font = '10.5px Consolas, monospace';
+    ctx.fillText(ms >= 1000 ? (ms/1000)+' с' : ms+' мс', 8, y + 4);
+  });
+
+  // IEC curves a, b, c1
+  function drawCurve(pts, col, label) {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = lx(p[0]), y = ly(p[1]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    const last = pts[0];
+    ctx.fillStyle = col; ctx.font = 'bold 11.5px Consolas, monospace';
+    ctx.fillText(label, lx(last[0]) + 4, ly(last[1]) + 14);
+  }
+
+  drawCurve([[0.5, 10000], [0.5, 10]], '#3FB950', 'a (0,5 мА)');
+  drawCurve([[5, 10000], [10, 2000], [20, 500], [50, 200], [200, 10]], '#58A6FF', 'b');
+  drawCurve([[40, 10000], [45, 3000], [50, 1000], [100, 500], [300, 200], [500, 100], [500, 10]], '#F85149', 'c₁ (фибрилляция)');
+
+  // RCD 30 mA trip zone line (t <= 40 ms at I >= 150 mA)
+  ctx.strokeStyle = '#4AD66D'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(lx(30), ly(300));
+  ctx.lineTo(lx(150), ly(40));
+  ctx.lineTo(lx(1000), ly(30));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#4AD66D'; ctx.font = '11px Consolas, monospace';
+  ctx.fillText('УЗО 30 мА (≤40 мс)', lx(160), ly(40) - 7);
+
+  // Lecture Tasks markers (at t = 1000 ms)
+  const tasks = [
+    { name: 'З.1 (3,76 мА)', mA: 3.76, ms: 1000, col: '#3FB950' },
+    { name: 'З.5А (4,5 мА)', mA: 4.5, ms: 1600, col: '#58A6FF' },
+    { name: 'З.5Б (153 мА)', mA: 153.3, ms: 1000, col: '#E5A00D' },
+    { name: 'З.2/4 (225 мА)', mA: 224.8, ms: 1500, col: '#F85149' }
+  ];
+  tasks.forEach(tk => {
+    const x = lx(tk.mA), y = ly(tk.ms);
+    ctx.fillStyle = tk.col;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.fillText(tk.name, x + 7, y + 3);
+  });
+
+  // User interactive point
+  const ux = lx(Ih), uy = ly(t);
+  ctx.strokeStyle = '#E0BE8B'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ux, uy, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#E0BE8B';
+  ctx.beginPath(); ctx.arc(ux, uy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillText(`ВАША ТОЧКА (${fmt(Ih,1)} мА, ${t} мс)`, Math.min(ux + 12, W - 210), Math.max(uy - 8, 42));
+}
+
+/* ==================== TAB 4: QUIZ ==================== */
+const QUIZ_DATA = [
   {
-    q: 'В розетку включён чайник мощностью 2,3 кВт (I = 10 А). В каком проводе ток больше?',
+    q: '1. В чайнике 2,3 кВт ток больше в фазном проводе L или в рабочем нуле N?',
     opts: [
-      'В фазном L — 10 А, в нулевом N — 0 А',
-      'В фазном L — 10 А, в нулевом N — 2–3 А (остаточный)',
-      'Токи в фазном и нулевом проводах строго равны по модулю (10 А)'
+      'В фазном больше, в нуле тока почти нет',
+      'Одинаковый: |I_L| = |I_N| ≈ 10 А по первому закону Кирхгофа',
+      'В нуле ток течёт только при коротком замыкании'
     ],
-    ans: 2,
-    exp: 'По первому закону Кирхгофа в замкнутой однофазной цепи i_L(t) = −i_N(t). Нулевой провод греется точно так же, как фазный!'
-  },
-  {
-    q: 'Какое максимальное (амплитудное) напряжение реально возникает между фазой и нулём в обычной розетке 230 В?',
-    opts: ['230 В', '325,3 В', '400 В'],
     ans: 1,
-    exp: '230 В — это действующее значение. Пик синусоиды равен U_m = 230 · √2 ≈ 325,3 В. Именно на это напряжение испытывают изоляцию.'
+    exp: 'По первому закону Кирхгофа i_L(t) + i_N(t) = 0. Ток обязан вернуться в обмотку трансформатора ТП по синему проводу.'
   },
   {
-    q: 'Мультиметр между исправным нулём N и землёй PE в розетке под нагрузкой 16 А показал 3,76 В. Что это значит?',
+    q: '2. Почему в трёхфазной сети при симметричной нагрузке ток в нуле от обогревателей равен 0 А, а от LED-светильников может превышать фазный?',
     opts: [
-      'Это нормальное падение напряжения на сопротивлении нулевой жилы ΔU_N = I · R_N',
-      'Пробой изоляции в стене, нужно срочно обесточить квартиру',
-      'Перепутаны фаза и ноль'
+      'Светодиоды создают 3-ю гармонику (150 Гц), которая синфазно складывается в общем нуле до 173% от фазного тока',
+      'У LED-светильников слишком высокое активное сопротивление',
+      'Из-за емкости кабеля в стене'
     ],
     ans: 0,
-    exp: 'На длинной линии (30 м, 2,5 мм², 50 °C) жила имеет R_N ≈ 0,235 Ом, и при токе 16 А на ней падает 3,76 В. Это безопасно (I_h ≈ 3,76 мА < 10 мА).'
+    exp: 'Токи кратных трём гармоник (3-я, 9-я, 15-я) не компенсируют друг друга при сдвиге 120°, а алгебраически складываются в N (Hernández et al., 2020).'
   },
   {
-    q: 'Чайник (R = 23 Ом) включён в розетку, но в распредкоробке отгорел ноль. Какой ток пойдёт через человека (R_h = 1000 Ом), если он коснётся «синего» провода?',
-    opts: ['0 мА, цепь же разорвана', '3,76 мА (безопасно)', '224,8 мА — смертельный ток фибрилляции!'],
-    ans: 2,
-    exp: 'Так как цепь разомкнута, ток в чайнике равен 0, падение на спирали 0 В, и все 230 В проходят сквозь спираль на оборванный синий провод: I_h = 230 / (23 + 1000) = 224,8 мА.'
-  },
-  {
-    q: 'Почему однополюсный выключатель света нельзя ставить в разрыв нуля?',
+    q: '3. В Задаче 3 мы добавили повторное заземление R_повт = 30 Ом, но на фазе B осталось 318 В. Почему земля не «увела» лишнее напряжение?',
     opts: [
-      'Лампочка будет гореть вполнакала',
-      'При выключенном свете на патроне лампы останется потенциал фазы 230 В относительно земли',
-      'Счётчик будет накручивать лишние киловатты'
+      'Потому что сопротивление цепи заземления (30 + 4 = 34 Ом) соизмеримо или больше сопротивления мощной нагрузки в фазе A (10 Ом)',
+      'Потому что заземление работает только при постоянном токе',
+      'Потому что фаза B отключена автоматом'
+    ],
+    ans: 0,
+    exp: 'По формуле узловых потенциалов (3.2) проводимость заземления Y_з = 1/34 См намного меньше проводимости фазы A (1/10 См), поэтому нейтраль всё равно смещается на 123,3 В. Защищает связка СУП + РКН.'
+  },
+  {
+    q: '4. Почему при обрыве рабочего нуля в щите электромеханическое УЗО надёжнее электронного?',
+    opts: [
+      'Оно дешевле и меньше по габаритам',
+      'Электромеханическое УЗО не зависит от напряжения питания сети — при обрыве N и касании человека оно всё равно отключит цепь',
+      'Электромеханическое УЗО защищает технику от 341 В'
     ],
     ans: 1,
-    exp: 'При разрыве нуля фаза 230 В всегда дежурит на патроне лампы. Человек, меняющий лампочку при выключенном выключателе, получит удар током.'
-  },
-  {
-    q: 'Что происходит в 3-фазном стояке при обрыве общего нуля (PEN), если на фазах разная нагрузка?',
-    opts: [
-      'Во всех квартирах пропадёт электричество',
-      'Возникает перекос фаз: на сильно нагруженной фазе напряжение проседает, а на слабо нагруженной взлетает до 315–341 В и сжигает технику',
-      'Напряжение на всех фазах вырастет ровно до 400 В'
-    ],
-    ans: 1,
-    exp: 'Из-за смещения нейтрали U_N0 фаза с меньшей нагрузкой получает почти линейное напряжение (~341 В в Задаче 3).'
-  },
-  {
-    q: 'Достаточно ли повторного заземления (30 Ом) в щите, чтобы спасти технику в квартире при обрыве общего нуля в стояке?',
-    opts: [
-      'Да, напряжение сразу станет ровно 230 В',
-      'Нет! Оно лишь немного снизит перекос (с 341 В до ~315 В) — обязательно нужно Реле контроля напряжения (РКН)'
-    ],
-    ans: 1,
-    exp: 'Как показала Задача 3, при R_повт = 30 Ом |U_N0| снижается со 151,2 В до 123,3 В, но на слабо нагруженной фазе всё равно остаётся ~315 В.'
+    exp: 'Электронному УЗО нужно питание платы от фазы и нуля; при обрыве нуля выше УЗО оно может потерять работоспособность. Электромеханическое работает напрямую от энергии дифференциального тока.'
   }
 ];
 
-let curQ = 0, score = 0, answered = false;
-function renderQuestion() {
-  answered = false;
-  const q = questions[curQ];
-  document.getElementById('quiz-progress').textContent = `Билет ${curQ + 1} из ${questions.length}`;
-  document.getElementById('q-text').textContent = q.q;
-  document.getElementById('q-feedback').style.display = 'none';
-  document.getElementById('q-next').style.display = 'none';
-  const optsDiv = document.getElementById('q-options');
-  optsDiv.innerHTML = '';
-  q.opts.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'quiz-opt';
-    btn.textContent = opt;
-    btn.onclick = () => selectAnswer(i, btn);
-    optsDiv.appendChild(btn);
+let quizSolved = new Set();
+function buildQuiz() {
+  const box = document.getElementById('quizContainer');
+  box.innerHTML = QUIZ_DATA.map((item, qi) => `
+    <div class="quiz-item">
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">
+        ${item.opts.map((o, oi) => `<button class="q-opt" onclick="answerQuiz(${qi},${oi},this)">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-exp" id="qexp-${qi}">${item.exp}</div>
+    </div>
+  `).join('');
+}
+
+function answerQuiz(qi, oi, btn) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.q-opt').forEach((b, i) => {
+    b.classList.remove('correct', 'wrong');
+    if (i === QUIZ_DATA[qi].ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
   });
+  document.getElementById('qexp-' + qi).classList.add('show');
+  if (oi === QUIZ_DATA[qi].ans) quizSolved.add(qi);
+  document.getElementById('quizScore').textContent = `Решено: ${quizSolved.size} / ${QUIZ_DATA.length}`;
 }
 
-function selectAnswer(idx, btn) {
-  if (answered) return;
-  answered = true;
-  const q = questions[curQ];
-  const allBtns = document.querySelectorAll('.quiz-option, .quiz-opt');
-  allBtns.forEach(b => b.disabled = true);
-  const fb = document.getElementById('q-feedback');
-  fb.style.display = 'block';
-  if (idx === q.ans) {
-    score++;
-    btn.classList.add('correct');
-    fb.className = 'marginalia ok';
-    fb.innerHTML = `<b>Верно!</b> ${q.exp}`;
-  } else {
-    btn.classList.add('wrong');
-    allBtns[q.ans].classList.add('correct');
-    fb.className = 'marginalia danger';
-    fb.innerHTML = `<b>Неверно.</b> ${q.exp}`;
+/* ==================== ANIMATION LOOP FOR 2D OSCILLOSCOPE ==================== */
+function animLoop() {
+  if (oscPlaying && document.getElementById('panel-1').classList.contains('active')) {
+    oscPhase += 0.045;
+    drawOsc();
   }
-  document.getElementById('q-score').textContent = `Правильных ответов: ${score} из ${questions.length}`;
-  const nextBtn = document.getElementById('q-next');
-  nextBtn.style.display = 'inline-block';
-  nextBtn.textContent = curQ < questions.length - 1 ? 'Следующий билет →' : 'Начать практикум заново ↻';
+  requestAnimationFrame(animLoop);
 }
 
-function nextQuestion() {
-  if (curQ < questions.length - 1) curQ++;
-  else { curQ = 0; score = 0; document.getElementById('q-score').textContent = `Правильных ответов: 0 из ${questions.length}`; }
-  renderQuestion();
+/* ==================== INIT ==================== */
+buildQuiz();
+computeLab();
+updateOscReadouts();
+updatePhasor();
+drawIecChart();
+animLoop();
+</script>
+
+<!-- ==================== REALISTIC BIM 3D SCENE (SUBSTATION TO ROOM) ==================== -->
+<script type="module">
+const mount = document.getElementById('threeMount');
+const badge = document.getElementById('engineBadge');
+
+async function loadThree() {
+  const cdns = [
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
+  ];
+  for (const [tUrl, oUrl] of cdns) {
+    try {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    } catch (e) {}
+  }
+  return null;
 }
 
-updateOscParams();
-updateKirchhoff();
-updateShockCalc();
-update3Phase();
-renderQuestion();
+const libs = await loadThree();
+if (!libs) {
+  badge.textContent = '3D-проекция (офлайн-режим)';
+  window.setCamPreset = () => {};
+} else {
+  const { THREE, OrbitControls } = libs;
 
-function animate() {
-  drawOscilloscope();
-  drawKirchhoff();
-  drawShockScene();
-  requestAnimationFrame(animate);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x090C13, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(38, mount.clientWidth / Math.max(mount.clientHeight, 1), 0.1, 100);
+  camera.position.set(0.4, 3.8, 9.6);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(mount.clientWidth, mount.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.14;
+  mount.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minDistance = 2.2;
+  controls.maxDistance = 18;
+  controls.target.set(0.2, 1.1, 0);
+
+  // Studio & Architectural Lighting
+  scene.add(new THREE.AmbientLight(0x9CB4DC, 0.72));
+  const key = new THREE.DirectionalLight(0xFFF0D9, 1.85);
+  key.position.set(6, 10, 8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x58A6FF, 0.75);
+  rim.position.set(-8, 6, -6);
+  scene.add(rim);
+  const faultLight = new THREE.PointLight(0xF85149, 0, 5);
+  faultLight.position.set(-0.2, 1.65, 0.3);
+  scene.add(faultLight);
+
+  function makeTag(text, col = '#E0BE8B', w = 340) {
+    const c = document.createElement('canvas'); c.width = w; c.height = 66;
+    const x = c.getContext('2d');
+    x.fillStyle = 'rgba(9,13,21,0.88)'; x.strokeStyle = col; x.lineWidth = 3;
+    x.beginPath(); x.roundRect(4, 4, w - 8, 58, 14); x.fill(); x.stroke();
+    x.fillStyle = col; x.font = 'bold 21px Segoe UI, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, w / 2, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(w / 195, 0.34, 1);
+    return sp;
+  }
+
+  // ===== 1. LAYERED SOIL & ARCHITECTURAL BASE =====
+  // Deep earth cutaway slab (under both substation and house)
+  const soilDeep = new THREE.Mesh(
+    new THREE.BoxGeometry(11.4, 1.25, 3.8),
+    new THREE.MeshPhysicalMaterial({ color: 0x1A211C, roughness: 0.9, transparent: true, opacity: 0.62 })
+  );
+  soilDeep.position.set(0, -0.72, 0);
+  scene.add(soilDeep);
+
+  const soilEdge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(11.4, 1.25, 3.8)),
+    new THREE.LineBasicMaterial({ color: 0x3FB950, transparent: true, opacity: 0.3 })
+  );
+  soilEdge.position.copy(soilDeep.position);
+  scene.add(soilEdge);
+
+  // Outdoor ground strip (left, under substation)
+  const grass = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 0.12, 3.8),
+    new THREE.MeshStandardMaterial({ color: 0x1E3124, roughness: 0.92 })
+  );
+  grass.position.set(-3.1, -0.06, 0);
+  grass.receiveShadow = true;
+  scene.add(grass);
+
+  // Indoor apartment floor slab (right, x = -0.5 to +5.7)
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x1B3144, roughness: 0.32, metalness: 0.15 });
+  const houseFloor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 3.8), floorMat);
+  houseFloor.position.set(2.6, -0.05, 0);
+  houseFloor.receiveShadow = true;
+  scene.add(houseFloor);
+
+  // Apartment back wall (cutaway)
+  const houseWall = new THREE.Mesh(
+    new THREE.BoxGeometry(6.1, 2.75, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.85 })
+  );
+  houseWall.position.set(2.6, 1.38, -0.85);
+  houseWall.receiveShadow = true;
+  scene.add(houseWall);
+
+  // ===== 2. REALISTIC SUBSTATION KTP 10/0.4 kV (LEFT: x = -4.2) =====
+  const tpGroup = new THREE.Group();
+  tpGroup.position.set(-4.2, 0, -0.2);
+  scene.add(tpGroup);
+
+  // Concrete pad
+  const tpPad = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 2.1), new THREE.MeshStandardMaterial({ color: 0x3A414E, roughness: 0.85 }));
+  tpPad.position.y = 0.07; tpPad.receiveShadow = true;
+  tpGroup.add(tpPad);
+
+  // Kiosk steel housing (open front cutaway to see 3-phase transformer coils!)
+  const tpShellMat = new THREE.MeshStandardMaterial({ color: 0x263145, metalness: 0.55, roughness: 0.4 });
+  const tpBack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.2, 0.12), tpShellMat);
+  tpBack.position.set(0, 1.24, -0.76); tpGroup.add(tpBack);
+  const tpLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 1.64), tpShellMat);
+  tpLeft.position.set(-0.9, 1.24, 0); tpGroup.add(tpLeft);
+  const tpRoof = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.14, 1.9), new THREE.MeshStandardMaterial({ color: 0x1B2333, metalness: 0.6, roughness: 0.35 }));
+  tpRoof.position.set(0, 2.40, 0); tpRoof.castShadow = true; tpGroup.add(tpRoof);
+
+  // 3 HV ceramic insulators on KTP roof (10 kV side)
+  [-0.5, 0, 0.5].forEach(xi => {
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.42, 14), new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.25 }));
+    ins.position.set(xi, 2.68, -0.35); tpGroup.add(ins);
+  });
+
+  // 3-Phase Transformer Core & Copper Coils inside KTP
+  const coreYoke = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.42), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.35 }));
+  coreYoke.position.set(0, 0.55, -0.1); tpGroup.add(coreYoke);
+  const coreTop = coreYoke.clone(); coreTop.position.y = 1.85; tpGroup.add(coreTop);
+
+  const coilCols = [0xE89B3C, 0x58A6FF, 0xF06464];
+  [-0.45, 0, 0.45].forEach((xc, i) => {
+    const coil = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 1.08, 20),
+      new THREE.MeshStandardMaterial({ color: coilCols[i], metalness: 0.65, roughness: 0.25, emissive: coilCols[i], emissiveIntensity: 0.2 })
+    );
+    coil.position.set(xc, 1.20, -0.1);
+    tpGroup.add(coil);
+  });
+
+  // 3-Rod Earthing Contour R0 <= 4 Ohm driven into earth slab
+  const gndMat = new THREE.MeshStandardMaterial({ color: 0x4AD66D, metalness: 0.6, roughness: 0.3, emissive: 0x2EA043, emissiveIntensity: 0.35 });
+  [-0.45, 0.15, 0.75].forEach(xr => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 1.35, 10), gndMat);
+    rod.position.set(xr, -0.58, 0.65); tpGroup.add(rod);
+  });
+  const gndStrip = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 0.08), gndMat);
+  gndStrip.position.set(0.15, -0.22, 0.65); tpGroup.add(gndStrip);
+  const gndRiser = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.45, 10), gndMat);
+  gndRiser.position.set(0.75, 0.48, 0.65); tpGroup.add(gndRiser);
+
+  const tagTP = makeTag('КТП 10/0,4 кВ · Нейтраль R₀ ≤ 4 Ом', '#E0BE8B', 380);
+  tagTP.position.set(0, 3.25, 0); tpGroup.add(tagTP);
+
+  // ===== 3. APARTMENT DISTRIBUTION PANEL ЩР (CENTER: x = 0.0, y = 1.65) =====
+  const panelGroup = new THREE.Group();
+  panelGroup.position.set(0.0, 1.65, -0.70);
+  scene.add(panelGroup);
+
+  panelGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.14), new THREE.MeshStandardMaterial({ color: 0xE2E6EE, roughness: 0.35 })));
+  const pRec = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.60, 0.04), new THREE.MeshStandardMaterial({ color: 0x161D2B }));
+  pRec.position.z = 0.06; panelGroup.add(pRec);
+  const mcb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.08), new THREE.MeshStandardMaterial({ color: 0xECEFF4 }));
+  mcb.position.set(-0.08, 0.08, 0.10); panelGroup.add(mcb);
+  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.05), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
+  busN.position.set(0.06, -0.18, 0.10); panelGroup.add(busN);
+
+  const sparkSphere = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 1), new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0 }));
+  sparkSphere.position.set(0.06, -0.18, 0.16); panelGroup.add(sparkSphere);
+
+  const tagPanel = makeTag('Щиток ЩР · Клемма N', '#9BA4B5', 290);
+  tagPanel.position.set(0, 0.56, 0.1); panelGroup.add(tagPanel);
+
+  // ===== 4. KITCHEN COUNTERTOP, WALL SOCKET & REALISTIC KETTLE (x = 2.4) =====
+  const kitchenGroup = new THREE.Group();
+  kitchenGroup.position.set(2.35, 0, -0.35);
+  scene.add(kitchenGroup);
+
+  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.88, 0.72), new THREE.MeshStandardMaterial({ color: 0x222938, roughness: 0.6 }));
+  cabinet.position.y = 0.44; cabinet.castShadow = true; cabinet.receiveShadow = true;
+  kitchenGroup.add(cabinet);
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.06, 0.78), new THREE.MeshStandardMaterial({ color: 0x3D4658, roughness: 0.35 }));
+  counterTop.position.y = 0.91; counterTop.receiveShadow = true;
+  kitchenGroup.add(counterTop);
+
+  // Wall socket above countertop
+  const sock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.03), new THREE.MeshStandardMaterial({ color: 0xECEFF4, roughness: 0.35 }));
+  sock.position.set(-0.35, 1.18, -0.40); kitchenGroup.add(sock);
+
+  // Realistic Electric Kettle (dock + glass/steel body + handle + glowing heating spiral)
+  const dock = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x161B26, roughness: 0.4 }));
+  dock.position.set(0.05, 0.96, 0.02); kitchenGroup.add(dock);
+
+  const kettleGlass = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.17, 0.36, 24),
+    new THREE.MeshPhysicalMaterial({ color: 0x94A3B8, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.15 })
+  );
+  kettleGlass.position.set(0.05, 1.16, 0.02); kitchenGroup.add(kettleGlass);
+
+  const kettleLid = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x1E2534, metalness: 0.5 }));
+  kettleLid.position.set(0.05, 1.36, 0.02); kitchenGroup.add(kettleLid);
+
+  const kettleHandle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 10, 20, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.5 }));
+  kettleHandle.rotation.z = -Math.PI / 2; kettleHandle.position.set(0.20, 1.17, 0.02); kitchenGroup.add(kettleHandle);
+
+  const spiralMat = new THREE.MeshStandardMaterial({ color: 0xE89B3C, emissive: 0xE89B3C, emissiveIntensity: 1.5 });
+  const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.018, 10, 24), spiralMat);
+  spiral.rotation.x = Math.PI / 2; spiral.position.set(0.05, 1.01, 0.02); kitchenGroup.add(spiral);
+
+  const tagLoad = makeTag('Чайник 2,3 кВт / Лампа', '#E89B3C', 290);
+  tagLoad.position.set(0.05, 1.72, 0.02); kitchenGroup.add(tagLoad);
+
+  // ===== 5. REALISTIC HUMAN FIGURE (RIGHT: x = 4.35, y = 0) =====
+  const humanGroup = new THREE.Group();
+  humanGroup.position.set(4.35, 0, 0.2);
+  scene.add(humanGroup);
+
+  const humanMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5, metalness: 0.1, emissive: 0x000000, emissiveIntensity: 0 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+
+  // Properly proportioned 1.75m figure
+  [-0.12, 0.12].forEach(lx => {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.62, 6, 12), humanMat);
+    leg.position.set(lx, 0.42, 0); humanGroup.add(leg);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.24), shoeMat);
+    shoe.position.set(lx, 0.05, 0.04); humanGroup.add(shoe);
+  });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.48, 8, 16), humanMat);
+  torso.position.y = 1.10; humanGroup.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 18), humanMat);
+  head.position.y = 1.60; humanGroup.add(head);
+
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.55, 6, 12), humanMat);
+  arm.rotation.z = Math.PI / 2.1; arm.position.set(-0.38, 1.24, -0.15);
+  humanGroup.add(arm);
+
+  const tagHuman = makeTag('Человек (R_h = 1000 Ом)', '#9BA4B5', 300);
+  tagHuman.position.set(0, 2.02, 0); humanGroup.add(tagHuman);
+
+  // ===== 6. CONDUCTORS (L, N LEFT, N RIGHT, FAULT RETURN THROUGH SOIL) =====
+  function makeWire(pts, col, r = 0.022) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+    const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.35 });
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 10, false), mat);
+    scene.add(mesh);
+    return { curve, mesh, mat };
+  }
+
+  // Phase L: KTP -> Panel -> Socket -> Kettle -> touch probe
+  const wireL = makeWire([
+    [-3.45, 1.85, -0.25], [-1.8, 2.05, -0.55], [0.0, 1.73, -0.60],
+    [1.95, 1.55, -0.68], [2.40, 1.18, -0.35], [3.75, 1.32, 0.02]
+  ], 0xE89B3C);
+
+  // Neutral N (KTP -> Panel)
+  const wireNLeft = makeWire([
+    [-3.45, 1.20, 0.45], [-1.8, 1.45, -0.45], [-0.10, 1.47, -0.60]
+  ], 0x58A6FF);
+
+  // Neutral N (Panel -> Socket -> Kettle -> touch probe)
+  const wireNRight = makeWire([
+    [0.20, 1.47, -0.60], [1.95, 1.35, -0.68], [2.40, 1.05, -0.35], [3.75, 1.12, 0.02]
+  ], 0x58A6FF);
+
+  const wireNBridge = makeWire([[-0.10, 1.47, -0.60], [0.05, 1.47, -0.60], [0.20, 1.47, -0.60]], 0x58A6FF, 0.025);
+
+  const fullLCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-3.45, 1.85, -0.25), new THREE.Vector3(-1.8, 2.05, -0.55),
+    new THREE.Vector3(0.0, 1.73, -0.60), new THREE.Vector3(1.95, 1.55, -0.68), new THREE.Vector3(2.40, 1.18, -0.35)
+  ]);
+  const fullNCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(2.40, 1.05, -0.35), new THREE.Vector3(1.95, 1.35, -0.68),
+    new THREE.Vector3(0.05, 1.47, -0.60), new THREE.Vector3(-1.8, 1.45, -0.45), new THREE.Vector3(-3.45, 1.20, 0.45)
+  ]);
+
+  // Earth return fault path (Human -> Floor -> Deep Soil -> KTP rods)
+  const earthFaultCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(4.35, 1.2, 0.2), new THREE.Vector3(4.35, 0.02, 0.2),
+    new THREE.Vector3(2.0, -0.72, 0.35), new THREE.Vector3(-1.0, -0.78, 0.45),
+    new THREE.Vector3(-3.45, -0.62, 0.45), new THREE.Vector3(-3.45, 1.15, 0.45)
+  ]);
+  const earthFaultMat = new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0 });
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(earthFaultCurve, 64, 0.032, 8, false), earthFaultMat));
+
+  // Animated particles
+  const pGeo = new THREE.SphereGeometry(0.055, 8, 8);
+  const particlesL = Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xFFD08A })); scene.add(m); return { m, u: i / 14 }; });
+  const particlesN = Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0x9AD0FF })); scene.add(m); return { m, u: i / 14 }; });
+  const particlesFault = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xFF6B6B })); scene.add(m); return { m, u: i / 16 }; });
+
+  let camPos = null, camLook = null;
+  const PRESETS = {
+    overview: { pos: [0.4, 3.8, 9.6],   look: [0.2, 1.1, 0] },
+    tp:       { pos: [-2.6, 2.3, 4.2],  look: [-4.1, 1.0, -0.1] },
+    load:     { pos: [1.6, 2.2, 3.8],   look: [1.8, 1.25, -0.4] },
+    human:    { pos: [4.2, 2.1, 3.6],   look: [4.0, 1.0, 0.1] }
+  };
+  window.setCamPreset = (name, btn) => {
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const p = PRESETS[name];
+    if (p) { camPos = new THREE.Vector3(...p.pos); camLook = new THREE.Vector3(...p.look); }
+  };
+
+  let st = { breakN: false, touch: 'N', zone: 2, IL: 16, Rf: 0 };
+  window._sync3DState = (newSt) => {
+    st = { ...newSt };
+    wireNBridge.mesh.visible = !st.breakN;
+    if (st.breakN) {
+      wireNRight.mat.color.setHex(0xF85149); wireNRight.mat.emissive.setHex(0xF85149); wireNRight.mat.emissiveIntensity = 0.85;
+      spiralMat.emissiveIntensity = 0.08; sparkSphere.material.opacity = 0.9; faultLight.intensity = 2.8;
+    } else {
+      wireNRight.mat.color.setHex(0x58A6FF); wireNRight.mat.emissive.setHex(0x58A6FF); wireNRight.mat.emissiveIntensity = 0.35;
+      spiralMat.emissiveIntensity = 1.5; sparkSphere.material.opacity = 0; faultLight.intensity = 0;
+    }
+    arm.position.y = st.touch === 'L' ? 1.32 : 1.14;
+    arm.rotation.z = st.touch === 'L' ? Math.PI / 2.4 : Math.PI / 1.9;
+    // Floor color: warm dry oak laminate vs wet blue-grey concrete
+    floorMat.color.setHex(st.Rf >= 10000 ? 0x5A432D : 0x163852);
+    shoeMat.color.setHex(st.Rf >= 10000 ? 0xD97706 : 0x475569);
+
+    if (st.zone >= 4) {
+      humanMat.color.setHex(0xFFB4AE); humanMat.emissive.setHex(0xF85149); humanMat.emissiveIntensity = 0.65;
+      earthFaultMat.opacity = 0.78;
+    } else if (st.zone === 3) {
+      humanMat.color.setHex(0xFFE1A8); humanMat.emissive.setHex(0xE5A00D); humanMat.emissiveIntensity = 0.4;
+      earthFaultMat.opacity = 0.45;
+    } else {
+      humanMat.color.setHex(0xCBD5E1); humanMat.emissive.setHex(0x000000); humanMat.emissiveIntensity = 0;
+      earthFaultMat.opacity = 0;
+    }
+  };
+  window._sync3DState(window.lab || st);
+
+  window._threeResize = () => {
+    const w = mount.clientWidth, h = Math.max(mount.clientHeight, 1);
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  };
+  window.addEventListener('resize', window._threeResize);
+
+  const clock = new THREE.Clock();
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    if (camPos && camLook) {
+      camera.position.lerp(camPos, 0.08);
+      controls.target.lerp(camLook, 0.08);
+      if (camera.position.distanceTo(camPos) < 0.05) { camPos = null; camLook = null; }
+    }
+
+    const spd = st.breakN ? 0 : (0.16 + Math.min(st.IL, 25) * 0.014);
+    particlesL.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullLCurve.getPointAt(p.u)); } });
+    particlesN.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullNCurve.getPointAt(p.u)); } });
+    const showF = st.zone >= 3;
+    particlesFault.forEach(p => { p.m.visible = showF; if (showF) { p.u = (p.u + dt * 0.45) % 1; p.m.position.copy(earthFaultCurve.getPointAt(p.u)); } });
+
+    if (st.breakN) { sparkSphere.rotation.y += dt * 4.5; sparkSphere.scale.setScalar(0.85 + Math.sin(t * 14) * 0.25); }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate3D();
 }
-animate();
 </script>
 </body>
 </html>
