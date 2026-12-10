@@ -185,7 +185,7 @@ function loadAuthScripts() {
   s1.src = 'assets/auth-config.js?v=20261208';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261208';
+    s2.src = 'assets/supabase-auth.js?v=20261210';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);

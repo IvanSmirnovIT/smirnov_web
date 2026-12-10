@@ -1,9 +1,11 @@
-// Регистрация, вход, личный кабинет и облачная синхронизация прогресса через Supabase
+// Регистрация, вход, личный кабинет, лимит до 5 устройств и облачная синхронизация через Supabase
 (function () {
   let sb = null;
   let _sdkPromise = null;
   let currentUser = null;
   let userEnrollments = [];
+  const MAX_DEVICES = 5;
+  const DEVICE_ID_KEY = 'smirnov_device_id_v1';
   const LOCAL_USERS_KEY = 'smirnov_local_users_v1';
   const LOCAL_SESSION_KEY = 'smirnov_local_session_v1';
 
@@ -52,6 +54,80 @@
     return sb;
   }
 
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch (e) {
+      return 'dev_session_' + Math.random().toString(36).slice(2, 8);
+    }
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    let os = 'Устройство';
+    if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let browser = '';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/YaBrowser/i.test(ua)) browser = 'Яндекс';
+    else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+    return browser ? `${os} · ${browser}` : os;
+  }
+
+  function normalizeDevices(user) {
+    const raw = user && user.user_metadata && Array.isArray(user.user_metadata.active_devices)
+      ? user.user_metadata.active_devices
+      : [];
+    return raw.filter(d => d && typeof d.id === 'string' && d.id);
+  }
+
+  async function registerCurrentDeviceOnCloud(client, user, isSignup) {
+    const devId = getDeviceId();
+    const label = getDeviceLabel();
+    const nowIso = new Date().toISOString();
+    const existing = normalizeDevices(user);
+    const idx = existing.findIndex(d => d.id === devId);
+
+    if (idx === -1 && existing.length >= MAX_DEVICES && !isSignup) {
+      try { await withTimeout(client.auth.signOut(), 3000); } catch (e) {}
+      throw new Error(`DEVICE_LIMIT_REACHED:${existing.length}`);
+    }
+
+    const updated = existing.map(d => ({ ...d }));
+    if (idx >= 0) {
+      updated[idx] = { ...updated[idx], label, lastSeen: nowIso };
+    } else {
+      updated.push({ id: devId, label, addedAt: nowIso, lastSeen: nowIso });
+    }
+
+    try {
+      const { data } = await withTimeout(
+        client.auth.updateUser({ data: { active_devices: updated } }),
+        4000,
+        'update device timeout'
+      );
+      if (data && data.user) return data.user;
+    } catch (e) {}
+
+    // Fallback in-memory merge if updateUser timed out transiently
+    const cloned = { ...user, user_metadata: { ...(user.user_metadata || {}), active_devices: updated } };
+    return cloned;
+  }
+
   function hashPass(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -63,6 +139,10 @@
 
   function localAuthFallback(mode, email, password, fullName) {
     const normEmail = email.trim().toLowerCase();
+    const devId = getDeviceId();
+    const label = getDeviceLabel();
+    const nowIso = new Date().toISOString();
+
     let users = [];
     try {
       users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
@@ -77,7 +157,10 @@
         id: 'local_' + Date.now().toString(36),
         email: normEmail,
         passwordHash: hashPass(password),
-        user_metadata: { full_name: fullName || normEmail.split('@')[0] },
+        user_metadata: {
+          full_name: fullName || normEmail.split('@')[0],
+          active_devices: [{ id: devId, label, addedAt: nowIso, lastSeen: nowIso }]
+        },
         isLocal: true
       };
       users.push(u);
@@ -85,10 +168,22 @@
       localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(u));
       return u;
     } else {
-      const found = users.find(u => u.email === normEmail && u.passwordHash === hashPass(password));
-      if (!found) {
+      const foundIdx = users.findIndex(u => u.email === normEmail && u.passwordHash === hashPass(password));
+      if (foundIdx === -1) {
         throw new Error('Неверная почта или пароль.');
       }
+      const found = users[foundIdx];
+      const existing = normalizeDevices(found);
+      const dIdx = existing.findIndex(d => d.id === devId);
+      if (dIdx === -1 && existing.length >= MAX_DEVICES) {
+        throw new Error(`DEVICE_LIMIT_REACHED:${existing.length}`);
+      }
+      const updated = existing.map(d => ({ ...d }));
+      if (dIdx >= 0) updated[dIdx] = { ...updated[dIdx], label, lastSeen: nowIso };
+      else updated.push({ id: devId, label, addedAt: nowIso, lastSeen: nowIso });
+      found.user_metadata = { ...(found.user_metadata || {}), active_devices: updated };
+      users[foundIdx] = found;
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
       localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(found));
       return found;
     }
@@ -106,7 +201,7 @@
       <div class="modal-sheet" style="max-width:480px;">
         <div class="modal-head">
           <div>
-            <span class="eyebrow" style="margin-bottom:4px;" id="authEyebrow">ЛИЧНЫЙ КАБИНЕТ УЧЕНИКА</span>
+            <span class="eyebrow" style="margin-bottom:4px;" id="authEyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
             <h2 class="editorial-h2" id="authTitle">Вход в кабинет</h2>
           </div>
           <button class="btn outline sm" type="button" onclick="closeAuthModal()">Закрыть ✕</button>
@@ -140,11 +235,11 @@
     }
     if (mob) {
       if (currentUser) {
-        const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email || 'Ученик';
+        const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email || 'Пользователь';
         mob.innerHTML = `
           <div style="font-size:12.5px;color:var(--ink-muted);">Вы вошли как <strong style="color:var(--ink);">${esc(name)}</strong></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn sm" href="education.html" style="flex:1;justify-content:center;">Мои курсы</a>
+            <a class="btn sm" href="education.html" style="flex:1;justify-content:center;">База знаний</a>
             <button class="btn outline sm" type="button" onclick="window._authLogout()">Выйти</button>
           </div>
         `;
@@ -162,7 +257,7 @@
   function renderAuthForm(mode, msg, isErr) {
     ensureModal();
     const isReg = mode === 'register';
-    document.getElementById('authEyebrow').textContent = 'ЛИЧНЫЙ КАБИНЕТ УЧЕНИКА';
+    document.getElementById('authEyebrow').textContent = 'ЛИЧНЫЙ КАБИНЕТ';
     document.getElementById('authTitle').textContent = isReg ? 'Регистрация' : 'Вход в кабинет';
     document.getElementById('authBody').innerHTML = `
       <div class="filter-bar" style="margin-bottom:16px;">
@@ -182,40 +277,98 @@
         <label class="field-label" for="authPass">Пароль (минимум 6 символов)</label>
         <input class="input-editorial" id="authPass" type="password" placeholder="••••••">
       </div>
-      ${msg ? `<p style="font-size:13px;margin-bottom:14px;color:${isErr ? '#ff7b72' : 'var(--ok)'};">${esc(msg)}</p>` : ''}
+      ${msg ? `<p style="font-size:13px;line-height:1.5;margin-bottom:14px;color:${isErr ? '#ff7b72' : 'var(--ok)'};">${esc(msg)}</p>` : ''}
       <button class="btn" type="button" id="authSubmitBtn" style="width:100%;" onclick="window._authSubmit('${mode}')">
         ${isReg ? 'Создать аккаунт' : 'Войти'}
       </button>
+      <p style="font-size:11.5px;color:var(--ink-dim);margin-top:10px;text-align:center;">
+        В один аккаунт можно войти одновременно с ${MAX_DEVICES} разных устройств.
+      </p>
     `;
   }
 
   function renderProfileView() {
     ensureModal();
-    const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || 'Ученик';
+    const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || 'Пользователь';
     let passedCount = 0;
     try {
       const local = JSON.parse(localStorage.getItem('smirnov_course_04kv_passed_v1') || '[]');
       if (Array.isArray(local)) passedCount = local.length;
     } catch (e) {}
 
+    const devices = normalizeDevices(currentUser);
+    const myDevId = getDeviceId();
+
     document.getElementById('authEyebrow').textContent = 'ВЫ АВТОРИЗОВАНЫ';
     document.getElementById('authTitle').textContent = name;
     document.getElementById('authBody').innerHTML = `
-      <div style="padding:14px 16px;border-radius:10px;border:1px solid var(--rule);background:rgba(14,18,27,0.72);margin-bottom:16px;">
+      <div style="padding:14px 16px;border-radius:10px;border:1px solid var(--rule);background:rgba(14,18,27,0.72);margin-bottom:14px;">
         <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:4px;">Почта: <strong style="color:var(--ink);">${esc(currentUser.email)}</strong></div>
-        <div style="font-size:12.5px;color:var(--ink-muted);">Курс 0,4 кВ: <strong style="color:var(--ok);">пройдено ${passedCount} из 77 тем</strong> (синхронизируется в облаке)</div>
+        <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:4px;">База 0,4 кВ: <strong style="color:var(--ok);">пройдено ${passedCount} из 77 тем</strong></div>
+        <div style="font-size:12.5px;color:var(--ink-muted);">Активные устройства: <strong style="color:var(--gold-bright);">${devices.length} из ${MAX_DEVICES}</strong></div>
       </div>
+
+      ${devices.length ? `
+        <div style="margin-bottom:16px;">
+          <span class="field-label" style="display:block;margin-bottom:8px;">Подключённые устройства (${devices.length}/${MAX_DEVICES})</span>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${devices.map(d => {
+              const isMe = d.id === myDevId;
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:8px;border:1px solid ${isMe ? 'rgba(200,162,106,0.42)' : 'var(--rule)'};background:rgba(14,18,27,0.55);font-size:12px;">
+                  <span style="color:var(--ink);">
+                    ${esc(d.label || 'Устройство')}
+                    ${isMe ? '<span style="color:var(--gold-bright);margin-left:6px;font-size:11px;">(это устройство)</span>' : ''}
+                  </span>
+                  ${!isMe ? `<button type="button" class="btn outline sm" style="padding:3px 8px;font-size:11px;" onclick="window._authRemoveDevice('${esc(d.id)}')">Отвязать</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>` : ''}
+
       ${userEnrollments.length ? `
         <div style="margin-bottom:16px;">
-          <span class="field-label">Доступные программы</span>
+          <span class="field-label">Доступные разделы</span>
           <div class="inline-tags">${userEnrollments.map(e => `<span class="inline-tag">${esc(e.course_id)}</span>`).join('')}</div>
         </div>` : ''}
       <div class="btn-row" style="justify-content:space-between;">
-        <a class="btn outline sm" href="education.html">Перейти к обучению →</a>
+        <a class="btn outline sm" href="education.html">Перейти в Базу знаний →</a>
         <button class="btn sm" type="button" onclick="window._authLogout()" style="background:rgba(255,123,114,0.16);border-color:rgba(255,123,114,0.45);color:#ff7b72;">Выйти</button>
       </div>
     `;
   }
+
+  window._authRemoveDevice = async function (targetId) {
+    if (!currentUser || !targetId) return;
+    const existing = normalizeDevices(currentUser);
+    const updated = existing.filter(d => d.id !== targetId);
+
+    if (currentUser.isLocal) {
+      currentUser.user_metadata = { ...(currentUser.user_metadata || {}), active_devices: updated };
+      try {
+        const users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+        const idx = users.findIndex(u => u.email === currentUser.email);
+        if (idx >= 0) {
+          users[idx].user_metadata = currentUser.user_metadata;
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+        }
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(currentUser));
+      } catch (e) {}
+    } else if (sb) {
+      try {
+        const { data } = await withTimeout(
+          sb.auth.updateUser({ data: { active_devices: updated } }),
+          4000
+        );
+        if (data && data.user) currentUser = data.user;
+        else currentUser = { ...currentUser, user_metadata: { ...(currentUser.user_metadata || {}), active_devices: updated } };
+      } catch (e) {}
+    }
+
+    renderProfileView();
+    if (typeof showToast === 'function') showToast('Устройство отвязано');
+  };
 
   window.isUserAuthenticated = function () {
     return Boolean(currentUser);
@@ -269,14 +422,22 @@
         if (!client) throw new Error('NETWORK_OR_OFFLINE');
 
         if (mode === 'register') {
+          const devId = getDeviceId();
+          const label = getDeviceLabel();
+          const nowIso = new Date().toISOString();
           const { data, error } = await withTimeout(client.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName } }
+            options: {
+              data: {
+                full_name: fullName,
+                active_devices: [{ id: devId, label, addedAt: nowIso, lastSeen: nowIso }]
+              }
+            }
           }), 6000, 'NETWORK_OR_OFFLINE');
           if (error) throw error;
           if (data.session) {
-            currentUser = data.user;
+            currentUser = await registerCurrentDeviceOnCloud(client, data.user, true);
             await syncAfterLogin();
             renderProfileView();
           } else {
@@ -291,7 +452,7 @@
             'NETWORK_OR_OFFLINE'
           );
           if (error) throw error;
-          currentUser = data.user;
+          currentUser = await registerCurrentDeviceOnCloud(client, data.user, false);
           await syncAfterLogin();
           renderProfileView();
         }
@@ -300,7 +461,6 @@
         const isNetworkErr = msg === 'NETWORK_OR_OFFLINE' ||
           /таймаут|ожидания|загрузить|инициализировать|failed to fetch|network|load/i.test(msg);
         if (!isNetworkErr) throw netErr;
-        // Если облачный сервер недоступен / заблокирован — входим локально через localStorage
         currentUser = localAuthFallback(mode, email, password, fullName);
         usedLocal = true;
         renderProfileView();
@@ -315,7 +475,9 @@
       }
     } catch (e) {
       let errMsg = (e && e.message) ? e.message : 'Ошибка авторизации';
-      if (/invalid login credentials/i.test(errMsg)) {
+      if (/^DEVICE_LIMIT_REACHED/i.test(errMsg)) {
+        errMsg = `Достигнут лимит: в этот аккаунт уже выполнен вход с ${MAX_DEVICES} разных устройств. Выйдите на одном из них или отвяжите лишнее устройство в личном кабинете.`;
+      } else if (/invalid login credentials/i.test(errMsg)) {
         errMsg = 'Неверная почта или пароль.';
       } else if (/email not confirmed/i.test(errMsg)) {
         errMsg = 'Почта не подтверждена. Перейдите по ссылке из письма.';
@@ -327,11 +489,31 @@
   };
 
   window._authLogout = async function () {
+    const devId = getDeviceId();
+    if (currentUser && currentUser.isLocal) {
+      try {
+        const users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+        const idx = users.findIndex(u => u.email === currentUser.email);
+        if (idx >= 0) {
+          const updated = normalizeDevices(users[idx]).filter(d => d.id !== devId);
+          users[idx].user_metadata = { ...(users[idx].user_metadata || {}), active_devices: updated };
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+        }
+      } catch (e) {}
+    }
     try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (e) {}
+
     try {
       const client = await ensureClient();
-      if (client) await withTimeout(client.auth.signOut(), 4000);
+      if (client && currentUser && !currentUser.isLocal) {
+        const updated = normalizeDevices(currentUser).filter(d => d.id !== devId);
+        try {
+          await withTimeout(client.auth.updateUser({ data: { active_devices: updated } }), 3000);
+        } catch (e) {}
+        await withTimeout(client.auth.signOut(), 3000);
+      }
     } catch (e) {}
+
     currentUser = null;
     userEnrollments = [];
     updateHeaderButton();
@@ -404,7 +586,22 @@
       if (!client) return;
       const { data } = await withTimeout(client.auth.getSession(), 5000, 'session timeout');
       if (data && data.session && data.session.user) {
-        currentUser = data.session.user;
+        const user = data.session.user;
+        const devId = getDeviceId();
+        const devices = normalizeDevices(user);
+        if (devices.length > 0 && !devices.some(d => d.id === devId)) {
+          if (devices.length >= MAX_DEVICES) {
+            try { await client.auth.signOut(); } catch (e) {}
+            currentUser = null;
+            updateHeaderButton();
+            return;
+          }
+          currentUser = await registerCurrentDeviceOnCloud(client, user, false);
+        } else if (devices.length === 0) {
+          currentUser = await registerCurrentDeviceOnCloud(client, user, false);
+        } else {
+          currentUser = user;
+        }
         updateHeaderButton();
         await syncAfterLogin();
         if (typeof window.onAuthStateChanged === 'function') {
