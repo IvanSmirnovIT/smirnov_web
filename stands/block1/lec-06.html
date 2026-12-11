@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 06: Где и как правильно делить PEN на PE и N</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -93,6 +95,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -202,6 +235,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge ok" id="s6Hud">● ПРАВИЛЬНО: PEN → медная ГЗШ (PE) → перемычка 16 мм² → N · Счётчик на ответвлении</div>
           <div class="cam-bar">
@@ -668,23 +702,35 @@ updateDivider();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -696,10 +742,10 @@ if (!libs) {
   camera.position.set(0.2, 1.9, 4.4);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   mount.appendChild(renderer.domElement);
 
@@ -725,69 +771,128 @@ if (!libs) {
     return sp;
   }
 
-  // Wall backdrop
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.0, 0.16), new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.85 }));
-  wall.position.set(0, 1.5, -0.32); wall.receiveShadow = true; scene.add(wall);
+  // Wall backdrop & DIN-rail VRU cabinet
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.2, 0.16), new THREE.MeshPhongMaterial({ color: 0x1E2534, shininess: 35 }));
+  wall.position.set(0, 1.45, -0.34); wall.receiveShadow = true; scene.add(wall);
 
   // ===== OPEN-DOOR STEEL VRU CABINET (CENTER: x = 0, y = 1.45) =====
   const cab = new THREE.Group();
   cab.position.set(0, 1.45, -0.14);
   scene.add(cab);
 
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.75, 0.24), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.45, roughness: 0.35 }));
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.92, 0.24), new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 45 }));
   shell.castShadow = true; cab.add(shell);
-  const inner = new THREE.Mesh(new THREE.BoxGeometry(1.70, 1.60, 0.05), new THREE.MeshStandardMaterial({ color: 0x141B29, roughness: 0.7 }));
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.76, 0.05), new THREE.MeshPhongMaterial({ color: 0x141B29, shininess: 30 }));
   inner.position.z = 0.11; cab.add(inner);
 
-  // 3P Input Breaker (top left)
-  const mcb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.12), new THREE.MeshStandardMaterial({ color: 0xECEFF4, roughness: 0.4 }));
-  mcb.position.set(-0.48, 0.42, 0.19); cab.add(mcb);
-  const tagMcb = makeTag('Вводной 3P', '#E0BE8B', 200);
-  tagMcb.position.set(-0.48, 0.68, 0.22); cab.add(tagMcb);
+  // Top incoming cable gland (СИП 4x16: L1, L2, L3, PEN)
+  const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.12, 12), new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 50 }));
+  gland.position.set(-0.36, 0.96, 0.16); cab.add(gland);
+  const tagIn = makeTag('Ввод СИП 4×16 (L1, L2, L3, PEN)', '#E0BE8B', 340);
+  tagIn.position.set(-0.36, 1.16, 0.22); cab.add(tagIn);
 
-  // 3-Phase Digital Electricity Meter (top right)
-  const meter = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.14), new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.3 }));
-  meter.position.set(0.32, 0.36, 0.20); cab.add(meter);
-  const lcd = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.015), new THREE.MeshBasicMaterial({ color: 0x1E3A5F }));
-  lcd.position.set(0.32, 0.48, 0.275); cab.add(lcd);
+  // Steel DIN-rail
+  const dinRail = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.08, 0.025), new THREE.MeshPhongMaterial({ color: 0x64748B, shininess: 70 }));
+  dinRail.position.set(0, 0.44, 0.145); cab.add(dinRail);
 
-  // Meter Terminals 7-8 cover block (glows red-hot in Task 2!)
-  const term78Mat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.4, emissive: 0x000000, emissiveIntensity: 0 });
-  const term78 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.06), term78Mat);
-  term78.position.set(0.48, 0.12, 0.26); cab.add(term78);
-  const tagMeter = makeTag('Счётчик · кл. 7–8', '#58A6FF', 260);
-  tagMeter.position.set(0.36, 0.74, 0.22); cab.add(tagMeter);
+  // 3P Input Breaker (top left, 3 distinct poles + toggle handles + brass terminals)
+  const mcbGroup = new THREE.Group();
+  mcbGroup.position.set(-0.34, 0.44, 0.19);
+  cab.add(mcbGroup);
+  const poleMat = new THREE.MeshPhongMaterial({ color: 0xECEFF4, shininess: 45 });
+  const termBrassMat = new THREE.MeshPhongMaterial({ color: 0xFBBF24, shininess: 70 });
+  const toggleMat = new THREE.MeshPhongMaterial({ color: 0xDC2626, shininess: 50 });
+  [-0.14, 0, 0.14].forEach(px => {
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.11), poleMat);
+    pole.position.set(px, 0, 0); mcbGroup.add(pole);
+    const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 8), termBrassMat);
+    tTop.rotation.x = Math.PI / 2; tTop.position.set(px, 0.13, 0.045); mcbGroup.add(tTop);
+    const tBot = tTop.clone(); tBot.position.set(px, -0.13, 0.045); mcbGroup.add(tBot);
+  });
+  const toggleBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.045, 0.055), toggleMat);
+  toggleBar.position.set(0, 0.02, 0.075); mcbGroup.add(toggleBar);
+  const tagMcb = makeTag('Вводной 3P (только L1–L3)', '#E0BE8B', 280);
+  tagMcb.position.set(-0.34, 0.72, 0.24); cab.add(tagMcb);
 
-  // Solid Copper GZSh (PE Busbar, bottom left) with brass bolts!
-  const gzshMat = new THREE.MeshStandardMaterial({ color: 0xD97706, metalness: 0.85, roughness: 0.22, emissive: 0x000000, emissiveIntensity: 0 });
-  const gzsh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.10, 0.05), gzshMat);
-  gzsh.position.set(-0.40, -0.45, 0.18); cab.add(gzsh);
-  [-0.64, -0.48, -0.32, -0.16].forEach(bx => {
-    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.04, 6), new THREE.MeshStandardMaterial({ color: 0xFBBF24, metalness: 0.9, roughness: 0.2 }));
+  // 3-Phase Digital Electricity Meter (top right) with terminal block 1..8
+  const meter = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.14), new THREE.MeshPhongMaterial({ color: 0xE2E8F0, shininess: 40 }));
+  meter.position.set(0.42, 0.38, 0.20); cab.add(meter);
+  const lcd = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.015), new THREE.MeshBasicMaterial({ color: 0x1E3A5F }));
+  lcd.position.set(0.42, 0.50, 0.275); cab.add(lcd);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: 0xEF4444 }));
+  led.position.set(0.62, 0.50, 0.275); cab.add(led);
+  // Phase terminals 1-6 (left side of meter bottom)
+  const term16 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.10, 0.05), new THREE.MeshPhongMaterial({ color: 0x64748B, shininess: 40 }));
+  term16.position.set(0.31, 0.14, 0.25); cab.add(term16);
+  // Meter Terminals 7-8 cover block (right side of meter bottom, glows red-hot in Task 2!)
+  const term78Mat = new THREE.MeshPhongMaterial({ color: 0x94A3B8, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
+  const term78 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.11, 0.06), term78Mat);
+  term78.position.set(0.62, 0.14, 0.255); cab.add(term78);
+  const tagMeter = makeTag('Счётчик · кл. 1–6 (L) | 7–8 (N)', '#58A6FF', 340);
+  tagMeter.position.set(0.44, 0.76, 0.24); cab.add(tagMeter);
+
+  // Solid Copper GZSh (PE Busbar, bottom left) with brass bolts + grounding lead
+  const gzshMat = new THREE.MeshPhongMaterial({ color: 0xD97706, emissive: 0x000000, emissiveIntensity: 0, shininess: 55 });
+  const gzsh = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.10, 0.05), gzshMat);
+  gzsh.position.set(-0.46, -0.45, 0.18); cab.add(gzsh);
+  [-0.74, -0.56, -0.38, -0.20].forEach(bx => {
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.04, 6), termBrassMat);
     bolt.rotation.x = Math.PI / 2; bolt.position.set(bx, -0.45, 0.21); cab.add(bolt);
   });
   const tagPE = makeTag('ГЗШ · Шина PE (Cu)', '#8CE63B', 260);
-  tagPE.position.set(-0.42, -0.64, 0.22); cab.add(tagPE);
+  tagPE.position.set(-0.46, -0.64, 0.22); cab.add(tagPE);
 
-  // Blue N Busbar on insulated standoffs (bottom right)
-  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.05), new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.35 }));
-  busN.position.set(0.42, -0.45, 0.18); cab.add(busN);
-  const tagN = makeTag('Шина N (на изол.)', '#58A6FF', 250);
-  tagN.position.set(0.42, -0.64, 0.22); cab.add(tagN);
+  // Blue N Busbar on TWO red dielectric insulator standoffs (bottom right)
+  const insMat = new THREE.MeshPhongMaterial({ color: 0xDC2626, shininess: 50 });
+  [0.24, 0.68].forEach(ix => {
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.06, 10), insMat);
+    ins.rotation.x = Math.PI / 2; ins.position.set(ix, -0.45, 0.145); cab.add(ins);
+  });
+  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.09, 0.05), new THREE.MeshPhongMaterial({ color: 0x2563EB, shininess: 45 }));
+  busN.position.set(0.46, -0.45, 0.19); cab.add(busN);
+  const tagN = makeTag('Шина N (на изоляторах)', '#58A6FF', 270);
+  tagN.position.set(0.46, -0.64, 0.22); cab.add(tagN);
 
   // Copper Jumper PE <-> N (16 mm2)
-  const jumpMat = new THREE.MeshStandardMaterial({ color: 0xC87A4B, metalness: 0.7, roughness: 0.25, emissive: 0x000000, emissiveIntensity: 0 });
-  const jumpCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.08, -0.45, 0.20), new THREE.Vector3(0.02, -0.36, 0.24), new THREE.Vector3(0.12, -0.45, 0.20)]);
-  cab.add(new THREE.Mesh(new THREE.TubeGeometry(jumpCurve, 20, 0.022, 10, false), jumpMat));
+  const jumpMat = new THREE.MeshPhongMaterial({ color: 0xC87A4B, emissive: 0x000000, emissiveIntensity: 0, shininess: 55 });
+  const jumpCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.14, -0.45, 0.20), new THREE.Vector3(0.0, -0.35, 0.24), new THREE.Vector3(0.16, -0.45, 0.20)]);
+  cab.add(new THREE.Mesh(new THREE.TubeGeometry(jumpCurve, 18, 0.022, 8, false), jumpMat));
 
-  // Dynamic wiring group inside VRU
+  // Static 3-Phase Wiring (L1, L2, L3): Gland -> Top 3P -> Bottom 3P -> Meter 1..6 -> Outgoing Load
+  function addStaticWire(pts, col, r = 0.014) {
+    const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 22, r, 6, false), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.22, shininess: 40 }));
+    cab.add(m);
+  }
+  const phaseCols = [0xD97706, 0x64748B, 0xEF4444]; // L1 brown/amber, L2 gray/black, L3 red
+  [-0.14, 0, 0.14].forEach((ox, idx) => {
+    const xIn = -0.36 + ox * 0.35;
+    const xMcb = -0.34 + ox;
+    const xMet = 0.20 + idx * 0.11;
+    // Gland -> Top of 3P Breaker
+    addStaticWire([[xIn, 0.92, 0.17], [xMcb, 0.72, 0.19], [xMcb, 0.57, 0.22]], phaseCols[idx], 0.013);
+    // Bottom of 3P Breaker -> Meter terminals 1-6
+    addStaticWire([[xMcb, 0.31, 0.22], [xMcb, 0.04 + idx * 0.025, 0.20], [xMet, 0.04 + idx * 0.025, 0.22], [xMet, 0.14, 0.24]], phaseCols[idx], 0.013);
+    // Outgoing from Meter bottom to house
+    addStaticWire([[xMet + 0.03, 0.14, 0.24], [xMet + 0.03, -0.18, 0.17], [0.82, -0.25 - idx * 0.04, 0.17], [0.86, -0.88, 0.17]], phaseCols[idx], 0.012);
+  });
+
+  // Grounding riser from GZSh down to earth contour (R <= 10 Ohm)
+  addStaticWire([[-0.56, -0.45, 0.20], [-0.56, -0.92, 0.17]], 0x4AD66D, 0.016);
+
+  // Dynamic wiring group inside VRU (PEN, N branch, PE/N outgoing, or fault loops)
   const dynGroup = new THREE.Group();
   cab.add(dynGroup);
 
   function addWire(pts, col, r = 0.018) {
     const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 28, r, 8, false), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3 }));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 22, r, 7, false), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, shininess: 40 }));
     dynGroup.add(m);
+  }
+  function addPenCollar(x, y, z) {
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 10), new THREE.MeshPhongMaterial({ color: 0x2563EB, emissive: 0x1D4ED8, emissiveIntensity: 0.35, shininess: 50 }));
+    collar.position.set(x, y, z);
+    dynGroup.add(collar);
   }
 
   window._sync3DSplit = (st) => {
@@ -798,24 +903,40 @@ if (!libs) {
     heatLight.intensity = 0;
 
     if (st.mode === 'ok') {
-      // PEN comes straight to GZSh (PE), thin N reference branches to meter #7
-      addWire([[-0.64, 0.85, 0.16], [-0.64, -0.45, 0.19]], 0x8CE63B, 0.024);
-      addWire([[0.48, -0.45, 0.19], [0.48, 0.10, 0.22]], 0x3B82F6, 0.014);
+      // PEN bypasses 3P breaker cleanly on the left -> lands directly on GZSh (PE) with blue collar
+      addWire([[-0.44, 0.92, 0.17], [-0.74, 0.78, 0.18], [-0.74, -0.45, 0.19]], 0x8CE63B, 0.023);
+      addPenCollar(-0.74, -0.35, 0.19);
+      // Thin N reference wire from N busbar -> meter terminal 7
+      addWire([[0.62, -0.45, 0.20], [0.62, 0.14, 0.24]], 0x3B82F6, 0.012);
+      // Separate outgoing PE (from GZSh) and N (from N busbar) to house
+      addWire([[-0.20, -0.45, 0.20], [-0.20, -0.88, 0.17]], 0x4AD66D, 0.015);
+      addWire([[0.50, -0.45, 0.20], [0.50, -0.88, 0.17]], 0x3B82F6, 0.015);
     } else if (st.mode === 'meter') {
-      // PEN routed into meter 7-8 first -> glows red-hot 45W!
-      addWire([[0.48, 0.85, 0.18], [0.48, 0.12, 0.24]], 0xF85149, 0.024);
-      addWire([[0.48, 0.12, 0.24], [0.42, -0.45, 0.20]], 0xF85149, 0.022);
-      term78Mat.emissive.setHex(0xF85149); term78Mat.emissiveIntensity = 1.2;
+      // PEN routed into meter 7-8 first (bypassing GZSh!) -> glows red-hot 45W!
+      addWire([[-0.44, 0.92, 0.17], [0.62, 0.82, 0.18], [0.62, 0.14, 0.24]], 0xF85149, 0.023);
+      addWire([[0.62, 0.14, 0.24], [0.62, -0.45, 0.20]], 0xF85149, 0.021);
+      addWire([[-0.20, -0.45, 0.20], [-0.20, -0.88, 0.17]], 0x4AD66D, 0.015);
+      addWire([[0.50, -0.45, 0.20], [0.50, -0.88, 0.17]], 0x3B82F6, 0.015);
+      term78Mat.emissive.setHex(0xF85149); term78Mat.emissiveIntensity = 1.25;
       heatLight.intensity = 3.2;
     } else if (st.mode === 'order') {
-      // PEN lands on N first -> oxidized jumper -> PE glows crimson 188.4 V!
-      addWire([[0.64, 0.85, 0.18], [0.64, -0.45, 0.19]], 0x58A6FF, 0.024);
-      jumpMat.emissive.setHex(0xF85149); jumpMat.emissiveIntensity = 1.0;
-      gzshMat.emissive.setHex(0xF85149); gzshMat.emissiveIntensity = 0.85;
+      // PEN lands on N busbar first -> oxidized jumper -> GZSh (PE) at 188.4 V!
+      addWire([[-0.44, 0.92, 0.17], [0.76, 0.80, 0.18], [0.76, -0.45, 0.19], [0.66, -0.45, 0.20]], 0x58A6FF, 0.023);
+      addPenCollar(0.76, -0.35, 0.19);
+      addWire([[0.62, -0.45, 0.20], [0.62, 0.14, 0.24]], 0x3B82F6, 0.012);
+      addWire([[-0.20, -0.45, 0.20], [-0.20, -0.88, 0.17]], 0xF85149, 0.015);
+      addWire([[0.50, -0.45, 0.20], [0.50, -0.88, 0.17]], 0x3B82F6, 0.015);
+      jumpMat.emissive.setHex(0xF85149); jumpMat.emissiveIntensity = 1.1;
+      gzshMat.emissive.setHex(0xF85149); gzshMat.emissiveIntensity = 0.9;
     } else {
-      // Proper VRU split + illegal downstream N-PE bridge shown at bottom!
-      addWire([[-0.64, 0.85, 0.16], [-0.64, -0.45, 0.19]], 0x8CE63B, 0.024);
-      addWire([[-0.32, -0.45, 0.19], [-0.32, -0.82, 0.19], [0.32, -0.82, 0.19], [0.32, -0.45, 0.19]], 0xF85149, 0.022);
+      // Proper VRU split + illegal downstream N-PE bridge in floor panel shown at bottom!
+      addWire([[-0.44, 0.92, 0.17], [-0.74, 0.78, 0.18], [-0.74, -0.45, 0.19]], 0x8CE63B, 0.023);
+      addPenCollar(-0.74, -0.35, 0.19);
+      addWire([[0.62, -0.45, 0.20], [0.62, 0.14, 0.24]], 0x3B82F6, 0.012);
+      addWire([[-0.20, -0.45, 0.20], [-0.20, -0.88, 0.17]], 0xF85149, 0.016);
+      addWire([[0.50, -0.45, 0.20], [0.50, -0.88, 0.17]], 0xF85149, 0.016);
+      // Illegal downstream N-PE jumper
+      addWire([[-0.20, -0.88, 0.18], [-0.20, -1.04, 0.20], [0.50, -1.04, 0.20], [0.50, -0.88, 0.18]], 0xF85149, 0.024);
     }
   };
   window._sync3DSplit(window.s6);
@@ -839,8 +960,10 @@ if (!libs) {
   };
   window.addEventListener('resize', window._threeResize);
 
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     if (camPos && camLook) {
       camera.position.lerp(camPos, 0.08);
       controls.target.lerp(camLook, 0.08);
@@ -848,6 +971,7 @@ if (!libs) {
     }
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 04: Откуда берётся «земля» и как ток возвращается к трансформатору</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -134,6 +136,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 /* 3D VIEWPORT */
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -250,6 +283,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge danger" id="g4Hud">▲ ЗАДАЧА 1 (TT без УЗО): I_з = 16,08 А · Корпус 160,8 В · C16 СПИТ!</div>
           <div class="cam-bar">
@@ -886,23 +920,35 @@ updateTT();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -914,10 +960,10 @@ if (!libs) {
   camera.position.set(1.2, 4.8, 11.4);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   mount.appendChild(renderer.domElement);
@@ -934,7 +980,7 @@ if (!libs) {
   const key = new THREE.DirectionalLight(0xFFF0D9, 1.85);
   key.position.set(7, 11, 8);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(512, 512);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x58A6FF, 0.7);
   rim.position.set(-8, 6, -6);
@@ -956,14 +1002,14 @@ if (!libs) {
   // ===== 1. LAYERED CUTAWAY TERRAIN & SOIL STRATA =====
   const turf = new THREE.Mesh(
     new THREE.BoxGeometry(15.0, 0.14, 7.6),
-    new THREE.MeshStandardMaterial({ color: 0x1D2E23, roughness: 0.92 })
+    new THREE.MeshPhongMaterial({ color: 0x1D2E23, shininess: 40 })
   );
   turf.position.set(0.2, -0.07, 0); turf.receiveShadow = true;
   scene.add(turf);
 
   const soilSub = new THREE.Mesh(
     new THREE.BoxGeometry(15.0, 1.65, 7.6),
-    new THREE.MeshPhysicalMaterial({ color: 0x1C1A17, roughness: 0.9, transparent: true, opacity: 0.56 })
+    new THREE.MeshPhongMaterial({ color: 0x1C1A17, transparent: true, opacity: 0.56, shininess: 40 })
   );
   soilSub.position.set(0.2, -0.96, 0);
   scene.add(soilSub);
@@ -979,19 +1025,19 @@ if (!libs) {
   tpGroup.position.set(-5.2, 0, -0.6);
   scene.add(tpGroup);
 
-  const tpPad = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 2.0), new THREE.MeshStandardMaterial({ color: 0x3A414E, roughness: 0.85 }));
+  const tpPad = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 2.0), new THREE.MeshPhongMaterial({ color: 0x3A414E, shininess: 40 }));
   tpPad.position.y = 0.07; tpGroup.add(tpPad);
-  const tpBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.1, 1.65), new THREE.MeshStandardMaterial({ color: 0x243044, metalness: 0.55, roughness: 0.38 }));
+  const tpBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.1, 1.65), new THREE.MeshPhongMaterial({ color: 0x243044, shininess: 40 }));
   tpBody.position.y = 1.19; tpBody.castShadow = true; tpGroup.add(tpBody);
-  const tpRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 1.85), new THREE.MeshStandardMaterial({ color: 0x182030, metalness: 0.6 }));
+  const tpRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 1.85), new THREE.MeshPhongMaterial({ color: 0x182030, shininess: 40 }));
   tpRoof.position.y = 2.30; tpGroup.add(tpRoof);
   [-0.45, 0, 0.45].forEach(xi => {
-    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.38, 12), new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.25 }));
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.38, 12), new THREE.MeshPhongMaterial({ color: 0x8B4513, shininess: 40 }));
     ins.position.set(xi, 2.55, 0); tpGroup.add(ins);
   });
 
   // 3-Rod Earthing Contour R0 <= 4 Ohm
-  const gndMat = new THREE.MeshStandardMaterial({ color: 0x4AD66D, metalness: 0.6, roughness: 0.3, emissive: 0x2EA043, emissiveIntensity: 0.35 });
+  const gndMat = new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.35, shininess: 40 });
   [-0.4, 0.2, 0.8].forEach(xr => {
     const r = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.025, 1.55, 10), gndMat);
     r.position.set(xr, -0.68, 0.65); tpGroup.add(r);
@@ -1003,9 +1049,9 @@ if (!libs) {
   tagTP.position.set(0, 3.05, 0); tpGroup.add(tagTP);
 
   // ===== 3. OVERHEAD LINE POLE ВЛИ (CENTER: x = -1.2) =====
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.6, 12), new THREE.MeshStandardMaterial({ color: 0x4B5563, roughness: 0.85 }));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.6, 12), new THREE.MeshPhongMaterial({ color: 0x4B5563, shininess: 40 }));
   pole.position.set(-1.2, 1.8, -1.6); pole.castShadow = true; scene.add(pole);
-  const crossArm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.6 }));
+  const crossArm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), new THREE.MeshPhongMaterial({ color: 0x64748B, shininess: 40 }));
   crossArm.position.set(-1.2, 3.35, -1.6); scene.add(crossArm);
 
   // ===== 4. REALISTIC COUNTRY HOUSE + PORCH + PUMP CASING (RIGHT: x = 3.8) =====
@@ -1013,25 +1059,25 @@ if (!libs) {
   houseGroup.position.set(3.8, 0, -1.55);
   scene.add(houseGroup);
 
-  const hWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.4), new THREE.MeshStandardMaterial({ color: 0x2C3445, roughness: 0.78 }));
+  const hWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.4), new THREE.MeshPhongMaterial({ color: 0x2C3445, shininess: 40 }));
   hWall.position.y = 1.1; hWall.castShadow = true; hWall.receiveShadow = true;
   houseGroup.add(hWall);
 
   // Gable roof (2 pitched slabs)
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4A2E2B, roughness: 0.65, metalness: 0.15 });
+  const roofMat = new THREE.MeshPhongMaterial({ color: 0x4A2E2B, shininess: 40 });
   const roofL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 2.7), roofMat);
   roofL.position.set(-0.85, 2.65, 0); roofL.rotation.z = 0.45; houseGroup.add(roofL);
   const roofR = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 2.7), roofMat);
   roofR.position.set(0.85, 2.65, 0); roofR.rotation.z = -0.45; houseGroup.add(roofR);
 
   // Porch steps & glowing warm window
-  const porch = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.24, 0.75), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
+  const porch = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.24, 0.75), new THREE.MeshPhongMaterial({ color: 0x475569, shininess: 40 }));
   porch.position.set(-0.5, 0.12, 1.5); houseGroup.add(porch);
-  const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.05), new THREE.MeshStandardMaterial({ color: 0xE0BE8B, emissive: 0xC8A26A, emissiveIntensity: 0.45 }));
+  const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.05), new THREE.MeshPhongMaterial({ color: 0xE0BE8B, emissive: 0xC8A26A, emissiveIntensity: 0.45, shininess: 40 }));
   win.position.set(0.65, 1.25, 1.21); houseGroup.add(win);
 
   // Metal water pump / boiler casing mounted on front-left wall (fault target!)
-  const pumpMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.65, roughness: 0.28, emissive: 0xF85149, emissiveIntensity: 0.6 });
+  const pumpMat = new THREE.MeshPhongMaterial({ color: 0xCBD5E1, emissive: 0xF85149, emissiveIntensity: 0.6, shininess: 40 });
   const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.72, 20), pumpMat);
   pump.position.set(-1.15, 0.95, 1.32); pump.castShadow = true; houseGroup.add(pump);
 
@@ -1042,7 +1088,7 @@ if (!libs) {
   const rodX = 2.65, rodZ = 1.05;
   const homeRod = new THREE.Mesh(
     new THREE.CylinderGeometry(0.045, 0.025, 1.85, 12),
-    new THREE.MeshStandardMaterial({ color: 0xC87A4B, metalness: 0.8, roughness: 0.25, emissive: 0xC87A4B, emissiveIntensity: 0.35 })
+    new THREE.MeshPhongMaterial({ color: 0xC87A4B, emissive: 0xC87A4B, emissiveIntensity: 0.35, shininess: 40 })
   );
   homeRod.position.set(rodX, -0.78, rodZ);
   scene.add(homeRod);
@@ -1053,7 +1099,7 @@ if (!libs) {
     new THREE.Vector3(2.65, 0.18, 0.35),
     new THREE.Vector3(rodX, 0.08, rodZ)
   ]);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(rodLeadCurve, 20, 0.02, 8, false), new THREE.MeshStandardMaterial({ color: 0x8CE63B })));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(rodLeadCurve, 20, 0.02, 8, false), new THREE.MeshPhongMaterial({ color: 0x8CE63B, shininess: 40 })));
 
   // 3D Potential Funnel Surface (deformed 1/r mesh around rod!)
   const funnelGeo = new THREE.PlaneGeometry(6.8, 5.2, 44, 36);
@@ -1082,7 +1128,7 @@ if (!libs) {
   // ===== 6. REALISTIC HUMAN FIGURE IN 0.8m STRIDE (MOVES WITH r1 SLIDER!) =====
   const walkerGroup = new THREE.Group();
   scene.add(walkerGroup);
-  const wMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5, emissive: 0x000000, emissiveIntensity: 0 });
+  const wMat = new THREE.MeshPhongMaterial({ color: 0xCBD5E1, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
   const leg1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.56, 6, 10), wMat);
   leg1.position.set(-0.24, 0.34, 0); leg1.rotation.z = -0.32;
   const leg2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.56, 6, 10), wMat);
@@ -1106,12 +1152,12 @@ if (!libs) {
   const curveL = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-4.4, 2.35, -0.6), new THREE.Vector3(-1.2, 3.35, -1.55), new THREE.Vector3(2.65, 1.55, -0.25)
   ]);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curveL, 40, 0.025, 8, false), new THREE.MeshStandardMaterial({ color: 0xE89B3C, emissive: 0xE89B3C, emissiveIntensity: 0.35 })));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curveL, 40, 0.025, 8, false), new THREE.MeshPhongMaterial({ color: 0xE89B3C, emissive: 0xE89B3C, emissiveIntensity: 0.35, shininess: 40 })));
 
   const curvePE = new THREE.CatmullRomCurve3([
     new THREE.Vector3(2.65, 1.25, -0.25), new THREE.Vector3(-1.2, 3.05, -1.55), new THREE.Vector3(-4.4, 1.95, -0.6)
   ]);
-  const peMesh = new THREE.Mesh(new THREE.TubeGeometry(curvePE, 40, 0.028, 8, false), new THREE.MeshStandardMaterial({ color: 0x4AD66D, emissive: 0x4AD66D, emissiveIntensity: 0.5 }));
+  const peMesh = new THREE.Mesh(new THREE.TubeGeometry(curvePE, 40, 0.028, 8, false), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x4AD66D, emissiveIntensity: 0.5, shininess: 40 }));
   scene.add(peMesh);
 
   const soilCurve = new THREE.CatmullRomCurve3([
@@ -1163,8 +1209,10 @@ if (!libs) {
   window.addEventListener('resize', window._threeResize);
 
   const clock = new THREE.Clock();
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
 
     if (camPos && camLook) {
@@ -1174,11 +1222,12 @@ if (!libs) {
     }
 
     const isTN = curSt.mode === 'tn';
-    soilParticles.forEach(p => { p.m.visible = !isTN; if (!isTN) { p.u = (p.u + dt * 0.25) % 1; p.m.position.copy(soilCurve.getPointAt(p.u)); } });
-    peParticles.forEach(p => { p.m.visible = isTN; if (isTN) { p.u = (p.u + dt * 0.78) % 1; p.m.position.copy(curvePE.getPointAt(p.u)); } });
+    soilParticles.forEach(p => { p.m.visible = !isTN; if (!isTN) { p.u = (p.u + dt * 0.25) % 1; p.m.position.copy(soilCurve.getPoint(p.u)); } });
+    peParticles.forEach(p => { p.m.visible = isTN; if (isTN) { p.u = (p.u + dt * 0.78) % 1; p.m.position.copy(curvePE.getPoint(p.u)); } });
 
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

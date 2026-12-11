@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 10: Обрыв нуля в многоквартирном и частном доме</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -90,6 +92,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -198,6 +231,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge danger" id="s10Hud">▲ ЗАДАЧА 1 (ОБРЫВ N): Эт.1 = 73 В (тускло) · Эт.2 = 355 В (ГОРИТ!) · Эт.3 = 327 В!</div>
           <div class="cam-bar">
@@ -275,6 +309,26 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
 <!-- ==================== TAB 1: PHASOR & 400V DIVIDER GRAPHS ==================== -->
 <section class="tab-panel" id="panel-1">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-head">
+      <div class="card-title">Управление параметрами графиков (синхронизировано с 3D-лабораторией)</div>
+      <div class="card-sub">Меняйте R<sub>A</sub>, R<sub>B</sub>, R<sub>C</sub> — векторная звезда и точка на кривой делителя 400 В обновляются мгновенно</div>
+    </div>
+    <div class="grid-3">
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="ctrl-name">Нагрузка R<sub>A</sub> (Эт.1)</span><span class="ctrl-val" id="v10RAT1">10 Ом</span></div>
+        <input type="range" id="sl10RAT1" min="5" max="200" step="1" value="10" oninput="on10Tab1Input()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="ctrl-name">Нагрузка R<sub>B</sub> (Эт.2)</span><span class="ctrl-val" id="v10RBT1">200 Ом</span></div>
+        <input type="range" id="sl10RBT1" min="5" max="300" step="5" value="200" oninput="on10Tab1Input()">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="ctrl-name">Нагрузка R<sub>C</sub> (Эт.3)</span><span class="ctrl-val" id="v10RCT1">50 Ом</span></div>
+        <input type="range" id="sl10RCT1" min="5" max="300" step="5" value="50" oninput="on10Tab1Input()">
+      </div>
+    </div>
+  </div>
   <div class="grid-equal">
     <div class="card gold-edge">
       <div class="card-head">
@@ -287,7 +341,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
     <div class="card">
       <div class="card-head">
         <div class="card-title">График 2 (Задача 3): Последовательный делитель на 400 В</div>
-        <div class="card-sub">U'<sub>B</sub> = 398,4 · R<sub>B</sub> / (R<sub>A</sub> + R<sub>B</sub>)</div>
+        <div class="card-sub">U'<sub>B</sub> = 398,4 · R<sub>B</sub> / (R<sub>A</sub> + R<sub>B</sub>) · Золотая точка = текущее R<sub>B</sub>/R<sub>A</sub></div>
       </div>
       <canvas id="div400Canvas" class="plot" width="600" height="360"></canvas>
       <div class="callout danger" style="margin-top:10px;">
@@ -305,6 +359,10 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
         <div class="card-title">График 3 (Задача 2): Почему повторное ЗУ 30 Ом не спасает от 328,6 В</div>
         <div class="card-sub">Зависимость U'<sub>B</sub> и |U<sub>N0</sub>| от R<sub>повт</sub> (2…100 Ом)</div>
       </div>
+      <div class="ctrl" style="margin-bottom:10px;">
+        <div class="ctrl-top"><span class="ctrl-name">Сопротивление повторного ЗУ R<sub>повт</sub></span><span class="ctrl-val" id="v10Rpeat">30 Ом</span></div>
+        <input type="range" id="sl10Rpeat" min="2" max="100" step="1" value="30" oninput="drawRknCurve()">
+      </div>
       <canvas id="rknVsRpeatCanvas" class="plot" width="600" height="340"></canvas>
       <div class="callout danger" style="margin-top:10px;">
         <strong>Разоблачение мифа:</strong> Даже контур R<sub>повт</sub> = 30 Ом снижает перекос лишь с 354,9 В до <strong>328,6 В</strong> (всё равно выше 253 В ГОСТ!). Технику спасает только <strong>РКН</strong>.
@@ -313,8 +371,18 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
     <div class="card">
       <div class="card-head">
-        <div class="card-title">График 4 (Задачи 4 и 5): Почему автомат C16 спит (2,75 А ≪ 16 А)</div>
-        <div class="card-sub">Ток при 330 В на 120 Ом против уставки автомата</div>
+        <div class="card-title">График 4 (Задачи 4 и 5): Почему автомат C16 спит (I ≪ 16 А)</div>
+        <div class="card-sub">Ток нагрузки при перекосе против уставки автомата</div>
+      </div>
+      <div class="grid-equal" style="margin-bottom:10px;">
+        <div class="ctrl">
+          <div class="ctrl-top"><span class="ctrl-name">Перекос U'<sub>B</sub></span><span class="ctrl-val" id="v10Ufault">330 В</span></div>
+          <input type="range" id="sl10Ufault" min="230" max="398" step="2" value="330" oninput="drawMcbSleep()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><span class="ctrl-name">Сопротивление R<sub>нагр</sub></span><span class="ctrl-val" id="v10Rload">120 Ом</span></div>
+          <input type="range" id="sl10Rload" min="20" max="250" step="5" value="120" oninput="drawMcbSleep()">
+        </div>
       </div>
       <canvas id="mcbSleepCanvas" class="plot" width="600" height="340"></canvas>
       <div class="callout" style="margin-top:10px;">
@@ -437,11 +505,28 @@ function on10Input() {
   s10.RC = +document.getElementById('sl10RC').value;
   compute10();
 }
+function on10Tab1Input() {
+  s10.broken = true;
+  s10.RA = +document.getElementById('sl10RAT1').value;
+  s10.RB = +document.getElementById('sl10RBT1').value;
+  s10.RC = +document.getElementById('sl10RCT1').value;
+  document.getElementById('sl10RA').value = s10.RA;
+  document.getElementById('sl10RB').value = s10.RB;
+  document.getElementById('sl10RC').value = s10.RC;
+  compute10();
+}
 
 function compute10() {
   document.getElementById('v10RA').textContent = `${fmt(s10.RA, 1)} Ом`;
   document.getElementById('v10RB').textContent = s10.RB > 500 ? '2645 Ом (20 Вт)' : `${s10.RB} Ом`;
   document.getElementById('v10RC').textContent = s10.RC === Infinity ? 'Откл.' : `${s10.RC} Ом`;
+  const t1A = document.getElementById('sl10RAT1'), t1B = document.getElementById('sl10RBT1'), t1C = document.getElementById('sl10RCT1');
+  if (t1A) t1A.value = Math.min(200, Math.round(s10.RA));
+  if (t1B) t1B.value = Math.min(300, Math.round(s10.RB));
+  if (t1C) t1C.value = s10.RC === Infinity ? 300 : Math.min(300, Math.round(s10.RC));
+  if (document.getElementById('v10RAT1')) document.getElementById('v10RAT1').textContent = `${fmt(s10.RA, 1)} Ом`;
+  if (document.getElementById('v10RBT1')) document.getElementById('v10RBT1').textContent = s10.RB > 500 ? '2645 Ом (20 Вт)' : `${s10.RB} Ом`;
+  if (document.getElementById('v10RCT1')) document.getElementById('v10RCT1').textContent = s10.RC === Infinity ? 'Откл.' : `${s10.RC} Ом`;
 
   if (!s10.broken) {
     s10.UN0 = 0; s10.UA = 230; s10.UB = 230; s10.UC = 230; s10.vecN0 = { re: 0, im: 0 };
@@ -543,6 +628,11 @@ function drawDiv400() {
     if (k === 0.2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
+  const kCur = Math.min(40, Math.max(0.2, s10.RB / Math.max(s10.RA, 1)));
+  const uCur = 398.4 * (kCur / (1 + kCur));
+  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(kCur), my(uCur), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#E0BE8B'; ctx.font = 'bold 11px Consolas, monospace';
+  ctx.fillText(`R_B/R_A = ${fmt(kCur,1)} → ${fmt(uCur,1)} В`, Math.min(mx(kCur) + 10, W - 175), Math.max(my(uCur) - 10, 42));
   ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11.5px Consolas, monospace';
   ctx.fillText('Зависимость U\'_B от перекоса R_B / R_A (предел 398,4 В)', padL + 6, 18);
   ctx.fillStyle = '#9BA4B5'; ctx.fillText('Отношение R_B / R_A (во сколько раз фаза B слабее фазы A)', padL + 35, H - 12);
@@ -550,6 +640,10 @@ function drawDiv400() {
 
 function drawRknCurve() {
   const cvs = document.getElementById('rknVsRpeatCanvas'); if (!cvs) return;
+  const rEl = document.getElementById('sl10Rpeat');
+  const rCur = rEl ? +rEl.value : 30;
+  const rValEl = document.getElementById('v10Rpeat');
+  if (rValEl) rValEl.textContent = `${rCur} Ом`;
   const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
   ctx.clearRect(0, 0, W, H);
   const padL = 52, padR = 20, padT = 28, padB = 38, pw = W - padL - padR, ph = H - padT - padB;
@@ -563,27 +657,35 @@ function drawRknCurve() {
   ctx.strokeStyle = '#F85149'; ctx.lineWidth = 3;
   ctx.beginPath();
   for (let r = 2; r <= 100; r += 2) {
-    const res = solve10(10, 200, 50, r);
+    const res = solve10(s10.RA, s10.RB, s10.RC, r);
     const x = mx(r), y = my(res.magB);
     if (r === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
 
-  const r30 = solve10(10, 200, 50, 30);
-  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(30), my(r30.magB), 6.5, 0, Math.PI * 2); ctx.fill();
+  const rPt = solve10(s10.RA, s10.RB, s10.RC, rCur);
+  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(rCur), my(rPt.magB), 6.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11.5px Consolas, monospace';
-  ctx.fillText(`R_повт = 30 Ом → U'_B = ${fmt(r30.magB,1)} В (ВСЁ РАВНО СГОРИТ!)`, mx(30) + 10, my(r30.magB) + 16);
+  const lblX = Math.min(mx(rCur) + 10, W - 260);
+  ctx.fillText(`R_повт = ${rCur} Ом → U'_B = ${fmt(rPt.magB,1)} В`, lblX, Math.max(my(rPt.magB) - 10, 42));
 }
 
 function drawMcbSleep() {
   const cvs = document.getElementById('mcbSleepCanvas'); if (!cvs) return;
+  const uEl = document.getElementById('sl10Ufault');
+  const rEl = document.getElementById('sl10Rload');
+  const uFault = uEl ? +uEl.value : 330;
+  const rLoad = rEl ? +rEl.value : 120;
+  if (document.getElementById('v10Ufault')) document.getElementById('v10Ufault').textContent = `${uFault} В`;
+  if (document.getElementById('v10Rload')) document.getElementById('v10Rload').textContent = `${rLoad} Ом`;
+  const iLoad = uFault / rLoad;
   const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
   ctx.clearRect(0, 0, W, H);
   const padL = 52, padT = 30, padB = 46, ph = H - padT - padB;
   const my = a => padT + ph - (Math.min(a, 180) / 180) * ph;
 
   const bars = [
-    { lbl: 'Ток при 330 В (З.4)', val: 2.75, col: '#F85149' },
+    { lbl: `Ток (${uFault} В / ${rLoad} Ом)`, val: iLoad, col: iLoad >= 16 ? '#E5A00D' : '#F85149' },
     { lbl: 'Номинал C16', val: 16, col: '#E5A00D' },
     { lbl: 'Отсечка C16 (10×)', val: 160, col: '#58A6FF' }
   ];
@@ -673,23 +775,35 @@ compute10();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -701,10 +815,10 @@ if (!libs) {
   camera.position.set(1.2, 3.6, 8.6);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   mount.appendChild(renderer.domElement);
 
@@ -729,48 +843,66 @@ if (!libs) {
   }
 
   // Ground base
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(10, 0.16, 4.4), new THREE.MeshStandardMaterial({ color: 0x161D29, roughness: 0.7 }));
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(10, 0.16, 4.4), new THREE.MeshPhongMaterial({ color: 0x161D29, shininess: 40 }));
   ground.position.y = -0.08; ground.receiveShadow = true; scene.add(ground);
 
   // ===== 3-STORY BUILDING CUTAWAY (RIGHT OF RISER SHAFT) =====
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x222B3C, roughness: 0.8 });
-  const slabMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
-  const backW = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.6, 0.16), wallMat);
-  backW.position.set(0.3, 2.3, -0.9); scene.add(backW);
+  const wallMat = new THREE.MeshPhongMaterial({ color: 0x1E2636, shininess: 30 });
+  const slabMat = new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 35 });
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(5.2, 4.65, 0.16), wallMat);
+  backW.position.set(0.45, 2.32, -0.92); scene.add(backW);
 
   // 4 Concrete Floor Slabs
   [0.06, 1.56, 3.06, 4.56].forEach(y => {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.12, 1.8), slabMat);
-    s.position.set(0.3, y, 0); s.receiveShadow = true; scene.add(s);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.12, 1.85), slabMat);
+    s.position.set(0.45, y, 0); s.receiveShadow = true; scene.add(s);
   });
 
-  // Riser Shaft divider wall (x = -1.1)
-  const shaftW = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.5, 1.6), wallMat);
-  shaftW.position.set(-1.1, 2.3, -0.05); scene.add(shaftW);
+  // Riser Shaft divider wall (with pass-through openings for floor branches)
+  const shaftW = new THREE.Mesh(new THREE.BoxGeometry(0.10, 4.5, 1.55), new THREE.MeshPhongMaterial({ color: 0x263145, transparent: true, opacity: 0.45, shininess: 30 }));
+  shaftW.position.set(-1.05, 2.32, -0.08); scene.add(shaftW);
 
-  // Riser Wires (L1, L2, L3, N with break at y = 0.75!)
-  [[-1.85, 0xE89B3C], [-1.68, 0x58A6FF], [-1.51, 0xF06464]].forEach(([x, col]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 4.3, 10), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3 }));
-    w.position.set(x, 2.25, -0.5); scene.add(w);
+  // Riser Wires (L1, L2, L3, N with break at y = 0.78!)
+  const riserXs = [-1.85, -1.67, -1.49];
+  const phaseCols = [0xE89B3C, 0x58A6FF, 0xF06464];
+  const phaseNames = ['L1', 'L2', 'L3'];
+  riserXs.forEach((x, idx) => {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 4.4, 8), new THREE.MeshPhongMaterial({ color: phaseCols[idx], emissive: phaseCols[idx], emissiveIntensity: 0.3, shininess: 40 }));
+    w.position.set(x, 2.28, -0.5); scene.add(w);
+    const pt = makeTag(phaseNames[idx], idx === 0 ? '#E89B3C' : idx === 1 ? '#58A6FF' : '#F06464', 76);
+    pt.scale.set(0.24, 0.18, 1); pt.position.set(x, 4.72, -0.5); scene.add(pt);
   });
-  const nBot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.65, 10), new THREE.MeshStandardMaterial({ color: 0x3B82F6 }));
-  nBot.position.set(-1.32, 0.35, -0.5); scene.add(nBot);
-  const nTopMat = new THREE.MeshStandardMaterial({ color: 0x3B82F6, emissive: 0x000000, emissiveIntensity: 0 });
-  const nTop = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.45, 10), nTopMat);
-  nTop.position.set(-1.32, 2.65, -0.5); scene.add(nTop);
-  const nBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.32, 10), new THREE.MeshStandardMaterial({ color: 0x3B82F6 }));
-  nBridge.position.set(-1.32, 0.78, -0.5); scene.add(nBridge);
+
+  // Incoming Neutral N (bottom up to break) & Floating Upper Neutral N (above break)
+  const nBot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.65, 8), new THREE.MeshPhongMaterial({ color: 0x3B82F6, emissive: 0x1D4ED8, emissiveIntensity: 0.25, shininess: 40 }));
+  nBot.position.set(-1.30, 0.35, -0.5); scene.add(nBot);
+  const nTopMat = new THREE.MeshPhongMaterial({ color: 0x3B82F6, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
+  const nTop = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.55, 8), nTopMat);
+  nTop.position.set(-1.30, 2.70, -0.5); scene.add(nTop);
+  const nBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.32, 8), new THREE.MeshPhongMaterial({ color: 0x3B82F6, emissive: 0x1D4ED8, emissiveIntensity: 0.25, shininess: 40 }));
+  nBridge.position.set(-1.30, 0.78, -0.5); scene.add(nBridge);
+
+  const tagN = makeTag('N', '#58A6FF', 64);
+  tagN.scale.set(0.22, 0.18, 1); tagN.position.set(-1.30, 4.72, -0.5); scene.add(tagN);
 
   const sparkN = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 1), new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0.9 }));
-  sparkN.position.set(-1.32, 0.78, -0.45); scene.add(sparkN);
+  sparkN.position.set(-1.30, 0.78, -0.45); scene.add(sparkN);
 
-  const tagRiser = makeTag('Стояк МКД · Обрыв N', '#F85149', 280);
-  tagRiser.position.set(-1.6, 4.95, -0.4); scene.add(tagRiser);
+  // Dynamic N-shift label & riser status tag
+  const dynGroup10 = new THREE.Group(); scene.add(dynGroup10);
 
   // 3 Apartments (Floor 1 = Phase A, Floor 2 = Phase B, Floor 3 = Phase C)
   const roomLights = [];
   const appMats = [];
+  const rknMats = [];
+  const nBranchMats = [];
   const flNames = ['Эт.1 · Фаза A (Бойлер)', 'Эт.2 · Фаза B (Холод.+Котёл)', 'Эт.3 · Фаза C (ТВ+Свет)'];
+
+  function addBranchTube(pts, mat, r = 0.016) {
+    const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 16, r, 6, false), mat));
+  }
+
   [0, 1, 2].forEach(i => {
     const yBase = 0.12 + i * 1.5;
     const ptL = new THREE.PointLight(0xFFE4B5, 1.4, 3.8);
@@ -778,14 +910,46 @@ if (!libs) {
     scene.add(ptL);
     roomLights.push(ptL);
 
-    const aMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.3, metalness: 0.25, emissive: 0x000000, emissiveIntensity: 0 });
+    // Apartment Panel ЩК + РКН indicator on left wall of each floor
+    const shk = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.10), new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 40 }));
+    shk.position.set(-0.62, yBase + 0.92, -0.78); scene.add(shk);
+    const rknMat = new THREE.MeshPhongMaterial({ color: 0x3FB950, emissive: 0x3FB950, emissiveIntensity: 0.35, shininess: 40 });
+    rknMats.push(rknMat);
+    const rknLed = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.03), rknMat);
+    rknLed.position.set(-0.62, yBase + 0.92, -0.72); scene.add(rknLed);
+
+    // Phase wire from corresponding riser L(i) -> ЩК -> Appliance
+    const pMat = new THREE.MeshPhongMaterial({ color: phaseCols[i], emissive: phaseCols[i], emissiveIntensity: 0.25, shininess: 40 });
+    addBranchTube([[riserXs[i], yBase + 1.02, -0.5], [-0.62, yBase + 1.02, -0.76], [1.45, yBase + 0.85, -0.65], [1.55, yBase + 0.65, -0.35]], pMat, 0.015);
+
+    // Neutral return wire from Appliance -> ЩК -> Floating N riser!
+    const nbMat = new THREE.MeshPhongMaterial({ color: 0x3B82F6, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
+    nBranchMats.push(nbMat);
+    addBranchTube([[1.55, yBase + 0.45, -0.35], [1.45, yBase + 0.82, -0.72], [-0.62, yBase + 0.82, -0.76], [-1.30, yBase + 0.82, -0.5]], nbMat, 0.015);
+
+    // Recognizable appliances per floor
+    const aMat = new THREE.MeshPhongMaterial({ color: 0xE2E8F0, emissive: 0x000000, emissiveIntensity: 0, shininess: 45 });
     appMats.push(aMat);
-    const app = new THREE.Mesh(new THREE.BoxGeometry(0.65, i === 1 ? 1.05 : 0.78, 0.58), aMat);
-    app.position.set(1.55, yBase + (i === 1 ? 0.53 : 0.39), -0.35);
-    scene.add(app);
+    if (i === 0) {
+      // Floor 1: Cylinder Water Heater (Бойлер)
+      const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.82, 16), aMat);
+      boiler.position.set(1.55, yBase + 0.56, -0.35); scene.add(boiler);
+    } else if (i === 1) {
+      // Floor 2: Tall Fridge + Gas Boiler (Холодильник + Котёл)
+      const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.12, 0.56), aMat);
+      fridge.position.set(1.55, yBase + 0.56, -0.35); scene.add(fridge);
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.63, 0.025, 0.02), new THREE.MeshPhongMaterial({ color: 0x475569, shininess: 40 }));
+      seam.position.set(1.55, yBase + 0.72, -0.06); scene.add(seam);
+    } else {
+      // Floor 3: Wall-mounted TV + Stand
+      const tv = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 0.08), new THREE.MeshPhongMaterial({ color: 0x0F172A, shininess: 70 }));
+      tv.position.set(1.55, yBase + 0.78, -0.76); scene.add(tv);
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.36, 0.45), aMat);
+      stand.position.set(1.55, yBase + 0.18, -0.55); scene.add(stand);
+    }
 
     const tg = makeTag(flNames[i], i === 0 ? '#E89B3C' : i === 1 ? '#58A6FF' : '#F06464', 320);
-    tg.position.set(3.45, yBase + 0.75, 0);
+    tg.position.set(3.45, yBase + 0.92, 0);
     scene.add(tg);
   });
 
@@ -796,22 +960,44 @@ if (!libs) {
     nTopMat.emissive.setHex(st.broken ? 0xF85149 : 0x000000);
     nTopMat.emissiveIntensity = st.broken ? 0.65 : 0;
 
+    while (dynGroup10.children.length) dynGroup10.remove(dynGroup10.children[0]);
+    const riserTag = makeTag(
+      st.broken ? `ОБРЫВ N! Смещение U_N0 = ${Math.round(st.UN0)} В` : 'Стояк МКД: N цел (U_N0 = 0 В)',
+      st.broken ? '#F85149' : '#3FB950',
+      380
+    );
+    riserTag.position.set(-1.55, 5.10, -0.4); dynGroup10.add(riserTag);
+
     const volts = [st.UA, st.UB, st.UC];
     volts.forEach((v, i) => {
+      const yBase = 0.12 + i * 1.5;
       const tripped = st.rkn && (v > 253 || v < 190);
+      nBranchMats[i].color.setHex(st.broken && !tripped ? 0xF85149 : 0x3B82F6);
+      nBranchMats[i].emissive.setHex(st.broken && !tripped ? 0xF85149 : 0x000000);
+      nBranchMats[i].emissiveIntensity = st.broken && !tripped ? 0.55 : 0;
+
       if (tripped) {
-        roomLights[i].intensity = 0.1; roomLights[i].color.setHex(0x3FB950);
-        appMats[i].emissive.setHex(0x3FB950); appMats[i].emissiveIntensity = 0.2;
+        roomLights[i].intensity = 0.15; roomLights[i].color.setHex(0x3FB950);
+        appMats[i].emissive.setHex(0x3FB950); appMats[i].emissiveIntensity = 0.18;
+        rknMats[i].color.setHex(0x3FB950); rknMats[i].emissive.setHex(0x3FB950); rknMats[i].emissiveIntensity = 0.9;
       } else if (v > 253) {
         roomLights[i].intensity = 3.2; roomLights[i].color.setHex(0xFF4D4D);
         appMats[i].emissive.setHex(0xF85149); appMats[i].emissiveIntensity = 0.85;
+        rknMats[i].color.setHex(0xF85149); rknMats[i].emissive.setHex(0xF85149); rknMats[i].emissiveIntensity = 0.8;
       } else if (v < 190) {
         roomLights[i].intensity = 0.35; roomLights[i].color.setHex(0xB45309);
         appMats[i].emissive.setHex(0x000000); appMats[i].emissiveIntensity = 0;
+        rknMats[i].color.setHex(0xE5A00D); rknMats[i].emissive.setHex(0xE5A00D); rknMats[i].emissiveIntensity = 0.6;
       } else {
         roomLights[i].intensity = 1.4; roomLights[i].color.setHex(0xFFE4B5);
         appMats[i].emissive.setHex(0x000000); appMats[i].emissiveIntensity = 0;
+        rknMats[i].color.setHex(0x3FB950); rknMats[i].emissive.setHex(0x3FB950); rknMats[i].emissiveIntensity = 0.35;
       }
+
+      const vTxt = tripped ? `РКН ОТКЛ.! (Спасено от ${Math.round(v)} В)` : v > 253 ? `${Math.round(v)} В — ГОРИТ!` : v < 190 ? `${Math.round(v)} В — просадка` : `${Math.round(v)} В — норма`;
+      const vCol = tripped ? '#3FB950' : v > 253 ? '#F85149' : v < 190 ? '#E5A00D' : '#3FB950';
+      const vTag = makeTag(vTxt, vCol, 310);
+      vTag.position.set(3.45, yBase + 0.52, 0); dynGroup10.add(vTag);
     });
   };
   window._sync3DMkd(window.s10);
@@ -836,8 +1022,10 @@ if (!libs) {
   window.addEventListener('resize', window._threeResize);
 
   const clock = new THREE.Clock();
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     const t = clock.elapsedTime;
     if (camPos && camLook) {
       camera.position.lerp(camPos, 0.08);
@@ -850,6 +1038,7 @@ if (!libs) {
     }
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 09: ДСУП и КУП в ванной и санузле</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -90,6 +92,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -199,6 +232,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge ok" id="s9Hud">● КУП «ЗВЕЗДОЙ» (ПУЭ п. 7.1.88): 5 независимых лучей · ΔU ≤ 6,7 В ≪ 25 В</div>
           <div class="cam-bar">
@@ -684,23 +718,35 @@ drawTncHeat();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -712,10 +758,10 @@ if (!libs) {
   camera.position.set(2.4, 2.75, 5.2);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   mount.appendChild(renderer.domElement);
 
@@ -741,7 +787,7 @@ if (!libs) {
   }
 
   // Bathroom Tiled Floor with Cutaway Exposing Warm Floor Heating Mesh!
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.10, 3.0), new THREE.MeshStandardMaterial({ color: 0x1A2232, roughness: 0.4 }));
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.10, 3.0), new THREE.MeshPhongMaterial({ color: 0x1A2232, shininess: 40 }));
   floor.position.set(0.2, -0.05, 0.2); floor.receiveShadow = true; scene.add(floor);
 
   // Warm floor heating mat + metallic earth screen (front-right tile cutaway)
@@ -750,27 +796,27 @@ if (!libs) {
   const tagFloor = makeTag('Экран тёплого пола', '#E89B3C', 250); tagFloor.position.set(0.95, 0.28, 0.85); scene.add(tagFloor);
 
   // Back & Left Bathroom Walls
-  const wallBack = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.5, 0.14), new THREE.MeshStandardMaterial({ color: 0x20293A, roughness: 0.65 }));
+  const wallBack = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.5, 0.14), new THREE.MeshPhongMaterial({ color: 0x20293A, shininess: 40 }));
   wallBack.position.set(0.2, 1.25, -1.25); wallBack.receiveShadow = true; scene.add(wallBack);
-  const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.5, 3.0), new THREE.MeshStandardMaterial({ color: 0x1D2535, roughness: 0.65 }));
+  const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.5, 3.0), new THREE.MeshPhongMaterial({ color: 0x1D2535, shininess: 40 }));
   wallLeft.position.set(-1.95, 1.25, 0.2); wallLeft.receiveShadow = true; scene.add(wallLeft);
 
   // 1. REALISTIC BATHTUB + WATER + CHROME MIXER (LEFT: x = -1.1, z = -0.2)
-  const tubMat = new THREE.MeshStandardMaterial({ color: 0xF1F5F9, roughness: 0.18, metalness: 0.15, emissive: 0x000000, emissiveIntensity: 0 });
+  const tubMat = new THREE.MeshPhongMaterial({ color: 0xF1F5F9, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
   const tubOuter = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.56, 0.82), tubMat);
   tubOuter.position.set(-1.12, 0.28, -0.76); tubOuter.castShadow = true; scene.add(tubOuter);
-  const water = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 0.68), new THREE.MeshPhysicalMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.62, roughness: 0.05 }));
+  const water = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 0.68), new THREE.MeshPhongMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.62, shininess: 40 }));
   water.position.set(-1.12, 0.52, -0.76); scene.add(water);
-  const mixer = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.9, roughness: 0.15 }));
+  const mixer = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.22), new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 40 }));
   mixer.position.set(-1.78, 0.85, -0.76); scene.add(mixer);
 
   // 2. ELECTRIC BOILER (BACK CENTER: x = 0.25, y = 1.65)
-  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.72, 24), new THREE.MeshStandardMaterial({ color: 0xECEFF4, roughness: 0.25, metalness: 0.2 }));
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.72, 24), new THREE.MeshPhongMaterial({ color: 0xECEFF4, shininess: 40 }));
   boiler.position.set(0.25, 1.65, -0.95); boiler.castShadow = true; scene.add(boiler);
   const tagBoiler = makeTag('Бойлер', '#F3F5F8', 150); tagBoiler.position.set(0.25, 2.22, -0.95); scene.add(tagBoiler);
 
   // 3. CHROME LADDER TOWEL WARMER (BACK RIGHT: x = 1.15, y = 1.35)
-  const twMat = new THREE.MeshStandardMaterial({ color: 0xDCE3EE, metalness: 0.88, roughness: 0.18, emissive: 0x000000, emissiveIntensity: 0 });
+  const twMat = new THREE.MeshPhongMaterial({ color: 0xDCE3EE, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
   const twGroup = new THREE.Group(); twGroup.position.set(1.15, 1.35, -1.12); scene.add(twGroup);
   [-0.22, 0.22].forEach(x => { twGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.85, 10), twMat).translateX(x)); });
   for (let i = 0; i < 5; i++) {
@@ -779,14 +825,14 @@ if (!libs) {
   }
 
   // 4. IP44 SOCKET OUTSIDE ZONE 2 (FAR RIGHT: x = 1.88, y = 1.05 -> > 0.6 m from tub!)
-  const sock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: 0xECEFF4 }));
+  const sock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), new THREE.MeshPhongMaterial({ color: 0xECEFF4, shininess: 40 }));
   sock.position.set(1.88, 1.05, -1.16); scene.add(sock);
   const tagSock = makeTag('Розетка IP44 (>0,6м)', '#3FB950', 260); tagSock.position.set(1.88, 1.30, -1.1); scene.add(tagSock);
 
   // 5. KUP BOX (ACCESSIBLE UNDER BOILER: x = 0.25, y = 0.65)
-  const kup = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.09), new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.35 }));
+  const kup = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.09), new THREE.MeshPhongMaterial({ color: 0xE2E8F0, shininess: 40 }));
   kup.position.set(0.25, 0.65, -1.14); scene.add(kup);
-  const kupBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.04), new THREE.MeshStandardMaterial({ color: 0xD97706, metalness: 0.85 }));
+  const kupBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.04), new THREE.MeshPhongMaterial({ color: 0xD97706, shininess: 40 }));
   kupBar.position.set(0.25, 0.65, -1.08); scene.add(kupBar);
   const tagKup = makeTag('Коробка КУП (доступна!)', '#8CE63B', 280); tagKup.position.set(0.25, 0.92, -1.05); scene.add(tagKup);
 
@@ -803,7 +849,7 @@ if (!libs) {
   const raysGroup = new THREE.Group(); scene.add(raysGroup);
   function addRay(pts, col) {
     const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    raysGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.016, 8, false), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 })));
+    raysGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.016, 8, false), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, shininess: 40 })));
   }
 
   window._sync3DBath = (st) => {
@@ -849,8 +895,10 @@ if (!libs) {
   };
   window.addEventListener('resize', window._threeResize);
 
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     if (camPos && camLook) {
       camera.position.lerp(camPos, 0.08);
       controls.target.lerp(camLook, 0.08);
@@ -858,6 +906,7 @@ if (!libs) {
     }
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

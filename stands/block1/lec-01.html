@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 01: Что такое фаза и что такое ноль на самом деле</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -369,6 +371,38 @@ main {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
 }
 
 .viewport-hud-top {
@@ -920,6 +954,10 @@ table.eng-table tr:hover td {
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader">
+          <div class="three-spinner"></div>
+          <span>Загрузка 3D-сцены…</span>
+        </div>
 
         <div class="viewport-hud-top">
           <div class="hud-badge ok" id="hudStatus">● НОРМА: нейтраль заземлена, φ(N) ≈ 3,76 В</div>
@@ -2278,24 +2316,35 @@ animLoop();
 <script type="module">
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
 
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -2307,10 +2356,10 @@ if (!libs) {
   camera.position.set(0.4, 3.8, 9.6);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
   mount.appendChild(renderer.domElement);
@@ -2328,7 +2377,7 @@ if (!libs) {
   const key = new THREE.DirectionalLight(0xFFF0D9, 1.85);
   key.position.set(6, 10, 8);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(512, 512);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x58A6FF, 0.75);
   rim.position.set(-8, 6, -6);
@@ -2354,7 +2403,7 @@ if (!libs) {
   // Deep earth cutaway slab (under both substation and house)
   const soilDeep = new THREE.Mesh(
     new THREE.BoxGeometry(11.4, 1.25, 3.8),
-    new THREE.MeshPhysicalMaterial({ color: 0x1A211C, roughness: 0.9, transparent: true, opacity: 0.62 })
+    new THREE.MeshLambertMaterial({ color: 0x1A211C, transparent: true, opacity: 0.62 })
   );
   soilDeep.position.set(0, -0.72, 0);
   scene.add(soilDeep);
@@ -2369,14 +2418,14 @@ if (!libs) {
   // Outdoor ground strip (left, under substation)
   const grass = new THREE.Mesh(
     new THREE.BoxGeometry(5.2, 0.12, 3.8),
-    new THREE.MeshStandardMaterial({ color: 0x1E3124, roughness: 0.92 })
+    new THREE.MeshLambertMaterial({ color: 0x1E3124 })
   );
   grass.position.set(-3.1, -0.06, 0);
   grass.receiveShadow = true;
   scene.add(grass);
 
   // Indoor apartment floor slab (right, x = -0.5 to +5.7)
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x1B3144, roughness: 0.32, metalness: 0.15 });
+  const floorMat = new THREE.MeshPhongMaterial({ color: 0x1B3144, shininess: 40 });
   const houseFloor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 3.8), floorMat);
   houseFloor.position.set(2.6, -0.05, 0);
   houseFloor.receiveShadow = true;
@@ -2385,7 +2434,7 @@ if (!libs) {
   // Apartment back wall (cutaway)
   const houseWall = new THREE.Mesh(
     new THREE.BoxGeometry(6.1, 2.75, 0.18),
-    new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.85 })
+    new THREE.MeshLambertMaterial({ color: 0x1E2534 })
   );
   houseWall.position.set(2.6, 1.38, -0.85);
   houseWall.receiveShadow = true;
@@ -2397,42 +2446,43 @@ if (!libs) {
   scene.add(tpGroup);
 
   // Concrete pad
-  const tpPad = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 2.1), new THREE.MeshStandardMaterial({ color: 0x3A414E, roughness: 0.85 }));
+  const tpPad = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 2.1), new THREE.MeshLambertMaterial({ color: 0x3A414E }));
   tpPad.position.y = 0.07; tpPad.receiveShadow = true;
   tpGroup.add(tpPad);
 
   // Kiosk steel housing (open front cutaway to see 3-phase transformer coils!)
-  const tpShellMat = new THREE.MeshStandardMaterial({ color: 0x263145, metalness: 0.55, roughness: 0.4 });
+  const tpShellMat = new THREE.MeshPhongMaterial({ color: 0x263145, shininess: 45 });
   const tpBack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.2, 0.12), tpShellMat);
   tpBack.position.set(0, 1.24, -0.76); tpGroup.add(tpBack);
   const tpLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 1.64), tpShellMat);
   tpLeft.position.set(-0.9, 1.24, 0); tpGroup.add(tpLeft);
-  const tpRoof = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.14, 1.9), new THREE.MeshStandardMaterial({ color: 0x1B2333, metalness: 0.6, roughness: 0.35 }));
+  const tpRoof = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.14, 1.9), new THREE.MeshPhongMaterial({ color: 0x1B2333, shininess: 50 }));
   tpRoof.position.set(0, 2.40, 0); tpRoof.castShadow = true; tpGroup.add(tpRoof);
 
   // 3 HV ceramic insulators on KTP roof (10 kV side)
+  const insMat = new THREE.MeshPhongMaterial({ color: 0x8B4513, shininess: 80 });
   [-0.5, 0, 0.5].forEach(xi => {
-    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.42, 14), new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.25 }));
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.42, 12), insMat);
     ins.position.set(xi, 2.68, -0.35); tpGroup.add(ins);
   });
 
   // 3-Phase Transformer Core & Copper Coils inside KTP
-  const coreYoke = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.42), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.35 }));
+  const coreYoke = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.42), new THREE.MeshPhongMaterial({ color: 0x475569, shininess: 60 }));
   coreYoke.position.set(0, 0.55, -0.1); tpGroup.add(coreYoke);
   const coreTop = coreYoke.clone(); coreTop.position.y = 1.85; tpGroup.add(coreTop);
 
   const coilCols = [0xE89B3C, 0x58A6FF, 0xF06464];
   [-0.45, 0, 0.45].forEach((xc, i) => {
     const coil = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.18, 1.08, 20),
-      new THREE.MeshStandardMaterial({ color: coilCols[i], metalness: 0.65, roughness: 0.25, emissive: coilCols[i], emissiveIntensity: 0.2 })
+      new THREE.CylinderGeometry(0.18, 0.18, 1.08, 16),
+      new THREE.MeshPhongMaterial({ color: coilCols[i], shininess: 70, emissive: coilCols[i], emissiveIntensity: 0.2 })
     );
     coil.position.set(xc, 1.20, -0.1);
     tpGroup.add(coil);
   });
 
   // 3-Rod Earthing Contour R0 <= 4 Ohm driven into earth slab
-  const gndMat = new THREE.MeshStandardMaterial({ color: 0x4AD66D, metalness: 0.6, roughness: 0.3, emissive: 0x2EA043, emissiveIntensity: 0.35 });
+  const gndMat = new THREE.MeshPhongMaterial({ color: 0x4AD66D, shininess: 60, emissive: 0x2EA043, emissiveIntensity: 0.35 });
   [-0.45, 0.15, 0.75].forEach(xr => {
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 1.35, 10), gndMat);
     rod.position.set(xr, -0.58, 0.65); tpGroup.add(rod);
@@ -2450,12 +2500,12 @@ if (!libs) {
   panelGroup.position.set(0.0, 1.65, -0.70);
   scene.add(panelGroup);
 
-  panelGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.14), new THREE.MeshStandardMaterial({ color: 0xE2E6EE, roughness: 0.35 })));
-  const pRec = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.60, 0.04), new THREE.MeshStandardMaterial({ color: 0x161D2B }));
+  panelGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.14), new THREE.MeshLambertMaterial({ color: 0xE2E6EE })));
+  const pRec = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.60, 0.04), new THREE.MeshLambertMaterial({ color: 0x161D2B }));
   pRec.position.z = 0.06; panelGroup.add(pRec);
-  const mcb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.08), new THREE.MeshStandardMaterial({ color: 0xECEFF4 }));
+  const mcb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.08), new THREE.MeshLambertMaterial({ color: 0xECEFF4 }));
   mcb.position.set(-0.08, 0.08, 0.10); panelGroup.add(mcb);
-  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.05), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
+  const busN = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.05), new THREE.MeshLambertMaterial({ color: 0x2563EB }));
   busN.position.set(0.06, -0.18, 0.10); panelGroup.add(busN);
 
   const sparkSphere = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 1), new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0 }));
@@ -2469,35 +2519,35 @@ if (!libs) {
   kitchenGroup.position.set(2.35, 0, -0.35);
   scene.add(kitchenGroup);
 
-  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.88, 0.72), new THREE.MeshStandardMaterial({ color: 0x222938, roughness: 0.6 }));
+  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.88, 0.72), new THREE.MeshLambertMaterial({ color: 0x222938 }));
   cabinet.position.y = 0.44; cabinet.castShadow = true; cabinet.receiveShadow = true;
   kitchenGroup.add(cabinet);
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.06, 0.78), new THREE.MeshStandardMaterial({ color: 0x3D4658, roughness: 0.35 }));
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.06, 0.78), new THREE.MeshPhongMaterial({ color: 0x3D4658, shininess: 40 }));
   counterTop.position.y = 0.91; counterTop.receiveShadow = true;
   kitchenGroup.add(counterTop);
 
   // Wall socket above countertop
-  const sock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.03), new THREE.MeshStandardMaterial({ color: 0xECEFF4, roughness: 0.35 }));
+  const sock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.03), new THREE.MeshLambertMaterial({ color: 0xECEFF4 }));
   sock.position.set(-0.35, 1.18, -0.40); kitchenGroup.add(sock);
 
   // Realistic Electric Kettle (dock + glass/steel body + handle + glowing heating spiral)
-  const dock = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x161B26, roughness: 0.4 }));
+  const dock = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.04, 18), new THREE.MeshLambertMaterial({ color: 0x161B26 }));
   dock.position.set(0.05, 0.96, 0.02); kitchenGroup.add(dock);
 
   const kettleGlass = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.17, 0.36, 24),
-    new THREE.MeshPhysicalMaterial({ color: 0x94A3B8, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.15 })
+    new THREE.CylinderGeometry(0.14, 0.17, 0.36, 18),
+    new THREE.MeshPhongMaterial({ color: 0x94A3B8, transparent: true, opacity: 0.42, shininess: 90 })
   );
   kettleGlass.position.set(0.05, 1.16, 0.02); kitchenGroup.add(kettleGlass);
 
-  const kettleLid = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x1E2534, metalness: 0.5 }));
+  const kettleLid = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.04, 18), new THREE.MeshPhongMaterial({ color: 0x1E2534, shininess: 50 }));
   kettleLid.position.set(0.05, 1.36, 0.02); kitchenGroup.add(kettleLid);
 
-  const kettleHandle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 10, 20, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.5 }));
+  const kettleHandle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 8, 16, Math.PI), new THREE.MeshLambertMaterial({ color: 0x1E2534 }));
   kettleHandle.rotation.z = -Math.PI / 2; kettleHandle.position.set(0.20, 1.17, 0.02); kitchenGroup.add(kettleHandle);
 
-  const spiralMat = new THREE.MeshStandardMaterial({ color: 0xE89B3C, emissive: 0xE89B3C, emissiveIntensity: 1.5 });
-  const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.018, 10, 24), spiralMat);
+  const spiralMat = new THREE.MeshPhongMaterial({ color: 0xE89B3C, emissive: 0xE89B3C, emissiveIntensity: 1.5 });
+  const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.018, 8, 18), spiralMat);
   spiral.rotation.x = Math.PI / 2; spiral.position.set(0.05, 1.01, 0.02); kitchenGroup.add(spiral);
 
   const tagLoad = makeTag('Чайник 2,3 кВт / Лампа', '#E89B3C', 290);
@@ -2508,8 +2558,8 @@ if (!libs) {
   humanGroup.position.set(4.35, 0, 0.2);
   scene.add(humanGroup);
 
-  const humanMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5, metalness: 0.1, emissive: 0x000000, emissiveIntensity: 0 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+  const humanMat = new THREE.MeshLambertMaterial({ color: 0xCBD5E1, emissive: 0x000000, emissiveIntensity: 0 });
+  const shoeMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
 
   // Properly proportioned 1.75m figure
   [-0.12, 0.12].forEach(lx => {
@@ -2533,8 +2583,8 @@ if (!libs) {
   // ===== 6. CONDUCTORS (L, N LEFT, N RIGHT, FAULT RETURN THROUGH SOIL) =====
   function makeWire(pts, col, r = 0.022) {
     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.35 });
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 10, false), mat);
+    const mat = new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 });
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 6, false), mat);
     scene.add(mesh);
     return { curve, mesh, mat };
   }
@@ -2573,7 +2623,7 @@ if (!libs) {
     new THREE.Vector3(-3.45, -0.62, 0.45), new THREE.Vector3(-3.45, 1.15, 0.45)
   ]);
   const earthFaultMat = new THREE.MeshBasicMaterial({ color: 0xF85149, transparent: true, opacity: 0 });
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(earthFaultCurve, 64, 0.032, 8, false), earthFaultMat));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(earthFaultCurve, 36, 0.032, 6, false), earthFaultMat));
 
   // Animated particles
   const pGeo = new THREE.SphereGeometry(0.055, 8, 8);
@@ -2632,8 +2682,13 @@ if (!libs) {
   window.addEventListener('resize', window._threeResize);
 
   const clock = new THREE.Clock();
+  let firstFrameRendered = false;
   function animate3D() {
     requestAnimationFrame(animate3D);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) {
+      clock.getDelta();
+      return;
+    }
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
 
@@ -2644,14 +2699,18 @@ if (!libs) {
     }
 
     const spd = st.breakN ? 0 : (0.16 + Math.min(st.IL, 25) * 0.014);
-    particlesL.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullLCurve.getPointAt(p.u)); } });
-    particlesN.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullNCurve.getPointAt(p.u)); } });
+    particlesL.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullLCurve.getPoint(p.u)); } });
+    particlesN.forEach(p => { p.m.visible = !st.breakN; if (!st.breakN) { p.u = (p.u + dt * spd) % 1; p.m.position.copy(fullNCurve.getPoint(p.u)); } });
     const showF = st.zone >= 3;
-    particlesFault.forEach(p => { p.m.visible = showF; if (showF) { p.u = (p.u + dt * 0.45) % 1; p.m.position.copy(earthFaultCurve.getPointAt(p.u)); } });
+    particlesFault.forEach(p => { p.m.visible = showF; if (showF) { p.u = (p.u + dt * 0.45) % 1; p.m.position.copy(earthFaultCurve.getPoint(p.u)); } });
 
     if (st.breakN) { sparkSphere.rotation.y += dt * 4.5; sparkSphere.scale.setScalar(0.85 + Math.sin(t * 14) * 0.25); }
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) {
+      firstFrameRendered = true;
+      if (loaderEl) loaderEl.classList.add('hidden');
+    }
   }
   animate3D();
 }

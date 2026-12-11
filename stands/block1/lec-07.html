@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 07: Системы заземления TN-C, TN-S, TN-C-S, TT и IT</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -90,6 +92,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -203,6 +236,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge ok" id="s7Hud">● TN-C-S: PEN разделён на ГЗШ → пробой даёт КЗ 371 А → АОП ≤ 0,02 с</div>
           <div class="cam-bar">
@@ -731,23 +765,35 @@ updateIT();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -759,10 +805,10 @@ if (!libs) {
   camera.position.set(0.4, 3.6, 8.8);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   mount.appendChild(renderer.domElement);
 
@@ -787,56 +833,106 @@ if (!libs) {
     return sp;
   }
 
-  // Cutaway soil & floor
-  const soil = new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.2, 3.6), new THREE.MeshPhysicalMaterial({ color: 0x18211B, roughness: 0.9, transparent: true, opacity: 0.58 }));
-  soil.position.set(0, -0.66, 0); scene.add(soil);
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.12, 3.6), new THREE.MeshStandardMaterial({ color: 0x1C2332, roughness: 0.6 }));
+  // Cutaway soil & floor with crisp border
+  const soil = new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.25, 3.8), new THREE.MeshPhongMaterial({ color: 0x15201A, transparent: true, opacity: 0.62, shininess: 20 }));
+  soil.position.set(0, -0.68, 0); scene.add(soil);
+  const soilEdge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(11.2, 1.25, 3.8)),
+    new THREE.LineBasicMaterial({ color: 0x3FB950, transparent: true, opacity: 0.35 })
+  );
+  soilEdge.position.copy(soil.position); scene.add(soilEdge);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.12, 3.8), new THREE.MeshPhongMaterial({ color: 0x1A2232, shininess: 35 }));
   floor.position.set(0, -0.04, 0); floor.receiveShadow = true; scene.add(floor);
 
-  // LEFT: Source Transformer (KTP or Medical Isolating Transformer)
-  const srcGroup = new THREE.Group(); srcGroup.position.set(-3.6, 0, 0); scene.add(srcGroup);
-  const srcBox = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.0, 1.45), new THREE.MeshStandardMaterial({ color: 0x243044, metalness: 0.55, roughness: 0.35 }));
-  srcBox.position.y = 1.0; srcBox.castShadow = true; srcGroup.add(srcBox);
-  const srcRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 1.4, 12), new THREE.MeshStandardMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.4 }));
-  srcRod.position.set(0.6, -0.45, 0.35); srcGroup.add(srcRod);
-  const tagSrc = makeTag('Источник (ТП / Изол. ТР)', '#E0BE8B', 340);
-  tagSrc.position.set(0, 2.45, 0); srcGroup.add(tagSrc);
+  // LEFT: Source Transformer (Cutaway KTP / Medical Isolating Transformer)
+  const srcGroup = new THREE.Group(); srcGroup.position.set(-3.75, 0, 0); scene.add(srcGroup);
+  const srcPad = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.8), new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 35 }));
+  srcPad.position.y = 0.06; srcGroup.add(srcPad);
+  const srcBack = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.05, 0.14), new THREE.MeshPhongMaterial({ color: 0x243044, shininess: 40 }));
+  srcBack.position.set(0, 1.14, -0.66); srcBack.castShadow = true; srcGroup.add(srcBack);
+  const srcRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 1.65), new THREE.MeshPhongMaterial({ color: 0x1E293B, shininess: 45 }));
+  srcRoof.position.set(0, 2.20, 0); srcRoof.castShadow = true; srcGroup.add(srcRoof);
+  [0xE89B3C, 0x58A6FF, 0xF06464].forEach((cCol, idx) => {
+    const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.95, 14), new THREE.MeshPhongMaterial({ color: cCol, emissive: cCol, emissiveIntensity: 0.2, shininess: 60 }));
+    coil.position.set(-0.46 + idx * 0.46, 1.12, -0.05); srcGroup.add(coil);
+  });
+  const srcNBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.09), new THREE.MeshPhongMaterial({ color: 0x2563EB, shininess: 50 }));
+  srcNBar.position.set(0.62, 0.72, 0.25); srcGroup.add(srcNBar);
+  const srcRod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.45, 10), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.4, shininess: 40 }));
+  srcRod.position.set(0.62, -0.52, 0.25); srcGroup.add(srcRod);
+  const srcGroundLink = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.95, 8), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.35, shininess: 40 }));
+  srcGroundLink.position.set(0.62, 0.28, 0.25); srcGroup.add(srcGroundLink);
 
-  // CENTER: Building VRU / IMD Alarm Beacon
-  const vruGroup = new THREE.Group(); vruGroup.position.set(0, 1.25, -0.45); scene.add(vruGroup);
-  const vruBox = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.05, 0.24), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.4, roughness: 0.35 }));
+  // CENTER: Enlarged Open-front Building VRU (Grounding GZSh + N Busbar + RCD/IMD) + VRU Re-earthing Rod
+  const vruGroup = new THREE.Group(); vruGroup.position.set(-0.1, 1.32, -0.42); scene.add(vruGroup);
+  const vruBox = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.32, 0.20), new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 45 }));
   vruBox.castShadow = true; vruGroup.add(vruBox);
-  const imdMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, emissiveIntensity: 0 });
-  const imdLamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), imdMat);
-  imdLamp.position.set(0, 0.65, 0); vruGroup.add(imdLamp);
-  const tagVru = makeTag('ВРУ · ГЗШ / УЗО / ПКИ', '#58A6FF', 310);
-  tagVru.position.set(0, 1.02, 0); vruGroup.add(tagVru);
+  const vruIn = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.16, 0.05), new THREE.MeshPhongMaterial({ color: 0x141B29, shininess: 30 }));
+  vruIn.position.z = 0.09; vruGroup.add(vruIn);
+  const vruMcb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.09), new THREE.MeshPhongMaterial({ color: 0xECEFF4, shininess: 45 }));
+  vruMcb.position.set(-0.34, 0.26, 0.14); vruGroup.add(vruMcb);
+  const vruRcd = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.09), new THREE.MeshPhongMaterial({ color: 0x38BDF8, shininess: 45 }));
+  vruRcd.position.set(0.28, 0.26, 0.14); vruGroup.add(vruRcd);
+  const vruGzsh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 0.06), new THREE.MeshPhongMaterial({ color: 0xD97706, shininess: 55 }));
+  vruGzsh.position.set(-0.34, -0.32, 0.14); vruGroup.add(vruGzsh);
+  const vruBusN = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 0.06), new THREE.MeshPhongMaterial({ color: 0x2563EB, shininess: 45 }));
+  vruBusN.position.set(0.34, -0.32, 0.14); vruGroup.add(vruBusN);
+  const vruJumper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.045), new THREE.MeshPhongMaterial({ color: 0xC87A4B, shininess: 55 }));
+  vruJumper.position.set(0.0, -0.32, 0.145); vruGroup.add(vruJumper);
+  const vruRod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 1.30, 10), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.35, shininess: 40 }));
+  vruRod.position.set(-0.34, -1.80, 0.14); vruGroup.add(vruRod);
+  const vruRodLead = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.15, 8), new THREE.MeshPhongMaterial({ color: 0x4AD66D, shininess: 40 }));
+  vruRodLead.position.set(-0.34, -0.88, 0.14); vruGroup.add(vruRodLead);
+  const imdMat = new THREE.MeshPhongMaterial({ color: 0x334155, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
+  const imdLamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), imdMat);
+  imdLamp.position.set(0.48, 0.78, 0); vruGroup.add(imdLamp);
 
-  // RIGHT: Appliance / Medical Ventilator Metal Casing + Local Earthing Rod
-  const loadGroup = new THREE.Group(); loadGroup.position.set(3.4, 0, 0); scene.add(loadGroup);
-  const loadMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, metalness: 0.35, roughness: 0.28, emissive: 0x000000, emissiveIntensity: 0 });
-  const loadBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 0.9), loadMat);
-  loadBox.position.y = 0.68; loadBox.castShadow = true; loadGroup.add(loadBox);
-  const loadRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 1.4, 12), new THREE.MeshStandardMaterial({ color: 0xC87A4B, metalness: 0.75 }));
-  loadRod.position.set(-0.35, -0.45, 0.35); loadGroup.add(loadRod);
-  const tagLoad = makeTag('Корпус прибора (ОПЧ)', '#F3F5F8', 290);
-  tagLoad.position.set(0, 1.78, 0); loadGroup.add(tagLoad);
+  // RIGHT: Appliance / Medical Ventilator Metal Casing + PE Bolt + Local Rod + Human Touch Figure
+  const loadGroup = new THREE.Group(); loadGroup.position.set(3.25, 0, 0); scene.add(loadGroup);
+  const loadMat = new THREE.MeshPhongMaterial({ color: 0xE2E8F0, emissive: 0x000000, emissiveIntensity: 0, shininess: 50 });
+  const loadBox = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.38, 0.9), loadMat);
+  loadBox.position.y = 0.69; loadBox.castShadow = true; loadGroup.add(loadBox);
+  const loadScreen = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 0.04), new THREE.MeshBasicMaterial({ color: 0x0F172A }));
+  loadScreen.position.set(0, 0.98, 0.455); loadGroup.add(loadScreen);
+  const loadPeBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 8), new THREE.MeshPhongMaterial({ color: 0xFBBF24, shininess: 70 }));
+  loadPeBolt.rotation.z = Math.PI / 2; loadPeBolt.position.set(-0.59, 0.42, 0.25); loadGroup.add(loadPeBolt);
+  const loadRod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.45, 10), new THREE.MeshPhongMaterial({ color: 0xC87A4B, emissive: 0x9A3412, emissiveIntensity: 0.25, shininess: 40 }));
+  loadRod.position.set(-0.59, -0.52, 0.25); loadGroup.add(loadRod);
 
-  // Dynamic topology wires
+  // Human figure standing right of appliance, touching metal casing
+  const humanMat = new THREE.MeshLambertMaterial({ color: 0xCBD5E1, emissive: 0x000000, emissiveIntensity: 0 });
+  const humanGroup = new THREE.Group(); humanGroup.position.set(1.05, 0, 0.15); loadGroup.add(humanGroup);
+  [-0.10, 0.10].forEach(lx => {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.56, 4, 8), humanMat);
+    leg.position.set(lx, 0.36, 0); humanGroup.add(leg);
+  });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.44, 6, 10), humanMat);
+  torso.position.y = 1.02; humanGroup.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 12), humanMat);
+  head.position.y = 1.48; humanGroup.add(head);
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.46, 4, 8), humanMat);
+  arm.rotation.z = Math.PI / 2.2; arm.position.set(-0.32, 1.10, -0.10); humanGroup.add(arm);
+
+  // Dynamic topology wires + dynamic crisp labels
   const wireGroup = new THREE.Group(); scene.add(wireGroup);
   let particles = [];
 
-  function addLine(pts, col, r = 0.025, flow = false, spd = 0.5) {
+  function addLine(pts, col, r = 0.026, flow = false, spd = 0.5) {
     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    wireGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 36, r, 8, false), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 })));
+    wireGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 7, false), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, shininess: 40 })));
     if (flow) {
-      const pGeo = new THREE.SphereGeometry(0.055, 8, 8);
+      const pGeo = new THREE.SphereGeometry(0.06, 8, 8);
       const pMat = new THREE.MeshBasicMaterial({ color: col });
       for (let i = 0; i < 10; i++) {
         const m = new THREE.Mesh(pGeo, pMat); wireGroup.add(m);
         particles.push({ m, curve, u: i / 10, spd });
       }
     }
+  }
+  function addDynTag(text, col, x, y, z, w = 360) {
+    const sp = makeTag(text, col, w);
+    sp.position.set(x, y, z);
+    wireGroup.add(sp);
   }
 
   window._sync3DSys = (st) => {
@@ -845,46 +941,89 @@ if (!libs) {
 
     const isIT = st.sys === 'IT';
     const isTT = st.sys === 'TT';
+    const isTNCS = st.sys === 'TN-C-S';
+    const isTNC = st.sys === 'TN-C';
+    const isTNS = st.sys === 'TN-S';
+
     srcRod.visible = !isIT;
-    loadRod.visible = isTT || isIT || st.sys === 'TN-C-S';
+    srcGroundLink.visible = !isIT;
+    srcNBar.visible = !isIT;
+    vruGzsh.visible = !isTNC && !isIT;
+    vruBusN.visible = !isTNC && !isIT;
+    vruJumper.visible = isTNCS;
+    vruRod.visible = isTNCS;
+    vruRodLead.visible = isTNCS;
+    vruRcd.visible = isTT || isTNS || isTNCS;
+    loadRod.visible = isTT || isIT;
 
-    // Phase L (top)
-    addLine([[-2.7, 1.65, 0], [0, 1.65, -0.32], [2.85, 1.15, 0]], 0xE89B3C, 0.024, st.fault > 0, 0.65);
+    // Dynamic clear titles above Source, VRU, and Appliance
+    addDynTag(isIT ? 'Изол. ТР (Нейтраль НЕ заземлена!)' : 'ТП · Глухозаземлённая нейтраль R₀', isIT ? '#58A6FF' : '#E0BE8B', -3.75, 2.58, 0, 420);
+    const vruTitle = isTNC ? 'ВРУ: TN-C (без разделения PEN)'
+      : isTNS ? 'ВРУ: TN-S (N и PE уже разделены)'
+      : isTNCS ? 'ВРУ: TN-C-S (ГЗШ делит PEN → PE+N)'
+      : isTT ? 'ВРУ: TT (УЗО 30 мА · PE своё!)'
+      : 'Щит IT: ПКИ (IMD) + 2P-автомат';
+    addDynTag(vruTitle, isIT ? '#E5A00D' : '#58A6FF', -0.1, 2.38, -0.35, 420);
+    addDynTag(st.fault === 1 && isTT ? 'ОПЧ: 169 В БЕЗ УЗО!' : st.fault === 2 ? 'ОПЧ: МЕЖДУФАЗНОЕ КЗ!' : st.fault === 1 && isIT ? 'ОПЧ: 0,022 В (Безопасно)' : 'Корпус прибора (ОПЧ)', st.fault >= 1 && !isIT ? '#F85149' : '#F3F5F8', 3.4, 1.85, 0, 320);
 
-    // Neutral & PE topology
-    if (st.sys === 'TN-C') {
-      addLine([[-2.7, 1.10, 0.2], [0, 1.10, -0.32], [2.85, 0.72, 0.2]], 0x8CE63B, 0.028, st.fault === 1, 0.8);
-    } else if (st.sys === 'TN-S') {
-      addLine([[-2.7, 1.25, 0.1], [0, 1.25, -0.32], [2.85, 0.90, 0.1]], 0x58A6FF, 0.022);
-      addLine([[-2.7, 0.85, 0.25], [0, 0.85, -0.32], [2.85, 0.55, 0.25]], 0x8CE63B, 0.024, st.fault === 1, 0.85);
-    } else if (st.sys === 'TN-C-S') {
-      addLine([[-2.7, 1.05, 0.2], [0, 1.05, -0.32]], 0x8CE63B, 0.028, st.fault === 1, 0.85);
-      addLine([[0, 1.22, -0.32], [2.85, 0.90, 0.1]], 0x58A6FF, 0.022);
-      addLine([[0, 0.88, -0.32], [2.85, 0.55, 0.25]], 0x8CE63B, 0.024, st.fault === 1, 0.85);
-    } else if (st.sys === 'TT') {
-      addLine([[-2.7, 1.25, 0.1], [0, 1.25, -0.32], [2.85, 0.90, 0.1]], 0x58A6FF, 0.022);
-      addLine([[3.05, 0.55, 0.35], [3.05, -0.65, 0.35]], 0x8CE63B, 0.024);
+    // Phase L (from transformer coil -> VRU breaker -> appliance)
+    const faultOn = st.fault > 0;
+    addLine([[-3.25, 1.62, -0.05], [-0.44, 1.58, -0.28], [2.68, 1.16, 0]], 0xE89B3C, 0.025, faultOn, 0.65);
+    addDynTag('Фаза L', '#E89B3C', -1.85, 1.82, -0.15, 140);
+
+    if (isTNC) {
+      addLine([[-3.13, 0.72, 0.25], [-0.1, 1.00, -0.28], [2.66, 0.42, 0.25]], 0x8CE63B, 0.030, st.fault === 1, 0.85);
+      addDynTag('PEN (совмещённый)', '#8CE63B', -1.85, 0.62, 0.15, 260);
+      addDynTag('PEN → корпус (зануление)', '#8CE63B', 1.55, 0.45, 0.15, 300);
+    } else if (isTNS) {
+      addLine([[-3.13, 0.72, 0.25], [0.24, 1.00, -0.28], [2.68, 0.82, 0.05]], 0x58A6FF, 0.022);
+      addLine([[-3.13, 0.56, 0.25], [-0.44, 1.00, -0.28], [2.66, 0.42, 0.25]], 0x8CE63B, 0.026, st.fault === 1, 0.85);
+      addDynTag('N (отдельный)', '#58A6FF', 1.45, 1.10, -0.1, 200);
+      addDynTag('PE (отдельная жила от ТП)', '#8CE63B', 1.45, 0.42, 0.15, 310);
+    } else if (isTNCS) {
+      addLine([[-3.13, 0.72, 0.25], [-0.44, 1.00, -0.28]], 0x8CE63B, 0.030, st.fault === 1, 0.85);
+      addLine([[0.24, 1.00, -0.28], [2.68, 0.82, 0.05]], 0x58A6FF, 0.022);
+      addLine([[-0.44, 1.00, -0.28], [2.66, 0.42, 0.25]], 0x8CE63B, 0.026, st.fault === 1, 0.85);
+      addDynTag('PEN (до ВРУ)', '#8CE63B', -1.85, 0.62, 0.15, 200);
+      addDynTag('Повт. ЗУ', '#4AD66D', -0.44, -0.78, -0.15, 150);
+      addDynTag('N', '#58A6FF', 1.45, 1.08, -0.1, 90);
+      addDynTag('PE (после ГЗШ)', '#8CE63B', 1.45, 0.42, 0.15, 220);
+    } else if (isTT) {
+      addLine([[-3.13, 0.72, 0.25], [0.24, 1.00, -0.28], [2.68, 0.82, 0.05]], 0x58A6FF, 0.022);
+      addLine([[2.66, 0.42, 0.25], [2.66, -0.52, 0.25]], 0x8CE63B, 0.026, st.fault === 1, 0.45);
+      addDynTag('Только рабочий N (PE нет!)', '#58A6FF', 0.2, 1.14, 0.05, 300);
+      addDynTag('Местное ЗУ R_A', '#C87A4B', 2.66, -0.95, 0.35, 220);
       if (st.fault === 1) {
-        addLine([[3.05, -0.75, 0.35], [0, -0.95, 0.35], [-3.0, -0.75, 0.35]], 0xF85149, 0.032, true, 0.35);
+        addLine([[2.66, -0.78, 0.25], [0, -0.98, 0.25], [-3.13, -0.78, 0.25]], 0xF85149, 0.034, true, 0.35);
+        addDynTag('Ток 14,1 А через грунт (R_A + R₀)', '#F85149', 0, -1.25, 0.35, 380);
       }
     } else {
-      // IT: isolated neutral (no earth link at source), local PE at load
-      addLine([[-2.7, 1.25, 0.1], [0, 1.25, -0.32], [2.85, 0.90, 0.1]], 0x58A6FF, 0.022);
-      addLine([[3.05, 0.55, 0.35], [3.05, -0.65, 0.35]], 0x8CE63B, 0.024);
-      if (st.fault === 2) {
-        addLine([[2.85, 1.15, 0], [0, 1.45, -0.32], [-2.7, 1.45, 0]], 0xF85149, 0.034, true, 1.0);
+      // IT: 2nd isolated phase L2 instead of grounded N, plus local PE rod at load
+      addLine([[-3.25, 0.82, -0.05], [0.18, 1.58, -0.28], [2.68, 0.82, 0.05]], 0x58A6FF, 0.024);
+      addLine([[2.66, 0.42, 0.25], [2.66, -0.52, 0.25]], 0x8CE63B, 0.026);
+      addDynTag('L2 (изол. от земли)', '#58A6FF', -1.85, 0.92, -0.1, 240);
+      addDynTag('Местное ЗУ R_A', '#C87A4B', 2.66, -0.95, 0.35, 220);
+      if (st.fault === 1) {
+        addDynTag('1-й пробой: петли КЗ нет! (2,17 мА)', '#E5A00D', 0.2, 0.35, 0.25, 380);
+      } else if (st.fault === 2) {
+        addLine([[2.66, 0.42, 0.25], [0.18, 1.28, -0.28], [-3.25, 1.15, -0.05]], 0xF85149, 0.035, true, 1.0);
+        addDynTag('2-й пробой = МЕЖДУФАЗНОЕ КЗ 400 В!', '#F85149', 0, 0.45, 0.25, 420);
       }
     }
 
-    // Visual states for appliance & IMD beacon
+    // Visual states for appliance, human touch risk, and IMD beacon
     if (st.fault === 1 && isTT) {
       loadMat.emissive.setHex(0xF85149); loadMat.emissiveIntensity = 0.65;
+      humanMat.emissive.setHex(0xF85149); humanMat.emissiveIntensity = 0.45;
     } else if (st.fault === 2) {
       loadMat.emissive.setHex(0xF85149); loadMat.emissiveIntensity = 0.85;
+      humanMat.emissive.setHex(0xF85149); humanMat.emissiveIntensity = 0.55;
     } else if (st.fault === 1 && isIT) {
-      loadMat.emissive.setHex(0xE5A00D); loadMat.emissiveIntensity = 0.25;
+      loadMat.emissive.setHex(0xE5A00D); loadMat.emissiveIntensity = 0.22;
+      humanMat.emissive.setHex(0x000000); humanMat.emissiveIntensity = 0;
     } else {
       loadMat.emissive.setHex(0x000000); loadMat.emissiveIntensity = 0;
+      humanMat.emissive.setHex(0x000000); humanMat.emissiveIntensity = 0;
     }
 
     if (isIT && st.fault >= 1) {
@@ -915,17 +1054,20 @@ if (!libs) {
   window.addEventListener('resize', window._threeResize);
 
   const clock = new THREE.Clock();
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     if (camPos && camLook) {
       camera.position.lerp(camPos, 0.08);
       controls.target.lerp(camLook, 0.08);
       if (camera.position.distanceTo(camPos) < 0.05) { camPos = null; camLook = null; }
     }
-    particles.forEach(p => { p.u = (p.u + dt * p.spd) % 1; p.m.position.copy(p.curve.getPointAt(p.u)); });
+    particles.forEach(p => { p.u = (p.u + dt * p.spd) % 1; p.m.position.copy(p.curve.getPoint(p.u)); });
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

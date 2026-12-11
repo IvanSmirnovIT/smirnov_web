@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 08: Система уравнивания потенциалов (СУП)</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -90,6 +92,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
 
 .viewport-wrap { position: relative; width: 100%; height: 470px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: radial-gradient(circle at 50% 44%, #131B2B 0%, #090C12 100%); overflow: hidden; }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .viewport-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .hud-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,15,0.82); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
@@ -200,6 +233,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge danger" id="s8Hud">▲ БЕЗ ОСУП (Задача 1): Машина 98 В · Батарея 0 В → I_h = 98,0 мА (AC-4!)</div>
           <div class="cam-bar">
@@ -773,23 +807,35 @@ drawDsupChart();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -801,10 +847,10 @@ if (!libs) {
   camera.position.set(0.2, 2.25, 5.8);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   mount.appendChild(renderer.domElement);
 
@@ -830,28 +876,28 @@ if (!libs) {
   }
 
   // Room floor & wall
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.12, 3.2), new THREE.MeshStandardMaterial({ color: 0x181F2D, roughness: 0.48 }));
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.12, 3.2), new THREE.MeshPhongMaterial({ color: 0x181F2D, shininess: 40 }));
   floor.position.set(0.1, -0.06, 0.2); floor.receiveShadow = true; scene.add(floor);
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.6, 0.16), new THREE.MeshStandardMaterial({ color: 0x1E2534, roughness: 0.85 }));
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.6, 0.16), new THREE.MeshPhongMaterial({ color: 0x1E2534, shininess: 40 }));
   wall.position.set(0.1, 1.3, -0.55); wall.receiveShadow = true; scene.add(wall);
 
   // LEFT: GZSh Panel Box (x = -2.1)
-  const gzshBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.14), new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.35 }));
+  const gzshBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.14), new THREE.MeshPhongMaterial({ color: 0xE2E8F0, shininess: 40 }));
   gzshBox.position.set(-2.1, 1.55, -0.40); scene.add(gzshBox);
-  const gzshBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.05), new THREE.MeshStandardMaterial({ color: 0xD97706, metalness: 0.85, roughness: 0.2 }));
+  const gzshBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.05), new THREE.MeshPhongMaterial({ color: 0xD97706, shininess: 40 }));
   gzshBar.position.set(-2.1, 1.42, -0.32); scene.add(gzshBar);
   const tagG = makeTag('ГЗШ (ОСУП)', '#E0BE8B', 220); tagG.position.set(-2.1, 2.08, -0.35); scene.add(tagG);
 
   // CENTER-LEFT: Realistic Washing Machine (x = -0.95)
-  const wmMat = new THREE.MeshStandardMaterial({ color: 0xECEFF5, roughness: 0.28, metalness: 0.18, emissive: 0xF85149, emissiveIntensity: 0.5 });
+  const wmMat = new THREE.MeshPhongMaterial({ color: 0xECEFF5, emissive: 0xF85149, emissiveIntensity: 0.5, shininess: 40 });
   const wm = new THREE.Mesh(new THREE.BoxGeometry(0.74, 1.04, 0.68), wmMat);
   wm.position.set(-0.95, 0.52, 0.12); wm.castShadow = true; scene.add(wm);
-  const doorRim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.035, 14, 32), new THREE.MeshStandardMaterial({ color: 0x94A3B8, metalness: 0.85 }));
+  const doorRim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.035, 14, 32), new THREE.MeshPhongMaterial({ color: 0x94A3B8, shininess: 40 }));
   doorRim.position.set(-0.95, 0.50, 0.47); scene.add(doorRim);
   const tagWM = makeTag('Стиральная машина', '#E89B3C', 260); tagWM.position.set(-0.95, 1.28, 0.12); scene.add(tagWM);
 
   // CENTER: Human Figure reaching BOTH hands (left -> machine, right -> radiator!) (x = 0.25)
-  const hMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5, emissive: 0x000000, emissiveIntensity: 0 });
+  const hMat = new THREE.MeshPhongMaterial({ color: 0xCBD5E1, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
   const hGroup = new THREE.Group(); hGroup.position.set(0.25, 0, 0.25); scene.add(hGroup);
   [-0.11, 0.11].forEach(lx => {
     const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.60, 6, 10), hMat);
@@ -870,7 +916,7 @@ if (!libs) {
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(shockCurve, 28, 0.025, 8, false), shockMat));
 
   // RIGHT: Realistic Sectional Heating Radiator & Vertical Pipes (x = 1.65)
-  const radMat = new THREE.MeshStandardMaterial({ color: 0xDCE3EE, metalness: 0.45, roughness: 0.3, emissive: 0x000000, emissiveIntensity: 0 });
+  const radMat = new THREE.MeshPhongMaterial({ color: 0xDCE3EE, emissive: 0x000000, emissiveIntensity: 0, shininess: 40 });
   for (let i = 0; i < 7; i++) {
     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.68, 0.14), radMat);
     fin.position.set(1.22 + i * 0.12, 0.68, -0.34); fin.castShadow = true; scene.add(fin);
@@ -886,7 +932,7 @@ if (!libs) {
   ]);
   const supMesh = new THREE.Mesh(
     new THREE.TubeGeometry(supCurve, 44, 0.026, 10, false),
-    new THREE.MeshStandardMaterial({ color: 0x8CE63B, emissive: 0x3FB950, emissiveIntensity: 0.55 })
+    new THREE.MeshPhongMaterial({ color: 0x8CE63B, emissive: 0x3FB950, emissiveIntensity: 0.55, shininess: 40 })
   );
   scene.add(supMesh);
 
@@ -928,8 +974,10 @@ if (!libs) {
   window.addEventListener('resize', window._threeResize);
 
   const clock = new THREE.Clock();
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     const t = clock.elapsedTime;
     if (camPos && camLook) {
       camera.position.lerp(camPos, 0.08);
@@ -939,6 +987,7 @@ if (!libs) {
     if (shockMat.opacity > 0) shockMat.opacity = 0.55 + Math.sin(t * 14) * 0.35;
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }

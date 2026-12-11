@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <title>Интерактивный 3D-стенд · Лекция 02: Почему в розетке 230 В, а между фазами 400 В</title>
+<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
 <style>
 :root {
   color-scheme: dark;
@@ -176,6 +178,37 @@ main { position: relative; z-index: 1; flex: 1; max-width: 1460px; width: 100%; 
   overflow: hidden;
 }
 #threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+.three-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
+  color: var(--ink-muted, #94A3B8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  pointer-events: none;
+}
+.three-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.three-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 162, 106, 0.2);
+  border-top-color: var(--gold, #C8A26A);
+  animation: threeSpin 0.8s linear infinite;
+}
+@keyframes threeSpin {
+  to { transform: rotate(360deg); }
+}
 .viewport-hud-top {
   position: absolute; top: 12px; left: 12px; right: 12px;
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -341,6 +374,7 @@ table.eng-table th { background: rgba(200,162,106,0.1); color: var(--gold-bright
 
       <div class="viewport-wrap">
         <div id="threeMount"></div>
+        <div class="three-loader" id="threeLoader"><div class="three-spinner"></div><span>Загрузка 3D-сцены…</span></div>
         <div class="viewport-hud-top">
           <div class="hud-badge ok" id="genHud">● 3 ФАЗЫ (120°): вращающееся поле B_Σ = const · p_Σ = const</div>
           <div class="cam-bar">
@@ -1324,23 +1358,35 @@ tick2D();
 const mount = document.getElementById('threeMount');
 const badge = document.getElementById('engineBadge');
 
+const loaderEl = document.getElementById('threeLoader');
+const panel0El = document.getElementById('panel-0');
+
 async function loadThree() {
-  const cdns = [
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js'],
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm']
-  ];
-  for (const [tUrl, oUrl] of cdns) {
+  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
+  if (location.protocol !== 'file:') {
     try {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
       return { THREE, OrbitControls: ctrl.OrbitControls };
     } catch (e) {}
   }
-  return null;
+  const cdns = [
+    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
+    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
+  ];
+  try {
+    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
+      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
+      return { THREE, OrbitControls: ctrl.OrbitControls };
+    }));
+  } catch (e) {
+    return null;
+  }
 }
 
 const libs = await loadThree();
 if (!libs) {
   badge.textContent = '3D-проекция (офлайн-режим)';
+  if (loaderEl) loaderEl.classList.add('hidden');
   window.setCamPreset = () => {};
 } else {
   const { THREE, OrbitControls } = libs;
@@ -1352,10 +1398,10 @@ if (!libs) {
   camera.position.set(4.8, 3.6, 7.6);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(mount.clientWidth, mount.clientHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   mount.appendChild(renderer.domElement);
@@ -1391,7 +1437,7 @@ if (!libs) {
   // Industrial laboratory floor & concrete foundation plinth
   const labFloor = new THREE.Mesh(
     new THREE.BoxGeometry(14, 0.14, 7),
-    new THREE.MeshStandardMaterial({ color: 0x151B26, roughness: 0.55, metalness: 0.15 })
+    new THREE.MeshPhongMaterial({ color: 0x151B26, shininess: 40 })
   );
   labFloor.position.set(1.2, -0.07, 0);
   labFloor.receiveShadow = true;
@@ -1406,18 +1452,18 @@ if (!libs) {
   // Heavy cast-iron bedplate + mounting feet
   const bedplate = new THREE.Mesh(
     new THREE.BoxGeometry(2.6, 0.24, 3.1),
-    new THREE.MeshStandardMaterial({ color: 0x1D2534, metalness: 0.65, roughness: 0.4 })
+    new THREE.MeshPhongMaterial({ color: 0x1D2534, shininess: 40 })
   );
   bedplate.position.set(0, -1.62, 0); bedplate.castShadow = true; bedplate.receiveShadow = true;
   genGroup.add(bedplate);
 
   [-0.95, 0.95].forEach(zf => {
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.42, 0.4), new THREE.MeshStandardMaterial({ color: 0x273247, metalness: 0.6, roughness: 0.35 }));
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.42, 0.4), new THREE.MeshPhongMaterial({ color: 0x273247, shininess: 40 }));
     foot.position.set(0, -1.32, zf); genGroup.add(foot);
   });
 
   // Cutaway cast-iron stator housing (240° arc so front-right interior is wide open!)
-  const housingMat = new THREE.MeshStandardMaterial({ color: 0x263348, metalness: 0.68, roughness: 0.32, side: THREE.DoubleSide });
+  const housingMat = new THREE.MeshPhongMaterial({ color: 0x263348, side: THREE.DoubleSide, shininess: 40 });
   const housing = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 2.0, 48, 1, true, Math.PI * 0.35, Math.PI * 1.45), housingMat);
   housing.rotation.z = Math.PI / 2;
   genGroup.add(housing);
@@ -1434,13 +1480,13 @@ if (!libs) {
   // Laminated silicon-steel stator core ring
   const coreRing = new THREE.Mesh(
     new THREE.TorusGeometry(1.24, 0.16, 18, 48),
-    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.3 })
+    new THREE.MeshPhongMaterial({ color: 0x475569, shininess: 40 })
   );
   coreRing.rotation.y = Math.PI / 2;
   genGroup.add(coreRing);
 
   // Top Terminal Box (Клеммная коробка генератора)
-  const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.38, 0.85), new THREE.MeshStandardMaterial({ color: 0x1B2435, metalness: 0.5, roughness: 0.4 }));
+  const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.38, 0.85), new THREE.MeshPhongMaterial({ color: 0x1B2435, shininess: 40 }));
   termBox.position.set(0, 1.68, 0); genGroup.add(termBox);
 
   // 3 Copper-Wound Stator Phase Pole Pairs at exact 0°, -120°, +120°
@@ -1448,11 +1494,9 @@ if (!libs) {
   const coilAngles = [0, -2 * Math.PI / 3, 2 * Math.PI / 3];
   const coilMats = [];
   coilAngles.forEach((ang, i) => {
-    const cMat = new THREE.MeshStandardMaterial({
-      color: 0xC87A4B, emissive: coilCols[i], emissiveIntensity: 0.35, metalness: 0.72, roughness: 0.25
-    });
+    const cMat = new THREE.MeshPhongMaterial({ color: 0xC87A4B, emissive: coilCols[i], emissiveIntensity: 0.35, shininess: 40 });
     coilMats.push(cMat);
-    const collarMat = new THREE.MeshStandardMaterial({ color: coilCols[i], emissive: coilCols[i], emissiveIntensity: 0.4, roughness: 0.3 });
+    const collarMat = new THREE.MeshPhongMaterial({ color: coilCols[i], emissive: coilCols[i], emissiveIntensity: 0.4, shininess: 40 });
 
     // Pole pair (main + opposite 180°)
     [0, Math.PI].forEach(opp => {
@@ -1471,25 +1515,25 @@ if (!libs) {
   // ===== 2. REALISTIC STEEL SHAFT, BEARINGS & SALIENT-POLE ROTOR =====
   const shaft = new THREE.Mesh(
     new THREE.CylinderGeometry(0.14, 0.14, 3.0, 24),
-    new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.9, roughness: 0.18 })
+    new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 40 })
   );
   shaft.rotation.z = Math.PI / 2;
   genGroup.add(shaft);
 
   // Bearing pedestal on back side
-  const bearing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.26, 24), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 }));
+  const bearing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.26, 24), new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 40 }));
   bearing.rotation.z = Math.PI / 2; bearing.position.x = -1.25;
   genGroup.add(bearing);
 
   const rotorGroup = new THREE.Group();
   genGroup.add(rotorGroup);
-  const rotorHub = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.35, 24), new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.8, roughness: 0.25 }));
+  const rotorHub = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.35, 24), new THREE.MeshPhongMaterial({ color: 0x64748B, shininess: 40 }));
   rotorHub.rotation.z = Math.PI / 2; rotorGroup.add(rotorHub);
 
   // Salient N (Red) and S (Blue) magnetic poles with curved pole shoes
-  const poleN = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.52), new THREE.MeshStandardMaterial({ color: 0xF85149, metalness: 0.45, roughness: 0.3, emissive: 0xF85149, emissiveIntensity: 0.28 }));
+  const poleN = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.52), new THREE.MeshPhongMaterial({ color: 0xF85149, emissive: 0xF85149, emissiveIntensity: 0.28, shininess: 40 }));
   poleN.position.z = 0.42;
-  const poleS = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.52), new THREE.MeshStandardMaterial({ color: 0x3B82F6, metalness: 0.45, roughness: 0.3, emissive: 0x3B82F6, emissiveIntensity: 0.28 }));
+  const poleS = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.52), new THREE.MeshPhongMaterial({ color: 0x3B82F6, emissive: 0x3B82F6, emissiveIntensity: 0.28, shininess: 40 }));
   poleS.position.z = -0.42;
   rotorGroup.add(poleN, poleS);
 
@@ -1503,7 +1547,7 @@ if (!libs) {
   // ===== 3. 3-PHASE BUSBARS + GLASS 3D WAVE PROJECTION TUNNEL (RIGHT: x = 0.4 to 5.4) =====
   const tunnelGlass = new THREE.Mesh(
     new THREE.BoxGeometry(5.2, 2.5, 2.4),
-    new THREE.MeshPhysicalMaterial({ color: 0x121A2B, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.1 })
+    new THREE.MeshPhongMaterial({ color: 0x121A2B, transparent: true, opacity: 0.22, shininess: 40 })
   );
   tunnelGlass.position.set(2.8, 1.75, 0);
   scene.add(tunnelGlass);
@@ -1530,7 +1574,7 @@ if (!libs) {
     ];
     scene.add(new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(busPts), 24, 0.032, 8, false),
-      new THREE.MeshStandardMaterial({ color: coilCols[k], emissive: coilCols[k], emissiveIntensity: 0.35 })
+      new THREE.MeshPhongMaterial({ color: coilCols[k], emissive: coilCols[k], emissiveIntensity: 0.35, shininess: 40 })
     ));
 
     const pos = new Float32Array(N_PTS * 3);
@@ -1561,8 +1605,10 @@ if (!libs) {
   };
   window.addEventListener('resize', window._threeResize);
 
+  let firstFrameRendered = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { if (typeof clock !== 'undefined') clock.getDelta(); return; }
     const g = window.gen;
     const ang = g.angle;
 
@@ -1606,6 +1652,7 @@ if (!libs) {
 
     controls.update();
     renderer.render(scene, camera);
+    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
   }
   animate();
 }
