@@ -253,6 +253,7 @@ function switchTab(tab) {
   else if (tab === 'faq') renderFaqTab();
   else if (tab === 'videos') renderVideosTab();
   else if (tab === 'courses') renderCoursesTab();
+  else if (tab === 'users') renderUsersTab();
   else if (tab === 'contacts') renderContactsTab();
 }
 
@@ -1954,6 +1955,479 @@ async function saveContacts() {
   });
   try {
     await ghSaveJson('content/data/contacts.json', d, 'Обновление контактов');
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+// ==================== 8. ПОЛЬЗОВАТЕЛИ (SUPABASE AUTH ADMIN) ====================
+const SB_ADMIN_STORE_KEY = 'smirnovbim_supabase_admin_v1';
+const SB_LOCAL_USERS_KEY = 'smirnov_local_users_v1';
+let usersCache = { users: [], progressMap: {}, enrollMap: {}, query: '' };
+
+function getSbAdminCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SB_ADMIN_STORE_KEY) || 'null');
+    const defUrl = (window.SMIRNOV_AUTH_CONFIG && window.SMIRNOV_AUTH_CONFIG.url) || 'https://jpokxqmxkqhkiikwrjgv.supabase.co';
+    if (saved && saved.serviceKey) {
+      return { url: (saved.url || defUrl).replace(/\/+$/, ''), serviceKey: saved.serviceKey.trim() };
+    }
+    return { url: defUrl.replace(/\/+$/, ''), serviceKey: '' };
+  } catch (e) {
+    return { url: 'https://jpokxqmxkqhkiikwrjgv.supabase.co', serviceKey: '' };
+  }
+}
+
+function saveSbAdminCfg() {
+  const urlEl = document.getElementById('sbAdminUrl');
+  const keyEl = document.getElementById('sbAdminKey');
+  const url = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+  const serviceKey = (keyEl ? keyEl.value : '').trim();
+  if (!url || !serviceKey) {
+    alert('Укажите URL проекта Supabase и ключ service_role / Secret.');
+    return;
+  }
+  localStorage.setItem(SB_ADMIN_STORE_KEY, JSON.stringify({ url, serviceKey }));
+  showToast('Ключ Supabase сохранён в этом браузере');
+  renderUsersTab();
+}
+
+function clearSbAdminCfg() {
+  localStorage.removeItem(SB_ADMIN_STORE_KEY);
+  usersCache = { users: [], progressMap: {}, enrollMap: {}, query: '' };
+  renderUsersTab();
+}
+
+async function sbAdminRequest(path, opts = {}) {
+  const cfg = getSbAdminCfg();
+  if (!cfg.serviceKey) throw new Error('Не задан service_role ключ Supabase');
+  const res = await fetch(cfg.url + path, {
+    ...opts,
+    headers: {
+      'apikey': cfg.serviceKey,
+      'Authorization': 'Bearer ' + cfg.serviceKey,
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(opts.headers || {})
+    }
+  });
+  if (!res.ok) {
+    let msg = `Ошибка Supabase (${res.status})`;
+    try {
+      const err = await res.json();
+      if (err && (err.msg || err.message || err.error_description)) {
+        msg += ': ' + (err.msg || err.message || err.error_description);
+      }
+    } catch (e) {}
+    throw new Error(msg);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function fmtUserDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch (e) {
+    return String(iso);
+  }
+}
+
+function getUserDevices(user) {
+  const raw = user && user.user_metadata && Array.isArray(user.user_metadata.active_devices)
+    ? user.user_metadata.active_devices
+    : [];
+  return raw.filter(d => d && typeof d.id === 'string' && d.id);
+}
+
+function getLocalFallbackUsers() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(SB_LOCAL_USERS_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function deleteLocalFallbackUser(email) {
+  if (!confirm(`Удалить локального пользователя ${email}?`)) return;
+  const arr = getLocalFallbackUsers().filter(u => u.email !== email);
+  localStorage.setItem(SB_LOCAL_USERS_KEY, JSON.stringify(arr));
+  showToast('Локальный пользователь удалён');
+  renderUsersListHtml();
+}
+
+async function renderUsersTab() {
+  const host = document.getElementById('admMain');
+  const cfg = getSbAdminCfg();
+
+  if (!cfg.serviceKey) {
+    const localUsers = getLocalFallbackUsers();
+    host.innerHTML = `
+      <div class="adm-head-row">
+        <div>
+          <h2>Пользователи</h2>
+          <p class="adm-muted">Просмотр зарегистрированных аккаунтов, активных устройств, прогресса и удаление пользователей.</p>
+        </div>
+      </div>
+
+      <div class="adm-subcard">
+        <div class="adm-subcard-head"><strong>Подключение к Supabase Auth Admin</strong></div>
+        <p class="adm-muted" style="margin-bottom:14px;">
+          Публичный ключ сайта не имеет права читать список всех пользователей и удалять аккаунты.
+          Чтобы управлять пользователями, введите секретный ключ <code>service_role</code> (или <code>sb_secret_...</code>) — он сохранится <strong>только в вашем браузере</strong> и никогда не попадёт в код сайта.
+        </p>
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label class="adm-label" for="sbAdminUrl">URL проекта Supabase</label>
+            <input class="adm-input" id="sbAdminUrl" value="${escapeHtml(cfg.url)}">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="sbAdminKey">Ключ service_role / Secret key</label>
+            <input class="adm-input" id="sbAdminKey" type="password" placeholder="eyJ... или sb_secret_...">
+          </div>
+        </div>
+        <button class="btn" type="button" onclick="saveSbAdminCfg()">Подключить и загрузить пользователей</button>
+
+        <div class="adm-help-box">
+          <strong>Где взять ключ за 10 секунд:</strong>
+          <ol>
+            <li>Откройте <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase Dashboard ↗</a> и выберите свой проект.</li>
+            <li>Перейдите в <strong>Project Settings → API Keys</strong>.</li>
+            <li>Скопируйте ключ <strong>service_role</strong> (или <strong>Secret key</strong>) и вставьте в поле выше.</li>
+          </ol>
+          <p style="margin-top:8px;"><strong>Важно про пароли:</strong> Supabase хранит пароли только в виде необратимого bcrypt-хеша, поэтому готовый пароль существующего пользователя прочитать невозможно — но вы сможете сразу задать ему новый пароль из админки.</p>
+        </div>
+      </div>
+
+      ${localUsers.length ? `
+        <div class="adm-subcard">
+          <div class="adm-subcard-head"><strong>Локальные тестовые пользователи этого браузера (${localUsers.length})</strong></div>
+          <div id="admLocalUsersWrap">${renderLocalUsersBlock(localUsers)}</div>
+        </div>
+      ` : ''}
+    `;
+    return;
+  }
+
+  host.innerHTML = '<p class="adm-muted">Загружаю пользователей из Supabase...</p>';
+  try {
+    setStatus('Загрузка пользователей...', 'busy');
+    let allUsers = [];
+    let page = 1;
+    while (true) {
+      const data = await sbAdminRequest(`/auth/v1/admin/users?page=${page}&per_page=1000`);
+      const batch = (data && Array.isArray(data.users)) ? data.users : [];
+      allUsers = allUsers.concat(batch);
+      if (batch.length < 1000) break;
+      page += 1;
+    }
+    allUsers.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+
+    const progressMap = {};
+    const enrollMap = {};
+    try {
+      const progRows = await sbAdminRequest('/rest/v1/course_progress?select=user_id,course_id,lesson_num');
+      if (Array.isArray(progRows)) {
+        progRows.forEach(r => {
+          if (!r || !r.user_id) return;
+          if (!progressMap[r.user_id]) progressMap[r.user_id] = new Set();
+          progressMap[r.user_id].add(`${r.course_id || 'course-04kv'}:${r.lesson_num}`);
+        });
+      }
+    } catch (e) {}
+
+    try {
+      const enrRows = await sbAdminRequest('/rest/v1/enrollments?select=user_id,course_id,status');
+      if (Array.isArray(enrRows)) {
+        enrRows.forEach(r => {
+          if (!r || !r.user_id) return;
+          if (!enrollMap[r.user_id]) enrollMap[r.user_id] = [];
+          enrollMap[r.user_id].push(`${r.course_id} (${r.status})`);
+        });
+      }
+    } catch (e) {}
+
+    usersCache = { users: allUsers, progressMap, enrollMap, query: usersCache.query || '' };
+    setStatus('Пользователи загружены', 'ok');
+    renderUsersListHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    host.innerHTML = `
+      <div class="adm-head-row">
+        <div><h2>Пользователи</h2></div>
+        <button class="btn outline sm" type="button" onclick="clearSbAdminCfg()">Сменить ключ Supabase</button>
+      </div>
+      <div class="adm-subcard">
+        <p style="color:#ff7b72;margin-bottom:10px;">${escapeHtml(e.message)}</p>
+        <p class="adm-muted">Проверьте, что указан именно <strong>service_role / Secret key</strong> (а не публичный <code>sb_publishable_...</code>).</p>
+      </div>
+    `;
+  }
+}
+
+function renderLocalUsersBlock(localUsers) {
+  return localUsers.map(u => {
+    const devs = getUserDevices(u);
+    return `
+      <div class="adm-item-row" style="margin-bottom:8px;">
+        <div class="adm-item-info">
+          <div class="adm-item-title">${escapeHtml(u.email)} <span class="adm-badge">Локальный</span></div>
+          <div class="adm-item-meta">
+            <span>Имя: ${escapeHtml((u.user_metadata && u.user_metadata.full_name) || '—')}</span>
+            <span>Устройств: ${devs.length} / 5</span>
+          </div>
+        </div>
+        <div class="adm-item-actions">
+          <button class="adm-danger-btn" type="button" onclick="deleteLocalFallbackUser('${escapeHtml(u.email)}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterUsersList(val) {
+  usersCache.query = String(val || '');
+  renderUsersCardsOnly();
+}
+
+function renderUsersListHtml() {
+  const host = document.getElementById('admMain');
+  const users = usersCache.users || [];
+  const totalDevices = users.reduce((acc, u) => acc + getUserDevices(u).length, 0);
+  const confirmedCount = users.filter(u => Boolean(u.email_confirmed_at || u.confirmed_at)).length;
+  const activeProgressCount = users.filter(u => {
+    const set = usersCache.progressMap[u.id];
+    return set && set.size > 0;
+  }).length;
+  const localUsers = getLocalFallbackUsers();
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div>
+        <h2>Пользователи (${users.length})</h2>
+        <p class="adm-muted">Учётные записи из Supabase Auth, активные устройства (лимит 5) и прогресс обучения.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn outline sm" type="button" onclick="renderUsersTab()">↻ Обновить</button>
+        <button class="btn outline sm" type="button" onclick="clearSbAdminCfg()">Отключить ключ</button>
+      </div>
+    </div>
+
+    <div class="adm-stats-grid">
+      <div class="adm-stat-card">
+        <div class="adm-stat-val">${users.length}</div>
+        <div class="adm-stat-label">Всего пользователей</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-val">${totalDevices}</div>
+        <div class="adm-stat-label">Активных устройств</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-val">${confirmedCount}</div>
+        <div class="adm-stat-label">Подтверждённых email</div>
+      </div>
+      <div class="adm-stat-card">
+        <div class="adm-stat-val">${activeProgressCount}</div>
+        <div class="adm-stat-label">Проходят курс (с прогрессом)</div>
+      </div>
+    </div>
+
+    <div class="adm-field">
+      <input class="adm-input" id="admUserSearch" type="search" value="${escapeHtml(usersCache.query || '')}" oninput="filterUsersList(this.value)" placeholder="Поиск по логину (email), имени, ID или названию устройства...">
+    </div>
+
+    <div id="admUsersCards"></div>
+
+    ${localUsers.length ? `
+      <div class="adm-subcard" style="margin-top:22px;">
+        <div class="adm-subcard-head"><strong>Локальные тестовые пользователи этого браузера (${localUsers.length})</strong></div>
+        <div id="admLocalUsersWrap">${renderLocalUsersBlock(localUsers)}</div>
+      </div>
+    ` : ''}
+  `;
+  renderUsersCardsOnly();
+}
+
+function renderUsersCardsOnly() {
+  const wrap = document.getElementById('admUsersCards');
+  if (!wrap) return;
+  const q = (usersCache.query || '').trim().toLowerCase();
+  const filtered = (usersCache.users || []).filter(u => {
+    if (!q) return true;
+    const name = (u.user_metadata && u.user_metadata.full_name) || '';
+    const devs = getUserDevices(u).map(d => d.label || '').join(' ');
+    return `${u.email || ''} ${name} ${u.id || ''} ${devs}`.toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="adm-subcard"><p class="adm-muted">Пользователи по вашему запросу не найдены.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(u => {
+    const name = (u.user_metadata && u.user_metadata.full_name) || 'Без имени';
+    const confirmed = Boolean(u.email_confirmed_at || u.confirmed_at);
+    const devs = getUserDevices(u);
+    const progSet = usersCache.progressMap[u.id];
+    const progCount = progSet ? progSet.size : 0;
+    const enrolls = usersCache.enrollMap[u.id] || [];
+
+    return `
+      <div class="adm-subcard" data-user-id="${escapeHtml(u.id)}">
+        <div class="adm-subcard-head" style="flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15.5px;color:var(--ink);">${escapeHtml(u.email || 'Без email')}</strong>
+            <span class="adm-badge ${confirmed ? 'ok' : 'draft'}">${confirmed ? 'Подтверждён' : 'Не подтверждён'}</span>
+            <span class="adm-badge ice">Устройств: ${devs.length} / 5</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn outline sm" type="button" onclick="togglePassReset('${escapeHtml(u.id)}')">Сменить пароль</button>
+            ${devs.length ? `<button class="btn outline sm" type="button" onclick="clearUserDevices('${escapeHtml(u.id)}')">Сбросить устройства</button>` : ''}
+            <button class="adm-danger-btn" type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}', '${escapeHtml(u.email || u.id)}')">Удалить</button>
+          </div>
+        </div>
+
+        <div class="adm-user-meta-grid">
+          <div class="adm-user-meta-item">
+            <small>Имя</small>
+            <span>${escapeHtml(name)}</span>
+          </div>
+          <div class="adm-user-meta-item">
+            <small>Пароль</small>
+            <span style="color:var(--ink-muted);">Скрыт (bcrypt-хеш Supabase)</span>
+          </div>
+          <div class="adm-user-meta-item">
+            <small>Прогресс по курсу</small>
+            <span>${progCount} тем пройдено</span>
+          </div>
+          <div class="adm-user-meta-item">
+            <small>Дата регистрации</small>
+            <span>${escapeHtml(fmtUserDate(u.created_at))}</span>
+          </div>
+          <div class="adm-user-meta-item">
+            <small>Последний вход</small>
+            <span>${escapeHtml(fmtUserDate(u.last_sign_in_at))}</span>
+          </div>
+          <div class="adm-user-meta-item">
+            <small>ID / Доступы</small>
+            <span title="${escapeHtml(u.id)}">${escapeHtml((u.id || '').slice(0, 12))}… · ${enrolls.length ? escapeHtml(enrolls.join(', ')) : 'Базовый доступ'}</span>
+          </div>
+        </div>
+
+        <div class="adm-device-list">
+          ${devs.length ? devs.map(d => `
+            <span class="adm-device-chip" title="Добавлено: ${escapeHtml(fmtUserDate(d.addedAt))} · Вход: ${escapeHtml(fmtUserDate(d.lastSeen))}">
+              <strong>${escapeHtml(d.label || 'Устройство')}</strong>
+              <span>(${escapeHtml(fmtUserDate(d.lastSeen))})</span>
+              <button class="adm-device-del" type="button" title="Отвязать это устройство" onclick="removeUserDevice('${escapeHtml(u.id)}', '${escapeHtml(d.id)}')">×</button>
+            </span>
+          `).join('') : '<span class="adm-muted" style="font-size:12.5px;">Активные устройства ещё не зафиксированы</span>'}
+        </div>
+
+        <div class="adm-inline-form" id="passForm_${escapeHtml(u.id)}" style="display:none;">
+          <input class="adm-input" id="newPass_${escapeHtml(u.id)}" type="text" placeholder="Новый пароль (минимум 6 символов)" style="max-width:280px;">
+          <button class="btn sm" type="button" onclick="submitNewUserPassword('${escapeHtml(u.id)}')">Сохранить пароль</button>
+          <button class="btn outline sm" type="button" onclick="togglePassReset('${escapeHtml(u.id)}')">Отмена</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function togglePassReset(userId) {
+  const el = document.getElementById('passForm_' + userId);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+}
+
+async function submitNewUserPassword(userId) {
+  const inp = document.getElementById('newPass_' + userId);
+  const password = inp ? inp.value.trim() : '';
+  if (password.length < 6) {
+    alert('Пароль должен содержать минимум 6 символов.');
+    return;
+  }
+  try {
+    setStatus('Обновляю пароль...', 'busy');
+    await sbAdminRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ password })
+    });
+    setStatus('Пароль обновлён', 'ok');
+    showToast('Новый пароль установлен');
+    togglePassReset(userId);
+    if (inp) inp.value = '';
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+async function removeUserDevice(userId, deviceId) {
+  const u = (usersCache.users || []).find(x => x.id === userId);
+  if (!u) return;
+  const nextDevices = getUserDevices(u).filter(d => d.id !== deviceId);
+  try {
+    setStatus('Отвязываю устройство...', 'busy');
+    const updated = await sbAdminRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ user_metadata: { ...(u.user_metadata || {}), active_devices: nextDevices } })
+    });
+    if (updated && updated.id) {
+      const idx = usersCache.users.findIndex(x => x.id === userId);
+      if (idx >= 0) usersCache.users[idx] = updated;
+    } else {
+      u.user_metadata = { ...(u.user_metadata || {}), active_devices: nextDevices };
+    }
+    setStatus('Устройство отвязано', 'ok');
+    showToast('Устройство удалено из аккаунта');
+    renderUsersListHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+async function clearUserDevices(userId) {
+  if (!confirm('Сбросить все активные устройства этого пользователя?')) return;
+  const u = (usersCache.users || []).find(x => x.id === userId);
+  if (!u) return;
+  try {
+    setStatus('Сбрасываю устройства...', 'busy');
+    const updated = await sbAdminRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ user_metadata: { ...(u.user_metadata || {}), active_devices: [] } })
+    });
+    if (updated && updated.id) {
+      const idx = usersCache.users.findIndex(x => x.id === userId);
+      if (idx >= 0) usersCache.users[idx] = updated;
+    } else {
+      u.user_metadata = { ...(u.user_metadata || {}), active_devices: [] };
+    }
+    setStatus('Устройства сброшены', 'ok');
+    showToast('Все устройства отвязаны');
+    renderUsersListHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+async function deleteSupabaseUser(userId, label) {
+  if (!confirm(`Удалить пользователя ${label}? Это действие необратимо.`)) return;
+  try {
+    setStatus('Удаляю пользователя...', 'busy');
+    await sbAdminRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+    usersCache.users = (usersCache.users || []).filter(x => x.id !== userId);
+    setStatus('Пользователь удалён', 'ok');
+    showToast('Пользователь удалён');
+    renderUsersListHtml();
   } catch (e) {
     setStatus(e.message, 'err');
     alert(e.message);
