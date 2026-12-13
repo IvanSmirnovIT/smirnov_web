@@ -245,16 +245,21 @@ function switchTab(tab) {
   });
   const host = document.getElementById('admMain');
   host.innerHTML = '<p class="adm-muted">Загрузка...</p>';
-  if (tab === 'posts') renderPostsTab();
-  else if (tab === 'texts') renderTextsTab();
-  else if (tab === 'media') renderMediaTab();
-  else if (tab === 'portfolio') renderPortfolioTab();
-  else if (tab === 'services') renderServicesTab();
-  else if (tab === 'faq') renderFaqTab();
-  else if (tab === 'videos') renderVideosTab();
-  else if (tab === 'courses') renderCoursesTab();
-  else if (tab === 'users') renderUsersTab();
-  else if (tab === 'contacts') renderContactsTab();
+  try {
+    if (tab === 'posts') renderPostsTab();
+    else if (tab === 'texts') renderTextsTab();
+    else if (tab === 'media') renderMediaTab();
+    else if (tab === 'portfolio') renderPortfolioTab();
+    else if (tab === 'services') renderServicesTab();
+    else if (tab === 'faq') renderFaqTab();
+    else if (tab === 'videos') renderVideosTab();
+    else if (tab === 'courses') renderCoursesTab();
+    else if (tab === 'users') renderUsersTab();
+    else if (tab === 'contacts') renderContactsTab();
+    else host.innerHTML = '<p class="adm-muted">Раздел не найден. Обновите страницу (Ctrl+F5).</p>';
+  } catch (e) {
+    host.innerHTML = `<div class="adm-subcard"><p style="color:#ff7b72;">Ошибка открытия вкладки: ${escapeHtml(e && e.message ? e.message : String(e))}</p></div>`;
+  }
 }
 
 // ==================== 1. БЛОГ: СПИСОК И ВИЗУАЛЬНЫЙ РЕДАКТОР ====================
