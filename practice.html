@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preload" href="assets/splash-intro.mp4?v=20261209e" as="video" type="video/mp4">
 <link rel="preload" href="assets/models/novogorsk_exploded.glb" as="fetch" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261219">
+<link rel="stylesheet" href="assets/site.css?v=20261219b">
 <style>
   /* ==================== PRACTICE PAGE BESPOKE WIDGETS ==================== */
   .prac-hero-wrap {
@@ -600,7 +600,7 @@
     </div>
   </section>
 
-  <!-- ==================== 2. PORTFOLIO CASES (СРАЗУ ПОСЛЕ ТИТУЛА) ==================== -->
+  <!-- ==================== 2. PORTFOLIO SHOWCASE (ПОЛНОШИРИННЫЕ РАЗДЕЛЫ) ==================== -->
   <section class="band paper" id="portfolio">
     <div class="container">
       <div class="section-bar">
@@ -608,19 +608,25 @@
           <span class="eyebrow">ИЗБРАННЫЕ ИНЖЕНЕРНЫЕ РЕШЕНИЯ · DOMOTICA</span>
           <h2 class="editorial-h2" data-edit="portfolio.portfolioTitle">Портфолио объектов</h2>
         </div>
-        <div class="filter-bar" id="portfolioFilterBar" role="tablist" aria-label="Фильтр портфолио">
-          <button class="filter-tab active" type="button" onclick="setPortfolioFilter('all', this)">Все</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('ahp', this)">АХП</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('eom', this)">ЭОМ и дома</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('asuz', this)">Умный дом / АСУЗ</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('nku', this)">Щиты НКУ / Схемы</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('light', this)">Освещение</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('ss', this)">СС</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('bim', this)">BIM / Revit</button>
-        </div>
+        <p class="section-note" id="portfolioSectionNote">
+          Выберите направление ниже, чтобы открыть проекты, расчёты, чертежи и полные паспорта объектов.
+        </p>
       </div>
 
-      <div class="ledger-grid" id="portfolioGrid"></div>
+      <!-- Уровень 1: широкие полноширинные разделы -->
+      <div class="pf-showcase-list" id="portfolioShowcase"></div>
+
+      <!-- Уровень 2: проекты выбранного раздела -->
+      <div id="portfolioDetailView" style="display:none;">
+        <div class="pf-detail-head">
+          <div class="pf-detail-title-wrap">
+            <button class="btn outline sm" type="button" onclick="showPortfolioShowcase()">← Все разделы</button>
+            <h3 id="pfActiveSectionTitle" style="font-family:var(--font-serif);font-weight:400;font-size:22px;color:var(--ink);"></h3>
+          </div>
+          <div class="filter-bar" id="portfolioFilterBar" role="tablist" aria-label="Разделы портфолио"></div>
+        </div>
+        <div class="ledger-grid" id="portfolioGrid"></div>
+      </div>
     </div>
   </section>
 
@@ -809,7 +815,7 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261219"></script>
+<script src="assets/site-data.js?v=20261219b"></script></script>
 <script src="assets/site-common.js"></script>
 <script>
 /* ==================== ENVIRONMENT COMPARATOR DATA ==================== */
@@ -1330,26 +1336,149 @@ function renderServices() {
   }).join('');
 }
 
-const PORTFOLIO_CAT_LIST = [
-  { cat: 'all', name: 'Все' },
-  { cat: 'ahp', name: 'АХП' },
-  { cat: 'eom', name: 'ЭОМ и дома' },
-  { cat: 'asuz', name: 'Умный дом / АСУЗ' },
-  { cat: 'nku', name: 'Щиты НКУ / Схемы' },
-  { cat: 'light', name: 'Освещение' },
-  { cat: 'ss', name: 'СС' },
-  { cat: 'bim', name: 'BIM / Revit' }
+const PORTFOLIO_SECTIONS = [
+  {
+    key: 'ahp',
+    code: '01 · АХП',
+    shortName: 'АХП',
+    title: 'Архитектурно-художественная подсветка',
+    desc: 'Динамическое и статическое освещение фасадов, складских комплексов и ландшафта: светотехнические расчёты, линии 24 В DC, управление DMX512 / Art-Net и DALI-2.',
+    tags: ['DMX512 · Art-Net', '24 В DC', 'DALI-2', 'IP67']
+  },
+  {
+    key: 'housing',
+    code: '02 · ЭОМ И АСУЗ',
+    shortName: 'Жильё и автоматизация',
+    title: 'Инженерия и автоматизация жилья',
+    desc: 'Комплексное проектирование электроснабжения, освещения, слаботочных сетей и систем «Умный дом» (KNX / Wiren Board) для квартир, апартаментов и загородных домов.',
+    tags: ['ЭОМ 0,4 кВ', 'KNX · Wiren Board', 'СКС · Wi-Fi', 'Revit BIM']
+  },
+  {
+    key: 'special',
+    code: '03 · СПЕЦОБЪЕКТЫ',
+    shortName: 'Спецобъекты',
+    title: 'Специальные и промышленные объекты',
+    desc: 'Силовое электроснабжение технологических, энергетических и инфраструктурных объектов с повышенными требованиями надёжности и безопасности.',
+    tags: ['Пром. сети', 'Стадия Р', 'ГОСТ Р 21.101', 'СП 256']
+  },
+  {
+    key: 'nku',
+    code: '04 · НКУ И СХЕМЫ',
+    shortName: 'Щиты НКУ',
+    title: 'Щитовое оборудование и схемотехника НКУ',
+    desc: 'Расчётные однолинейные и принципиальные схемы, компоновка силовых и слаботочных шкафов, клеммники, маркировка и полная документация для сборки щитов.',
+    tags: ['ВРУ · ГРЩ', 'Компоновка', 'Принципиальные схемы', 'Клеммники']
+  },
+  {
+    key: 'grounding',
+    code: '05 · ЗУ И МОЛНИЕЗАЩИТА',
+    shortName: 'Молниезащита и ЗУ',
+    title: 'Заземление и молниезащита',
+    desc: 'Внешняя и внутренняя молниезащита, каскады УЗИП I–III классов, системы заземления TN-C-S / TT и расчёт контуров повторного заземления и СУП/ДСУП.',
+    tags: ['TN-C-S / TT', 'УЗИП I–III', 'ОСУП · ДСУП', 'Расчёт Rзу']
+  }
 ];
 
-function jumpToPortfolioCategory(cat) {
-  const tabs = document.querySelectorAll('#portfolioFilterBar .filter-tab');
-  const order = PORTFOLIO_CAT_LIST.map(x => x.cat);
-  const idx = order.indexOf(cat);
-  if (idx >= 0 && tabs[idx]) {
-    setPortfolioFilter(cat, tabs[idx]);
+function matchPortfolioSection(c, secKey) {
+  const cats = Array.isArray(c.category) ? c.category : [];
+  if (secKey === 'all') return true;
+  if (secKey === 'ahp') return cats.includes('ahp');
+  if (secKey === 'special') return cats.includes('special');
+  if (secKey === 'nku') return cats.includes('nku');
+  if (secKey === 'grounding') return cats.includes('grounding');
+  if (secKey === 'housing') {
+    return (cats.includes('asuz') || cats.includes('eom') || cats.includes('ss')) &&
+      !cats.includes('special') && !cats.includes('ahp');
   }
-  const el = document.getElementById('portfolio');
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  return cats.includes(secKey);
+}
+
+function pluralProjects(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (n === 0) return 'В наполнении';
+  if (mod10 === 1 && mod100 !== 11) return `${n} проект`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} проекта`;
+  return `${n} проектов`;
+}
+
+function renderPortfolioShowcase() {
+  const showcase = document.getElementById('portfolioShowcase');
+  const detail = document.getElementById('portfolioDetailView');
+  const note = document.getElementById('portfolioSectionNote');
+  if (!showcase || typeof PORTFOLIO_CASES === 'undefined') return;
+
+  if (detail) detail.style.display = 'none';
+  showcase.style.display = 'grid';
+  if (note) note.style.display = '';
+
+  showcase.innerHTML = PORTFOLIO_SECTIONS.map((sec, sIdx) => {
+    const matches = PORTFOLIO_CASES.filter(c => matchPortfolioSection(c, sec.key));
+    const coverCase = matches.find(c => c.image || (c.gallery && c.gallery[0] && c.gallery[0].url));
+    const coverUrl = coverCase ? (coverCase.image || coverCase.gallery[0].url) : '';
+    const countTxt = pluralProjects(matches.length);
+    const hasBg = Boolean(coverUrl);
+
+    return `
+      <button class="pf-showcase-banner ${hasBg ? '' : 'is-pattern'}" type="button" onclick="openPortfolioSection('${sec.key}', true)">
+        ${hasBg ? `<img class="pf-showcase-bg" src="${escapeHtml(coverUrl)}" alt="" aria-hidden="true" loading="${sIdx < 2 ? 'eager' : 'lazy'}" decoding="async">` : ''}
+        <span class="pf-showcase-scrim" aria-hidden="true"></span>
+        <div class="pf-showcase-content">
+          <span class="pf-showcase-code">${escapeHtml(sec.code)}</span>
+          <h3 class="pf-showcase-title">${escapeHtml(sec.title)}</h3>
+          <p class="pf-showcase-desc">${escapeHtml(sec.desc)}</p>
+          <div class="pf-showcase-tags">
+            ${sec.tags.map(t => `<span class="pf-showcase-tag">${escapeHtml(t)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="pf-showcase-side">
+          <span class="pf-showcase-count ${matches.length ? '' : 'empty'}">${escapeHtml(countTxt)}</span>
+          <span class="pf-showcase-cta">Открыть раздел →</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+function showPortfolioShowcase() {
+  const showcase = document.getElementById('portfolioShowcase');
+  const detail = document.getElementById('portfolioDetailView');
+  const note = document.getElementById('portfolioSectionNote');
+  if (showcase) showcase.style.display = 'grid';
+  if (detail) detail.style.display = 'none';
+  if (note) note.style.display = '';
+  const sec = document.getElementById('portfolio');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openPortfolioSection(secKey, shouldScroll) {
+  portfolioFilter = secKey || 'all';
+  const showcase = document.getElementById('portfolioShowcase');
+  const detail = document.getElementById('portfolioDetailView');
+  const note = document.getElementById('portfolioSectionNote');
+  const titleEl = document.getElementById('pfActiveSectionTitle');
+
+  if (showcase) showcase.style.display = 'none';
+  if (detail) detail.style.display = 'block';
+  if (note) note.style.display = 'none';
+
+  const secObj = PORTFOLIO_SECTIONS.find(s => s.key === portfolioFilter);
+  if (titleEl) {
+    titleEl.textContent = secObj ? secObj.title : 'Все объекты портфолио';
+  }
+
+  updateFilterTabCounts();
+  renderPortfolio();
+
+  if (shouldScroll) {
+    const el = document.getElementById('portfolio');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function jumpToPortfolioCategory(cat) {
+  const map = { eom: 'housing', asuz: 'housing', ss: 'housing', ahp: 'ahp', nku: 'nku', special: 'special', grounding: 'grounding', all: 'all' };
+  openPortfolioSection(map[cat] || cat || 'all', true);
 }
 
 /* ==================== DARK ARCHITECTURAL BLUEPRINT SVGs ==================== */
@@ -1479,14 +1608,16 @@ function buildCaseSketch(item) {
 
 function updateFilterTabCounts() {
   if (typeof PORTFOLIO_CASES === 'undefined') return;
-  const btns = document.querySelectorAll('#portfolioFilterBar .filter-tab');
-  PORTFOLIO_CAT_LIST.forEach((item, idx) => {
-    if (!btns[idx]) return;
-    const cnt = item.cat === 'all'
-      ? PORTFOLIO_CASES.length
-      : PORTFOLIO_CASES.filter(c => (c.category || []).includes(item.cat)).length;
-    btns[idx].textContent = item.name + ' (' + cnt + ')';
-  });
+  const bar = document.getElementById('portfolioFilterBar');
+  if (!bar) return;
+  const pills = [{ key: 'all', name: 'Все' }].concat(
+    PORTFOLIO_SECTIONS.map(s => ({ key: s.key, name: s.shortName }))
+  );
+  bar.innerHTML = pills.map(p => {
+    const cnt = PORTFOLIO_CASES.filter(c => matchPortfolioSection(c, p.key)).length;
+    const act = portfolioFilter === p.key ? 'active' : '';
+    return `<button class="filter-tab ${act}" type="button" onclick="openPortfolioSection('${p.key}', false)">${escapeHtml(p.name)} (${cnt})</button>`;
+  }).join('');
 }
 
 function getShortPreview(text) {
@@ -1582,17 +1713,18 @@ function renderPortfolio() {
   const host = document.getElementById('portfolioGrid');
   if (!host || typeof PORTFOLIO_CASES === 'undefined') return;
 
-  const filtered = PORTFOLIO_CASES.filter(c => portfolioFilter === 'all' || (c.category || []).includes(portfolioFilter));
+  const filtered = PORTFOLIO_CASES.filter(c => matchPortfolioSection(c, portfolioFilter));
 
   if (!filtered.length) {
-    const catObj = PORTFOLIO_CAT_LIST.find(x => x.cat === portfolioFilter);
-    const catName = catObj ? catObj.name : 'выбранного раздела';
+    const secObj = PORTFOLIO_SECTIONS.find(x => x.key === portfolioFilter);
+    const catName = secObj ? secObj.title : 'выбранного раздела';
     host.innerHTML = `
       <div class="pf-empty-state">
         <h3>Раздел «${escapeHtml(catName)}» готов к заполнению</h3>
-        <p>Объекты этого направления можно добавить в любое время через админ-панель («Портфолио» → выбрать категорию «${escapeHtml(catName)}»).</p>
+        <p>Объекты этого направления можно добавить в админ-панели («Портфолио» → выбрать категорию «${escapeHtml(catName)}»).</p>
         <div class="btn-row" style="justify-content:center;">
-          <button class="btn outline sm" type="button" onclick="jumpToPortfolioCategory('all')">Показать все объекты</button>
+          <button class="btn outline sm" type="button" onclick="showPortfolioShowcase()">← Все разделы</button>
+          <button class="btn outline sm" type="button" onclick="openPortfolioSection('all', false)">Показать все объекты</button>
           <button class="btn sm" type="button" onclick="openConsultModal()">Обсудить проект →</button>
         </div>
       </div>
@@ -1875,8 +2007,7 @@ function applyConsultLinks() {
   initChrome('practice');
   renderWorkflow();
   renderServices();
-  updateFilterTabCounts();
-  renderPortfolio();
+  renderPortfolioShowcase();
   renderFaq();
   applyConsultLinks();
   if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
