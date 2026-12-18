@@ -937,11 +937,13 @@ async function deleteMedia(path, sha) {
 
 // ==================== 3. ПОРТФОЛИО (ОБЪЕКТЫ, ГАЛЕРЕЯ, ЖИЗНЕННЫЙ ЦИКЛ) ====================
 const PF_CATS = [
-  { id: 'eom', label: 'ЭОМ' },
-  { id: 'bim', label: 'BIM / Revit' },
-  { id: 'asuz', label: 'АСУЗ' },
-  { id: 'ss', label: 'СС' },
-  { id: 'ahp', label: 'АХП' }
+  { id: 'eom', label: 'ЭОМ (Дома и квартиры)' },
+  { id: 'asuz', label: 'Умный дом / АСУЗ' },
+  { id: 'nku', label: 'Щиты НКУ / Схемы' },
+  { id: 'light', label: 'Освещение' },
+  { id: 'ahp', label: 'АХП (Подсветка)' },
+  { id: 'ss', label: 'СС (Слаботочка)' },
+  { id: 'bim', label: 'BIM / Revit' }
 ];
 
 const PF_PHOTO_KINDS = ['BIM 3D', 'Чертёж / схема', 'Фото щита / СМР', 'Готовый объект', 'ПНР / ЭТЛ', 'Другое'];

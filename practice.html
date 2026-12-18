@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preload" href="assets/splash-intro.mp4?v=20261209e" as="video" type="video/mp4">
 <link rel="preload" href="assets/models/novogorsk_exploded.glb" as="fetch" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261219">
 <style>
   /* ==================== PRACTICE PAGE BESPOKE WIDGETS ==================== */
   .prac-hero-wrap {
@@ -610,11 +610,13 @@
         </div>
         <div class="filter-bar" id="portfolioFilterBar" role="tablist" aria-label="Фильтр портфолио">
           <button class="filter-tab active" type="button" onclick="setPortfolioFilter('all', this)">Все</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('eom', this)">ЭОМ</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('bim', this)">BIM / Revit</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('asuz', this)">АСУЗ</button>
-          <button class="filter-tab" type="button" onclick="setPortfolioFilter('ss', this)">СС</button>
           <button class="filter-tab" type="button" onclick="setPortfolioFilter('ahp', this)">АХП</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('eom', this)">ЭОМ и дома</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('asuz', this)">Умный дом / АСУЗ</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('nku', this)">Щиты НКУ / Схемы</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('light', this)">Освещение</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('ss', this)">СС</button>
+          <button class="filter-tab" type="button" onclick="setPortfolioFilter('bim', this)">BIM / Revit</button>
         </div>
       </div>
 
@@ -807,7 +809,7 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js"></script>
+<script src="assets/site-data.js?v=20261219"></script>
 <script src="assets/site-common.js"></script>
 <script>
 /* ==================== ENVIRONMENT COMPARATOR DATA ==================== */
@@ -1328,9 +1330,20 @@ function renderServices() {
   }).join('');
 }
 
+const PORTFOLIO_CAT_LIST = [
+  { cat: 'all', name: 'Все' },
+  { cat: 'ahp', name: 'АХП' },
+  { cat: 'eom', name: 'ЭОМ и дома' },
+  { cat: 'asuz', name: 'Умный дом / АСУЗ' },
+  { cat: 'nku', name: 'Щиты НКУ / Схемы' },
+  { cat: 'light', name: 'Освещение' },
+  { cat: 'ss', name: 'СС' },
+  { cat: 'bim', name: 'BIM / Revit' }
+];
+
 function jumpToPortfolioCategory(cat) {
   const tabs = document.querySelectorAll('#portfolioFilterBar .filter-tab');
-  const order = ['all', 'eom', 'bim', 'asuz', 'ss', 'ahp'];
+  const order = PORTFOLIO_CAT_LIST.map(x => x.cat);
   const idx = order.indexOf(cat);
   if (idx >= 0 && tabs[idx]) {
     setPortfolioFilter(cat, tabs[idx]);
@@ -1466,22 +1479,22 @@ function buildCaseSketch(item) {
 
 function updateFilterTabCounts() {
   if (typeof PORTFOLIO_CASES === 'undefined') return;
-  const labels = [
-    { cat: 'all', name: 'Все' },
-    { cat: 'eom', name: 'ЭОМ' },
-    { cat: 'bim', name: 'BIM / Revit' },
-    { cat: 'asuz', name: 'АСУЗ' },
-    { cat: 'ss', name: 'СС' },
-    { cat: 'ahp', name: 'АХП' }
-  ];
   const btns = document.querySelectorAll('#portfolioFilterBar .filter-tab');
-  labels.forEach((item, idx) => {
+  PORTFOLIO_CAT_LIST.forEach((item, idx) => {
     if (!btns[idx]) return;
     const cnt = item.cat === 'all'
       ? PORTFOLIO_CASES.length
       : PORTFOLIO_CASES.filter(c => (c.category || []).includes(item.cat)).length;
     btns[idx].textContent = item.name + ' (' + cnt + ')';
   });
+}
+
+function getShortPreview(text) {
+  const clean = String(text || '').replace(/\r/g, '').trim();
+  if (!clean) return '';
+  const firstPara = clean.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+  if (firstPara.length <= 210) return firstPara;
+  return firstPara.slice(0, 207).replace(/\s+\S*$/, '') + '…';
 }
 
 function setPortfolioFilter(cat, btn) {
@@ -1523,6 +1536,12 @@ function getCaseStageBadge(c) {
 
 const cardPhotoIndex = {};
 
+function ensureSlideLoaded(img) {
+  if (img && !img.getAttribute('src') && img.dataset && img.dataset.src) {
+    img.src = img.dataset.src;
+  }
+}
+
 function setCardPhoto(caseId, idx, ev) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
   const c = (typeof PORTFOLIO_CASES !== 'undefined') ? PORTFOLIO_CASES.find(x => x.id === caseId) : null;
@@ -1534,9 +1553,15 @@ function setCardPhoto(caseId, idx, ev) {
 
   const card = document.getElementById(caseId);
   if (!card) return;
-  card.querySelectorAll('.case-sketch img.case-slide').forEach((img, si) => {
+  const slides = card.querySelectorAll('.case-sketch img.case-slide');
+  slides.forEach((img, si) => {
+    if (si === next) ensureSlideLoaded(img);
     img.classList.toggle('active', si === next);
   });
+  // Лениво подгружаем следующий кадр после клика пользователя
+  const preloadIdx = (next + 1) % photos.length;
+  if (slides[preloadIdx]) ensureSlideLoaded(slides[preloadIdx]);
+
   const blurBg = card.querySelector('.case-sketch img.case-blur-bg');
   if (blurBg && photos[next]) {
     blurBg.src = photos[next].url;
@@ -1558,30 +1583,56 @@ function renderPortfolio() {
   if (!host || typeof PORTFOLIO_CASES === 'undefined') return;
 
   const filtered = PORTFOLIO_CASES.filter(c => portfolioFilter === 'all' || (c.category || []).includes(portfolioFilter));
+
+  if (!filtered.length) {
+    const catObj = PORTFOLIO_CAT_LIST.find(x => x.cat === portfolioFilter);
+    const catName = catObj ? catObj.name : 'выбранного раздела';
+    host.innerHTML = `
+      <div class="pf-empty-state">
+        <h3>Раздел «${escapeHtml(catName)}» готов к заполнению</h3>
+        <p>Объекты этого направления можно добавить в любое время через админ-панель («Портфолио» → выбрать категорию «${escapeHtml(catName)}»).</p>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn outline sm" type="button" onclick="jumpToPortfolioCategory('all')">Показать все объекты</button>
+          <button class="btn sm" type="button" onclick="openConsultModal()">Обсудить проект →</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   host.innerHTML = filtered.map((c, idx) => {
     const metric = c.highlightMetric || FALLBACK_CASE_METRICS[c.id] || 'Проверено расчётом';
     const photos = getCasePhotos(c);
     const pIdx = Math.min(cardPhotoIndex[c.id] || 0, Math.max(0, photos.length - 1));
     const stageTxt = getCaseStageBadge(c);
     const multi = photos.length > 1;
-    const spanFull = (filtered.length % 2 === 1 && idx === filtered.length - 1 && filtered.length > 1)
-      ? 'style="grid-column: 1 / -1;"'
-      : '';
+    const isFirst = idx === 0;
+    const previewDesc = getShortPreview(c.desc);
+    const previewTags = (c.tags || []).slice(0, 3);
 
     const mediaHtml = photos.length
-      ? `<img class="case-blur-bg" src="${escapeHtml(photos[pIdx].url)}" alt="" aria-hidden="true" decoding="async">` +
-        photos.map((ph, pi) => `<img class="case-contain case-slide ${pi === pIdx ? 'active' : ''}" src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || c.title)}" decoding="async">`).join('')
+      ? `<img class="case-blur-bg" src="${escapeHtml(photos[pIdx].url)}" alt="" aria-hidden="true" loading="${isFirst ? 'eager' : 'lazy'}" decoding="async">` +
+        photos.map((ph, pi) => {
+          const isAct = pi === pIdx;
+          const srcAttr = isAct
+            ? `src="${escapeHtml(ph.url)}"`
+            : `data-src="${escapeHtml(ph.url)}"`;
+          const loadAttr = isAct
+            ? (isFirst ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"')
+            : 'decoding="async"';
+          return `<img class="case-contain case-slide ${isAct ? 'active' : ''}" ${srcAttr} alt="${escapeHtml(ph.caption || c.title)}" ${loadAttr}>`;
+        }).join('')
       : buildCaseSketch(c);
 
     return `
-      <article class="ledger-cell" id="${escapeHtml(c.id)}" data-spotlight ${spanFull}>
-        <div>
+      <article class="ledger-cell" id="${escapeHtml(c.id)}" data-spotlight>
+        <div class="pf-card-body">
           <div class="case-sketch">
             <span class="prac-highlight-badge">${escapeHtml(metric)}</span>
             ${multi ? `<button class="case-hit-zone prev" type="button" onclick="stepCardPhoto('${escapeHtml(c.id)}', -1, event)" aria-label="Предыдущее фото"><span class="case-hit-chevron">‹</span></button>` : ''}
             ${multi ? `<button class="case-hit-zone next" type="button" onclick="stepCardPhoto('${escapeHtml(c.id)}', 1, event)" aria-label="Следующее фото"><span class="case-hit-chevron">›</span></button>` : ''}
             ${multi ? `<span class="case-photo-count">📷 ${pIdx + 1} / ${photos.length}</span>` : ''}
-            ${multi ? `<div class="case-dots">${photos.map((_, di) => `<button class="case-dot ${di === pIdx ? 'active' : ''}" type="button" onclick="setCardPhoto('${escapeHtml(c.id)}', ${di}, event)" aria-label="Фото ${di + 1}"></button>`).join('')}</div>` : ''}
+            ${multi && photos.length <= 10 ? `<div class="case-dots">${photos.map((_, di) => `<button class="case-dot ${di === pIdx ? 'active' : ''}" type="button" onclick="setCardPhoto('${escapeHtml(c.id)}', ${di}, event)" aria-label="Фото ${di + 1}"></button>`).join('')}</div>` : ''}
             ${mediaHtml}
           </div>
           <div class="ledger-top">
@@ -1589,9 +1640,9 @@ function renderPortfolio() {
             <span class="ledger-status">${escapeHtml(c.area)}</span>
           </div>
           ${stageTxt ? `<div style="margin-bottom:8px;"><span class="case-stage-pill">● ${escapeHtml(stageTxt)}</span></div>` : ''}
-          <h3>${escapeHtml(c.title)}</h3>
-          <p>${escapeHtml(c.desc)}</p>
-          <div class="inline-tags">${(c.tags || []).map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('')}</div>
+          <h3 class="pf-card-title">${escapeHtml(c.title)}</h3>
+          <p class="pf-card-preview">${escapeHtml(previewDesc)}</p>
+          <div class="inline-tags pf-card-tags">${previewTags.map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('')}</div>
         </div>
         <div class="ledger-actions" style="justify-content:space-between;">
           <button class="btn sm" type="button" onclick="openCaseModal('${escapeHtml(c.id)}')">Паспорт объекта и этапы</button>
@@ -1615,7 +1666,11 @@ function renderModalGallery() {
   host.innerHTML = `
     <div class="case-gallery-stage">
       <img class="case-blur-bg" src="${escapeHtml(p.url)}" alt="" aria-hidden="true" decoding="async">
-      ${activeModalPhotos.map((ph, idx) => `<img class="case-slide ${idx === activeModalPhotoIdx ? 'active' : ''}" src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption)}" onclick="openCaseLightbox()" decoding="async">`).join('')}
+      ${activeModalPhotos.map((ph, idx) => {
+        const isAct = idx === activeModalPhotoIdx;
+        const srcAttr = isAct ? `src="${escapeHtml(ph.url)}"` : `data-src="${escapeHtml(ph.url)}"`;
+        return `<img class="case-slide ${isAct ? 'active' : ''}" ${srcAttr} alt="${escapeHtml(ph.caption)}" onclick="openCaseLightbox()" decoding="async">`;
+      }).join('')}
       ${multi ? `<button class="case-hit-zone prev" type="button" onclick="stepCaseGallery(-1)" aria-label="Предыдущее фото"><span class="case-hit-chevron">‹</span></button>` : ''}
       ${multi ? `<button class="case-hit-zone next" type="button" onclick="stepCaseGallery(1)" aria-label="Следующее фото"><span class="case-hit-chevron">›</span></button>` : ''}
       <button class="case-gallery-zoom" type="button" onclick="openCaseLightbox()">Во весь экран ⤢</button>
@@ -1628,7 +1683,7 @@ function renderModalGallery() {
       <div class="case-gallery-thumbs">
         ${activeModalPhotos.map((item, idx) => `
           <button class="case-thumb-btn ${idx === activeModalPhotoIdx ? 'active' : ''}" type="button" onclick="setCaseGalleryIdx(${idx})" title="${escapeHtml(item.caption || 'Фото ' + (idx + 1))}">
-            <img src="${escapeHtml(item.url)}" alt="">
+            <img src="${escapeHtml(item.url)}" alt="" loading="lazy" decoding="async">
           </button>
         `).join('')}
       </div>` : ''}
@@ -1640,9 +1695,14 @@ function setCaseGalleryIdx(idx) {
   activeModalPhotoIdx = (idx + activeModalPhotos.length) % activeModalPhotos.length;
   const p = activeModalPhotos[activeModalPhotoIdx];
   const host = document.getElementById('caseModalSketch');
-  host.querySelectorAll('.case-gallery-stage img.case-slide').forEach((img, si) => {
+  const slides = host.querySelectorAll('.case-gallery-stage img.case-slide');
+  slides.forEach((img, si) => {
+    if (si === activeModalPhotoIdx) ensureSlideLoaded(img);
     img.classList.toggle('active', si === activeModalPhotoIdx);
   });
+  const preloadIdx = (activeModalPhotoIdx + 1) % activeModalPhotos.length;
+  if (slides[preloadIdx]) ensureSlideLoaded(slides[preloadIdx]);
+
   const blurBg = host.querySelector('.case-gallery-stage img.case-blur-bg');
   if (blurBg) blurBg.src = p.url;
   host.querySelectorAll('.case-thumb-btn').forEach((btn, bi) => {
