@@ -141,11 +141,20 @@
     font-family: var(--font-mono, 'Cascadia Code', Consolas, monospace);
     font-size: 11px;
     letter-spacing: 0.06em;
-    padding: 5px 11px;
+    padding: 6px 12px;
     background: rgba(14, 18, 27, 0.78);
     border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
     color: var(--ink-muted, #9BA4B5);
-    border-radius: 4px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .home-disc-pill:hover {
+    border-color: rgba(200, 162, 106, 0.55);
+    background: rgba(200, 162, 106, 0.12);
+    color: var(--ink, #F3F5F8);
+    transform: translateY(-1px);
   }
 
   .home-disc-pill b {
@@ -1024,16 +1033,7 @@
     line-height: 1.48;
   }
 
-  /* ==================== BENTO ECOSYSTEM & PRINCIPLES ==================== */
-  .bento-card-inner {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 28px;
-  }
-
+  /* ==================== SHARED KICKER & PILLS ==================== */
   .bento-kicker-row {
     display: flex;
     justify-content: space-between;
@@ -1061,119 +1061,404 @@
     background: rgba(88, 166, 255, 0.08);
   }
 
-  .bento-title {
-    font-family: var(--font-serif, Georgia, serif);
-    font-size: clamp(21px, 2.2vw, 27px);
-    font-weight: 400;
-    line-height: 1.22;
-    color: var(--ink, #F3F5F8);
-    margin-bottom: 10px;
-  }
-
   .bento-desc {
     font-size: 14px;
     line-height: 1.62;
     color: var(--ink-muted, #9BA4B5);
   }
 
-  .monograph-mini-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 16px;
+  /* ==================== SCROLL BUSBAR & FLOATING SECTION RAIL ==================== */
+  .scroll-busbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 95;
+    background: linear-gradient(90deg, var(--gold, #C8A26A) 0%, var(--gold-bright, #E0BE8B) 55%, var(--ice, #58A6FF) 100%);
+    box-shadow: 0 0 12px rgba(200, 162, 106, 0.65);
+    pointer-events: none;
+    transition: width 0.08s linear;
   }
 
-  .mono-mini-cell {
-    padding: 9px 11px;
-    background: rgba(8, 10, 15, 0.58);
-    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
-    border-radius: 6px;
-    font-size: 12px;
-    color: var(--ink-muted, #9BA4B5);
-  }
-
-  .mono-mini-cell b {
-    display: block;
-    font-family: var(--font-mono, 'Cascadia Code', Consolas, monospace);
-    font-size: 10.5px;
-    color: var(--gold-bright, #E0BE8B);
-    margin-bottom: 2px;
-  }
-
-  /* Engineering Principles */
-  .principle-card {
-    padding: 26px;
+  .section-nav-rail {
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding: 10px 7px;
+    background: rgba(8, 10, 15, 0.66);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
   }
 
-  .principle-top {
+  .section-rail-link {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    color: var(--ink-dim, #687387);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    border: 1px solid transparent;
+  }
+
+  .section-rail-link:hover,
+  .section-rail-link.active {
+    color: var(--gold-bright, #E0BE8B);
+    background: rgba(200, 162, 106, 0.16);
+    border-color: rgba(200, 162, 106, 0.5);
+  }
+
+  .section-rail-tip {
+    position: absolute;
+    right: 34px;
+    top: 50%;
+    transform: translateY(-50%) translateX(6px);
+    padding: 4px 10px;
+    background: rgba(12, 16, 24, 0.94);
+    border: 1px solid rgba(200, 162, 106, 0.35);
+    border-radius: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink, #F3F5F8);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .section-rail-link:hover .section-rail-tip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  /* ==================== DOSSIER CONTROLS & LIGHTBOX ==================== */
+  @keyframes dossierFade {
+    from { opacity: 0.25; transform: scale(0.992); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .dossier-main-img.is-entering {
+    animation: dossierFade 0.28s ease-out;
+  }
+
+  .dossier-controls-bar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dossier-ctrl-btn {
+    padding: 5px 10px;
+    background: rgba(8, 10, 15, 0.82);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 5px;
+    color: var(--ink, #F3F5F8);
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+
+  .dossier-ctrl-btn:hover {
+    border-color: var(--gold-bright, #E0BE8B);
+    color: var(--gold-bright, #E0BE8B);
+    background: rgba(20, 26, 38, 0.94);
+  }
+
+  .dossier-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(4, 6, 10, 0.92);
+    backdrop-filter: blur(16px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .dossier-lightbox.open {
+    display: flex;
+  }
+
+  .dossier-lb-top {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    color: var(--gold-bright, #E0BE8B);
+  }
+
+  .dossier-lb-stage {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    height: min(74vh, 760px);
     display: flex;
     align-items: center;
-    gap: 12px;
-  }
-
-  .principle-num {
-    font-family: var(--font-mono, 'Cascadia Code', Consolas, monospace);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    color: var(--gold-bright, #E0BE8B);
-    padding: 4px 9px;
-    border: 1px solid rgba(200, 162, 106, 0.35);
-    background: rgba(200, 162, 106, 0.1);
-    border-radius: 4px;
-  }
-
-  .principle-title {
-    font-family: var(--font-serif, Georgia, serif);
-    font-size: 21px;
-    font-weight: 400;
-    color: var(--ink, #F3F5F8);
-    line-height: 1.25;
-  }
-
-  .principle-thesis {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--gold-bright, #E0BE8B);
-    line-height: 1.48;
-  }
-
-  .principle-detail {
-    font-size: 13.5px;
-    color: var(--ink-muted, #9BA4B5);
-    line-height: 1.6;
-  }
-
-  /* Showcase Customizations */
-  .home-blueprint-box {
-    border: 1px solid rgba(200, 162, 106, 0.28);
-    background: #090D16;
-    border-radius: 8px;
-    height: 196px;
-    margin-bottom: 18px;
+    justify-content: center;
+    background: #070A10;
+    border: 1px solid rgba(200, 162, 106, 0.3);
+    border-radius: 10px;
     overflow: hidden;
-    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.6);
   }
 
-  .home-blueprint-box svg {
-    width: 100%;
-    height: 100%;
+  .dossier-lb-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     display: block;
   }
 
-  .showcase-metric-tag {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 1px 7px;
-    font-family: var(--font-mono, 'Cascadia Code', Consolas, monospace);
-    font-size: 10px;
-    color: var(--ok, #3FB950);
-    border: 1px solid rgba(63, 185, 80, 0.35);
+  .dossier-lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(8, 10, 15, 0.84);
+    border: 1px solid rgba(200, 162, 106, 0.42);
+    color: var(--ink, #F3F5F8);
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .dossier-lb-nav:hover {
+    background: rgba(200, 162, 106, 0.22);
+    border-color: var(--gold-bright, #E0BE8B);
+  }
+
+  .dossier-lb-nav.prev { left: 16px; }
+  .dossier-lb-nav.next { right: 16px; }
+
+  /* ==================== ANIMATED BLUEPRINT SCHEMATICS ==================== */
+  @keyframes bpFlow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .desk-blueprint-svg svg [stroke-dasharray] {
+    animation: bpFlow 2.6s linear infinite;
+  }
+
+  @keyframes busbarPulse {
+    0% { left: 4%; opacity: 0; }
+    15% { opacity: 0.95; }
+    85% { opacity: 0.95; }
+    100% { left: 92%; opacity: 0; }
+  }
+
+  .busbar-track::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 4%;
+    width: 64px;
+    height: 5px;
     border-radius: 999px;
-    vertical-align: middle;
+    background: linear-gradient(90deg, transparent, var(--gold-bright, #E0BE8B), var(--ice, #58A6FF), transparent);
+    filter: blur(1px);
+    pointer-events: none;
+    animation: busbarPulse 5.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desk-blueprint-svg svg [stroke-dasharray],
+    .busbar-track::after {
+      animation: none !important;
+    }
+  }
+
+  /* ==================== INTERACTIVE PROJECT SCOPE ESTIMATOR ==================== */
+  .est-shell {
+    margin-top: 32px;
+    padding: 26px 28px;
+    background: linear-gradient(155deg, rgba(16, 22, 34, 0.92) 0%, rgba(8, 11, 18, 0.97) 100%);
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.34));
+    border-radius: 14px;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.45);
+  }
+
+  .est-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.08));
+  }
+
+  .est-head h3 {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink, #F3F5F8);
+  }
+
+  .est-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .est-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .est-field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim, #687387);
+    margin-bottom: 8px;
+  }
+
+  .est-field-label strong {
+    color: var(--gold-bright, #E0BE8B);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .est-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .est-chip {
+    padding: 8px 13px;
+    background: rgba(8, 10, 15, 0.72);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    border-radius: 6px;
+    color: var(--ink-muted, #9BA4B5);
+    font-family: var(--font-sans, sans-serif);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .est-chip:hover {
+    border-color: rgba(200, 162, 106, 0.5);
+    color: var(--ink, #F3F5F8);
+  }
+
+  .est-chip.active {
+    background: rgba(200, 162, 106, 0.16);
+    border-color: var(--gold-bright, #E0BE8B);
+    color: var(--gold-bright, #E0BE8B);
+    box-shadow: 0 4px 16px rgba(200, 162, 106, 0.14);
+  }
+
+  .est-range {
+    width: 100%;
+    accent-color: #C8A26A;
+    height: 6px;
+    cursor: pointer;
+  }
+
+  .est-result {
+    padding: 22px;
+    background: rgba(7, 10, 16, 0.86);
+    border: 1px solid rgba(200, 162, 106, 0.28);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .est-kpi-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .est-kpi-box {
+    padding: 12px 14px;
+    background: rgba(14, 18, 27, 0.85);
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.08));
+    border-top: 2px solid var(--gold, #C8A26A);
+    border-radius: 6px;
+  }
+
+  .est-kpi-box.ice { border-top-color: var(--ice, #58A6FF); }
+
+  .est-kpi-k {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim, #687387);
+    margin-bottom: 4px;
+  }
+
+  .est-kpi-v {
+    font-family: var(--font-mono, monospace);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink, #F3F5F8);
+  }
+
+  .est-summary-note {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-muted, #9BA4B5);
+  }
+
+  .est-calc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .est-calc-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.3);
+    color: #7EE787;
   }
 
   /* Bottom CTA Banner */
@@ -1206,16 +1491,22 @@
   }
 
   /* Responsive */
+  @media (max-width: 1360px) {
+    .section-nav-rail { display: none; }
+  }
+
   @media (max-width: 1080px) {
     .dossier-stage { grid-template-columns: 1fr; }
     .dossier-visual { border-right: none; border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.08)); }
     .dossier-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .dossier-tab { border-bottom: 1px solid var(--rule-subtle, rgba(255, 255, 255, 0.06)); }
     .desk-layout { grid-template-columns: 1fr; gap: 22px; }
+    .est-grid { grid-template-columns: 1fr; gap: 20px; }
     .ledger-row { grid-template-columns: 56px 1fr; gap: 16px; }
     .ledger-compare { grid-column: 2; }
     .busbar-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .busbar-track::before { display: none; }
+    .busbar-track::before,
+    .busbar-track::after { display: none; }
     .knowledge-ribbon { grid-template-columns: 1fr; }
     .knowledge-main { border-right: none; border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.08)); }
   }
@@ -1234,6 +1525,8 @@
     .desk-item { grid-template-columns: 34px 1fr auto; padding: 16px 12px 16px 16px; }
     .desk-sheet { padding: 20px; }
     .desk-deliv-grid { grid-template-columns: 1fr; }
+    .est-shell { padding: 18px; }
+    .est-kpi-pair { grid-template-columns: 1fr; }
     .ledger-row { grid-template-columns: 1fr; gap: 12px; padding: 22px 4px; }
     .ledger-compare { grid-column: auto; }
     .busbar-track { grid-template-columns: 1fr; }
@@ -1245,10 +1538,19 @@
 <body>
 
 <header id="siteHeader"></header>
+<div class="scroll-busbar" id="scrollBusbar" aria-hidden="true"></div>
+<nav class="section-nav-rail" id="sectionNavRail" aria-label="Навигация по разделам главной">
+  <a class="section-rail-link active" href="#homeHero" data-rail="homeHero">01<span class="section-rail-tip">Титул и 3D BIM</span></a>
+  <a class="section-rail-link" href="#homeProjects" data-rail="homeProjects">02<span class="section-rail-tip">Досье объектов</span></a>
+  <a class="section-rail-link" href="#homeServices" data-rail="homeServices">03<span class="section-rail-tip">Услуги и расчёт</span></a>
+  <a class="section-rail-link" href="#homeAdvantages" data-rail="homeAdvantages">04<span class="section-rail-tip">Плюсы и этапы</span></a>
+  <a class="section-rail-link" href="#homeKnowledge" data-rail="homeKnowledge">05<span class="section-rail-tip">База знаний</span></a>
+  <a class="section-rail-link" href="#homeStart" data-rail="homeStart">06<span class="section-rail-tip">Старт проекта</span></a>
+</nav>
 
 <main>
   <!-- ==================== 1. DEEP ATMOSPHERIC HERO SPREAD ==================== -->
-  <section class="home-hero" data-hero-bim-3d data-model="assets/models/novogorsk_exploded.glb">
+  <section class="home-hero" id="homeHero" data-hero-bim-3d data-model="assets/models/novogorsk_exploded.glb">
     <div class="hero3d-bg" aria-hidden="true"></div>
     <div class="hero3d-veil" aria-hidden="true"></div>
     <canvas id="heroFieldCanvas" aria-hidden="true"></canvas>
@@ -1270,11 +1572,11 @@
             Разрабатываю рабочую и проектную документацию <strong>ЭОМ, АСУЗ, СС и АХП</strong> в Autodesk Revit MEP, AutoCAD и nanoCAD для квартир бизнес-класса, загородных резиденций и коммерческих объектов. Соединяю строгий расчёт переходных и аварийных режимов с практикой проектирования и открытой базой рабочих разборов.
           </p>
 
-          <div class="home-discipline-strip" aria-label="Ключевые направления">
-            <span class="home-disc-pill"><b>ЭОМ</b> · ВРУ, АВР, УЗИП, щиты</span>
-            <span class="home-disc-pill"><b>АСУЗ</b> · KNX / Wiren Board / DALI</span>
-            <span class="home-disc-pill"><b>СС</b> · СКС, Wi-Fi, СОТ, СКУД</span>
-            <span class="home-disc-pill"><b>АХП</b> · Фасадный свет 24/230 В</span>
+          <div class="home-discipline-strip" aria-label="Ключевые направления — нажмите для перехода к разделу">
+            <button type="button" class="home-disc-pill" onclick="jumpToService(0)"><b>ЭОМ</b> · ВРУ, АВР, УЗИП, щиты</button>
+            <button type="button" class="home-disc-pill" onclick="jumpToService(2)"><b>АСУЗ</b> · KNX / Wiren Board / DALI</button>
+            <button type="button" class="home-disc-pill" onclick="jumpToService(3)"><b>СС</b> · СКС, Wi-Fi, СОТ, СКУД</button>
+            <button type="button" class="home-disc-pill" onclick="jumpToService(4)"><b>АХП</b> · Фасадный свет 24/230 В</button>
           </div>
 
           <div class="btn-row">
@@ -1361,7 +1663,85 @@
 
       <div class="desk-layout" data-reveal>
         <div class="desk-rail" id="homeDeskRail" role="tablist" aria-label="Направления проектирования"></div>
-        <div class="desk-sheet" id="homeDeskSheet" aria-live="polite"></div>
+        <div class="desk-sheet" id="homeDeskSheet" role="tabpanel" aria-live="polite"></div>
+      </div>
+
+      <!-- Экспресс-оценка состава и сроков проекта -->
+      <div class="est-shell" id="homeEstimator" data-reveal>
+        <div class="est-head">
+          <div>
+            <span class="eyebrow" style="margin-bottom:4px;">ИНТЕРАКТИВНЫЙ ОЦЕНЩИК СОСТАВА РАБОТ</span>
+            <h3>Экспресс-оценка комплекта документации и сроков</h3>
+          </div>
+          <span class="bento-metric-pill">Стадия «Р» · ГОСТ Р 21.101</span>
+        </div>
+
+        <div class="est-grid">
+          <div class="est-controls">
+            <div>
+              <div class="est-field-label"><span>Тип объекта</span></div>
+              <div class="est-chip-row" id="estObjGroup">
+                <button type="button" class="est-chip active" data-est-obj="Квартира / апартаменты">Квартира / апартаменты</button>
+                <button type="button" class="est-chip" data-est-obj="Загородный дом / коттедж">Загородный дом</button>
+                <button type="button" class="est-chip" data-est-obj="Фасад / архитектура (подсветка)">Коммерция / Фасад АХП</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="est-field-label">
+                <span>Ориентировочная площадь объекта</span>
+                <strong id="estAreaVal">160 м²</strong>
+              </div>
+              <input type="range" class="est-range" id="estAreaRange" min="50" max="1000" step="10" value="160" aria-label="Площадь объекта в квадратных метрах">
+            </div>
+
+            <div>
+              <div class="est-field-label"><span>Необходимые разделы (можно выбрать несколько)</span></div>
+              <div class="est-chip-row" id="estSecGroup">
+                <button type="button" class="est-chip active" data-est-sec="eom">ЭОМ (силовая сеть и щиты)</button>
+                <button type="button" class="est-chip" data-est-sec="asuz">АСУЗ (KNX / Wiren Board)</button>
+                <button type="button" class="est-chip" data-est-sec="ss">СС (СКС, Wi-Fi, СОТ)</button>
+                <button type="button" class="est-chip" data-est-sec="ahp">АХП (подсветка)</button>
+                <button type="button" class="est-chip" data-est-sec="zu">ЗУ и молниезащита</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="est-field-label"><span>Среда проектирования</span></div>
+              <div class="est-chip-row" id="estEnvGroup">
+                <button type="button" class="est-chip active" data-est-env="bim">Autodesk Revit MEP (3D BIM · LOD 350)</button>
+                <button type="button" class="est-chip" data-est-env="cad">AutoCAD / nanoCAD (2D CAD)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="est-result" aria-live="polite">
+            <div class="est-kpi-pair">
+              <div class="est-kpi-box">
+                <span class="est-kpi-k">Объём комплекта «Р»</span>
+                <div class="est-kpi-v" id="estSheetsOut">18–26 листов</div>
+              </div>
+              <div class="est-kpi-box ice">
+                <span class="est-kpi-k">Ориентировочный срок</span>
+                <div class="est-kpi-v" id="estDaysOut">10–14 раб. дней</div>
+              </div>
+            </div>
+
+            <p class="est-summary-note" id="estSummaryOut">
+              Рабочий комплект стадии «Р» в среде Autodesk Revit MEP с 3D-увязкой трасс, расчётом щита и точной спецификацией по ГОСТ 21.110.
+            </p>
+
+            <div>
+              <div class="est-field-label" style="margin-bottom:6px;"><span>Расчёты и ведомости в комплекте</span></div>
+              <div class="est-calc-tags" id="estCalcsOut"></div>
+            </div>
+
+            <div class="btn-row" style="margin-top:auto;">
+              <a class="btn sm" id="estSubmitLink" href="contact.html" style="flex:1;justify-content:center;">Перенести в конструктор ТЗ →</a>
+              <button class="btn outline sm" type="button" onclick="openConsultModal()">Консультация</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1455,7 +1835,7 @@
   </section>
 
   <!-- ==================== 6. SLEEK BOTTOM CTA BANNER ==================== -->
-  <section class="band tight">
+  <section class="band tight" id="homeStart">
     <div class="container">
       <div class="home-cta-banner" data-spotlight data-reveal>
         <div class="home-cta-copy">
@@ -1508,6 +1888,19 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ==================== DOSSIER FULLSCREEN LIGHTBOX ==================== -->
+<div class="dossier-lightbox" id="dossierLightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения проекта" onclick="if(event.target===this)closeDossierLightbox()">
+  <div class="dossier-lb-top">
+    <span id="dossierLbCaption">Просмотр объекта</span>
+    <button class="btn outline sm" type="button" onclick="closeDossierLightbox()">Закрыть (Esc) ✕</button>
+  </div>
+  <div class="dossier-lb-stage">
+    <button type="button" class="dossier-lb-nav prev" onclick="stepLightbox(-1)" aria-label="Предыдущий кадр">‹</button>
+    <img id="dossierLbImg" src="" alt="Изображение проекта">
+    <button type="button" class="dossier-lb-nav next" onclick="stepLightbox(1)" aria-label="Следующий кадр">›</button>
   </div>
 </div>
 
@@ -1764,8 +2157,13 @@ function renderDossierStage() {
       <div class="dossier-visual">
         <div class="dossier-viewport">
           <span class="dossier-stamp">${escHome(stampText)}</span>
+          <div class="dossier-controls-bar">
+            <button type="button" class="dossier-ctrl-btn" onclick="stepDossierProject(-1)" aria-label="Предыдущий проект">←</button>
+            <button type="button" class="dossier-ctrl-btn" onclick="stepDossierProject(1)" aria-label="Следующий проект">→</button>
+            <button type="button" class="dossier-ctrl-btn" onclick="openDossierLightbox()" aria-label="Увеличить изображение">⤢ Увеличить</button>
+          </div>
           <img class="case-blur-bg" src="${escHome(currentImg)}" alt="" aria-hidden="true">
-          <img class="dossier-main-img" src="${escHome(currentImg)}" alt="${escHome(item.title)}">
+          <img class="dossier-main-img is-entering" src="${escHome(currentImg)}" alt="${escHome(item.title)}" onclick="openDossierLightbox()" style="cursor:zoom-in;">
         </div>
         ${thumbsHtml}
       </div>
@@ -1819,6 +2217,57 @@ function selectDossierProject(idx) {
 function selectDossierPhoto(photoIdx) {
   activeDossierPhotoIdx = photoIdx;
   renderDossierStage();
+}
+
+function stepDossierProject(delta) {
+  if (!homeDossierItems.length) return;
+  activeDossierIdx = (activeDossierIdx + delta + homeDossierItems.length) % homeDossierItems.length;
+  activeDossierPhotoIdx = 0;
+  renderDossierStage();
+}
+
+function openDossierLightbox() {
+  const lb = document.getElementById('dossierLightbox');
+  if (!lb || !homeDossierItems.length) return;
+  lb.classList.add('open');
+  updateDossierLightboxView();
+}
+
+function closeDossierLightbox() {
+  const lb = document.getElementById('dossierLightbox');
+  if (lb) lb.classList.remove('open');
+}
+
+function updateDossierLightboxView() {
+  const item = homeDossierItems[activeDossierIdx];
+  if (!item) return;
+  const photos = getDossierPhotos(item);
+  const url = photos[activeDossierPhotoIdx] || item.image || '';
+  const img = document.getElementById('dossierLbImg');
+  const cap = document.getElementById('dossierLbCaption');
+  if (img) {
+    img.src = url;
+    img.alt = item.title || 'Изображение проекта';
+  }
+  if (cap) {
+    cap.textContent = (item.title || 'Объект') + ' · Кадр ' + (activeDossierPhotoIdx + 1) + ' / ' + Math.max(1, photos.length);
+  }
+}
+
+function stepLightbox(delta) {
+  const item = homeDossierItems[activeDossierIdx];
+  if (!item) return;
+  const photos = getDossierPhotos(item);
+  if (!photos.length) return;
+  activeDossierPhotoIdx = (activeDossierPhotoIdx + delta + photos.length) % photos.length;
+  updateDossierLightboxView();
+  renderDossierStage();
+}
+
+function jumpToService(idx) {
+  selectDeskService(idx);
+  const sec = document.getElementById('homeServices');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderHomeProjects() {
@@ -1964,8 +2413,167 @@ function applyConsultLinks() {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeConsultModal();
+  if (e.key === 'Escape') {
+    closeConsultModal();
+    closeDossierLightbox();
+  }
+  const lb = document.getElementById('dossierLightbox');
+  if (lb && lb.classList.contains('open')) {
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  }
 });
+
+/* ==================== 1B. INTERACTIVE PROJECT SCOPE ESTIMATOR ==================== */
+const estState = {
+  obj: 'Квартира / апартаменты',
+  area: 160,
+  secs: new Set(['eom']),
+  env: 'bim'
+};
+
+const EST_SEC_META = {
+  eom: { sheets: 12, days: 6, label: 'ЭОМ (Электроснабжение и щит)', calcs: ['Токи КЗ и петля «фаза-ноль»', 'Потери ΔU ≤ 2,5%', 'Баланс фаз и селективность', 'Спецификация ГОСТ 21.110'] },
+  asuz: { sheets: 10, days: 5, label: 'АСУЗ (Автоматизация / KNX / Wiren Board)', calcs: ['Топология шин KNX / DALI-2', 'Таблицы клеммников АСУЗ'] },
+  ss: { sheets: 7, days: 3, label: 'СС (Слаботочные системы)', calcs: ['PoE-бюджет и шкаф 19″', 'ЭМС-разнесение трасс'] },
+  ahp: { sheets: 9, days: 5, label: 'АХП (Архитектурно-художественная подсветка)', calcs: ['Расчёт линий 24 В DC (ΔU ≤ 3%)', 'Развёртки фасадов и DMX'] },
+  zu: { sheets: 5, days: 2, label: 'ЭОМ (Электроснабжение и щит)', calcs: ['Расчёт контура ЗУ и УЗИП I+II'] }
+};
+
+function updateHomeEstimator() {
+  const areaVal = document.getElementById('estAreaVal');
+  const sheetsOut = document.getElementById('estSheetsOut');
+  const daysOut = document.getElementById('estDaysOut');
+  const summaryOut = document.getElementById('estSummaryOut');
+  const calcsOut = document.getElementById('estCalcsOut');
+  const submitLink = document.getElementById('estSubmitLink');
+
+  if (areaVal) areaVal.textContent = estState.area + ' м²';
+
+  const areaFactor = estState.area <= 120 ? 1 : (estState.area <= 300 ? 1.35 : (estState.area <= 600 ? 1.75 : 2.2));
+  const envFactor = estState.env === 'bim' ? 1.15 : 0.92;
+
+  let baseSheets = 4;
+  let baseDays = 2;
+  const calcs = [];
+
+  estState.secs.forEach(k => {
+    const m = EST_SEC_META[k];
+    if (!m) return;
+    baseSheets += m.sheets;
+    baseDays += m.days;
+    m.calcs.forEach(c => { if (!calcs.includes(c)) calcs.push(c); });
+  });
+
+  if (estState.env === 'bim') {
+    calcs.unshift('3D-координация Revit MEP (LOD 350)');
+  }
+
+  const minSheets = Math.max(10, Math.round(baseSheets * areaFactor * 0.9));
+  const maxSheets = Math.round(minSheets * 1.32);
+  const minDays = Math.max(5, Math.round(baseDays * areaFactor * envFactor * 0.85));
+  const maxDays = Math.max(minDays + 3, Math.round(minDays * 1.35));
+
+  if (sheetsOut) sheetsOut.textContent = minSheets + '–' + maxSheets + ' листов';
+  if (daysOut) daysOut.textContent = minDays + '–' + maxDays + ' раб. дней';
+  if (summaryOut) {
+    const envLabel = estState.env === 'bim' ? 'Autodesk Revit MEP (3D BIM · LOD 350)' : 'AutoCAD / nanoCAD (2D CAD)';
+    summaryOut.textContent = 'Комплект стадии «Р» для объекта «' + estState.obj + '» (~' + estState.area + ' м²) в среде ' + envLabel + ' — готов для передачи в сборку щитов, тендер и монтаж.';
+  }
+  if (calcsOut) {
+    calcsOut.innerHTML = calcs.slice(0, 6).map(c => `<span class="est-calc-tag">${escHome(c)}</span>`).join('');
+  }
+  if (submitLink) {
+    const firstKey = Array.from(estState.secs)[0] || 'eom';
+    const secLabel = (EST_SEC_META[firstKey] && EST_SEC_META[firstKey].label) || 'ЭОМ (Электроснабжение и щит)';
+    submitLink.href = 'contact.html?obj=' + encodeURIComponent(estState.obj) + '&sec=' + encodeURIComponent(secLabel);
+  }
+}
+
+function initHomeEstimator() {
+  const objGroup = document.getElementById('estObjGroup');
+  const secGroup = document.getElementById('estSecGroup');
+  const envGroup = document.getElementById('estEnvGroup');
+  const areaRange = document.getElementById('estAreaRange');
+
+  if (objGroup) {
+    objGroup.querySelectorAll('[data-est-obj]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        estState.obj = btn.getAttribute('data-est-obj') || estState.obj;
+        objGroup.querySelectorAll('.est-chip').forEach(b => b.classList.toggle('active', b === btn));
+        updateHomeEstimator();
+      });
+    });
+  }
+
+  if (secGroup) {
+    secGroup.querySelectorAll('[data-est-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-est-sec');
+        if (!key) return;
+        if (estState.secs.has(key)) {
+          if (estState.secs.size > 1) estState.secs.delete(key);
+        } else {
+          estState.secs.add(key);
+        }
+        secGroup.querySelectorAll('.est-chip').forEach(b => {
+          b.classList.toggle('active', estState.secs.has(b.getAttribute('data-est-sec')));
+        });
+        updateHomeEstimator();
+      });
+    });
+  }
+
+  if (envGroup) {
+    envGroup.querySelectorAll('[data-est-env]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        estState.env = btn.getAttribute('data-est-env') || 'bim';
+        envGroup.querySelectorAll('.est-chip').forEach(b => b.classList.toggle('active', b === btn));
+        updateHomeEstimator();
+      });
+    });
+  }
+
+  if (areaRange) {
+    areaRange.addEventListener('input', e => {
+      estState.area = Number(e.target.value) || 160;
+      updateHomeEstimator();
+    });
+  }
+
+  updateHomeEstimator();
+}
+
+/* ==================== 1C. SCROLL PROGRESS BUSBAR & SECTION RAIL ==================== */
+function initScrollBusbarAndRail() {
+  const bar = document.getElementById('scrollBusbar');
+  const railLinks = Array.from(document.querySelectorAll('.section-rail-link[data-rail]'));
+
+  function updateProgress() {
+    if (!bar) return;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    bar.style.width = pct.toFixed(2) + '%';
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+
+  if ('IntersectionObserver' in window && railLinks.length) {
+    const sections = railLinks
+      .map(a => document.getElementById(a.getAttribute('data-rail')))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const id = en.target.id;
+        railLinks.forEach(a => a.classList.toggle('active', a.getAttribute('data-rail') === id));
+      });
+    }, { rootMargin: '-35% 0px -45% 0px', threshold: 0.01 });
+    sections.forEach(sec => io.observe(sec));
+  }
+}
 
 /* ==================== 2. HERO ELECTROMAGNETIC EQUIPOTENTIAL CANVAS ==================== */
 function initHeroFieldCanvas() {
@@ -2133,6 +2741,8 @@ function initHeroFieldCanvas() {
   initChrome('home');
   renderHomeSections();
   applyConsultLinks();
+  initHomeEstimator();
+  initScrollBusbarAndRail();
   initHeroFieldCanvas();
 })();
 </script>
