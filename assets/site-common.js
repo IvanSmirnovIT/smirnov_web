@@ -106,7 +106,7 @@ function initChrome(activeKey) {
           <div>
             <span class="footer-col-title">Разделы портала</span>
             <ul class="footer-links">
-              <li><a href="index.html">Главная и симулятор 0,4 кВ</a></li>
+              <li><a href="index.html">Главная · Услуги и проекты</a></li>
               <li><a href="practice.html">Портфолио и проектная практика</a></li>
               <li><a href="education.html">Обучение и курсы 0,4 кВ</a></li>
               <li><a href="research.html">Исследования и методика</a></li>

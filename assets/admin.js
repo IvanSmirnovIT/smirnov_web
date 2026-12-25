@@ -656,7 +656,7 @@ const TEXT_SECTIONS = [
       { key: 'btnPractice', label: 'Кнопка 1 (Портфолио)' },
       { key: 'btnLab', label: 'Кнопка 2 (Лаборатория)' },
       { key: 'btnBrief', label: 'Кнопка 3 (Быстрое ТЗ)' },
-      { key: 'jumpPulse', label: 'Ссылка-переход к симулятору' },
+      { key: 'jumpPulse', label: 'Ссылка-переход под кнопками (Главная)' },
       { key: 'portraitName', label: 'Имя на фото автора' },
       { key: 'portraitSub', label: 'Подпись на фото автора' },
       { key: 'portraitFooterLeft', label: 'Левая подпись под фото' },
