@@ -379,39 +379,6 @@
     .eng-ticker-track { animation: none; }
   }
 
-  /* ==================== 02. COMPLETED PROJECTS SHOWCASE & FILTERS ==================== */
-  .pf-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-  }
-
-  .pf-filter-btn {
-    padding: 7px 14px;
-    background: rgba(14, 18, 27, 0.8);
-    border: 1px solid var(--rule, rgba(255, 255, 255, 0.1));
-    border-radius: 999px;
-    color: var(--ink-muted, #9BA4B5);
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .pf-filter-btn:hover {
-    border-color: rgba(200, 162, 106, 0.5);
-    color: var(--ink, #F3F5F8);
-  }
-
-  .pf-filter-btn.active {
-    background: rgba(200, 162, 106, 0.16);
-    border-color: var(--gold-bright, #E0BE8B);
-    color: var(--gold-bright, #E0BE8B);
-  }
   /* ==================== 02. ARCHITECTURAL VISUAL MOSAIC (0,4 КВ & 3D BIM) ==================== */
   .mosaic-grid {
     display: grid;
@@ -1313,13 +1280,6 @@
         </p>
       </div>
 
-      <div class="pf-filter-bar" id="homePfFilters" role="tablist" aria-label="Подборки кадров с объектов" data-reveal>
-        <button type="button" class="pf-filter-btn active" data-pf-cat="eom04" onclick="filterHomeProjects('eom04')">0,4 кВ · 3D BIM (Жильё)</button>
-        <button type="button" class="pf-filter-btn" data-pf-cat="all" onclick="filterHomeProjects('all')">Все объекты</button>
-        <button type="button" class="pf-filter-btn" data-pf-cat="ahp" onclick="filterHomeProjects('ahp')">АХП и свет</button>
-        <button type="button" class="pf-filter-btn" data-pf-cat="special" onclick="filterHomeProjects('special')">Спецобъекты</button>
-      </div>
-
       <div id="homeProjectsShowcase" data-reveal></div>
 
       <div class="pf-bar-cta" data-reveal>
@@ -1658,7 +1618,6 @@ const LEDGER_COMPARISONS = [
 ];
 
 let homeMosaicSlides = [];
-let activeHomePfCat = 'eom04';
 let activeLbSlideIdx = 0;
 
 function getCasePhotos(item) {
@@ -1670,7 +1629,7 @@ function getCasePhotos(item) {
   return list;
 }
 
-function buildMosaicSlides(cat) {
+function buildMosaicSlides() {
   const all = (typeof PORTFOLIO_CASES !== 'undefined' && Array.isArray(PORTFOLIO_CASES))
     ? PORTFOLIO_CASES
     : [];
@@ -1692,42 +1651,19 @@ function buildMosaicSlides(cat) {
     });
   }
 
-  if (cat === 'eom04') {
-    // Главный акцент: 0,4 кВ, 3D BIM-трассировка жилого дома (Новогорск, Райт Вилладж и жилые модели ЭОМ)
-    pushShots(byId('case-06'), [0, 1, 2, 3], 'Новогорск · 3D BIM-трассировка ЭОМ 0,4 кВ', 'Autodesk Revit MEP · Электроснабжение жилого дома');
-    pushShots(byId('case-05'), [0, 1, 2], 'Райт Вилладж · ЭОМ, АСУЗ и слаботочные сети', 'Autodesk Revit MEP · Жилая резиденция');
-    pushShots(byId('case-09'), [0], '3D BIM-модель электроснабжения 0,4 кВ', 'Autodesk Revit MEP · Разводка трасс и щитов');
-  } else if (cat === 'ahp') {
-    pushShots(byId('case-01'), [0, 1, 7, 5], 'Комплекс «ЖАР-ПТИЦА» · АХП 57,3 кВт', 'Revit MEP LOD 400 · DMX512 / 24 В DC');
-    pushShots(byId('case-02'), [0, 1], 'Съёмочный павильон · Архитектурный свет', 'Revit MEP · DALI-2 / DMX512');
-    pushShots(byId('case-04'), [0, 1], 'Архитектурная подсветка фасада · Казань', 'АХП · 24 В DC · 2026');
-  } else if (cat === 'special') {
-    pushShots(byId('case-03'), [0, 1, 2, 3], 'Электроснабжение газовой станции', 'ЭОМ · Молниезащита и СС · 2025');
-    pushShots(byId('case-01'), [5, 6, 2, 8], 'Щитовое оборудование и кровельные трассы', 'НКУ · ЩАХП / ЩБП · Revit MEP');
-  } else {
-    // Все объекты: сбалансированная подборка (начиная с Новогорска и Райт Вилладж)
-    pushShots(byId('case-06'), [0, 1], 'Новогорск · 3D BIM ЭОМ 0,4 кВ', 'Autodesk Revit MEP · Жилой дом');
-    pushShots(byId('case-05'), [0, 2], 'Райт Вилладж · ЭОМ, АСУЗ, СС', 'Autodesk Revit MEP · Резиденция');
-    pushShots(byId('case-01'), [0, 7], '«ЖАР-ПТИЦА» · Фасадная подсветка 57,3 кВт', 'Revit MEP LOD 400 · Москва');
-    pushShots(byId('case-03'), [0], 'Газовая станция · ЭОМ и молниезащита', 'Спецобъект · 2025');
-    pushShots(byId('case-04'), [0], 'Фасадная подсветка · Казань', 'АХП · 2026');
-  }
+  pushShots(byId('case-06'), [0, 1], 'Новогорск · 3D BIM ЭОМ 0,4 кВ', 'Autodesk Revit MEP · Жилой дом');
+  pushShots(byId('case-05'), [0, 2], 'Райт Вилладж · ЭОМ, АСУЗ, СС', 'Autodesk Revit MEP · Резиденция');
+  pushShots(byId('case-01'), [0, 7], '«ЖАР-ПТИЦА» · Фасадная подсветка 57,3 кВт', 'Revit MEP LOD 400 · Москва');
+  pushShots(byId('case-03'), [0], 'Газовая станция · ЭОМ и молниезащита', 'Спецобъект · 2025');
+  pushShots(byId('case-04'), [0], 'Фасадная подсветка · Казань', 'АХП · 2026');
 
   return slides.slice(0, 8);
-}
-
-function filterHomeProjects(cat) {
-  activeHomePfCat = cat || 'eom04';
-  document.querySelectorAll('#homePfFilters .pf-filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-pf-cat') === activeHomePfCat);
-  });
-  renderHomeProjects();
 }
 
 function renderHomeProjects() {
   const host = document.getElementById('homeProjectsShowcase');
   if (!host) return;
-  homeMosaicSlides = buildMosaicSlides(activeHomePfCat);
+  homeMosaicSlides = buildMosaicSlides();
 
   if (!homeMosaicSlides.length) {
     host.innerHTML = '<p style="color:var(--ink-muted);">Портфолио объектов доступно на странице <a class="text-link" href="practice.html">Портфолио →</a></p>';
