@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 36 — Длина проводов подключения УЗИП и координация ступеней</title>
+<style>
+:root {
+  --bg: #F6F4EF;
+  --paper: #FFFFFF;
+  --paper-alt: #FAF9F5;
+  --header-bg: #15261F;
+  --ink: #1A1D20;
+  --ink-muted: #525860;
+  --ink-light: #767D87;
+  --accent: #15261F;
+  --brass: #8A6B3B;
+  --brass-soft: #F3EDE0;
+  --rule: #DCD6CA;
+  --rule-strong: #BEB6A6;
+  --navy: #1E3A5F;
+  --ok: #1D5B37;
+  --ok-bg: #EFF6F1;
+  --warn: #8A530B;
+  --warn-bg: #FBF5EA;
+  --danger: #9B1C1C;
+  --danger-bg: #FDF2F2;
+  --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  background: var(--header-bg);
+  color: #F6F4EF;
+  border-bottom: 2px solid var(--brass);
+  padding: 12px 24px;
+}
+
+.topbar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.back-btn {
+  display: inline-block;
+  color: #F6F4EF;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border: 1px solid rgba(246, 244, 239, 0.35);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.back-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+.brand-kicker {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D7C6A5;
+  font-weight: 600;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.norm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.norm-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #EAE4D7;
+  border: 1px solid rgba(215, 198, 165, 0.4);
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+.hero {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--brass);
+  border-radius: 2px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+}
+
+.hero-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--brass);
+  margin-bottom: 4px;
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.25;
+  margin: 0 0 8px 0;
+  color: var(--ink);
+}
+
+.hero-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  max-width: 1080px;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  border-bottom: none;
+  background: var(--paper-alt);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  cursor: pointer;
+  border-radius: 2px 2px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tab-btn .sec-num {
+  font-family: var(--font-serif);
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.tab-btn:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.tab-btn.active .sec-num {
+  color: #E2CFA8;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .grid-main, .grid-two { grid-template-columns: 1fr; }
+}
+
+.card, .fig-frame {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+}
+
+.fig-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--paper-alt);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fig-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.view-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+}
+.view-btn:last-child { border-right: none; }
+.view-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.status-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+}
+.status-ok { color: var(--ok); background: var(--ok-bg); }
+.status-warn { color: var(--warn); background: var(--warn-bg); }
+.status-danger { color: var(--danger); background: var(--danger-bg); }
+
+.svg-stage {
+  padding: 10px;
+  background: #FFFFFF;
+}
+
+.svg-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #FFFFFF;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.metric-card {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--brass);
+  border-radius: 2px;
+  padding: 10px 12px;
+}
+
+.metric-lbl {
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-sub {
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-pad { padding: 14px 16px; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--brass);
+  margin: 0 0 8px 0;
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.preset-btn {
+  text-align: left;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-btn:hover { background: var(--brass-soft); border-color: var(--brass); }
+.preset-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+.preset-btn .p-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.preset-btn.active .p-tag { color: #E2CFA8; }
+
+.toggles-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.toggle-group {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 8px 10px;
+}
+
+.toggle-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.seg-ctrl {
+  display: flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.seg-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 6px;
+  cursor: pointer;
+  border-right: 1px solid var(--rule);
+}
+.seg-btn:last-child { border-right: none; }
+.seg-btn.active { background: var(--navy); color: #FFFFFF; }
+
+.verdict {
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--ok);
+  border-radius: 2px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  background: var(--ok-bg);
+  font-size: 13px;
+}
+.verdict.is-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.verdict.is-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+
+.verdict-head {
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.verdict-norm {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+details.adv-box {
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper-alt);
+}
+
+details.adv-box summary {
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  user-select: none;
+}
+
+.adv-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  display: grid;
+  gap: 10px;
+}
+
+.ctrl-row {
+  display: grid;
+  gap: 4px;
+}
+
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.ctrl-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--navy);
+  margin: 0;
+  cursor: pointer;
+}
+
+select.acad-select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.equation {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--navy);
+  border-radius: 2px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.eq-main {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--navy);
+  font-weight: 700;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-note {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.plot-card {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+}
+
+.plot-head {
+  padding: 10px 14px;
+  background: var(--paper-alt);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.plot-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.plot-wrap {
+  padding: 10px 12px 6px;
+  background: #FFFFFF;
+}
+
+canvas.plot {
+  display: block;
+  width: 100%;
+  height: 310px;
+  background: #FFFFFF;
+}
+
+.plot-controls {
+  padding: 10px 14px 14px;
+  background: var(--paper-alt);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+@media (max-width: 640px) {
+  .plot-controls { grid-template-columns: 1fr; }
+}
+
+.mini-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.mini-btn {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.mini-btn:hover { background: var(--brass-soft); border-color: var(--brass); }
+
+table.acad {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  margin: 10px 0 4px;
+}
+
+table.acad thead th {
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-alt);
+}
+
+table.acad tbody td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+table.acad tbody tr:last-child td { border-bottom: none; }
+
+.num-col { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+.c-ok { color: var(--ok); font-weight: 700; }
+.c-warn { color: var(--warn); font-weight: 700; }
+.c-danger { color: var(--danger); font-weight: 700; }
+
+.ref-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.ref-block {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+}
+
+.ref-block h2 {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  margin: 0 0 10px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+ol.check-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+ol.check-list li {
+  padding-left: 4px;
+}
+
+.thesis-box {
+  background: var(--brass-soft);
+  border: 1px solid var(--brass);
+  border-left: 4px solid var(--brass);
+  border-radius: 2px;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+}
+
+.safety-box {
+  background: var(--danger-bg);
+  border: 1px solid #DFB4B4;
+  border-left: 4px solid var(--danger);
+  border-radius: 2px;
+  padding: 12px 15px;
+  font-size: 13px;
+}
+
+.sources-list {
+  margin: 0 0 12px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.bridge-line {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.kpi-inline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.kpi-mini {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 7px 10px;
+}
+.kpi-mini .k-l { font-size: 11px; color: var(--ink-muted); }
+.kpi-mini .k-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Лекция № 36 · Защита от перенапряжений и молниезащита (0,4 кВ)</div>
+        <div class="brand-title">Длина проводов подключения УЗИП и координация ступеней</div>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.5.53-2013</span>
+      <span class="norm-tag">ГОСТ IEC 61643-12-2022</span>
+      <span class="norm-tag">ГОСТ Р МЭК 62305-4-2016</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.44-2019</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <div class="hero-kicker">Интерактивный расчётно-графический стенд · Сеть 230/400 В · Индуктивность 1 мкГн/м</div>
+    <h1>Длина проводов УЗИП, V-подключение и координация ступеней I–II–III</h1>
+    <p class="hero-lead">УЗИП ограничивает импульс только на собственных клеммах (уровень защиты <em>U</em><sub>p</sub>). На защищаемом оборудовании всегда добавляется индуктивный выброс на монтажных проводах &Delta;<em>U</em><sub>L</sub> = <em>L</em>&prime;&thinsp;&middot;&thinsp;<em>l</em><sub>&Sigma;</sub>&thinsp;&middot;&thinsp;<em>di/dt</em>: при фронте 2,5 кА/мкс каждый лишний метр провода добавляет 2,5 кВ, а без индуктивной развязки между ступенями I и II быстрый варистор разрушается раньше зажигания разрядника.</p>
+  </div>
+
+  <nav class="tabs-bar" role="tablist" aria-label="Разделы стенда">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="0"><span class="sec-num">§ 1</span> Схемы ГОСТ (ЭМ и Э3)</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="1"><span class="sec-num">§ 2</span> Длина выводов и T / V</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="2"><span class="sec-num">§ 3</span> Координация и отражение</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="3"><span class="sec-num">§ 4</span> Справочник и нормы 2026</button>
+  </nav>
+
+  <!-- ==================== § 1 ==================== -->
+  <section id="panel-0" class="tab-panel active">
+    <div class="grid-main">
+      <div>
+        <div class="fig-frame">
+          <div class="fig-header">
+            <div class="fig-title" id="svgCaption">Однолинейный каскад ЭМ: координация ступеней FV1–FV2 и зоны LPZ</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="view-switch" role="group" aria-label="Переключатель вида чертежа">
+                <button class="view-btn active" id="btnViewEM" type="button">Вид 1: Каскад ЭМ</button>
+                <button class="view-btn" id="btnViewE3" type="button">Вид 2: Узел Э3 (T / V)</button>
+              </div>
+              <span class="status-pill status-warn" id="statusPill">ГРАНИЧНЫЙ РЕЖИМ</span>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="mainSvg" viewBox="0 0 860 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема подключения и координации УЗИП по ГОСТ РФ"></svg>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-lbl">Напряжение на нагрузке Uоб</div>
+            <div class="metric-val" id="mUob">2,45 кВ</div>
+            <div class="metric-sub" id="mUobSub">Предел Uw = 2,50 кВ (Кат. II)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Индуктивная добавка &Delta;UL</div>
+            <div class="metric-val" id="mDuL">1,25 кВ</div>
+            <div class="metric-sub" id="mLenSub">Контур l = 0,50 м (норма &le; 0,5 м)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Развязка FV1–FV2</div>
+            <div class="metric-val" id="mLdec">12,0 мкГн</div>
+            <div class="metric-sub" id="mCoordSub">Uзаж,1 = 2,20 кВ — пробой FV1</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Кратность Uоб / Uw</div>
+            <div class="metric-val" id="mRatio">0,98&times;</div>
+            <div class="metric-sub" id="mReflSub">Трасса до нагрузки Lнагр = 5 м</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel-pad">
+        <div class="section-label">Пресеты расчётных задач Лекции 36</div>
+        <div class="presets-grid" id="presetList">
+          <button class="preset-btn active" type="button" data-preset="task1_05">
+            <span>Задача 1: Граница нормы 0,5 м (20 кА, 8/20)</span>
+            <span class="p-tag">2,45 кВ</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task1_15">
+            <span>Задача 1: Длинный отвод 1,5 м (ошибка монтажа)</span>
+            <span class="p-tag">4,95 кВ</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task2_t">
+            <span>Задача 2: Т-отвод 1,25 м (0,40 + 0,25 + 0,60 м)</span>
+            <span class="p-tag">4,33 кВ</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task2_v">
+            <span>Задача 2: V-Кельвин с шиной PE вплотную (0,15 м)</span>
+            <span class="p-tag">1,58 кВ</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task3_choke">
+            <span>Задача 3: Дроссель Lд = 12 мкГн (FV1 + FV2)</span>
+            <span class="p-tag">625&times;</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="err_close">
+            <span>Авария: FV1 и FV2 впритык (кабель 1 м, без Lд)</span>
+            <span class="p-tag">Срыв FV1</span>
+          </button>
+        </div>
+
+        <div class="toggles-row">
+          <div class="toggle-group">
+            <label>Схема узла Э3</label>
+            <div class="seg-ctrl">
+              <button class="seg-btn active" id="togT" type="button">T-отвод</button>
+              <button class="seg-btn" id="togV" type="button">V-Кельвин</button>
+            </div>
+          </div>
+          <div class="toggle-group">
+            <label>Развязка FV1–FV2</label>
+            <div class="seg-ctrl">
+              <button class="seg-btn" id="togCable" type="button">Кабель L</button>
+              <button class="seg-btn active" id="togChoke" type="button">Дроссель Lд</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict is-warn" id="verdictBox">
+          <div class="verdict-head" id="verdictTitle">Граничный режим: на пределе правила 0,5 м</div>
+          <div id="verdictText">При токе 20 кА (8/20 мкс) сумма Up + &Delta;UL = 2,45 кВ вплотную приближается к прочности бытовой техники Uw = 2,5 кВ (0,98&times;) и превышает предел электроники Кат. I (1,5 кВ).</div>
+          <div class="verdict-norm" id="verdictNorm">ГОСТ Р 50571.5.53-2013 п. 534.4.8 · ГОСТ Р 50571.4.44-2019 · ГОСТ IEC 61643-12-2022</div>
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка параметров расчёта</summary>
+          <div class="adv-body">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Отвод фазы l1 (шина — FU)</span><span class="ctrl-val" id="vL1">0,20 м</span></div>
+              <input type="range" id="sL1" min="0.05" max="1.20" step="0.05" value="0.20">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Перемычка l3 (FU — клемма FV)</span><span class="ctrl-val" id="vL3">0,10 м</span></div>
+              <input type="range" id="sL3" min="0.00" max="0.80" step="0.05" value="0.10">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Проводник PE l2 (FV — ГЗШ)</span><span class="ctrl-val" id="vL2">0,20 м</span></div>
+              <input type="range" id="sL2" min="0.10" max="1.50" step="0.05" value="0.20">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Импульсный ток Iimp</span><span class="ctrl-val" id="vIimp">20,0 кА</span></div>
+              <input type="range" id="sIimp" min="5" max="25" step="0.5" value="20">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Уровень защиты УЗИП Up</span><span class="ctrl-val" id="vUp">1,20 кВ</span></div>
+              <input type="range" id="sUp" min="0.80" max="2.00" step="0.05" value="1.20">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Погонная индуктивность L&prime;</span><span class="ctrl-val" id="vLp">1,00 мкГн/м</span></div>
+              <input type="range" id="sLp" min="0.60" max="1.40" step="0.05" value="1.00">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Категория оборудования Uw</span></div>
+              <select class="acad-select" id="selUw">
+                <option value="1.5">Категория I — электроника, платы котлов (1,5 кВ)</option>
+                <option value="2.5" selected>Категория II — бытовая техника, ТВ (2,5 кВ)</option>
+                <option value="4.0">Категория III — распредщиты, кабели (4,0 кВ)</option>
+                <option value="6.0">Категория IV — вводные аппараты, счётчики (6,0 кВ)</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span>Форма испытательной волны</span></div>
+              <select class="acad-select" id="selWave">
+                <option value="8" selected>8/20 мкс — Класс II (наведённый импульс)</option>
+                <option value="10">10/350 мкс — Класс I (прямой удар молнии)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== § 2 ==================== -->
+  <section id="panel-1" class="tab-panel">
+    <div class="equation">
+      <div class="eq-main">U<sub>об</sub> = U<sub>p</sub> + &Delta;U<sub>L</sub> = U<sub>p</sub> + L&prime;&thinsp;&middot;&thinsp;l<sub>&Sigma;</sub>&thinsp;&middot;&thinsp;(di/dt) &le; U<sub>w</sub> &nbsp;&nbsp;|&nbsp;&nbsp; L&prime;<sub>пет</sub> = (&mu;<sub>0</sub> / &pi;)&thinsp;&middot;&thinsp;[ln(s / r) + 0,25]</div>
+      <p class="eq-note">Где L&prime; &asymp; 1,0 мкГн/м — погонная индуктивность одиночного провода; l<sub>&Sigma;</sub> = l<sub>1</sub> + l<sub>2</sub> + l<sub>3</sub> (для T-отвода) либо l<sub>V</sub> = l<sub>2</sub> (для V-подключения Кельвина); di/dt = I<sub>imp</sub> / T<sub>1</sub> = 20 кА / 8 мкс = 2,50 кА/мкс. Увеличение сечения с 10 до 35 мм&sup2; снижает индуктивность лишь на 15–20 %, тогда как сокращение длины с 1,5 до 0,3 м уменьшает &Delta;U<sub>L</sub> в 5 раз.</p>
+    </div>
+
+    <div class="grid-two">
+      <div class="plot-card">
+        <div class="plot-head">
+          <div class="plot-title">График 2.1. Зависимость Uоб(lвыв) и границы категорий Uw (Задача 1)</div>
+          <span class="status-pill status-ok" id="p21Badge">2,45 кВ</span>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="plotLen" class="plot"></canvas>
+        </div>
+        <div class="plot-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Суммарная длина l&Sigma; (T-схема)</span><span class="ctrl-val" id="p2LenVal">0,50 м</span></div>
+            <input type="range" id="p2Len" min="0.10" max="3.00" step="0.05" value="0.50">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Импульсный ток Iimp (8/20 мкс)</span><span class="ctrl-val" id="p2IVal">20,0 кА</span></div>
+            <input type="range" id="p2I" min="5" max="25" step="0.5" value="20">
+          </div>
+          <div class="mini-btns">
+            <button class="mini-btn" type="button" data-qlen="0.20">Задача 1: 0,2 м</button>
+            <button class="mini-btn" type="button" data-qlen="0.50">Граница: 0,5 м</button>
+            <button class="mini-btn" type="button" data-qlen="1.50">Ошибка: 1,5 м</button>
+            <button class="mini-btn" type="button" data-qlen="3.00">Провал: 3,0 м</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plot-card">
+        <div class="plot-head">
+          <div class="plot-title">График 2.2. T-отвод против V-Кельвина (Задача 2)</div>
+          <span class="status-pill status-ok" id="p22Badge">Снижение 8,33&times;</span>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="plotTV" class="plot"></canvas>
+        </div>
+        <div class="plot-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Перемычка к PE в V-схеме (lV)</span><span class="ctrl-val" id="p2LvVal">0,15 м</span></div>
+            <input type="range" id="p2Lv" min="0.10" max="0.80" step="0.05" value="0.15">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Уровень защиты УЗИП Up</span><span class="ctrl-val" id="p2UpVal">1,20 кВ</span></div>
+            <input type="range" id="p2Up" min="0.80" max="2.00" step="0.05" value="1.20">
+          </div>
+          <div class="mini-btns">
+            <button class="mini-btn" type="button" data-qtv="t125">Задача 2: T (1,25 м &rarr; 4,325 кВ)</button>
+            <button class="mini-btn" type="button" data-qtv="v030">V компакт (0,30 м &rarr; 1,950 кВ)</button>
+            <button class="mini-btn" type="button" data-qtv="v015">V идеал (0,15 м &rarr; 1,575 кВ)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel-pad" style="margin-top:16px;">
+      <div class="section-label">Контрольная таблица Задачи 1 (Up = 1,2 кВ, Iimp = 20 кА, 8/20 мкс, di/dt = 2,50 кА/мкс, L&prime; = 1,0 мкГн/м)</div>
+      <table class="acad">
+        <thead>
+          <tr>
+            <th>Суммарная длина l&Sigma;, м</th>
+            <th class="num-col">L, мкГн</th>
+            <th class="num-col">&Delta;UL, кВ</th>
+            <th class="num-col">Uоб, кВ</th>
+            <th class="num-col">К Кат. II (2,5 кВ)</th>
+            <th class="num-col">К Кат. I (1,5 кВ)</th>
+            <th>Инженерная оценка</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0,20 м (короткий монтаж)</td>
+            <td class="num-col">0,20</td>
+            <td class="num-col">0,500</td>
+            <td class="num-col c-ok">1,700</td>
+            <td class="num-col">0,68&times;</td>
+            <td class="num-col">1,13&times;</td>
+            <td>Запас для бытовой техники; для Кат. I нужна ступень III</td>
+          </tr>
+          <tr>
+            <td>0,50 м (предел п. 534.4.8)</td>
+            <td class="num-col">0,50</td>
+            <td class="num-col">1,250</td>
+            <td class="num-col c-warn">2,450</td>
+            <td class="num-col">0,98&times;</td>
+            <td class="num-col">1,63&times;</td>
+            <td>На пределе прочности Кат. II; стремиться к 0,15–0,25 м</td>
+          </tr>
+          <tr>
+            <td>1,50 м (запас в кабель-канале)</td>
+            <td class="num-col">1,50</td>
+            <td class="num-col">3,750</td>
+            <td class="num-col c-danger">4,950</td>
+            <td class="num-col">1,98&times;</td>
+            <td class="num-col">3,30&times;</td>
+            <td>Пробой изоляции Кат. II (2,5 кВ) и Кат. III (4,0 кВ)</td>
+          </tr>
+          <tr>
+            <td>3,00 м (щит вдали от ГЗШ)</td>
+            <td class="num-col">3,00</td>
+            <td class="num-col">7,500</td>
+            <td class="num-col c-danger">8,700</td>
+            <td class="num-col">3,48&times;</td>
+            <td class="num-col">5,80&times;</td>
+            <td>Полная потеря защиты (выше Кат. IV 6,0 кВ)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== § 3 ==================== -->
+  <section id="panel-2" class="tab-panel">
+    <div class="equation">
+      <div class="eq-main">L<sub>д</sub> &ge; (U<sub>заж,1</sub> &minus; U<sub>ост,2</sub>) / (di/dt)<sub>коорд</sub> &nbsp;&nbsp;|&nbsp;&nbsp; X<sub>L</sub> = 2&pi;&thinsp;f&thinsp;L &nbsp;(X<sub>L,гроз</sub> / X<sub>L,50</sub> = 625&times;)</div>
+      <p class="eq-note">Задача 3: для искрового разрядника FV1 (U<sub>заж,1</sub> = 2,2 кВ, ~100 нс) и варистора FV2 (U<sub>ост,2</sub> = 1,0 кВ, ~25 нс) при координационном фронте 0,10 кА/мкс требуется L<sub>д</sub> &ge; 12,0 мкГн (типоряд 10–15 мкГн). В четырёхжильном кабеле ВВГнг(А)-LS 4&times;16 (s = 8 мм, r = 2,26 мм) погонная индуктивность всего 0,606 мкГн/м — поэтому 10 м кабеля дают лишь 6,06 мкГн.</p>
+    </div>
+
+    <div class="grid-two">
+      <div class="plot-card">
+        <div class="plot-head">
+          <div class="plot-title">График 3.1. Координация FV1–FV2 от длины линии L и дросселя Lд</div>
+          <span class="status-pill status-ok" id="p31Badge">FV1 ЗАЖЖЁН</span>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="plotCoord" class="plot"></canvas>
+        </div>
+        <div class="plot-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Длина кабеля между FV1 и FV2 (L)</span><span class="ctrl-val" id="p3LcabVal">10,0 м</span></div>
+            <input type="range" id="p3Lcab" min="0" max="25" step="0.5" value="10">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Разделительный дроссель Lд</span><span class="ctrl-val" id="p3LdVal">12,0 мкГн</span></div>
+            <input type="range" id="p3Ld" min="0" max="20" step="0.5" value="12">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Крутизна координации (di/dt)коорд</span><span class="ctrl-val" id="p3DidtVal">0,10 кА/мкс</span></div>
+            <input type="range" id="p3Didt" min="0.06" max="0.16" step="0.01" value="0.10">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Тип кабеля развязки</span></div>
+            <select class="acad-select" id="p3CableType">
+              <option value="1.00">Разнесённые жилы (1,00 мкГн/м)</option>
+              <option value="0.606" selected>ВВГнг(А)-LS 4&times;16 (0,606 мкГн/м)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="plot-card">
+        <div class="plot-head">
+          <div class="plot-title">График 3.2. Отражение волны на кабеле после УЗИП (Lнагр &gt; 10 м)</div>
+          <span class="status-pill status-ok" id="p32Badge">Lнагр = 5 м</span>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="plotRefl" class="plot"></canvas>
+        </div>
+        <div class="plot-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Длина кабеля от FV2 до нагрузки Lнагр</span><span class="ctrl-val" id="p3LloadVal">5,0 м</span></div>
+            <input type="range" id="p3Lload" min="1" max="30" step="1" value="5">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span>Напряжение зажигания FV1 (Uзаж,1)</span><span class="ctrl-val" id="p3UzVal">2,20 кВ</span></div>
+            <input type="range" id="p3Uz" min="1.80" max="2.80" step="0.10" value="2.20">
+          </div>
+          <div class="kpi-inline" style="grid-column:1 / -1;">
+            <div class="kpi-mini">
+              <div class="k-l">XL (50 Гц) / &Delta;U50 (63 А)</div>
+              <div class="k-v" id="kXl50">0,00377 Ом / 0,24 В</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="k-l">XL (31,25 кГц, фронт 8/20)</div>
+              <div class="k-v" id="kXlSurge">2,356 Ом (625&times;)</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="k-l">Напряжение у нагрузки (с отраж.)</div>
+              <div class="k-v" id="kUrefl">2,45 кВ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== § 4 ==================== -->
+  <section id="panel-3" class="tab-panel">
+    <div class="ref-stack">
+      <article class="ref-block">
+        <h2>1. Сравнительная таблица схем подключения, ступеней УЗИП и зон LPZ</h2>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Решение / топология</th>
+              <th>Контур индуктивности</th>
+              <th>Плюс для защиты</th>
+              <th>Ограничение и норма</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>T-образный отвод (stub)</strong></td>
+              <td>l<sub>1</sub> + l<sub>2</sub> + l<sub>3</sub> &le; 0,5 м</td>
+              <td>Рабочий ток нагрузки не проходит через клеммы УЗИП</td>
+              <td>При длине 1,25–1,5 м добавляет 3,1–3,8 кВ; обязателен учёт перемычки через FU (ГОСТ Р 50571.5.53-2013 п. 534.4.8)</td>
+            </tr>
+            <tr>
+              <td><strong>V-образное подключение (Кельвин)</strong></td>
+              <td>Только перемычка к PE (l<sub>V</sub> = 0,15–0,30 м)</td>
+              <td>Снижает &Delta;U<sub>L</sub> в 4,2–8,3 раза без замены модуля УЗИП</td>
+              <td>Ограничено проходным током двойных клемм УЗИП (обычно 63–125 А; ГОСТ IEC 61643-12-2022)</td>
+            </tr>
+            <tr>
+              <td><strong>Развязка кабелем L &ge; 10 м</strong></td>
+              <td>L<sub>каб</sub> = L&prime;&thinsp;&middot;&thinsp;L</td>
+              <td>Не занимает место на DIN-рейке и не греется рабочим током</td>
+              <td>10 м — ориентир для разнесённых жил; для ВВГнг(А)-LS 4&times;16 (0,606 мкГн/м) на 10 мкГн нужно 16–17 м</td>
+            </tr>
+            <tr>
+              <td><strong>Разделительный дроссель L<sub>д</sub> (10–15 мкГн)</strong></td>
+              <td>Воздушный / немагнитный каркас</td>
+              <td>Координация FV1–FV2 в одном шкафу ВРУ; на 50 Гц &Delta;U = 0,10 %, на фронте 625&times;</td>
+              <td>Габариты и номинальный ток (35 / 63 / 100 А); не требуется при заводской комбинированной паре I+II</td>
+            </tr>
+            <tr>
+              <td><strong>Дополнительная ступень III у нагрузки</strong></td>
+              <td>Локальный контур &lt; 0,2 м (LPZ 2 &rarr; 3)</td>
+              <td>Снимает удвоение отражённой волны на трассе &gt; 10 м и защищает Кат. I (1,5 кВ)</td>
+              <td>Малая энергоёмкость (TVS / малый MOV); работает только после ступеней I и II</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="acad" style="margin-top:14px;">
+          <thead>
+            <tr>
+              <th>Зона LPZ (ГОСТ Р МЭК 62305-4-2016)</th>
+              <th>Прямой удар / поле</th>
+              <th>Ступень на границе</th>
+              <th>Категория и U<sub>w</sub> (ГОСТ Р 50571.4.44-2019)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LPZ 0A &rarr; LPZ 1</strong> (ввод ВЛ / крыша &rarr; ВРУ)</td>
+              <td>Полный ток 10/350 мкс / полное поле</td>
+              <td>Класс I (FV1, разрядник ~100 нс)</td>
+              <td>Кат. IV: U<sub>w</sub> = 6,0 кВ (вводные аппараты, счётчики)</td>
+            </tr>
+            <tr>
+              <td><strong>LPZ 0B &rarr; LPZ 1</strong> (в зоне молниеприёмника)</td>
+              <td>Исключён / полное поле</td>
+              <td>Класс I или II (по оценке риска)</td>
+              <td>Кат. IV / III: U<sub>w</sub> = 6,0 / 4,0 кВ</td>
+            </tr>
+            <tr>
+              <td><strong>LPZ 1 &rarr; LPZ 2</strong> (ВРУ &rarr; этажный / квартирный щит)</td>
+              <td>Исключён / ослаблено конструкциями</td>
+              <td>Класс II (FV2, варистор ~25 нс, 8/20 мкс)</td>
+              <td>Кат. III: U<sub>w</sub> = 4,0 кВ (щиты, кабели, розетки)</td>
+            </tr>
+            <tr>
+              <td><strong>LPZ 2 &rarr; LPZ 3</strong> (РЩ &rarr; серверная, котёл, АСУ)</td>
+              <td>Исключён / ослаблено экранами</td>
+              <td>Класс III (FV3, TVS &lt; 1 нс)</td>
+              <td>Кат. II: 2,5 кВ (быт) · Кат. I: 1,5 кВ (электроника)</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="ref-block">
+        <h2>2. Типовые ошибки монтажа и регламент проверки на объекте</h2>
+        <ol class="check-list">
+          <li><strong>Замер суммарной длины контура рулеткой:</strong> измерить сумму <em>l</em><sub>1</sub> + <em>l</em><sub>2</sub> + <em>l</em><sub>3</sub>, обязательно включив перемычку через внешний предохранитель FU или автомат. Сумма не должна превышать 0,5 м (рекомендуется 0,15–0,25 м); лишние петли «красоты» в кабель-канале недопустимы.</li>
+          <li><strong>Проверка V-подключения по паспорту:</strong> при проходном монтаже сверить номинал вводного автомата с допустимым проходным током двойных клемм УЗИП (63 А / 125 А) и убедиться в плотной прокладке прямого и обратного проводников для минимизации площади петли.</li>
+          <li><strong>Ревизия расстояния до ГЗШ:</strong> проверить, что УЗИП класса I и ГЗШ находятся в одной точке ввода здания. Вынос ГЗШ в подвал на 5,5 м при токе 25 кА (10/350 мкс) поднимает импульс до 15,25 кВ и пробивает даже категорию IV (6 кВ).</li>
+          <li><strong>Проверка координации ступеней FV1 и FV2:</strong> исключить установку раздельных разрядника I класса и варистора II класса на одной рейке без развязки. При кабельной развязке проверить реальную погонную индуктивность кабеля (для 4-жильного кабеля требуется 16–17 м либо дроссель 10–15 мкГн на немагнитном каркасе, либо заводской комбинированный модуль I+II).</li>
+          <li><strong>Контроль длинных отходящих линий (&gt; 10 м):</strong> для инверторов, газовых котлов, серверов и контроллеров, удалённых от щита с УЗИП более чем на 10 м, предусмотреть локальную ступень класса II/III прямо у клемм оборудования для исключения удвоения отражённой волны.</li>
+        </ol>
+      </article>
+
+      <article class="ref-block">
+        <h2>3. Главный инженерный тезис и требования электробезопасности</h2>
+        <div class="thesis-box">
+          УЗИП работает только в связке со своей монтажной петлёй и соседними ступенями по зонам LPZ: суммарная длина контура &le; 0,5 м (цель 0,15–0,25 м), предпочтительно V-подключение Кельвина, ГЗШ — в одной точке с УЗИП I класса, а между ступенями I и II — проверенный по индуктивности кабель или разделительный дроссель 10–15 мкГн.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ПТЭЭП, Приказ Минэнерго РФ № 811):</strong> переделка схемы подключения УЗИП, перенос шины PE/ГЗШ, монтаж разделительных дросселей и протяжка клемм выполняются исключительно квалифицированным электротехническим персоналом при полностью снятом напряжении на вводе, после проверки отсутствия напряжения исправным указателем и вывешивания запрещающих плакатов. Работы в электроустановке и на вводе здания во время грозы категорически запрещены.
+        </div>
+      </article>
+
+      <article class="ref-block">
+        <h2>4. Нормативно-научная база (срез 2026 г.) и мостики курса</h2>
+        <ol class="sources-list">
+          <li><strong>ГОСТ Р 50571.5.53-2013</strong> (с поправкой ИУС № 9-2015, разд. 534, п. 534.4.8) — требование суммарной длины соединительных проводников УЗИП &le; 0,5 м.</li>
+          <li><strong>ГОСТ IEC 61643-12-2022</strong> (IEC 61643-12:2020, IDT; введён с 01.03.2023) — принципы выбора, V-подключение и энергетическая координация ступеней УЗИП.</li>
+          <li><strong>ГОСТ IEC 61643-11-2013</strong> (IEC 61643-11:2011, IDT) — классы испытаний I (10/350 мкс), II (8/20 мкс), III (1,2/50–8/20 мкс) и параметры U<sub>p</sub>, I<sub>imp</sub>, I<sub>n</sub>.</li>
+          <li><strong>ГОСТ Р МЭК 62305-4-2016</strong> (IEC 62305-4:2010, IDT) — концепция зон молниезащиты LPZ 0A, 0B, 1, 2, 3 и уравнивание потенциалов на границах зон.</li>
+          <li><strong>ГОСТ Р 50571.4.44-2019</strong> (IEC 60364-4-44) — категории перенапряжения I–IV и выдерживаемые импульсные напряжения U<sub>w</sub> (1,5 / 2,5 / 4,0 / 6,0 кВ для сети 230/400 В).</li>
+          <li>Бессонов Л. А. <em>Теоретические основы электротехники</em>; Калантаров П. Л., Цейтлин Л. А. <em>Расчёт индуктивностей</em>.</li>
+          <li>Pourakbari-Kasmaei, M., &amp; Lehtonen, M. (2020). Enhancing the Protective Performance of Surge Arresters against Indirect Lightning Strikes via an Inductor-Based Filter. <em>Energies</em>, 13(18), 4754. DOI: 10.3390/en13184754.</li>
+          <li>Ahmad, N. I., et al. (2021). Analysis of Lightning-Induced Voltages Effect with SPD Placement for Sustainable Operation in Hybrid Solar PV-Battery Energy Storage System. <em>Sustainability</em>, 13(12), 6889. DOI: 10.3390/su13126889.</li>
+          <li>Yang, K., Xing, H., Wang, Z., &amp; Shi, L. (2026). Research on the Coordination of Surge Protectors in Communication Power Systems. <em>Energies</em>, 19(10), 2454. DOI: 10.3390/en19102454.</li>
+        </ol>
+        <div class="bridge-line">
+          <strong>Опора:</strong> Лекция № 35 (устройство MOV, GDT и классы УЗИП I–III) &middot; <strong>Продолжение:</strong> Лекция № 37 (внешняя молниезащита: метод катящейся сферы, разделительное расстояние <em>s</em> и сравнение IEC 62305 с СО 153-34.21.122-2003).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const state = {
+    tab: 0,
+    view: "em",        // "em" | "e3"
+    topo: "T",         // "T" | "V"
+    decMode: "choke",  // "cable" | "choke"
+    l1: 0.20,
+    l3: 0.10,
+    l2: 0.20,
+    iImp: 20.0,        // kA
+    tFront: 8.0,       // us (8 or 10)
+    up: 1.20,          // kV
+    lp: 1.00,          // uH/m
+    uw: 2.50,          // kV
+    lCab: 10.0,        // m between FV1 and FV2
+    lpCab: 0.606,      // uH/m for decoupling cable
+    lChoke: 12.0,      // uH
+    didtCoord: 0.10,   // kA/us
+    uz1: 2.20,         // kV ignition of FV1
+    uost2: 1.00,       // kV residual of FV2 at coord current
+    lLoad: 5.0,        // m from FV2 to load
+    iNom: 63.0         // A
+  };
+
+  function fmt(val, dec) {
+    return Number(val).toFixed(dec).replace('.', ',');
+  }
+
+  function calc() {
+    const didt = state.iImp / state.tFront; // kA/us
+    const lEff = state.topo === "T" ? (state.l1 + state.l2 + state.l3) : state.l2;
+    const duL = state.lp * lEff * didt; // kV
+    const uOb = state.up + duL;         // kV
+    const ratio = uOb / state.uw;
+
+    // Decoupling FV1 - FV2
+    const lDec = state.decMode === "choke" ? state.lChoke : (state.lCab * state.lpCab);
+    const lReq = Math.max(0, (state.uz1 - state.uost2) / state.didtCoord);
+    const uAtFv1 = state.uost2 + lDec * state.didtCoord;
+    const coordOk = uAtFv1 >= state.uz1 - 1e-6;
+
+    // Choke 50 Hz vs 31.25 kHz (Task 3)
+    const xl50 = 2 * Math.PI * 50 * state.lChoke * 1e-6;
+    const du50 = state.iNom * xl50;
+    const du50Pct = (du50 / 230) * 100;
+    const fSurge = 31250; // 1 / (4 * 8 us)
+    const xlSurge = 2 * Math.PI * fSurge * state.lChoke * 1e-6;
+    const xlRatio = xl50 > 0 ? (xlSurge / xl50) : 625;
+
+    // Wave reflection factor beyond 10 m
+    let reflK = 1.0;
+    if (state.lLoad > 10) {
+      reflK = 1.0 + Math.min(1.0, (state.lLoad - 10) / 15);
+    }
+    const uRefl = uOb * reflK;
+
+    // Overall status
+    let level = "ok";
+    if (!coordOk || uOb > state.uw || uRefl > state.uw * 1.15) {
+      level = "danger";
+    } else if (lEff > 0.50 + 1e-6 || ratio >= 0.85 || state.lLoad > 10) {
+      level = "warn";
+    }
+
+    return {
+      didt, lEff, duL, uOb, ratio,
+      lDec, lReq, uAtFv1, coordOk,
+      xl50, du50, du50Pct, xlSurge, xlRatio,
+      reflK, uRefl, level
+    };
+  }
+
+  // ==================== SVG RENDERER ====================
+  function renderSVG(c) {
+    const svg = document.getElementById("mainSvg");
+    const cap = document.getElementById("svgCaption");
+    if (state.view === "em") {
+      cap.textContent = "Однолинейный каскад ЭМ: координация ступеней FV1–FV2 и зоны LPZ";
+      svg.innerHTML = buildSvgEM(c);
+    } else {
+      cap.textContent = "Многолинейный узел Э3: Т-подключение (отвод) против V-подключения (Кельвина)";
+      svg.innerHTML = buildSvgE3(c);
+    }
+  }
+
+  function buildSvgEM(c) {
+    const colOk = "#1D5B37";
+    const colWarn = "#8A530B";
+    const colBad = "#9B1C1C";
+    const colInk = "#1A1D20";
+    const colNavy = "#1E3A5F";
+    const colPe = "#1D5B37";
+
+    const coordCol = c.coordOk ? colOk : colBad;
+    const loadCol = c.uRefl <= state.uw ? (c.ratio >= 0.85 ? colWarn : colOk) : colBad;
+    const decLabel = state.decMode === "choke"
+      ? ("Дроссель Lд = " + fmt(state.lChoke, 1) + " мкГн")
+      : ("Кабель L = " + fmt(state.lCab, 1) + " м (" + fmt(c.lDec, 2) + " мкГн)");
+
+    // Decoupling symbol: choke coil or cable with slashes
+    const decSymbol = state.decMode === "choke"
+      ? `
+        <path d="M 355 150 L 380 150 A 10 10 0 0 1 400 150 A 10 10 0 0 1 420 150 A 10 10 0 0 1 440 150 A 10 10 0 0 1 460 150 L 485 150"
+              fill="none" stroke="${coordCol}" stroke-width="2"/>
+        <text x="420" y="130" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="${coordCol}">Lд = ${fmt(state.lChoke, 1)} мкГн</text>
+        <text x="420" y="172" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">воздушный каркас</text>
+      `
+      : `
+        <line x1="355" y1="150" x2="485" y2="150" stroke="${coordCol}" stroke-width="2"/>
+        <line x1="412" y1="142" x2="420" y2="158" stroke="${colInk}" stroke-width="1.3"/>
+        <text x="423" y="142" font-family="Consolas,monospace" font-size="10" fill="${colInk}">5</text>
+        <text x="420" y="130" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="${coordCol}">L = ${fmt(state.lCab, 1)} м</text>
+        <text x="420" y="172" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#525860">${fmt(c.lDec, 2)} мкГн (${fmt(state.lpCab, 2)} мкГн/м)</text>
+      `;
+
+    const fv1Status = c.coordOk ? "ПРОБИТ (НОРМА)" : "НЕ ПРОБИТ! ПЕРЕГРУЗКА FV2";
+    const reflNote = state.lLoad > 10 ? ("Отражение " + fmt(c.reflK, 2) + "×") : "Без отражения";
+
+    return `
+      <!-- Рамка чертежа ГОСТ 2.303-68 -->
+      <rect x="8" y="8" width="844" height="544" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.4"/>
+
+      <!-- Функциональные зоны LPZ по ГОСТ Р МЭК 62305-4-2016 -->
+      <rect x="18" y="18" width="142" height="296" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1" stroke-dasharray="5 3"/>
+      <rect x="164" y="18" width="212" height="296" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1" stroke-dasharray="5 3"/>
+      <rect x="380" y="18" width="246" height="296" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1" stroke-dasharray="5 3"/>
+      <rect x="630" y="18" width="212" height="296" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1" stroke-dasharray="5 3"/>
+
+      <text x="89" y="36" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#8A6B3B">LPZ 0A / 0B</text>
+      <text x="89" y="50" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#525860">Ввод 230/400 В</text>
+
+      <text x="270" y="36" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1E3A5F">LPZ 1 (ВРУ / ГРЩ)</text>
+      <text x="270" y="50" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#525860">Граница 0A &rarr; 1</text>
+
+      <text x="503" y="36" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1E3A5F">LPZ 2 (РЩ)</text>
+      <text x="503" y="50" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#525860">Граница 1 &rarr; 2</text>
+
+      <text x="736" y="36" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">LPZ 3 (Нагрузка)</text>
+      <text x="736" y="50" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#525860">Граница 2 &rarr; 3</text>
+
+      <!-- Главная однолинейная магистраль -->
+      <line x1="34" y1="150" x2="112" y2="150" stroke="${colInk}" stroke-width="2.2"/>
+      <!-- Засечки 5 жил -->
+      <line x1="56" y1="142" x2="64" y2="158" stroke="${colInk}" stroke-width="1.3"/>
+      <text x="67" y="142" font-family="Consolas,monospace" font-size="10" fill="${colInk}">5</text>
+      <text x="70" y="172" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Iimp=${fmt(state.iImp, 1)} кА</text>
+
+      <!-- QF1 вводной автомат (ГОСТ 2.755-87: крест, тепловой ⊓, э/м ⊂) -->
+      <line x1="112" y1="150" x2="136" y2="136" stroke="${colInk}" stroke-width="1.8"/>
+      <line x1="108" y1="146" x2="116" y2="154" stroke="${colInk}" stroke-width="1.4"/>
+      <line x1="116" y1="146" x2="108" y2="154" stroke="${colInk}" stroke-width="1.4"/>
+      <line x1="136" y1="150" x2="178" y2="150" stroke="${colInk}" stroke-width="2.2"/>
+      <!-- Расцепители QF1 -->
+      <polyline points="118,162 118,156 126,156 126,162" fill="none" stroke="${colInk}" stroke-width="1.2"/>
+      <path d="M 130 162 A 4 4 0 0 1 138 162" fill="none" stroke="${colInk}" stroke-width="1.2"/>
+      <text x="124" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colInk}">QF1 63А</text>
+
+      <!-- Сборная шина ВРУ -->
+      <line x1="178" y1="150" x2="355" y2="150" stroke="${colInk}" stroke-width="2.6"/>
+      <circle cx="270" cy="150" r="3.2" fill="${colInk}"/>
+
+      <!-- Ветвь FV1 (Класс I) -->
+      <line x1="270" y1="150" x2="270" y2="178" stroke="${colInk}" stroke-width="1.6"/>
+      <!-- Предохранитель FU1 -->
+      <rect x="262" y="178" width="16" height="26" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.3"/>
+      <line x1="270" y1="178" x2="270" y2="204" stroke="${colInk}" stroke-width="1.1"/>
+      <text x="285" y="195" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FU1</text>
+      <line x1="270" y1="204" x2="270" y2="218" stroke="${colInk}" stroke-width="1.6"/>
+      <!-- УГО УЗИП FV1 (ГОСТ 2.727/2.728) -->
+      <rect x="252" y="218" width="36" height="44" fill="${c.coordOk ? '#EFF6F1' : '#FDF2F2'}" stroke="${coordCol}" stroke-width="1.6"/>
+      <line x1="270" y1="218" x2="270" y2="231" stroke="${coordCol}" stroke-width="1.4"/>
+      <polygon points="265,231 275,231 270,238" fill="${coordCol}"/>
+      <polygon points="265,249 275,249 270,242" fill="${coordCol}"/>
+      <line x1="270" y1="249" x2="270" y2="262" stroke="${coordCol}" stroke-width="1.4"/>
+      <text x="295" y="233" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${coordCol}">FV1 (Кл. I)</text>
+      <text x="295" y="247" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Uзаж=${fmt(state.uz1, 2)} кВ</text>
+      <text x="295" y="260" font-family="Consolas,monospace" font-size="10" fill="${coordCol}">U1=${fmt(c.uAtFv1, 2)} кВ</text>
+      <line x1="270" y1="262" x2="270" y2="292" stroke="${colPe}" stroke-width="1.7" stroke-dasharray="8 2.5 2 2.5"/>
+      <circle cx="270" cy="292" r="3" fill="${colPe}"/>
+
+      <!-- Плашка координации -->
+      <rect x="176" y="64" width="188" height="40" fill="${c.coordOk ? '#EFF6F1' : '#FDF2F2'}" stroke="${coordCol}" stroke-width="1.2"/>
+      <text x="270" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${coordCol}">${fv1Status}</text>
+      <text x="270" y="96" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="${colInk}">Lразв=${fmt(c.lDec, 1)} / Lтр=${fmt(c.lReq, 1)} мкГн</text>
+
+      <!-- Элемент развязки -->
+      ${decSymbol}
+
+      <!-- Шина РЩ (LPZ 2) -->
+      <line x1="485" y1="150" x2="630" y2="150" stroke="${colInk}" stroke-width="2.6"/>
+      <circle cx="536" cy="150" r="3.2" fill="${colInk}"/>
+
+      <!-- Ветвь FV2 (Класс II) -->
+      <line x1="536" y1="150" x2="536" y2="178" stroke="${colInk}" stroke-width="1.6"/>
+      <rect x="528" y="178" width="16" height="26" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.3"/>
+      <line x1="536" y1="178" x2="536" y2="204" stroke="${colInk}" stroke-width="1.1"/>
+      <text x="551" y="195" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FU2</text>
+      <line x1="536" y1="204" x2="536" y2="218" stroke="${colInk}" stroke-width="1.6"/>
+      <!-- УГО варистора FV2 -->
+      <rect x="518" y="218" width="36" height="44" fill="#FFFFFF" stroke="${colNavy}" stroke-width="1.6"/>
+      <polyline points="524,254 531,254 544,226 550,226" fill="none" stroke="${colNavy}" stroke-width="1.4"/>
+      <text x="536" y="246" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${colNavy}">U</text>
+      <text x="560" y="233" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colNavy}">FV2 (Кл. II)</text>
+      <text x="560" y="247" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Up=${fmt(state.up, 2)} кВ</text>
+      <text x="560" y="260" font-family="Consolas,monospace" font-size="10" fill="${colInk}">lконт=${fmt(c.lEff, 2)} м</text>
+      <line x1="536" y1="262" x2="536" y2="292" stroke="${colPe}" stroke-width="1.7" stroke-dasharray="8 2.5 2 2.5"/>
+      <circle cx="536" cy="292" r="3" fill="${colPe}"/>
+
+      <!-- Линия к нагрузке (LPZ 3) -->
+      <line x1="630" y1="150" x2="730" y2="150" stroke="${loadCol}" stroke-width="2"/>
+      <line x1="668" y1="142" x2="676" y2="158" stroke="${colInk}" stroke-width="1.2"/>
+      <line x1="674" y1="142" x2="682" y2="158" stroke="${colInk}" stroke-width="1.2"/>
+      <line x1="680" y1="142" x2="688" y2="158" stroke="${colInk}" stroke-width="1.2"/>
+      <text x="680" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${loadCol}">Lнагр=${fmt(state.lLoad, 0)} м</text>
+      <text x="680" y="170" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="${state.lLoad > 10 ? colWarn : '#525860'}">${reflNote}</text>
+
+      <!-- Защищаемое оборудование -->
+      <rect x="730" y="118" width="102" height="68" fill="${c.uRefl <= state.uw ? '#EFF6F1' : '#FDF2F2'}" stroke="${loadCol}" stroke-width="1.6"/>
+      <text x="781" y="136" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700" fill="${colInk}">Оборудование</text>
+      <text x="781" y="153" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="${loadCol}">U=${fmt(c.uRefl, 2)} кВ</text>
+      <text x="781" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#525860">Uw=${fmt(state.uw, 1)} кВ</text>
+      <line x1="781" y1="186" x2="781" y2="292" stroke="${colPe}" stroke-width="1.5" stroke-dasharray="8 2.5 2 2.5"/>
+      <circle cx="781" cy="292" r="3" fill="${colPe}"/>
+
+      <!-- Магистраль PE / ГЗШ и ЗУ -->
+      <line x1="190" y1="292" x2="800" y2="292" stroke="${colPe}" stroke-width="2.2" stroke-dasharray="8 2.5 2 2.5"/>
+      <rect x="190" y="286" width="52" height="12" fill="#EFF6F1" stroke="${colPe}" stroke-width="1.3"/>
+      <text x="216" y="295" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="${colPe}">ГЗШ (PE)</text>
+      <!-- Знак заземлителя ЗУ по ГОСТ 2.721-74 -->
+      <line x1="216" y1="298" x2="216" y2="306" stroke="${colPe}" stroke-width="1.5"/>
+      <line x1="204" y1="306" x2="228" y2="306" stroke="${colPe}" stroke-width="1.6"/>
+      <line x1="208" y1="310" x2="224" y2="310" stroke="${colPe}" stroke-width="1.5"/>
+      <line x1="212" y1="314" x2="220" y2="314" stroke="${colPe}" stroke-width="1.4"/>
+
+      <!-- Таблица под однолинейной схемой ГОСТ 21.613-2014 -->
+      <rect x="18" y="324" width="824" height="136" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.2"/>
+      <line x1="18" y1="346" x2="842" y2="346" stroke="${colInk}" stroke-width="1.1"/>
+      <line x1="18" y1="374" x2="842" y2="374" stroke="#DCD6CA" stroke-width="0.9"/>
+      <line x1="18" y1="402" x2="842" y2="402" stroke="#DCD6CA" stroke-width="0.9"/>
+      <line x1="18" y1="430" x2="842" y2="430" stroke="#DCD6CA" stroke-width="0.9"/>
+      <line x1="158" y1="324" x2="158" y2="460" stroke="#DCD6CA" stroke-width="0.9"/>
+      <line x1="366" y1="324" x2="366" y2="460" stroke="#DCD6CA" stroke-width="0.9"/>
+      <line x1="594" y1="324" x2="594" y2="460" stroke="#DCD6CA" stroke-width="0.9"/>
+
+      <text x="26" y="339" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="${colInk}">Таблица ГОСТ 21.613-2014</text>
+      <text x="166" y="339" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="${colInk}">Ступень 1 (LPZ 0A &rarr; 1)</text>
+      <text x="374" y="339" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="${colInk}">Развязка и Ступень 2 (LPZ 1 &rarr; 2)</text>
+      <text x="602" y="339" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="${colInk}">Нагрузка (LPZ 2 &rarr; 3)</text>
+
+      <text x="26" y="364" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">Аппарат / линия</text>
+      <text x="166" y="364" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FV1 Кл. I (10/350 мкс)</text>
+      <text x="374" y="364" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">${decLabel}</text>
+      <text x="602" y="364" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Кабель Lнагр = ${fmt(state.lLoad, 0)} м</text>
+
+      <text x="26" y="392" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">Параметры</text>
+      <text x="166" y="392" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Uзаж=${fmt(state.uz1, 2)} кВ · ~100 нс</text>
+      <text x="374" y="392" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FV2: Up=${fmt(state.up, 2)} кВ · l=${fmt(c.lEff, 2)} м</text>
+      <text x="602" y="392" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Uw=${fmt(state.uw, 1)} кВ · kотр=${fmt(c.reflK, 2)}&times;</text>
+
+      <text x="26" y="420" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">Расчётный итог</text>
+      <text x="166" y="420" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${coordCol}">U1 = ${fmt(c.uAtFv1, 2)} кВ (${c.coordOk ? 'пробой' : 'срыв'})</text>
+      <text x="374" y="420" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${colNavy}">&Delta;UL = ${fmt(c.duL, 2)} кВ · Uоб = ${fmt(c.uOb, 2)} кВ</text>
+      <text x="602" y="420" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${loadCol}">Uнагр = ${fmt(c.uRefl, 2)} кВ</text>
+
+      <text x="26" y="449" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">Контроль нормы</text>
+      <text x="166" y="449" font-family="Segoe UI,sans-serif" font-size="10.5" fill="${colInk}">ГЗШ в точке ввода</text>
+      <text x="374" y="449" font-family="Segoe UI,sans-serif" font-size="10.5" fill="${colInk}">Схема: ${state.topo === 'T' ? 'T-отвод' : 'V-Кельвин'}</text>
+      <text x="602" y="449" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="${loadCol}">${c.uRefl <= state.uw ? 'Изоляция защищена' : 'ПРЕВЫШЕНИЕ Uw!'}</text>
+
+      <!-- Рамка РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+      <rect x="18" y="470" width="824" height="72" fill="#FAF9F5" stroke="${colInk}" stroke-width="1.2"/>
+      <text x="30" y="488" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="#8A6B3B">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.721-74, 2.727-68, 2.728-74, 2.755-87)</text>
+      <text x="30" y="508" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">QF1 — автомат (крест, прямоуг. выступ — тепловой, дуга — э/м расцепитель) · FU1, FU2 — предохранители</text>
+      <text x="30" y="527" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FV1 — УЗИП Класс I (разрядник) · FV2 — УЗИП Класс II (варистор U) · Lд — дроссель · ГЗШ / ЗУ — заземление</text>
+    `;
+  }
+
+  function buildSvgE3(c) {
+    const colL1 = "#7C4A21";   // ГОСТ 33542-2015 коричневый
+    const colN = "#1E4E8C";    // голубой/синий
+    const colPe = "#1D5B37";   // жёлто-зелёный (штрихпунктир)
+    const colInk = "#1A1D20";
+    const colNavy = "#1E3A5F";
+    const colBad = "#9B1C1C";
+    const colWarn = "#8A530B";
+    const colOk = "#1D5B37";
+
+    const isT = state.topo === "T";
+    const stCol = c.uOb <= state.uw ? (c.lEff > 0.50 + 1e-6 || c.ratio >= 0.85 ? colWarn : colOk) : colBad;
+
+    const topSection = isT
+      ? `
+        <!-- РЕЖИМ T-ПОДКЛЮЧЕНИЯ (ОТВОД / STUB) -->
+        <text x="30" y="40" font-family="Georgia,serif" font-size="14" font-weight="700" fill="${colInk}">Активная схема: T-образное подключение (отвод / stub) — контур l&Sigma; = l1 + l2 + l3 = ${fmt(c.lEff, 2)} м</text>
+
+        <!-- Горизонтальные шины L1, N, PE -->
+        <line x1="40" y1="95" x2="660" y2="95" stroke="${colL1}" stroke-width="2.4"/>
+        <text x="48" y="87" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colL1}">L1 (фаза)</text>
+
+        <line x1="40" y1="135" x2="660" y2="135" stroke="${colN}" stroke-width="2.0"/>
+        <text x="48" y="127" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colN}">N (нейтраль)</text>
+
+        <line x1="40" y1="365" x2="660" y2="365" stroke="${colPe}" stroke-width="2.2" stroke-dasharray="8 2.5 2 2.5"/>
+        <rect x="44" y="357" width="66" height="16" fill="#EFF6F1" stroke="${colPe}" stroke-width="1.2"/>
+        <text x="77" y="369" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${colPe}">ГЗШ (PE)</text>
+
+        <!-- Выделение активной индуктивной петли T -->
+        <rect x="242" y="102" width="194" height="256" fill="${c.lEff > 0.5 ? '#FDF2F2' : '#FBF5EA'}" stroke="${stCol}" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <text x="339" y="118" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${stCol}">ИНДУКТИВНЫЙ ОТВОД: &Delta;UL = ${fmt(c.duL, 2)} кВ</text>
+
+        <!-- Узел ответвления на L1 -->
+        <circle cx="310" cy="95" r="3.5" fill="${colL1}"/>
+        <!-- l1: от фазы до FU -->
+        <line x1="310" y1="95" x2="310" y2="165" stroke="${colL1}" stroke-width="2"/>
+        <text x="320" y="150" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${stCol}">l1 = ${fmt(state.l1, 2)} м</text>
+
+        <!-- Предохранитель FU -->
+        <rect x="301" y="165" width="18" height="30" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.4"/>
+        <line x1="310" y1="165" x2="310" y2="195" stroke="${colInk}" stroke-width="1.1"/>
+        <text x="275" y="184" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colInk}">FU</text>
+
+        <!-- l3: от FU до FV -->
+        <line x1="310" y1="195" x2="310" y2="232" stroke="${colL1}" stroke-width="2"/>
+        <text x="320" y="218" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${stCol}">l3 = ${fmt(state.l3, 2)} м</text>
+
+        <!-- УЗИП FV -->
+        <rect x="290" y="232" width="40" height="52" fill="#FFFFFF" stroke="${colNavy}" stroke-width="1.7"/>
+        <polyline points="297,274 305,274 318,242 325,242" fill="none" stroke="${colNavy}" stroke-width="1.5"/>
+        <text x="310" y="262" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colNavy}">U</text>
+        <text x="262" y="255" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colNavy}">FV</text>
+        <text x="338" y="262" font-family="Consolas,monospace" font-size="10.5" fill="${colNavy}">Up = ${fmt(state.up, 2)} кВ</text>
+
+        <!-- l2: от FV до ГЗШ PE -->
+        <line x1="310" y1="284" x2="310" y2="365" stroke="${colPe}" stroke-width="2" stroke-dasharray="8 2.5 2 2.5"/>
+        <circle cx="310" cy="365" r="3.5" fill="${colPe}"/>
+        <text x="320" y="330" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${stCol}">l2 = ${fmt(state.l2, 2)} м</text>
+      `
+      : `
+        <!-- РЕЖИМ V-ПОДКЛЮЧЕНИЯ (КЕЛЬВИНА / НА ПРОХОД) -->
+        <text x="30" y="40" font-family="Georgia,serif" font-size="14" font-weight="700" fill="${colInk}">Активная схема: V-образное подключение (Кельвин, «на проход») — контур lV = l2 = ${fmt(c.lEff, 2)} м</text>
+
+        <!-- Ввод фазы L1 заходит прямо на FU и двойную клемму FV, затем уходит на нагрузку -->
+        <polyline points="40,95 230,95 230,248 290,248" fill="none" stroke="${colL1}" stroke-width="2.4"/>
+        <text x="48" y="87" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colL1}">L1 (ввод на клемму FV)</text>
+        <text x="150" y="185" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">l1 и l3 вне контура</text>
+        <text x="150" y="199" font-family="Segoe UI,sans-serif" font-size="10.5" fill="#525860">защиты нагрузки</text>
+
+        <!-- Предохранитель FU в линии до клеммы FV -->
+        <rect x="221" y="145" width="18" height="30" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.4"/>
+        <line x1="230" y1="145" x2="230" y2="175" stroke="${colInk}" stroke-width="1.1"/>
+        <text x="196" y="164" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colInk}">FU</text>
+
+        <!-- Выход с двойной клеммы FV к нагрузке -->
+        <polyline points="330,248 395,248 395,95 660,95" fill="none" stroke="${colL1}" stroke-width="2.4"/>
+        <text x="515" y="87" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colL1}">L1 (выход к нагрузке)</text>
+
+        <!-- N -->
+        <line x1="40" y1="135" x2="660" y2="135" stroke="${colN}" stroke-width="2.0"/>
+        <text x="48" y="127" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="${colN}">N (нейтраль)</text>
+
+        <!-- ГЗШ PE вплотную к FV -->
+        <line x1="40" y1="365" x2="660" y2="365" stroke="${colPe}" stroke-width="2.2" stroke-dasharray="8 2.5 2 2.5"/>
+        <rect x="44" y="357" width="66" height="16" fill="#EFF6F1" stroke="${colPe}" stroke-width="1.2"/>
+        <text x="77" y="369" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${colPe}">ГЗШ (PE)</text>
+
+        <!-- Компактная зона защитного контура V -->
+        <rect x="268" y="220" width="190" height="138" fill="#EFF6F1" stroke="${stCol}" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <text x="363" y="346" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${stCol}">ТОЛЬКО lV: &Delta;UL = ${fmt(c.duL, 2)} кВ</text>
+
+        <!-- УЗИП FV с двойной клеммой -->
+        <rect x="290" y="232" width="40" height="52" fill="#FFFFFF" stroke="${colNavy}" stroke-width="1.7"/>
+        <polyline points="297,274 305,274 318,242 325,242" fill="none" stroke="${colNavy}" stroke-width="1.5"/>
+        <circle cx="290" cy="248" r="3" fill="${colL1}"/>
+        <circle cx="330" cy="248" r="3" fill="${colL1}"/>
+        <text x="310" y="262" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${colNavy}">U</text>
+        <text x="310" y="227" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="${colNavy}">FV (двойная клемма)</text>
+        <text x="342" y="274" font-family="Consolas,monospace" font-size="10.5" fill="${colNavy}">Up = ${fmt(state.up, 2)} кВ</text>
+
+        <!-- Короткая перемычка lV к PE -->
+        <line x1="310" y1="284" x2="310" y2="365" stroke="${colPe}" stroke-width="2.2" stroke-dasharray="8 2.5 2 2.5"/>
+        <circle cx="310" cy="365" r="3.5" fill="${colPe}"/>
+        <text x="320" y="320" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${stCol}">lV = ${fmt(state.l2, 2)} м</text>
+      `;
+
+    return `
+      <!-- Рамка чертежа ГОСТ 2.303-68 -->
+      <rect x="8" y="8" width="844" height="544" fill="#FFFFFF" stroke="${colInk}" stroke-width="1.4"/>
+
+      ${topSection}
+
+      <!-- Заземлитель ЗУ на ГЗШ (ГОСТ 2.721-74) -->
+      <line x1="77" y1="373" x2="77" y2="390" stroke="${colPe}" stroke-width="1.5"/>
+      <line x1="63" y1="390" x2="91" y2="390" stroke="${colPe}" stroke-width="1.7"/>
+      <line x1="68" y1="395" x2="86" y2="395" stroke="${colPe}" stroke-width="1.5"/>
+      <line x1="73" y1="400" x2="81" y2="400" stroke="${colPe}" stroke-width="1.4"/>
+      <text x="77" y="416" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="${colPe}">ЗУ</text>
+
+      <!-- Защищаемое оборудование справа -->
+      <rect x="660" y="80" width="166" height="302" fill="${c.uOb <= state.uw ? '#EFF6F1' : '#FDF2F2'}" stroke="${stCol}" stroke-width="1.7"/>
+      <text x="743" y="106" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="${colInk}">Защищаемое</text>
+      <text x="743" y="122" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="${colInk}">оборудование</text>
+
+      <!-- Стрелка приложенного напряжения Uоб = Up + ΔUL -->
+      <line x1="628" y1="102" x2="628" y2="358" stroke="${stCol}" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <polygon points="624,108 632,108 628,96" fill="${stCol}"/>
+      <polygon points="624,352 632,352 628,364" fill="${stCol}"/>
+      <text x="618" y="232" text-anchor="end" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="${stCol}">Uоб = ${fmt(c.uOb, 2)} кВ</text>
+      <text x="618" y="248" text-anchor="end" font-family="Consolas,monospace" font-size="10.5" fill="#525860">Up + &Delta;UL</text>
+
+      <text x="743" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#525860">Up (УЗИП):</text>
+      <text x="743" y="193" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" fill="${colNavy}">${fmt(state.up, 2)} кВ</text>
+
+      <text x="743" y="226" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#525860">&Delta;UL (провода):</text>
+      <text x="743" y="243" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" fill="${stCol}">+${fmt(c.duL, 2)} кВ</text>
+
+      <line x1="678" y1="264" x2="808" y2="264" stroke="#BEB6A6" stroke-width="1"/>
+      <text x="743" y="286" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#525860">Итого Uоб:</text>
+      <text x="743" y="308" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="${stCol}">${fmt(c.uOb, 2)} кВ</text>
+      <text x="743" y="330" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="${colInk}">Порог Uw = ${fmt(state.uw, 1)} кВ</text>
+      <text x="743" y="352" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="${stCol}">${c.uOb <= state.uw ? 'НОРМА (ЗАЩИЩЕНО)' : 'ПРОБОЙ ИЗОЛЯЦИИ!'}</text>
+
+      <!-- Пояснение физики -->
+      <rect x="18" y="426" width="824" height="36" fill="#FFFFFF" stroke="#DCD6CA" stroke-width="1"/>
+      <text x="30" y="448" font-family="Consolas,monospace" font-size="11" fill="${colInk}">Фронт: Iimp = ${fmt(state.iImp, 1)} кА, T1 = ${fmt(state.tFront, 0)} мкс &rarr; di/dt = ${fmt(c.didt, 2)} кА/мкс · L&prime; = ${fmt(state.lp, 2)} мкГн/м · Норма п. 534.4.8: l&Sigma; &le; 0,50 м</text>
+
+      <!-- Рамка РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+      <rect x="18" y="470" width="824" height="72" fill="#FAF9F5" stroke="${colInk}" stroke-width="1.2"/>
+      <text x="30" y="488" font-family="Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="#8A6B3B">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.721-74, 2.728-74, 33542-2015)</text>
+      <text x="30" y="508" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">FV — УЗИП (ограничитель перенапряжений) · FU — защитный предохранитель · ГЗШ / ЗУ — заземление</text>
+      <text x="30" y="527" font-family="Consolas,monospace" font-size="10.5" fill="${colInk}">Цвета проводников (ГОСТ 33542-2015): L1 — коричневый, N — голубой, PE — жёлто-зелёный (штрихпунктир)</text>
+    `;
+  }
+
+  // ==================== HiDPI CANVAS HELPER ====================
+  function prepCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || 560));
+    const h = Math.max(240, Math.round(rect.height || 310));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  // ==================== PLOT 2.1: Uоб(lвыв) ====================
+  function drawPlotLen(c) {
+    const canvas = document.getElementById("plotLen");
+    if (!canvas) return;
+    const { ctx, w, h } = prepCanvas(canvas);
+    const pad = { l: 54, r: 22, t: 22, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMax = 3.2;
+    const yMax = 10.0;
+    const X = x => pad.l + (x / xMax) * pw;
+    const Y = y => pad.t + ph - (y / yMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= 3.0; x += 0.5) {
+      ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), pad.t + ph); ctx.stroke();
+    }
+    for (let y = 0; y <= 10; y += 2) {
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(y)); ctx.lineTo(pad.l + pw, Y(y)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#1A1D20";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Dashed normative lines: Uw = 1.5, 2.5, 4.0, 6.0 kV
+    const limits = [
+      { y: 1.5, lbl: "Кат. I (1,5 кВ)", col: "#767D87" },
+      { y: 2.5, lbl: "Uw = 2,5 кВ (Кат. II)", col: "#9B1C1C" },
+      { y: 4.0, lbl: "Кат. III (4,0 кВ)", col: "#8A530B" },
+      { y: 6.0, lbl: "Кат. IV (6,0 кВ)", col: "#525860" }
+    ];
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.font = "600 10.5px Consolas, monospace";
+    limits.forEach(lm => {
+      ctx.strokeStyle = lm.col;
+      ctx.lineWidth = lm.y === 2.5 ? 1.5 : 1.0;
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(lm.y)); ctx.lineTo(pad.l + pw, Y(lm.y)); ctx.stroke();
+      ctx.fillStyle = lm.col;
+      ctx.textAlign = "right";
+      ctx.fillText(lm.lbl, pad.l + pw - 4, Y(lm.y) - 4);
+    });
+
+    // Vertical norm l = 0.5 m
+    ctx.strokeStyle = "#1D5B37";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(0.5), pad.t); ctx.lineTo(X(0.5), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#1D5B37";
+    ctx.textAlign = "left";
+    ctx.fillText("п. 534.4.8: 0,5 м", X(0.5) + 5, pad.t + 14);
+    ctx.restore();
+
+    // Reference curve: 10 kA (8/20) -> 1.25 kA/us
+    ctx.strokeStyle = "#8A6B3B";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const lx = (i / 60) * xMax;
+      const uy = Math.min(yMax, state.up + state.lp * lx * 1.25);
+      if (i === 0) ctx.moveTo(X(lx), Y(uy)); else ctx.lineTo(X(lx), Y(uy));
+    }
+    ctx.stroke();
+
+    // Active curve: current di/dt
+    ctx.strokeStyle = "#1E3A5F";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const lx = (i / 60) * xMax;
+      const uy = Math.min(yMax, state.up + state.lp * lx * c.didt);
+      if (i === 0) ctx.moveTo(X(lx), Y(uy)); else ctx.lineTo(X(lx), Y(uy));
+    }
+    ctx.stroke();
+
+    // Live marker point
+    const curL = Math.min(xMax, state.l1 + state.l2 + state.l3);
+    const curU = Math.min(yMax, state.up + state.lp * curL * c.didt);
+    const mCol = curU <= state.uw ? "#1D5B37" : "#9B1C1C";
+
+    ctx.beginPath();
+    ctx.arc(X(curL), Y(curU), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = mCol;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    // Callout
+    const callX = curL > 2.0 ? X(curL) - 10 : X(curL) + 10;
+    ctx.fillStyle = mCol;
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.textAlign = curL > 2.0 ? "right" : "left";
+    ctx.fillText("l=" + fmt(curL, 2) + " м -> " + fmt(state.up + state.lp * curL * c.didt, 2) + " кВ", callX, Math.max(pad.t + 16, Y(curU) - 9));
+
+    // Tick labels
+    ctx.fillStyle = "#525860";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "center";
+    for (let x = 0; x <= 3.0; x += 0.5) {
+      ctx.fillText(fmt(x, 1), X(x), pad.t + ph + 16);
+    }
+    ctx.textAlign = "right";
+    for (let y = 0; y <= 10; y += 2) {
+      ctx.fillText(fmt(y, 0), pad.l - 8, Y(y) + 4);
+    }
+
+    // Axis titles
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "600 11.5px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Суммарная длина выводов УЗИП lΣ, м", pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Напряжение на оборудовании Uоб, кВ", 0, 0);
+    ctx.restore();
+
+    // Legend
+    ctx.font = "10.5px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1E3A5F";
+    ctx.fillText("— Текущий ток (" + fmt(state.iImp, 1) + " кА, " + fmt(c.didt, 2) + " кА/мкс)", pad.l + 8, pad.t + ph - 22);
+    ctx.fillStyle = "#8A6B3B";
+    ctx.fillText("— Ориентир 10 кА (1,25 кА/мкс)", pad.l + 8, pad.t + ph - 8);
+  }
+
+  // ==================== PLOT 2.2: T vs V COMPARISON ====================
+  function drawPlotTV(c) {
+    const canvas = document.getElementById("plotTV");
+    if (!canvas) return;
+    const { ctx, w, h } = prepCanvas(canvas);
+    const pad = { l: 54, r: 22, t: 26, b: 48 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const lT = state.l1 + state.l2 + state.l3;
+    const duT = state.lp * lT * c.didt;
+    const uT = state.up + duT;
+
+    const lV30 = 0.30;
+    const duV30 = state.lp * lV30 * c.didt;
+    const uV30 = state.up + duV30;
+
+    const lVcur = state.l2;
+    const duVcur = state.lp * lVcur * c.didt;
+    const uVcur = state.up + duVcur;
+
+    const yMax = Math.max(6.0, Math.ceil(uT + 1.0));
+    const Y = y => pad.t + ph - (y / yMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    for (let y = 0; y <= yMax; y += 1) {
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(y)); ctx.lineTo(pad.l + pw, Y(y)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#1A1D20";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Bars
+    const bars = [
+      { label: "T-отвод (" + fmt(lT, 2) + " м)", up: state.up, du: duT, tot: uT, active: state.topo === "T" },
+      { label: "V-Кельвин (0,30 м)", up: state.up, du: duV30, tot: uV30, active: false },
+      { label: "V-Кельвин (" + fmt(lVcur, 2) + " м)", up: state.up, du: duVcur, tot: uVcur, active: state.topo === "V" }
+    ];
+
+    const slot = pw / bars.length;
+    const bw = Math.min(72, slot * 0.48);
+
+    bars.forEach((b, i) => {
+      const cx = pad.l + slot * (i + 0.5);
+      const x0 = cx - bw / 2;
+      const yUp = Y(b.up);
+      const yTot = Y(Math.min(yMax, b.tot));
+
+      // Base Up block
+      ctx.fillStyle = "#1E3A5F";
+      ctx.fillRect(x0, yUp, bw, pad.t + ph - yUp);
+
+      // ΔUL block
+      const duCol = b.tot <= state.uw ? "#1D5B37" : "#9B1C1C";
+      ctx.fillStyle = duCol;
+      ctx.fillRect(x0, yTot, bw, yUp - yTot);
+
+      // Border
+      ctx.strokeStyle = b.active ? "#1A1D20" : "#525860";
+      ctx.lineWidth = b.active ? 2.0 : 1.0;
+      ctx.strokeRect(x0, yTot, bw, pad.t + ph - yTot);
+
+      // Live marker dot at top of active bar
+      if (b.active) {
+        ctx.beginPath();
+        ctx.arc(cx, yTot, 5, 0, Math.PI * 2);
+        ctx.fillStyle = duCol;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+      }
+
+      // Value label
+      ctx.fillStyle = duCol;
+      ctx.font = "700 11.5px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(fmt(b.tot, 2) + " кВ", cx, yTot - 8);
+
+      // X label
+      ctx.fillStyle = "#1A1D20";
+      ctx.font = b.active ? "700 11px Segoe UI, sans-serif" : "11px Segoe UI, sans-serif";
+      ctx.fillText(b.label, cx, pad.t + ph + 18);
+    });
+
+    // Dashed normative thresholds
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.font = "600 10.5px Consolas, monospace";
+    ctx.textAlign = "right";
+
+    ctx.strokeStyle = "#9B1C1C";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(2.5)); ctx.lineTo(pad.l + pw, Y(2.5)); ctx.stroke();
+    ctx.fillStyle = "#9B1C1C";
+    ctx.fillText("Uw = 2,5 кВ (Кат. II)", pad.l + pw - 4, Y(2.5) - 4);
+
+    if (yMax >= 4.2) {
+      ctx.strokeStyle = "#8A530B";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(4.0)); ctx.lineTo(pad.l + pw, Y(4.0)); ctx.stroke();
+      ctx.fillStyle = "#8A530B";
+      ctx.fillText("Uw = 4,0 кВ (Кат. III)", pad.l + pw - 4, Y(4.0) - 4);
+    }
+    ctx.restore();
+
+    // Y ticks
+    ctx.fillStyle = "#525860";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "right";
+    for (let y = 0; y <= yMax; y += 1) {
+      ctx.fillText(fmt(y, 0), pad.l - 8, Y(y) + 4);
+    }
+
+    // Legend
+    ctx.font = "10.5px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1E3A5F";
+    ctx.fillText("— Up (клеммы УЗИП)", pad.l + 8, h - 8);
+    ctx.fillStyle = "#1D5B37";
+    ctx.fillText("— ΔUL (в норме)", pad.l + 150, h - 8);
+    ctx.fillStyle = "#9B1C1C";
+    ctx.fillText("— ΔUL (превышение Uw)", pad.l + 265, h - 8);
+  }
+
+  // ==================== PLOT 3.1: COORDINATION FV1-FV2 ====================
+  function drawPlotCoord(c) {
+    const canvas = document.getElementById("plotCoord");
+    if (!canvas) return;
+    const { ctx, w, h } = prepCanvas(canvas);
+    const pad = { l: 54, r: 22, t: 22, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMax = 25.0;
+    const yMax = 3.8;
+    const X = x => pad.l + (x / xMax) * pw;
+    const Y = y => pad.t + ph - (y / yMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= 25; x += 5) {
+      ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), pad.t + ph); ctx.stroke();
+    }
+    for (let y = 0; y <= 3.5; y += 0.5) {
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(y)); ctx.lineTo(pad.l + pw, Y(y)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#1A1D20";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Normative dashed lines
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.font = "600 10.5px Consolas, monospace";
+
+    // Ignition threshold Uz1
+    ctx.strokeStyle = "#9B1C1C";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(state.uz1)); ctx.lineTo(pad.l + pw, Y(state.uz1)); ctx.stroke();
+    ctx.fillStyle = "#9B1C1C";
+    ctx.textAlign = "right";
+    ctx.fillText("Порог зажигания FV1: Uзаж,1 = " + fmt(state.uz1, 2) + " кВ", pad.l + pw - 4, Y(state.uz1) - 5);
+
+    // 10 m catalog reference
+    ctx.strokeStyle = "#8A6B3B";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(X(10), pad.t); ctx.lineTo(X(10), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#8A6B3B";
+    ctx.textAlign = "left";
+    ctx.fillText("10 м (ориентир)", X(10) + 5, pad.t + 14);
+    ctx.restore();
+
+    // Curve 1: Separated conductors (1.00 uH/m)
+    ctx.strokeStyle = "#1D5B37";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const lx = (i / 50) * xMax;
+      const uy = Math.min(yMax, state.uost2 + (lx * 1.00) * state.didtCoord);
+      if (i === 0) ctx.moveTo(X(lx), Y(uy)); else ctx.lineTo(X(lx), Y(uy));
+    }
+    ctx.stroke();
+
+    // Curve 2: 4-core cable VVGng 4x16 (0.606 uH/m)
+    ctx.strokeStyle = "#1E3A5F";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const lx = (i / 50) * xMax;
+      const uy = Math.min(yMax, state.uost2 + (lx * 0.606) * state.didtCoord);
+      if (i === 0) ctx.moveTo(X(lx), Y(uy)); else ctx.lineTo(X(lx), Y(uy));
+    }
+    ctx.stroke();
+
+    // Live marker point (either cable L or equivalent cable length of choke)
+    const eqX = state.decMode === "choke"
+      ? Math.min(xMax, state.lChoke / state.lpCab)
+      : Math.min(xMax, state.lCab);
+    const eqY = Math.min(yMax, c.uAtFv1);
+    const mCol = c.coordOk ? "#1D5B37" : "#9B1C1C";
+
+    ctx.beginPath();
+    ctx.arc(X(eqX), Y(eqY), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = mCol;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    ctx.fillStyle = mCol;
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.textAlign = eqX > 15 ? "right" : "left";
+    const lbl = state.decMode === "choke"
+      ? ("Lд=" + fmt(state.lChoke, 1) + " мкГн -> U1=" + fmt(c.uAtFv1, 2) + " кВ")
+      : ("L=" + fmt(state.lCab, 1) + " м -> U1=" + fmt(c.uAtFv1, 2) + " кВ");
+    ctx.fillText(lbl, eqX > 15 ? X(eqX) - 10 : X(eqX) + 10, Y(eqY) - 9);
+
+    // Ticks
+    ctx.fillStyle = "#525860";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "center";
+    for (let x = 0; x <= 25; x += 5) ctx.fillText(fmt(x, 0), X(x), pad.t + ph + 16);
+    ctx.textAlign = "right";
+    for (let y = 0; y <= 3.5; y += 0.5) ctx.fillText(fmt(y, 1), pad.l - 8, Y(y) + 4);
+
+    // Labels
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "600 11.5px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Длина разделительного кабеля L (или экв. Lд), м", pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Напряжение на клеммах FV1 (U1), кВ", 0, 0);
+    ctx.restore();
+
+    ctx.font = "10.5px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1D5B37";
+    ctx.fillText("— Разнесённые жилы (1,00 мкГн/м)", pad.l + 8, pad.t + ph - 22);
+    ctx.fillStyle = "#1E3A5F";
+    ctx.fillText("— ВВГнг(А)-LS 4×16 (0,606 мкГн/м)", pad.l + 8, pad.t + ph - 8);
+  }
+
+  // ==================== PLOT 3.2: WAVE REFLECTION > 10 m ====================
+  function drawPlotRefl(c) {
+    const canvas = document.getElementById("plotRefl");
+    if (!canvas) return;
+    const { ctx, w, h } = prepCanvas(canvas);
+    const pad = { l: 54, r: 22, t: 22, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMax = 30.0;
+    const yMax = Math.max(6.0, Math.ceil(c.uOb * 2.15));
+    const X = x => pad.l + (x / xMax) * pw;
+    const Y = y => pad.t + ph - (y / yMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= 30; x += 5) {
+      ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), pad.t + ph); ctx.stroke();
+    }
+    const yStep = yMax > 8 ? 2 : 1;
+    for (let y = 0; y <= yMax; y += yStep) {
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(y)); ctx.lineTo(pad.l + pw, Y(y)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#1A1D20";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Dashed normative limits
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.font = "600 10.5px Consolas, monospace";
+
+    ctx.strokeStyle = "#8A530B";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(10), pad.t); ctx.lineTo(X(10), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#8A530B";
+    ctx.textAlign = "left";
+    ctx.fillText("10 м: нужна ступень III", X(10) + 5, pad.t + 14);
+
+    ctx.strokeStyle = "#9B1C1C";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(state.uw)); ctx.lineTo(pad.l + pw, Y(state.uw)); ctx.stroke();
+    ctx.fillStyle = "#9B1C1C";
+    ctx.textAlign = "right";
+    ctx.fillText("Uw = " + fmt(state.uw, 1) + " кВ", pad.l + pw - 4, Y(state.uw) - 5);
+    ctx.restore();
+
+    // Reflection curve Uнагр(Lнагр)
+    ctx.strokeStyle = "#1E3A5F";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const lx = (i / 60) * xMax;
+      const k = lx <= 10 ? 1.0 : (1.0 + Math.min(1.0, (lx - 10) / 15));
+      const uy = Math.min(yMax, c.uOb * k);
+      if (i === 0) ctx.moveTo(X(lx), Y(uy)); else ctx.lineTo(X(lx), Y(uy));
+    }
+    ctx.stroke();
+
+    // Live marker
+    const mCol = c.uRefl <= state.uw ? "#1D5B37" : "#9B1C1C";
+    const my = Math.min(yMax, c.uRefl);
+    ctx.beginPath();
+    ctx.arc(X(state.lLoad), Y(my), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = mCol;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    ctx.fillStyle = mCol;
+    ctx.font = "700 11px Consolas, monospace";
+    ctx.textAlign = state.lLoad > 18 ? "right" : "left";
+    ctx.fillText("L=" + fmt(state.lLoad, 0) + " м -> " + fmt(c.uRefl, 2) + " кВ (" + fmt(c.reflK, 2) + "×)", state.lLoad > 18 ? X(state.lLoad) - 10 : X(state.lLoad) + 10, Math.max(pad.t + 16, Y(my) - 9));
+
+    // Ticks
+    ctx.fillStyle = "#525860";
+    ctx.font = "11px Consolas, monospace";
+    ctx.textAlign = "center";
+    for (let x = 0; x <= 30; x += 5) ctx.fillText(fmt(x, 0), X(x), pad.t + ph + 16);
+    ctx.textAlign = "right";
+    for (let y = 0; y <= yMax; y += yStep) ctx.fillText(fmt(y, 0), pad.l - 8, Y(y) + 4);
+
+    // Axis labels
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "600 11.5px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Дистанция от УЗИП до оборудования Lнагр, м", pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Пик на клеммах нагрузки (с отражением), кВ", 0, 0);
+    ctx.restore();
+  }
+
+  // ==================== UI UPDATE ====================
+  function updateAll() {
+    const c = calc();
+
+    // Sync sliders & labels
+    document.getElementById("sL1").value = state.l1;
+    document.getElementById("sL3").value = state.l3;
+    document.getElementById("sL2").value = state.l2;
+    document.getElementById("sIimp").value = state.iImp;
+    document.getElementById("sUp").value = state.up;
+    document.getElementById("sLp").value = state.lp;
+    document.getElementById("selUw").value = String(state.uw);
+    document.getElementById("selWave").value = String(state.tFront);
+
+    document.getElementById("vL1").textContent = fmt(state.l1, 2) + " м";
+    document.getElementById("vL3").textContent = fmt(state.l3, 2) + " м";
+    document.getElementById("vL2").textContent = fmt(state.l2, 2) + " м";
+    document.getElementById("vIimp").textContent = fmt(state.iImp, 1) + " кА";
+    document.getElementById("vUp").textContent = fmt(state.up, 2) + " кВ";
+    document.getElementById("vLp").textContent = fmt(state.lp, 2) + " мкГн/м";
+
+    // Sync § 2 controls
+    const sumLen = Math.min(3.0, state.l1 + state.l2 + state.l3);
+    document.getElementById("p2Len").value = sumLen.toFixed(2);
+    document.getElementById("p2LenVal").textContent = fmt(sumLen, 2) + " м";
+    document.getElementById("p2I").value = state.iImp;
+    document.getElementById("p2IVal").textContent = fmt(state.iImp, 1) + " кА";
+    document.getElementById("p2Lv").value = Math.min(0.80, state.l2).toFixed(2);
+    document.getElementById("p2LvVal").textContent = fmt(state.l2, 2) + " м";
+    document.getElementById("p2Up").value = state.up;
+    document.getElementById("p2UpVal").textContent = fmt(state.up, 2) + " кВ";
+
+    // Sync § 3 controls
+    document.getElementById("p3Lcab").value = state.lCab;
+    document.getElementById("p3LcabVal").textContent = fmt(state.lCab, 1) + " м";
+    document.getElementById("p3Ld").value = state.lChoke;
+    document.getElementById("p3LdVal").textContent = fmt(state.lChoke, 1) + " мкГн";
+    document.getElementById("p3Didt").value = state.didtCoord;
+    document.getElementById("p3DidtVal").textContent = fmt(state.didtCoord, 2) + " кА/мкс";
+    document.getElementById("p3CableType").value = state.lpCab === 1.0 ? "1.00" : "0.606";
+    document.getElementById("p3Lload").value = state.lLoad;
+    document.getElementById("p3LloadVal").textContent = fmt(state.lLoad, 0) + " м";
+    document.getElementById("p3Uz").value = state.uz1;
+    document.getElementById("p3UzVal").textContent = fmt(state.uz1, 2) + " кВ";
+
+    // Toggles visual state
+    document.getElementById("togT").classList.toggle("active", state.topo === "T");
+    document.getElementById("togV").classList.toggle("active", state.topo === "V");
+    document.getElementById("togCable").classList.toggle("active", state.decMode === "cable");
+    document.getElementById("togChoke").classList.toggle("active", state.decMode === "choke");
+    document.getElementById("btnViewEM").classList.toggle("active", state.view === "em");
+    document.getElementById("btnViewE3").classList.toggle("active", state.view === "e3");
+
+    // Metrics
+    document.getElementById("mUob").textContent = fmt(c.uOb, 2) + " кВ";
+    document.getElementById("mUobSub").textContent = "Предел Uw = " + fmt(state.uw, 1) + " кВ";
+    document.getElementById("mDuL").textContent = fmt(c.duL, 2) + " кВ";
+    document.getElementById("mLenSub").textContent = "Контур l = " + fmt(c.lEff, 2) + " м (норма <= 0,5 м)";
+    document.getElementById("mLdec").textContent = fmt(c.lDec, 1) + " мкГн";
+    document.getElementById("mCoordSub").textContent = c.coordOk
+      ? ("U1 = " + fmt(c.uAtFv1, 2) + " кВ — пробой FV1")
+      : ("U1 = " + fmt(c.uAtFv1, 2) + " < " + fmt(state.uz1, 2) + " кВ — срыв!");
+    document.getElementById("mRatio").textContent = fmt(c.ratio, 2) + "×";
+    document.getElementById("mReflSub").textContent = "Трасса Lнагр = " + fmt(state.lLoad, 0) + " м (Uнагр = " + fmt(c.uRefl, 2) + " кВ)";
+
+    // Status pill & Verdict
+    const pill = document.getElementById("statusPill");
+    const vBox = document.getElementById("verdictBox");
+    const vTitle = document.getElementById("verdictTitle");
+    const vText = document.getElementById("verdictText");
+    pill.className = "status-pill status-" + c.level;
+    vBox.className = "verdict" + (c.level === "warn" ? " is-warn" : (c.level === "danger" ? " is-danger" : ""));
+
+    if (c.level === "danger") {
+      pill.textContent = !c.coordOk ? "АВАРИЯ КООРДИНАЦИИ" : "НАРУШЕНИЕ НОРМЫ";
+      if (!c.coordOk) {
+        vTitle.textContent = "Срыв координации FV1–FV2: перегрузка варистора II класса";
+        vText.textContent = "Развязка " + fmt(c.lDec, 2) + " мкГн меньше требуемой " + fmt(c.lReq, 1) + " мкГн: напряжение на FV1 (" + fmt(c.uAtFv1, 2) + " кВ) не достигает порога зажигания " + fmt(state.uz1, 2) + " кВ. Установите дроссель 12–15 мкГн либо увеличьте кабель.";
+      } else {
+        vTitle.textContent = "Превышение импульсной прочности изоляции Uw = " + fmt(state.uw, 1) + " кВ";
+        vText.textContent = "При длине контура " + fmt(c.lEff, 2) + " м индуктивная добавка ΔUL = " + fmt(c.duL, 2) + " кВ доводит напряжение до " + fmt(c.uOb, 2) + " кВ (" + fmt(c.ratio, 2) + "× от Uw). Сократите провода до 0,15–0,25 м или перейдите на V-подключение Кельвина.";
+      }
+    } else if (c.level === "warn") {
+      pill.textContent = "ГРАНИЧНЫЙ РЕЖИМ";
+      vTitle.textContent = "Защита на пределе допустимого запаса";
+      vText.textContent = "Напряжение Uоб = " + fmt(c.uOb, 2) + " кВ (" + fmt(c.ratio, 2) + "× от Uw = " + fmt(state.uw, 1) + " кВ), контур " + fmt(c.lEff, 2) + " м" + (state.lLoad > 10 ? (", а трасса Lнагр = " + fmt(state.lLoad, 0) + " м вызывает отражение до " + fmt(c.uRefl, 2) + " кВ.") : ". Для запаса сократите петлю или добавьте ступень III у электроники.");
+    } else {
+      pill.textContent = "НОРМА";
+      vTitle.textContent = "Условия защиты и координации ступеней выполнены";
+      vText.textContent = "Напряжение на оборудовании Uоб = " + fmt(c.uOb, 2) + " кВ не превышает Uw = " + fmt(state.uw, 1) + " кВ (контур " + fmt(c.lEff, 2) + " м ≤ 0,5 м), развязка " + fmt(c.lDec, 1) + " мкГн обеспечивает зажигание FV1.";
+    }
+
+    // Plot badges & KPIs
+    const p21 = document.getElementById("p21Badge");
+    const uTcur = state.up + state.lp * (state.l1 + state.l2 + state.l3) * c.didt;
+    p21.textContent = fmt(uTcur, 2) + " кВ";
+    p21.className = "status-pill " + (uTcur <= state.uw ? (uTcur >= state.uw * 0.85 ? "status-warn" : "status-ok") : "status-danger");
+
+    const duTcur = state.lp * (state.l1 + state.l2 + state.l3) * c.didt;
+    const duVcur = state.lp * state.l2 * c.didt;
+    const red = duVcur > 0 ? (duTcur / duVcur) : 1;
+    document.getElementById("p22Badge").textContent = "Снижение " + fmt(red, 2) + "×";
+
+    const p31 = document.getElementById("p31Badge");
+    p31.textContent = c.coordOk ? "FV1 ЗАЖЖЁН" : "СРЫВ FV1";
+    p31.className = "status-pill " + (c.coordOk ? "status-ok" : "status-danger");
+
+    const p32 = document.getElementById("p32Badge");
+    p32.textContent = "Lнагр = " + fmt(state.lLoad, 0) + " м";
+    p32.className = "status-pill " + (c.uRefl <= state.uw ? (state.lLoad > 10 ? "status-warn" : "status-ok") : "status-danger");
+
+    document.getElementById("kXl50").textContent = fmt(c.xl50, 5) + " Ом / " + fmt(c.du50, 2) + " В (" + fmt(c.du50Pct, 2) + "%)";
+    document.getElementById("kXlSurge").textContent = fmt(c.xlSurge, 3) + " Ом (" + fmt(c.xlRatio, 0) + "×)";
+    document.getElementById("kUrefl").textContent = fmt(c.uRefl, 2) + " кВ";
+
+    // Render active graphics
+    renderSVG(c);
+    if (state.tab === 1) {
+      drawPlotLen(c);
+      drawPlotTV(c);
+    } else if (state.tab === 2) {
+      drawPlotCoord(c);
+      drawPlotRefl(c);
+    }
+  }
+
+  // ==================== PRESETS ====================
+  const presets = {
+    task1_05: () => {
+      Object.assign(state, { view: "e3", topo: "T", decMode: "choke", l1: 0.20, l3: 0.10, l2: 0.20, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lChoke: 12.0, lLoad: 5.0 });
+    },
+    task1_15: () => {
+      Object.assign(state, { view: "e3", topo: "T", decMode: "choke", l1: 0.60, l3: 0.30, l2: 0.60, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lChoke: 12.0, lLoad: 5.0 });
+    },
+    task2_t: () => {
+      Object.assign(state, { view: "e3", topo: "T", decMode: "choke", l1: 0.40, l3: 0.25, l2: 0.60, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lChoke: 12.0, lLoad: 5.0 });
+    },
+    task2_v: () => {
+      Object.assign(state, { view: "e3", topo: "V", decMode: "choke", l1: 0.40, l3: 0.25, l2: 0.15, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lChoke: 12.0, lLoad: 5.0 });
+    },
+    task3_choke: () => {
+      Object.assign(state, { view: "em", topo: "V", decMode: "choke", l1: 0.20, l3: 0.10, l2: 0.20, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lChoke: 12.0, didtCoord: 0.10, uz1: 2.20, lLoad: 5.0 });
+    },
+    err_close: () => {
+      Object.assign(state, { view: "em", topo: "T", decMode: "cable", l1: 0.20, l3: 0.10, l2: 0.20, iImp: 20, tFront: 8, up: 1.20, lp: 1.00, uw: 2.50, lCab: 1.0, lpCab: 0.606, didtCoord: 0.10, uz1: 2.20, lLoad: 15.0 });
+    }
+  };
+
+  function clearPresetActive() {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  }
+
+  // ==================== EVENTS ====================
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.tab);
+      state.tab = idx;
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+        b.setAttribute("aria-selected", i === idx ? "true" : "false");
+      });
+      document.querySelectorAll(".tab-panel").forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+      });
+      updateAll();
+    });
+  });
+
+  document.getElementById("btnViewEM").addEventListener("click", () => { state.view = "em"; updateAll(); });
+  document.getElementById("btnViewE3").addEventListener("click", () => { state.view = "e3"; updateAll(); });
+  document.getElementById("togT").addEventListener("click", () => { clearPresetActive(); state.topo = "T"; updateAll(); });
+  document.getElementById("togV").addEventListener("click", () => { clearPresetActive(); state.topo = "V"; updateAll(); });
+  document.getElementById("togCable").addEventListener("click", () => { clearPresetActive(); state.decMode = "cable"; updateAll(); });
+  document.getElementById("togChoke").addEventListener("click", () => { clearPresetActive(); state.decMode = "choke"; updateAll(); });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      clearPresetActive();
+      btn.classList.add("active");
+      const fn = presets[btn.dataset.preset];
+      if (fn) fn();
+      updateAll();
+    });
+  });
+
+  // § 1 advanced sliders
+  document.getElementById("sL1").addEventListener("input", e => { clearPresetActive(); state.l1 = Number(e.target.value); updateAll(); });
+  document.getElementById("sL3").addEventListener("input", e => { clearPresetActive(); state.l3 = Number(e.target.value); updateAll(); });
+  document.getElementById("sL2").addEventListener("input", e => { clearPresetActive(); state.l2 = Number(e.target.value); updateAll(); });
+  document.getElementById("sIimp").addEventListener("input", e => { clearPresetActive(); state.iImp = Number(e.target.value); updateAll(); });
+  document.getElementById("sUp").addEventListener("input", e => { clearPresetActive(); state.up = Number(e.target.value); updateAll(); });
+  document.getElementById("sLp").addEventListener("input", e => { clearPresetActive(); state.lp = Number(e.target.value); updateAll(); });
+  document.getElementById("selUw").addEventListener("change", e => { clearPresetActive(); state.uw = Number(e.target.value); updateAll(); });
+  document.getElementById("selWave").addEventListener("change", e => { clearPresetActive(); state.tFront = Number(e.target.value); updateAll(); });
+
+  // § 2 sliders
+  document.getElementById("p2Len").addEventListener("input", e => {
+    clearPresetActive();
+    const total = Number(e.target.value);
+    state.l1 = Number((total * 0.4).toFixed(2));
+    state.l3 = Number((total * 0.2).toFixed(2));
+    state.l2 = Number((total - state.l1 - state.l3).toFixed(2));
+    updateAll();
+  });
+  document.getElementById("p2I").addEventListener("input", e => { clearPresetActive(); state.iImp = Number(e.target.value); updateAll(); });
+  document.getElementById("p2Lv").addEventListener("input", e => { clearPresetActive(); state.l2 = Number(e.target.value); state.topo = "V"; updateAll(); });
+  document.getElementById("p2Up").addEventListener("input", e => { clearPresetActive(); state.up = Number(e.target.value); updateAll(); });
+
+  document.querySelectorAll("[data-qlen]").forEach(b => {
+    b.addEventListener("click", () => {
+      const total = Number(b.dataset.qlen);
+      state.topo = "T";
+      state.iImp = 20; state.tFront = 8; state.up = 1.20; state.lp = 1.00;
+      state.l1 = Number((total * 0.4).toFixed(2));
+      state.l3 = Number((total * 0.2).toFixed(2));
+      state.l2 = Number((total - state.l1 - state.l3).toFixed(2));
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll("[data-qtv]").forEach(b => {
+    b.addEventListener("click", () => {
+      const mode = b.dataset.qtv;
+      state.iImp = 20; state.tFront = 8; state.up = 1.20; state.lp = 1.00;
+      state.l1 = 0.40; state.l3 = 0.25;
+      if (mode === "t125") { state.topo = "T"; state.l2 = 0.60; }
+      else if (mode === "v030") { state.topo = "V"; state.l2 = 0.30; }
+      else { state.topo = "V"; state.l2 = 0.15; }
+      updateAll();
+    });
+  });
+
+  // § 3 sliders
+  document.getElementById("p3Lcab").addEventListener("input", e => { clearPresetActive(); state.decMode = "cable"; state.lCab = Number(e.target.value); updateAll(); });
+  document.getElementById("p3Ld").addEventListener("input", e => { clearPresetActive(); state.decMode = "choke"; state.lChoke = Number(e.target.value); updateAll(); });
+  document.getElementById("p3Didt").addEventListener("input", e => { clearPresetActive(); state.didtCoord = Number(e.target.value); updateAll(); });
+  document.getElementById("p3CableType").addEventListener("change", e => { clearPresetActive(); state.decMode = "cable"; state.lpCab = Number(e.target.value); updateAll(); });
+  document.getElementById("p3Lload").addEventListener("input", e => { clearPresetActive(); state.lLoad = Number(e.target.value); updateAll(); });
+  document.getElementById("p3Uz").addEventListener("input", e => { clearPresetActive(); state.uz1 = Number(e.target.value); updateAll(); });
+
+  window.addEventListener("resize", () => updateAll());
+
+  // Initial render (default: Task 1 border 0.5 m, View 1 EM)
+  updateAll();
+})();
+</script>
+</body>
+</html>

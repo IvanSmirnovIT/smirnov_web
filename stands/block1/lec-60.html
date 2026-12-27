@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 60. Отказоустойчивость умного дома: fail-safe, байпас I–0–II и MTTR — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.toggle-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 60</div>
+        <h1 class="brand-title">Отказоустойчивость умного дома: fail-safe, байпас I–0–II и MTTR</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 27.102-2021</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+      <span class="norm-tag">СП 256.1325800.2016</span>
+      <span class="norm-tag">IEC 60050-192</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 с байпасом I–0–II</button>
+    <button class="tab-btn" data-tab="1">§ 2. Цепочка HA vs KNX (Задача 1) и MTBF vs MTTR (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Остывание дома при −20 °C (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник fail-safe, NC/NO и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: аппаратный байпас I–0–II после АВ+ВДТ и независимый контур безопасности</h2>
+      <p>Умный дом проектируют под отказ контроллера: защитные аппараты (<code>QF</code>, <code>QD</code>) никогда не обходятся, байпас <code>SA (I–0–II)</code> и бистабильные реле сохраняют свет и котёл при падении сервера, а контуры воды/газа (<code>NC</code>) и отопления (<code>NO</code>) работают автономно.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: Силовой байпас I–0–II (230 В) + автоматика/fail-safe (24 В DC)</span>
+          <span class="status-pill" id="pill-main">ШТАТНЫЙ РЕЖИМ (AUTO · II)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 аппаратного байпаса I-0-II и fail-safe клапанов">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="28" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#15261F">СХЕМА Э3 — БАЙПАС I–0–II ПОСЛЕ АВ+ВДТ (230 В) И КОНТУРЫ FAIL-SAFE (24 В DC)</text>
+            <text id="svg-mode-hdr" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">СЕРВЕР: В СЕТИ · SA1 = II (AUTO)</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: 230 В AC -->
+            <rect x="20" y="46" width="780" height="168" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — СИЛОВОЕ ПИТАНИЕ 230 В (QF1 + QD1 ВСЕГДА В ЦЕПИ! БАЙПАС SA1 ОБХОДИТ ТОЛЬКО РЕЛЕ K1)</text>
+
+            <line x1="36" y1="112" x2="86" y2="112" stroke="#7C4A21" stroke-width="2.0"/>
+            <line x1="36" y1="184" x2="620" y2="184" stroke="#1E4E8C" stroke-width="1.8"/>
+            <text x="36" y="106" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#7C4A21">L1</text>
+            <text x="36" y="178" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1E4E8C">N</text>
+
+            <!-- QF1 -->
+            <line x1="86" y1="112" x2="108" y2="102" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="82" y1="108" x2="90" y2="116" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="90" y1="108" x2="82" y2="116" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M112,112 h5 v-6 h7 v6 h5" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M129,112 a4.5,4.5 0 0,1 9,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="138" y1="112" x2="164" y2="112" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="110" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF1 C16</text>
+
+            <!-- QD1 ВДТ 30 мА -->
+            <line x1="164" y1="112" x2="184" y2="103" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="160" y1="108" x2="168" y2="116" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="168" y1="108" x2="160" y2="116" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="184" y1="112" x2="270" y2="112" stroke="#7C4A21" stroke-width="2.0"/>
+            <ellipse cx="208" cy="148" rx="9" ry="42" fill="none" stroke="#15261F" stroke-width="1.3"/>
+            <rect x="222" y="138" width="24" height="18" fill="#FFFFFF" stroke="#15261F" stroke-width="1.1"/>
+            <text x="234" y="150" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#15261F">IΔ</text>
+            <text x="206" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#15261F">QD1 30 мА</text>
+
+            <!-- Разветвление на 2 ветви после защиты: I (MANUAL) и II (AUTO через реле K1) -->
+            <circle cx="270" cy="112" r="3" fill="#7C4A21"/>
+            <!-- Ветвь I (MANUAL — верхняя, в обход реле) -->
+            <path id="svg-path-man" d="M270,112 L270,84 L455,84 L455,104" fill="none" stroke="#BEB6A6" stroke-width="2.0"/>
+            <text x="362" y="79" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#8A6B3B">I (MANUAL — ПРЯМОЙ БАЙПАС)</text>
+
+            <!-- Ветвь II (AUTO — нижняя, через контакт реле K1) -->
+            <path id="svg-path-auto" d="M270,112 L270,142 L336,142" fill="none" stroke="#1D5B37" stroke-width="2.2"/>
+            <line id="svg-k1-arm" x1="336" y1="142" x2="372" y2="142" stroke="#1D5B37" stroke-width="2.2"/>
+            <path id="svg-path-auto2" d="M372,142 L455,142 L455,124" fill="none" stroke="#1D5B37" stroke-width="2.2"/>
+            <text x="354" y="160" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1E3A5F">II (AUTO · РЕЛЕ K1)</text>
+
+            <!-- Переключатель SA1 I-0-II -->
+            <rect x="440" y="96" width="52" height="36" fill="#FFFFFF" stroke="#15261F" stroke-width="1.5"/>
+            <text id="svg-sa-pos" x="466" y="118" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">II</text>
+            <text x="466" y="148" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#15261F">SA1 (I–0–II)</text>
+
+            <!-- Линия к нагрузке -->
+            <line id="svg-load-wire" x1="492" y1="114" x2="570" y2="114" stroke="#1D5B37" stroke-width="2.4"/>
+            <rect x="570" y="84" width="214" height="114" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text x="677" y="104" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">СВЕТ / КОТЁЛ / НАСОС</text>
+            <text id="svg-load-st" x="677" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#1D5B37">РАБОТАЕТ (AUTO)</text>
+            <text id="svg-load-sub" x="677" y="148" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Защита QF1 + QD1 активна</text>
+            <text id="svg-mttr-sub" x="677" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">MTTR байпаса: 30 с (A = 99,9999 %)</text>
+
+            <!-- ЯРУС Б: АВТОМАТИКА И НЕЗАВИСИМЫЕ КОНТУРЫ БЕЗОПАСНОСТИ -->
+            <rect x="20" y="224" width="780" height="122" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="240" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ЭШЕЛОН 3 (СЕРВЕР / KNX) И ЭШЕЛОН 1 (АВТОНОМНЫЕ КОНТУРЫ FAIL-SAFE: ВОДА NC · ОТОПЛЕНИЕ NO)</text>
+
+            <rect id="svg-srv-box" x="36" y="254" width="240" height="78" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="156" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">КОНТРОЛЛЕР / СЕРВЕР УД</text>
+            <text id="svg-srv-st" x="156" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ИСПРАВЕН (УПРАВЛЯЕТ K1)</text>
+            <text x="156" y="314" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Только чтение контуров безопасности</text>
+
+            <!-- Автономный контур 1: Протечка/газ NC -->
+            <rect x="300" y="254" width="234" height="78" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+            <text x="417" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">ПРОТЕЧКА / ГАЗ (КЛАПАН NC)</text>
+            <text x="417" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">АВТОНОМЕН (АКБ 12 В)</text>
+            <text x="417" y="314" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">При сбое питания — ЗАКРЫТО</text>
+
+            <!-- Автономный контур 2: Отопление NO -->
+            <rect x="554" y="254" width="230" height="78" fill="#FFFFFF" stroke="#8A6B3B" stroke-width="1.3"/>
+            <text x="669" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">ОТОПЛЕНИЕ −20 °C (КЛАПАН NO)</text>
+            <text x="669" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">АВТОНОМЕН (ТЕРМОСТАТ)</text>
+            <text x="669" y="314" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">При сбое 24 В — ОТКРЫТО (не замёрзнет)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, 2.756-76, ГОСТ Р 50571.4.41-2022, ГОСТ Р 27.102-2021)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — автомат C16 (x, ⊓, ⊂); QD1 — ВДТ 30 мА (овал ТТНП + IΔ, без ⊓/⊂); SA1 — переключатель I–0–II (после QF1 и QD1!);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">K1 — контакт реле автоматизации; NC — нормально закрытый клапан (вода/газ); NO — нормально открытый клапан (отопление).</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-avail">
+            <div class="metric-lbl">Готовность канала A</div>
+            <div class="metric-val" id="v-avail">99,900 %</div>
+            <div class="metric-sub" id="s-avail">KNX: 8,76 ч/год</div>
+          </div>
+          <div class="metric" id="m-down">
+            <div class="metric-lbl">Простой T_down</div>
+            <div class="metric-val" id="v-down">8,76 ч/г</div>
+            <div class="metric-sub" id="s-down">против 85,54 ч (HA)</div>
+          </div>
+          <div class="metric" id="m-mttr">
+            <div class="metric-lbl">Байпас I–0–II</div>
+            <div class="metric-val" id="v-mttr">30 с</div>
+            <div class="metric-sub" id="s-mttr">в 191× лучше (ЗИП 15 м)</div>
+          </div>
+          <div class="metric" id="m-tau">
+            <div class="metric-lbl">Запас до 0 °C (−20 °C)</div>
+            <div class="metric-val" id="v-tau">51,7 ч</div>
+            <div class="metric-sub" id="s-tau">каркасник: 12,9 ч!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач и имитация сбоя контроллера</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="knx_ok" onclick="applyPreset('knx_ok')">
+              Задача 1Б: Распределённый KNX (3 звена, без сервера)
+              <small>A = 99,900 % · простой 8,76 ч/год (в 9,77× меньше цепочки HA)</small>
+            </button>
+            <button class="preset-btn" data-preset="ha_crash" onclick="applyPreset('ha_crash')">
+              Задача 1А (сбой): Сервер HA завис, байпаса нет (SA1 = II)
+              <small>Цепочка из 5 звеньев: A = 99,023 % (85,54 ч/год), свет погас!</small>
+            </button>
+            <button class="preset-btn" data-preset="bypass_on" onclick="applyPreset('bypass_on')">
+              Задача 2 (решение): Сервер завис → перевели SA1 в I (MANUAL)
+              <small>MTTR = 30 с → свет и котёл работают под защитой QF1 + QD1!</small>
+            </button>
+            <button class="preset-btn" data-preset="winter_frame" onclick="applyPreset('winter_frame')">
+              Задача 3: Зима −20 °C — лёгкий каркасник (τ = 18 ч)
+              <small>До +15 °C: 2,85 ч · до 0 °C: 12,92 ч · через 24 ч: −9,19 °C!</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Состояние контроллера / сервера УД</span></div>
+          <div class="toggle-row-2">
+            <button class="tgl-btn active" id="btn-srv-ok" onclick="setSrv(true)">Сервер исправен</button>
+            <button class="tgl-btn" id="btn-srv-fail" onclick="setSrv(false)">Сервер завис / сгорел</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Переключатель байпаса SA1 (I–0–II)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" data-sa="I" onclick="setSa('I')">I (MANUAL)</button>
+            <button class="tgl-btn" data-sa="0" onclick="setSa('0')">0 (OFF)</button>
+            <button class="tgl-btn active" data-sa="II" onclick="setSa('II')">II (AUTO)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Штатная работа (AUTO · II)</strong>
+          Контроллер исправен, нагрузка управляется через реле K1. Автономные контуры протечки (NC) и отопления (NO) работают независимо от сервера.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка MTBF, MTTR и параметров дома</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>MTBF контроллера</span><span class="ctrl-val" id="val-mtbf">8760 ч</span></div>
+              <input type="range" id="rng-mtbf" min="4380" max="43800" step="4380" value="8760" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>MTTR восстановления</span><span class="ctrl-val" id="val-mttr">48,0 ч</span></div>
+              <input type="range" id="rng-mttr" min="0.25" max="72" step="0.25" value="48" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Готовность цепочки HA vs KNX (Задача 1) и MTBF против MTTR (Задача 2)</h2>
+      <p>В последовательной схеме готовности перемножаются (<code>A_seq = 0,990235 → 85,54 ч/год</code>), а сокращение <code>MTTR</code> через ЗИП (15 мин) или байпас (30 с) бьёт трёхкратное удорожание контроллера.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Годовой простой (ч/год) — централизованный HA vs KNX</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-seq"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Готовность сервера A_2</span><span class="ctrl-val" id="val-a2">0,9960</span></div>
+            <input type="range" id="rng-a2" min="0.990" max="0.9995" step="0.0005" value="0.9960" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Параллельный резерв (SPF check)</span></div>
+            <select id="sel-spf" onchange="drawPanel1()">
+              <option value="indep" selected>2 контроллера + 2 БП (&lt; 1 мин/год)</option>
+              <option value="common">2 контроллера на 1 общем БП (8,78 ч/год!)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-seq">
+          Цепочка HA (5 звеньев): A = 0,990235 (85,54 ч/год) · KNX (3 звена): A = 0,999000 (8,76 ч/год — в 9,77× меньше!).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Сравнение простоя (ч/год) — 3× MTBF против ЗИП и байпаса</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-mttr"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>MTBF базовый</span><span class="ctrl-val" id="val-mtbf2">8760 ч</span></div>
+            <input type="range" id="rng-mtbf2" min="4380" max="43800" step="4380" value="8760" oninput="syncMtbf(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>MTTR базовый</span><span class="ctrl-val" id="val-mttr2">48,0 ч</span></div>
+            <input type="range" id="rng-mttr2" min="4" max="72" step="4" value="48" oninput="syncMttr(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-mttr">
+          База: 47,74 ч/год → 3× MTBF: 15,97 ч/год (2,99×) → Холодный ЗИП (15 мин): 0,25 ч/год (191×!) → Байпас I–0–II (30 с): 0,5 мин/год.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Тепловая постоянная времени дома τ = R_th·C_th при отказе отопления зимой (Задача 3)</h2>
+      <p>Экспонента остывания <code>T(t) = T_out + (T_0 − T_out)·e^(−t/τ)</code> при <code>T_out = −20 °C</code> показывает, почему каркасному дому (<code>τ = 18 ч</code>) критичен <code>MTTR &lt;= 4–6 ч</code> и клапаны <code>NO</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Кривые остывания каркасника (τ = 18 ч) и каменного дома (τ = 72 ч)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-cool"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Наружная температура T_out</span><span class="ctrl-val" id="val-tout">−20 °C</span></div>
+            <input type="range" id="rng-tout" min="-35" max="0" step="5" value="-20" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Время простоя отопления t</span><span class="ctrl-val" id="val-tdown">24 ч</span></div>
+            <input type="range" id="rng-tdown" min="2" max="60" step="2" value="24" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-cool">
+          При −20 °C: каркасник (τ = 18 ч) до 0 °C за 12,92 ч (24 ч → −9,19 °C!); каменный (τ = 72 ч) до 0 °C за 51,68 ч (24 ч → +9,38 °C).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Энергозатраты удержания fail-safe клапанов (NC соленоид vs шаровой кран)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-valve"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Тариф электроэнергии</span><span class="ctrl-val" id="val-tar">7,0 руб.</span></div>
+            <input type="range" id="rng-tar" min="4.0" max="10.0" step="0.5" value="7.0" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Горизонт эксплуатации</span><span class="ctrl-val" id="val-yrs">10 лет</span></div>
+            <input type="range" id="rng-yrs" min="1" max="15" step="1" value="10" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-valve">
+          Соленоид NC 12 Вт (24/7): 105,12 кВт·ч/год (~7 358 руб. за 10 лет) vs моторизованный шаровой кран с АКБ: 0 Вт в удержании!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник отказоустойчивости (fail-safe, NC/NO), проверки и нормы 2026 г.</h2>
+      <p>Три эшелона деградации умного дома, регламент проверки отказоустойчивости и актуальные стандарты.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица архитектур умного дома и выбора NC/NO</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Архитектура / контур</th>
+              <th>Единая точка отказа (SPF)</th>
+              <th>Поведение при сбое сервера / 24 В</th>
+              <th>Рекомендация</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Локальный HA без байпаса</strong></td><td>Сервер, роутер, координатор, БП</td><td>Свет и отопление не управляются (~99,0 %)</td><td>Только для эшелона комфорта</td></tr>
+            <tr><td><strong>Распределённый KNX</strong></td><td>Только БП шины (дублируется)</td><td>Базовый свет работает напрямую (~99,9 %)</td><td>Базовый стандарт капитальных домов</td></tr>
+            <tr><td><strong>Гибрид KNX / бистаб. + HA</strong></td><td>Отсутствует для базового света</td><td>Плавная деградация (graceful degradation)</td><td>Эталонное решение</td></tr>
+            <tr><td><strong>Вода / газ (NC) vs Отопление (NO)</strong></td><td>Независимый автономный блок</td><td>Вода/газ закрыты (NC); отопление открыто (NO)</td><td>Запрещено заводить в скрипт HA</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент испытания отказоустойчивости</span></div>
+        <ol class="check-list">
+          <li><strong>«Тест выдернутой вилки»:</strong> отключить питание сервера и роутера и проверить, включается ли базовый свет, работает ли котёл и срабатывает ли защита от протечки.</li>
+          <li><strong>Проверка точки включения байпаса I–0–II:</strong> убедиться по схеме и прозвонкой, что ветвь <code>I (MANUAL)</code> подключена строго <strong>после</strong> автомата <code>QF</code> и ВДТ <code>QD</code> (обход защит запрещён).</li>
+          <li><strong>Проверка отсутствия SPF в резервировании:</strong> если стоят два контроллера, убедиться, что они питаются от двух разных БП с разных автоматов через диодный модуль.</li>
+          <li><strong>Контроль типов клапанов NC/NO:</strong> проверить при снятии <code>24 В</code>, что кран воды/газа закрывается, а контуры отопления открываются.</li>
+          <li><strong>Наличие бэкапа и холодного ЗИП:</strong> положить в щит актуальную схему, бэкап конфигурации и подписанный модуль ЗИП для сокращения <code>MTTR</code> до 15 минут.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> безопасность работает аппаратно и независимо от сервера; базовый свет и тепло работают без интернета и центрального ПК (<code>KNX</code>, бистабильные реле, байпас <code>I–0–II</code>); реальную готовность даёт устранение единой точки отказа и снижение <code>MTTR</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ГОСТ Р 50571.4.41-2022):</strong> монтаж байпасов <code>I–0–II</code>, резервных БП и импульсных реле выполняет квалифицированный персонал при снятом напряжении. Категорически запрещено обходить автоматический выключатель и ВДТ в цепи байпаса или разрывать проводник <code>PE</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ Р 27.102-2021</strong> (надёжность: <code>MTTF</code>, <code>MTBF</code>, <code>MTTR</code>, <code>K_г</code>), <strong>ГОСТ Р 50571.4.41-2022</strong>, <strong>СП 256.1325800.2016</strong> (Изм. № 9 от 26.01.2026, подразд. 7.5 ИЖС), <strong>ПУЭ-7</strong> (гл. 1.7, п. 6.6.28), <strong>IEC 60050-192</strong>.</li>
+          <li>Rus T. et al. (2025). Data-driven environments: Evaluating IoT sensors and KNX protocol. <em>Frontiers in Built Environment</em>, 11. DOI: <code>10.3389/fbuil.2025.1688582</code></li>
+          <li>Tsakalidis S. et al. (2026). Device-Level Sensing Availability and MQTT Latency in openHAB Smart-Building System. <em>Electronics</em>, 15(16), 3685. DOI: <code>10.3390/electronics15163685</code></li>
+          <li>Gortych M., Kuczyński T. (2025). Winter Thermal Resilience of Lightweight and Mediumweight Buildings During Heating Outages. <em>Energies</em>, 18(15), 4022. DOI: <code>10.3390/en18154022</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 59 (выбор реле и снабберы) · <strong>Продолжение:</strong> Лекция № 61 (резервное питание автоматизации 24 В DC, АКБ и eFuse).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { srvOk:true, sa:'II', mtbf:8760, mttr:48, arch:'knx' };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 'knx_ok'){
+    st = { srvOk:true, sa:'II', mtbf:8760, mttr:48, arch:'knx' };
+  } else if (id === 'ha_crash'){
+    st = { srvOk:false, sa:'II', mtbf:8760, mttr:48, arch:'ha' };
+  } else if (id === 'bypass_on'){
+    st = { srvOk:false, sa:'I', mtbf:8760, mttr:0.0083, arch:'bypass' };
+  } else if (id === 'winter_frame'){
+    st = { srvOk:false, sa:'I', mtbf:8760, mttr:4, arch:'knx' };
+    document.getElementById('rng-tout').value = '-20';
+  }
+  document.getElementById('btn-srv-ok').classList.toggle('active', st.srvOk);
+  document.getElementById('btn-srv-fail').classList.toggle('active', !st.srvOk);
+  document.querySelectorAll('[data-sa]').forEach(b => b.classList.toggle('active', b.dataset.sa === st.sa));
+  updateAll();
+}
+
+function setSrv(ok){
+  st.srvOk = ok;
+  document.getElementById('btn-srv-ok').classList.toggle('active', ok);
+  document.getElementById('btn-srv-fail').classList.toggle('active', !ok);
+  updateAll();
+}
+function setSa(pos){
+  st.sa = pos;
+  document.querySelectorAll('[data-sa]').forEach(b => b.classList.toggle('active', b.dataset.sa === pos));
+  updateAll();
+}
+function syncMtbf(v){ document.getElementById('rng-mtbf').value = v; document.getElementById('rng-mtbf2').value = v; updateAll(); }
+function syncMttr(v){ document.getElementById('rng-mttr').value = v; document.getElementById('rng-mttr2').value = v; updateAll(); }
+
+function updateAll(){
+  st.mtbf = Number(document.getElementById('rng-mtbf').value);
+  st.mttr = Number(document.getElementById('rng-mttr').value);
+  document.getElementById('val-mtbf').textContent = st.mtbf + ' ч';
+  document.getElementById('val-mtbf2').textContent = st.mtbf + ' ч';
+  document.getElementById('val-mttr').textContent = fmt(st.mttr, 1) + ' ч';
+  document.getElementById('val-mttr2').textContent = fmt(st.mttr, 1) + ' ч';
+
+  const loadOn = (st.sa === 'I') || (st.sa === 'II' && st.srvOk);
+
+  // SVG
+  document.getElementById('svg-sa-pos').textContent = st.sa;
+  document.getElementById('svg-mode-hdr').textContent = `СЕРВЕР: ${st.srvOk ? 'В СЕТИ' : 'АВАРИЯ!'} · SA1 = ${st.sa}`;
+  document.getElementById('svg-mode-hdr').setAttribute('fill', loadOn ? '#1D5B37' : '#9B1C1C');
+
+  document.getElementById('svg-path-man').setAttribute('stroke', st.sa === 'I' ? '#1D5B37' : '#BEB6A6');
+  document.getElementById('svg-path-man').setAttribute('stroke-width', st.sa === 'I' ? '2.6' : '1.6');
+  const autoCol = (st.sa === 'II' && st.srvOk) ? '#1D5B37' : (st.sa === 'II' && !st.srvOk ? '#9B1C1C' : '#BEB6A6');
+  document.getElementById('svg-path-auto').setAttribute('stroke', autoCol);
+  document.getElementById('svg-path-auto2').setAttribute('stroke', autoCol);
+  document.getElementById('svg-k1-arm').setAttribute('stroke', autoCol);
+  document.getElementById('svg-k1-arm').setAttribute('y2', st.srvOk ? '142' : '128');
+  document.getElementById('svg-load-wire').setAttribute('stroke', loadOn ? '#1D5B37' : '#9B1C1C');
+
+  document.getElementById('svg-load-st').textContent = st.sa === '0' ? 'ОТКЛЮЧЕНО (ТО · 0)' : (st.sa === 'I' ? 'РАБОТАЕТ (БАЙПАС I)' : (st.srvOk ? 'РАБОТАЕТ (AUTO II)' : 'ОБЕСТОЧЕНО (СБОЙ!)'));
+  document.getElementById('svg-load-st').setAttribute('fill', loadOn ? '#1D5B37' : '#9B1C1C');
+
+  document.getElementById('svg-srv-box').setAttribute('stroke', st.srvOk ? '#1D5B37' : '#9B1C1C');
+  document.getElementById('svg-srv-st').textContent = st.srvOk ? 'ИСПРАВЕН (УПРАВЛЯЕТ K1)' : 'ЗАВИС / ОБЕСТОЧЕН!';
+  document.getElementById('svg-srv-st').setAttribute('fill', st.srvOk ? '#1D5B37' : '#9B1C1C');
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (st.sa === '0'){
+    pill.className = 'status-pill warn'; pill.textContent = 'РЕЖИМ ТО (SA1 = 0 · РАЗРЫВ)';
+    verd.className = 'verdict warn';
+    verd.innerHTML = '<strong>Гарантированный механический разрыв (0)</strong>Цепь нагрузки обесточена для обслуживания; защита QF1 + QD1 в схеме.';
+  } else if (!loadOn){
+    pill.className = 'status-pill danger'; pill.textContent = 'ОТКАЗ НАГРУЗКИ: СЕРВЕР ЗАВИС!';
+    verd.className = 'verdict danger';
+    verd.innerHTML = '<strong>Потеря света / отопления при отказе контроллера</strong>Переключатель SA1 стоит в положении II (AUTO), а сервер завис. Переведите SA1 в положение <b>I (MANUAL)</b> — нагрузка вернётся за 30 секунд под защитой QF1 и QD1!';
+  } else if (st.sa === 'I'){
+    pill.className = 'status-pill warn'; pill.textContent = 'АВАРИЙНЫЙ БАЙПАС (I · MANUAL)';
+    verd.className = 'verdict warn';
+    verd.innerHTML = '<strong>Плавная деградация (Graceful Degradation)</strong>Сервер выведен из контура, свет и котёл работают напрямую через переключатель I–0–II под защитой QF1 и QD1 (ГОСТ Р 50571.4.41-2022).';
+  } else {
+    pill.className = 'status-pill'; pill.textContent = 'ШТАТНЫЙ РЕЖИМ (AUTO · II)';
+    verd.className = 'verdict';
+    verd.innerHTML = '<strong>Штатная работа автоматизации (ГОСТ Р 27.102-2021)</strong>Контроллер исправен, автономные контуры протечки (NC) и отопления (NO) работают независимо от сервера.';
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Задача 1 — HA vs KNX
+  {
+    const { ctx, w, h } = setupCanvas('cv-seq');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const a2 = Number(document.getElementById('rng-a2').value);
+    const spf = document.getElementById('sel-spf').value;
+    document.getElementById('val-a2').textContent = fmt(a2, 4);
+
+    const aSeq = 0.9985 * a2 * 0.9975 * 0.9990 * 0.9992;
+    const tSeq = 8760 * (1 - aSeq);
+    const aKnx = 0.9996 * 0.9998 * 0.9996;
+    const tKnx = 8760 * (1 - aKnx);
+    const tPar = spf === 'indep' ? 0.016 : 8.78;
+
+    document.getElementById('v-avail').textContent = fmt((st.arch === 'ha' ? aSeq : aKnx) * 100, 3) + ' %';
+    document.getElementById('v-down').textContent = fmt(st.arch === 'ha' ? tSeq : tKnx, 2) + ' ч/г';
+
+    const bars = [
+      { lbl:'Цепочка HA (5 зв.)', v:tSeq, c:'#9B1C1C' },
+      { lbl:'KNX (3 звена)', v:tKnx, c:'#1D5B37' },
+      { lbl:spf === 'indep' ? '2×ПЛК + 2 БП' : '2×ПЛК + 1 БП (SPF)', v:tPar, c:spf === 'indep' ? '#1E3A5F' : '#8A530B' }
+    ];
+    const maxV = Math.max(100, tSeq * 1.15);
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 25){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' ч', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,2) + ' ч/г', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-seq').innerHTML =
+      `HA (5 зв.): A = <b>${fmt(aSeq,6)}</b> (${fmt(tSeq,2)} ч/год) · KNX (3 зв.): A = <b>0,999000</b> (8,76 ч/год — в <b>${fmt(tSeq/tKnx,2)}×</b> меньше!).`;
+  }
+
+  // График 2: Задача 2 — MTBF vs MTTR
+  {
+    const { ctx, w, h } = setupCanvas('cv-mttr');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tBase = 8760 * (st.mttr / (st.mtbf + st.mttr));
+    const t3x = 8760 * (st.mttr / (st.mtbf * 3 + st.mttr));
+    const tZip = 8760 * (0.25 / (st.mtbf + 0.25));
+    const tByp = 8760 * (0.00833 / (st.mtbf + 0.00833));
+
+    const bars = [
+      { lbl:'База', v:tBase, c:'#9B1C1C' },
+      { lbl:'3× MTBF', v:t3x, c:'#8A530B' },
+      { lbl:'ЗИП (15 мин)', v:tZip, c:'#1E3A5F' },
+      { lbl:'Байпас (30 с)', v:tByp, c:'#1D5B37' }
+    ];
+    const maxV = Math.max(55, tBase * 1.15);
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxV / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(v,0) + ' ч', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 4;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 22, y, 44, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(b.v < 0.1 ? fmt(b.v*60,1)+' м' : fmt(b.v,2)+' ч', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-mttr').innerHTML =
+      `База: <b>${fmt(tBase,2)} ч/г</b> → 3× MTBF: <b>${fmt(t3x,2)} ч/г</b> (${fmt(tBase/t3x,2)}×) → ЗИП 15 мин: <b>${fmt(tZip,2)} ч/г</b> (${fmt(tBase/tZip,0)}×!) → Байпас: <b>${fmt(tByp*60,2)} мин/г</b>.`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Задача 3 — Остывание дома
+  {
+    const { ctx, w, h } = setupCanvas('cv-cool');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tOut = Number(document.getElementById('rng-tout').value);
+    const tCur = Number(document.getElementById('rng-tdown').value);
+    document.getElementById('val-tout').textContent = (tOut < 0 ? '−' : '') + Math.abs(tOut) + ' °C';
+    document.getElementById('val-tdown').textContent = tCur + ' ч';
+
+    const T0 = 21;
+    const tFrame0 = tOut < 0 ? -18 * Math.log((0 - tOut) / (T0 - tOut)) : 99;
+    const tStone0 = tOut < 0 ? -72 * Math.log((0 - tOut) / (T0 - tOut)) : 99;
+    document.getElementById('v-tau').textContent = tStone0 > 90 ? '> 90 ч' : fmt(tStone0, 1) + ' ч';
+    document.getElementById('s-tau').textContent = `каркасник: ${tFrame0 > 90 ? '> 90' : fmt(tFrame0,1)} ч`;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + (t / 60) * pw;
+    const yOf = temp => pad.t + ph - ((temp + 30) / 55) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 0; t <= 60; t += 12){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + ' ч', x, pad.t + ph + 16);
+    }
+    for (let temp = -20; temp <= 20; temp += 10){
+      const y = yOf(temp); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(temp + '°', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Линия 0 °C (разморозка труб)
+    const y0 = yOf(0);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('0 °C — риск разрыва труб', pad.l + pw - 4, y0 - 4);
+
+    // Каркасник (τ = 18 ч) и Каменный (τ = 72 ч)
+    [ { tau:18, c:'#9B1C1C', lbl:'Каркасник (τ=18 ч)' }, { tau:72, c:'#1E3A5F', lbl:'Каменный (τ=72 ч)' } ].forEach(hm => {
+      ctx.strokeStyle = hm.c; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let t = 0; t <= 60; t += 1){
+        const temp = tOut + (T0 - tOut) * Math.exp(-t / hm.tau);
+        if (t === 0) ctx.moveTo(xOf(t), yOf(temp)); else ctx.lineTo(xOf(t), yOf(temp));
+      }
+      ctx.stroke();
+      const tVal = tOut + (T0 - tOut) * Math.exp(-tCur / hm.tau);
+      ctx.fillStyle = hm.c; ctx.beginPath(); ctx.arc(xOf(tCur), yOf(tVal), 5, 0, Math.PI*2); ctx.fill();
+    });
+
+    const tfCur = tOut + (T0 - tOut) * Math.exp(-tCur / 18);
+    const tsCur = tOut + (T0 - tOut) * Math.exp(-tCur / 72);
+    document.getElementById('eq-cool').innerHTML =
+      `T_out = ${tOut} °C, t = ${tCur} ч: Каркасник = <b>${fmt(tfCur,2)} °C</b> (до 0 °C: ${tFrame0 > 90 ? 'нет' : fmt(tFrame0,2)+' ч'}); Каменный = <b>${fmt(tsCur,2)} °C</b> (до 0 °C: ${tStone0 > 90 ? 'нет' : fmt(tStone0,2)+' ч'}).`;
+  }
+
+  // График 4: Расходы клапанов NC vs шаровой
+  {
+    const { ctx, w, h } = setupCanvas('cv-valve');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tar = Number(document.getElementById('rng-tar').value);
+    const yrs = Number(document.getElementById('rng-yrs').value);
+    document.getElementById('val-tar').textContent = fmt(tar, 1) + ' руб.';
+    document.getElementById('val-yrs').textContent = yrs + ' лет';
+
+    const cSol = 0.012 * 8760 * tar * yrs;
+    const cNo = 0.002 * 4380 * tar * yrs;
+    const cBall = 0.0005 * tar * yrs;
+
+    const bars = [
+      { lbl:'Соленоид NC (12 Вт)', v:cSol, c:'#9B1C1C' },
+      { lbl:'Привод NO (2 Вт/сез)', v:cNo, c:'#8A6B3B' },
+      { lbl:'Шаровой кран + АКБ', v:cBall, c:'#1D5B37' }
+    ];
+    const maxV = Math.max(8000, cSol * 1.15);
+    const pad = { l:58, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxV / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(v) + ' ₽', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Math.round(b.v) + ' ₽', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-valve').innerHTML =
+      `За ${yrs} лет (${fmt(tar,1)} ₽/кВт·ч): соленоид NC 12 Вт сжигает <b>${Math.round(cSol)} ₽</b> (${fmt(105.12*yrs,0)} кВт·ч), шаровой кран — <b>0 Вт</b> в удержании.`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

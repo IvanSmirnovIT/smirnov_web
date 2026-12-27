@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 48. Категории надёжности электроснабжения (I, II, III) — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 48</div>
+        <h1 class="brand-title">Категории надёжности электроснабжения (I, II, III): независимость источников, ПЭСПЗ и резерв N+1</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ПУЭ-7 пп. 1.2.10, 1.2.17–1.2.21</span>
+      <span class="norm-tag">СП 256.1325800.2016 (Изм. № 9)</span>
+      <span class="norm-tag">СП 6.13130.2021</span>
+      <span class="norm-tag">ГОСТ 14209-97</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Архитектура 2КТП N+1, ПЭСПЗ и АВР</button>
+    <button class="tab-btn" data-tab="1">§ 2. Правило 0,7 / 1,4 (Задача 3) и бюджет SAIDI (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Расчёт АКБ ИБП (Задача 1) и пуск от ДГУ</button>
+    <button class="tab-btn" data-tab="3">§ 4. Таблица категорий, технологии резерва, проверки и база 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Интерактивная схема электроснабжения 2КТП (2×630 кВА), ПЭСПЗ и резервирования</h2>
+      <p>Проверка независимости источников по <code>ПУЭ-7 п. 1.2.10</code>, аварийного переключения <code>N+1</code> (<code>0,7 → 1,4</code>) и подключения панели <code>ПЭСПЗ</code> до общего вводного автомата по <code>СП 6.13130.2021</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Однолинейная схема ЭМ: 2КТП + ВРУ + панель ПЭСПЗ + ДГУ/ИБП</span>
+          <span class="status-pill" id="pill-main">НОРМА: N+1 (kз = 0,70)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 428" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема категорий надёжности 2КТП N+1, ВРУ и ПЭСПЗ">
+            <rect x="0" y="0" width="820" height="428" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="412" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">СХЕМА НАДЁЖНОСТИ: 2КТП 2×630 кВА (N+1) + АВР + ПЭСПЗ + 3-Й ИСТОЧНИК</text>
+            <text id="svg-hdr" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">I категория · 2 независимые секции</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Источник 1: Т1 630 кВА -->
+            <circle id="svg-t1-c1" cx="150" cy="70" r="15" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.6"/>
+            <circle id="svg-t1-c2" cx="150" cy="92" r="15" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.6"/>
+            <text x="118" y="84" text-anchor="end" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">T1: 630 кВА</text>
+            <text id="svg-t1-st" x="118" y="99" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">kз = 0,70 (636 А)</text>
+
+            <!-- Источник 2: Т2 630 кВА -->
+            <circle id="svg-t2-c1" cx="370" cy="70" r="15" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.6"/>
+            <circle id="svg-t2-c2" cx="370" cy="92" r="15" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.6"/>
+            <text x="400" y="84" text-anchor="start" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">T2: 630 кВА</text>
+            <text id="svg-t2-st" x="400" y="99" text-anchor="start" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">kз = 0,70 (636 А)</text>
+
+            <!-- 3-й автономный источник (ДГУ + ИБП) -->
+            <rect id="svg-dgu-box" x="596" y="54" width="184" height="58" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.6"/>
+            <text x="688" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">3-й источник (Особ. I)</text>
+            <text x="688" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">ДГУ (10–30 с) + ИБП (0 мс)</text>
+            <text id="svg-dgu-st" x="688" y="105" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">ГОТОВ К ПОДХВАТУ</text>
+
+            <!-- Вводные автоматы Q1, Q2 и секционник Q3 (АВР) -->
+            <line id="svg-w1" x1="150" y1="107" x2="150" y2="152" stroke="#7C4A21" stroke-width="2.4"/>
+            <line id="svg-w2" x1="370" y1="107" x2="370" y2="152" stroke="#7C4A21" stroke-width="2.4"/>
+            <!-- Секция 1 и Секция 2 шин 0,4 кВ -->
+            <line x1="60" y1="152" x2="230" y2="152" stroke="#1A1D20" stroke-width="3.2"/>
+            <line x1="290" y1="152" x2="460" y2="152" stroke="#1A1D20" stroke-width="3.2"/>
+            <text x="66" y="144" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">Секция 1</text>
+            <text x="404" y="144" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">Секция 2</text>
+
+            <!-- Секционный выключатель Q3 (АВР) -->
+            <rect id="svg-q3-box" x="230" y="138" width="60" height="28" fill="#FAF9F5" stroke="#8A6B3B" stroke-width="1.6"/>
+            <text id="svg-q3-lbl" x="260" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A530B">Q3: ОТКЛ</text>
+
+            <!-- Общая нагрузка II/III кат. -->
+            <line x1="150" y1="152" x2="150" y2="212" stroke="#7C4A21" stroke-width="2.0"/>
+            <rect x="76" y="212" width="148" height="48" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="150" y="230" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">ВРУ: II / III кат.</text>
+            <text x="150" y="248" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Квартиры, офисы, ЭМ</text>
+
+            <!-- Панель ПЭСПЗ (подключена ДО общего вводного автомата!) -->
+            <polyline points="200,152 200,192 340,192" fill="none" stroke="#9B1C1C" stroke-width="2.0"/>
+            <polyline points="370,152 370,192 420,192" fill="none" stroke="#9B1C1C" stroke-width="2.0"/>
+            <rect x="316" y="192" width="164" height="68" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.8"/>
+            <text x="398" y="210" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#9B1C1C">ПЭСПЗ + АВР (I кат.)</text>
+            <text x="398" y="226" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">До общего вводного АВ!</text>
+            <text x="398" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Кабель FRLS / FRHF (E60)</text>
+            <text x="398" y="255" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#9B1C1C">СП 6.13130.2021 п. 5.1–6.6</text>
+
+            <!-- Критическая нагрузка особой группы I кат. -->
+            <polyline points="460,152 544,152 544,212 596,212" fill="none" stroke="#1E3A5F" stroke-width="2.0"/>
+            <line x1="688" y1="112" x2="688" y2="192" stroke="#1D5B37" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <rect x="596" y="192" width="184" height="68" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text x="688" y="212" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Особая группа I кат.</text>
+            <text x="688" y="228" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Серверная / Реанимация</text>
+            <text id="svg-crit-st" x="688" y="246" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ПИТАНИЕ: 0 мс (On-Line)</text>
+
+            <!-- Информационная строка -->
+            <rect x="20" y="272" width="780" height="30" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text id="svg-sum" x="410" y="291" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">2×630 кВА: Sнагр = 882 кВА · Норма: 2×441 кВА (kз=0,70, ΔP=9,75 кВт) · Авария: 1×882 кВА (kз=1,40, ΔP=16,05 кВт)</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="312" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="332" x2="800" y2="332" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="326" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.723-68, СП 6.13130.2021)</text>
+            <circle cx="38" cy="350" r="7" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <circle cx="48" cy="350" r="7" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="64" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">T1, T2 — силовые трансформаторы 10/0,4 кВ (N+1)</text>
+            <rect x="32" y="370" width="24" height="12" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.3"/>
+            <text x="64" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">ПЭСПЗ — панель систем противопожарной защиты</text>
+            <line x1="406" y1="350" x2="436" y2="350" stroke="#9B1C1C" stroke-width="2.2"/>
+            <text x="444" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Огнестойкие линии СПЗ (FRLS/FRHF, разд. трасса)</text>
+            <line x1="406" y1="376" x2="436" y2="376" stroke="#1D5B37" stroke-width="2" stroke-dasharray="6 3"/>
+            <text x="444" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Автономный 3-й источник (ДГУ + On-Line ИБП)</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-kz">
+            <div class="metric-lbl">Загрузка ТР kз</div>
+            <div class="metric-val" id="v-kz">0,70</div>
+            <div class="metric-sub" id="v-kz-sub">норма (2 ТР)</div>
+          </div>
+          <div class="metric" id="m-i">
+            <div class="metric-lbl">Ток ввода I</div>
+            <div class="metric-val" id="v-i">636,5 А</div>
+            <div class="metric-sub" id="v-i-sub">Iном = 909,3 А</div>
+          </div>
+          <div class="metric" id="m-dp">
+            <div class="metric-lbl">Потери ΔP</div>
+            <div class="metric-val" id="v-dp">9,75 кВт</div>
+            <div class="metric-sub" id="v-dp-sub">2 бака в работе</div>
+          </div>
+          <div class="metric ok" id="m-cat">
+            <div class="metric-lbl">Статус резерва</div>
+            <div class="metric-val" id="v-cat">N+1 OK</div>
+            <div class="metric-sub" id="v-cat-sub">ПУЭ п. 1.2.10</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Режимы работы 2КТП и проверка независимости</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Сценарии на объекте (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="norm">
+              Нормальный режим 2×630 кВА (Sнагр = 882 кВА)
+              <small>kз = 0,70 на каждый ТР, I = 636,5 А, потери ΔP = 9,75 кВт</small>
+            </button>
+            <button class="preset-btn" data-preset="fail_t1">
+              Авария Т1 (Задача 3): сработал секционник Q3 (АВР)
+              <small>Вся нагрузка 882 кВА на Т2 → kз = 1,40, I = 1 273,1 А, ΔP = 16,05 кВт (1,65×!)</small>
+            </button>
+            <button class="preset-btn" data-preset="overload">
+              Ошибка проекта: нагрузка 1 100 кВА на 2×630 кВА
+              <small>При отказе Т1: kз = 1,75 &gt; 1,40 → перегрев и отключение всего объекта!</small>
+            </button>
+            <button class="preset-btn" data-preset="blackout">
+              Полное погашение города (отказ Т1 и Т2 одновременно)
+              <small>Выживает только Особая группа I кат. (ИБП 0 мс → ДГУ 10–30 с)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Состояние трансформатора Т1</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-t1-on">Т1 в работе</button>
+            <button class="tgl-btn" id="btn-t1-off">Отказ Т1 (АВР Q3)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Суммарная нагрузка здания Sнагр</div>
+          <input type="range" id="rng-s" min="400" max="1200" step="10" value="882">
+          <div class="ctrl-lbl" style="margin-top:4px;"><span>Текущая Sнагр (предел N+1: 882 кВА)</span><span class="ctrl-val" id="lbl-s">882 кВА</span></div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормальный режим N+1 (kз = 0,70)</strong>
+          Оба трансформатора 630 кВА загружены на 70 %. При отказе любого из них второй примет 882 кВА с допустимой аварийной перегрузкой ровно 1,40 (ГОСТ 14209-97).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Правило 0,7 / 1,4 для 2×630 кВА (Задача 3) и бюджет простоев SAIDI (Задача 2)</h2>
+      <p>Квадратичный рост нагрузочных потерь в оставшемся трансформаторе (<code>9,75 → 16,05 кВт</code>) и перевод «девяток готовности» в реальные часы и минуты простоя.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Потери ΔP и kз(Sнагр) в паре 2×630 кВА (Задача 3)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-n1"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Нагрузка здания Sнагр</span><span class="ctrl-val" id="p2-s-val">882 кВА</span></div>
+            <input type="range" id="p2-rng-s" min="300" max="1200" step="10" value="882">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Аварийный ток / потери (1 ТР)</span><span class="ctrl-val" id="p2-av-val">1 273 А · 16,05 кВт</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Автомат ввода нужен минимум 1 250–1 600 А!</div>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-n1">S = 882 кВА: Норма (2 ТР) 9,75 кВт (kз=0,70) → Авария (1 ТР) 16,05 кВт (kз=1,40, рост 1,65×)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Бюджет годового простоя (логарифмическая шкала, Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-saidi"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Целевой уровень готовности A</span><span class="ctrl-val" id="p2-a-val">99,99 % (4 девятки)</span></div>
+            <select id="p2-sel-a">
+              <option value="99">99 % (2 девятки — 87,60 ч/год)</option>
+              <option value="99.1781">ПУЭ III кат. (99,178 % — 72,00 ч/год)</option>
+              <option value="99.9">99,9 % (3 девятки — 8,76 ч/год)</option>
+              <option value="99.99" selected>99,99 % (4 девятки — 52,56 мин/год)</option>
+              <option value="99.999">99,999 % (5 девяток — 5,26 мин/год)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Допустимый простой в год</span><span class="ctrl-val" id="p2-downt-val">52,56 мин/год</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Каждая «девятка» режет бюджет простоя ровно в 10×</div>
+          </div>
+        </div>
+        <div class="equation">Tотк = (1 − A) · 8 760 ч;  ПУЭ III кат. + ПП РФ № 442: ≤ 72 ч/год (≤ 24 ч подряд)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Расчёт ёмкости АКБ ИБП (Задача 1) и провал напряжения при пуске от ДГУ</h2>
+      <p>Почему для <code>5 кВт / 30 мин</code> с учётом КПД, <code>DoD</code>, <code>kt</code> и эффекта Пейкерта (<code>0,62</code>) нужны <code>150 А·ч (48 В)</code> или <code>40 А·ч (192 В)</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Ёмкость АКБ и ток DC: шина 48 В против 192 В (Задача 1)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ups"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Мощность нагрузки P</span><span class="ctrl-val" id="p3-p-val">5,0 кВт</span></div>
+            <input type="range" id="p3-rng-p" min="1" max="15" step="0.5" value="5">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Время автономии t</span><span class="ctrl-val" id="p3-t-val">30 мин</span></div>
+            <input type="range" id="p3-rng-t" min="10" max="60" step="5" value="30">
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-ups">48 В: Cпасп = 137,3 А·ч (150 А·ч), IDC = 115,7 А · 192 В: 34,3 А·ч (40 А·ч), IDC = 28,9 А (потери I²R ниже в 16×!)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Провал напряжения ΔUпуск при прямом пуске насоса от ДГУ</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-dgu"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Пусковая мощность насоса Sпуск</span><span class="ctrl-val" id="p3-sp-val">175 кВА</span></div>
+            <input type="range" id="p3-rng-sp" min="50" max="300" step="15" value="175">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Мощность ДГУ Sдгу (X''d = 0,15)</span><span class="ctrl-val" id="p3-sd-val">160 кВА</span></div>
+            <input type="range" id="p3-rng-sd" min="60" max="400" step="20" value="160">
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-dgu">ΔUпуск = Sпуск / (Sпуск + Sдгу / X''d) = 14,1 % (норма ≤ 15 % по ISO 8528-5)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Классификация категорий ПУЭ-7, технологии резервирования, проверки и база 2026 г.</h2>
+      <p>Сводка требований ПУЭ-7 (пп. 1.2.10, 1.2.17–1.2.21), СП 256.1325800.2016 (Изм. № 9) и СП 6.13130.2021.</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Классификация электроприёмников по ПУЭ-7 и технологии резервирования</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Категория (ПУЭ-7)</th>
+              <th>Источники питания</th>
+              <th>Допустимый перерыв</th>
+              <th>Примеры на объекте</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Особая группа I кат.</strong></td><td>3 независимых (2 сеть + ДГУ/ИБП)</td><td>По технологии (0 мс для ИТ/мед.)</td><td>Операционные, ЦОД, диспетчерские, Ф1.1</td></tr>
+            <tr><td><strong>I категория</strong></td><td>2 независимых взаимно резерв.</td><td>Только время срабатывания АВР</td><td>Пожарные насосы, СОУЭ, дымоудаление, пож. лифт</td></tr>
+            <tr><td><strong>II категория</strong></td><td>2 независимых (как правило)</td><td>Время перекл. дежурного / ОВБ</td><td>Жилые дома, обычные лифты, школы, магазины</td></tr>
+            <tr><td><strong>III категория</strong></td><td>1 источник питания</td><td>≤ 24 ч подряд; ≤ 72 ч/год (ПП 442)</td><td>ИЖС, гаражи, небольшие склады, зарядки ЭМ</td></tr>
+          </tbody>
+        </table>
+
+        <table class="acad" style="margin-top:16px;">
+          <thead>
+            <tr>
+              <th>Технология резерва</th>
+              <th>Время перекл.</th>
+              <th>Автономия</th>
+              <th>Область применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Электромеханический АВР</td><td class="num">0,1–2,0 с</td><td>По 2-му вводу</td><td>I/II категория (ВРУ, насосы, лифты)</td></tr>
+            <tr><td>Статический переключатель STS</td><td class="num">2–8 мс</td><td>По 2-му вводу</td><td>ЦОД, критические стойки АСУ ТП</td></tr>
+            <tr><td>ИБП On-Line (двойн. преобр.)</td><td class="num"><strong>0 мс</strong></td><td>5–60 мин (АКБ)</td><td>Особая группа I кат., СОУЭ, серверные</td></tr>
+            <tr><td>ДГУ (дизель-генератор)</td><td class="num">10–30 с</td><td>8–72+ ч (бак)</td><td>Больницы, ЦОД, котельные, высотные ЖК</td></tr>
+            <tr><td>Гибрид СЭС + BESS + ДГУ</td><td class="num">0–20 мс</td><td>Часы / сутки</td><td>Удалённые кампусы и автономные объекты</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Порядок проверок надёжности в проекте и на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Проверяйте независимость источников до секций шин ТП 6/10/0,4 кВ:</strong> два кабеля от одной секции шин одного трансформатора — не I категория по <code>ПУЭ-7 п. 1.2.10</code>.</li>
+          <li><strong>Проверяйте подключение панели ПЭСПЗ (СП 6.13130.2021):</strong> питание СПЗ берётся до общего вводного автомата здания; кабели — медные огнестойкие <code>FR</code> (<code>FRLS/FRHF</code>), прокладка отдельно от обычных кабелей или за сплошной металлической перегородкой (п. 6.6).</li>
+          <li><strong>В 2КТП N+1 ограничивайте нормальную загрузку значением kз ≤ 0,70:</strong> вводные автоматы, шины и вентиляция камеры ТП должны быть рассчитаны на аварийный режим <code>1,40</code> (для <code>2×630 кВА</code>: <code>1 273 А</code> и <code>16,05 кВт</code>).</li>
+          <li><strong>Закладывайте поправку Пейкерта (~0,62) при расчёте АКБ ИБП на 30 минут:</strong> для <code>5 кВт</code> переходите на шину <code>192 В</code> вместо <code>48 В</code> (потери в проводах ниже в <code>16 раз</code>).</li>
+          <li><strong>Проверяйте ДГУ на пуск самого крупного двигателя (ISO 8528-5):</strong> при прямом пуске пожарного насоса провал <code>ΔUпуск</code> не должен превышать <code>15 %</code> (при необходимости применяйте УПП или каскадный запуск).</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> настоящая надёжность складывается из физической независимости источников (<code>ПУЭ-7 п. 1.2.10</code>), раздельных огнестойких трасс <code>ПЭСПЗ</code> (<code>СП 6.13130.2021</code>) и проверенного запаса по <code>N+1 (0,7/1,4)</code>, АКБ ИБП и пусковым режимам ДГУ.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> работы в ВРУ, ГРЩ, шкафах АВР, на вводах ДГУ и стойках АКБ ИБП выполняются только квалифицированным электротехническим персоналом при полном снятии напряжения и проверке его отсутствия на всех возможных вводах, включая резервный ввод и цепи постоянного тока АКБ (которые остаются под опасным напряжением даже при отключённом AC!).
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ПУЭ, 7-е изд., гл. 1.2</strong> (пп. 1.2.10, 1.2.17–1.2.21); <strong>ПП РФ № 442</strong> (≤ 72 ч/год, ≤ 24 ч подряд для III кат.).</li>
+          <li><strong>СП 256.1325800.2016</strong> (с Изм. № 9 от 25.12.2025, действует с 26.01.2026 — табл. 6.1, разд. 7.4 ЭМ, 7.5 ИЖС).</li>
+          <li><strong>СП 6.13130.2021</strong> (пп. 5.1–5.3 <code>ПЭСПЗ</code>, п. 6.2 <code>FR</code>, п. 6.6 раздельная прокладка); <strong>123-ФЗ</strong> ст. 82.</li>
+          <li><strong>ГОСТ 14209-97</strong> (перегрузка трансформаторов); <strong>ГОСТ 27.002-2015</strong>; <strong>ISO 8528-5</strong>; <strong>IEEE Std 485 / 1366</strong>.</li>
+          <li>Varnavskiy K. et al. (2023). Reliability Assessment of Dynamic Uninterruptible Power Sources. <em>Energies</em>, 16(3), 1419. DOI: 10.3390/en16031419.</li>
+          <li>Felice A. et al. (2023). Challenges of Phasing out Emergency Diesel Generators. <em>Energies</em>, 16(3), 1369. DOI: 10.3390/en16031369.</li>
+          <li>Ali M. et al. (2023). Grid-Connected Local Hospital Loads with Backup Systems and Microgrids. <em>Energies</em>, 16(4), 1918. DOI: 10.3390/en16041918.</li>
+          <li>Silva F. A. et al. (2022). Impact Quantification of Energy Resource Redundancy in Smart Hospitals. <em>Sensors</em>, 22(4), 1595. DOI: 10.3390/s22041595.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 49:</strong> далее разберём сам узел переключения — схему АВР, двойную блокировку, выдержки времени и почему ошибка <code>3P</code> вместо <code>4P</code> выбивает вводное ВДТ.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const P_XX = 1.15; // kW
+  const P_KZ = 7.60; // kW
+  const S_TR = 630;  // kVA
+
+  const state = {
+    t1Ok: true,
+    t2Ok: true,
+    sLoad: 882
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 2 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  function updateScheme(){
+    const bothOk = state.t1Ok && state.t2Ok;
+    const blackout = !state.t1Ok && !state.t2Ok;
+    const kz = blackout ? 0 : (bothOk ? (state.sLoad / (2 * S_TR)) : (state.sLoad / S_TR));
+    const iIn = blackout ? 0 : ((bothOk ? state.sLoad / 2 : state.sLoad) * 1000 / (Math.sqrt(3) * 400));
+    const dp = blackout ? 0 : (bothOk ? (2 * (P_XX + P_KZ * kz * kz)) : (P_XX + P_KZ * kz * kz));
+    const ovl = !blackout && kz > 1.401;
+
+    document.getElementById('svg-t1-c1').setAttribute('stroke', state.t1Ok ? '#1A1D20' : '#9B1C1C');
+    document.getElementById('svg-t1-c2').setAttribute('stroke', state.t1Ok ? '#1A1D20' : '#9B1C1C');
+    document.getElementById('svg-t2-c1').setAttribute('stroke', state.t2Ok ? '#1A1D20' : '#9B1C1C');
+    document.getElementById('svg-t2-c2').setAttribute('stroke', state.t2Ok ? '#1A1D20' : '#9B1C1C');
+    document.getElementById('svg-w1').setAttribute('stroke', state.t1Ok ? '#7C4A21' : '#DCD6CA');
+    document.getElementById('svg-w2').setAttribute('stroke', state.t2Ok ? '#7C4A21' : '#DCD6CA');
+
+    document.getElementById('svg-t1-st').textContent = state.t1Ok ? ('kз = ' + fmt(kz, 2) + ' (' + fmt(iIn, 0) + ' А)') : 'ОТКЛЮЧЁН (АВАРИЯ)';
+    document.getElementById('svg-t1-st').setAttribute('fill', state.t1Ok ? '#1D5B37' : '#9B1C1C');
+    document.getElementById('svg-t2-st').textContent = state.t2Ok ? ('kз = ' + fmt(kz, 2) + ' (' + fmt(iIn, 0) + ' А)') : 'ОТКЛЮЧЁН (АВАРИЯ)';
+    document.getElementById('svg-t2-st').setAttribute('fill', state.t2Ok ? (ovl ? '#9B1C1C' : '#1D5B37') : '#9B1C1C');
+
+    const q3On = !bothOk && !blackout;
+    document.getElementById('svg-q3-lbl').textContent = q3On ? 'Q3: ВКЛ' : 'Q3: ОТКЛ';
+    document.getElementById('svg-q3-box').setAttribute('fill', q3On ? '#EFF6F1' : '#FAF9F5');
+    document.getElementById('svg-q3-box').setAttribute('stroke', q3On ? '#1D5B37' : '#8A6B3B');
+
+    document.getElementById('svg-dgu-st').textContent = blackout ? 'РАБОТАЕТ (ИБП → ДГУ)' : 'ГОТОВ К ПОДХВАТУ';
+    document.getElementById('svg-crit-st').textContent = blackout ? 'АВТОНОМИЯ 0 мс (ДГУ+ИБП)' : 'ПИТАНИЕ ОТ СЕТИ (0 мс)';
+
+    document.getElementById('v-kz').textContent = fmt(kz, 2);
+    document.getElementById('v-kz-sub').textContent = blackout ? 'оба ТР отключены' : (bothOk ? 'норма (2 ТР)' : 'авария (1 ТР, пред. 1,40)');
+    document.getElementById('v-i').textContent = fmt(iIn, 1) + ' А';
+    document.getElementById('v-dp').textContent = fmt(dp, 2) + ' кВт';
+    document.getElementById('v-dp-sub').textContent = blackout ? 'от ДГУ' : (bothOk ? '2 бака в работе' : 'весь сброс в 1 бак!');
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-box');
+    const mKz = document.getElementById('m-kz'), mCat = document.getElementById('m-cat');
+
+    if(blackout){
+      pill.className = 'status-pill warn'; pill.textContent = 'ПОГАШЕНИЕ СЕТИ → РАБОТАЕТ 3-Й ИСТОЧНИК';
+      mKz.className = 'metric warn'; mCat.className = 'metric warn';
+      document.getElementById('v-cat').textContent = 'ОСОБАЯ I';
+      verd.className = 'verdict warn';
+      verd.innerHTML = '<strong>Полное исчезновение внешней сети (Т1 и Т2)</strong>' +
+        'I и II категории обесточены. Особую группу I категории (серверная, операционная, СОУЭ) мгновенно держит On-Line ИБП (0 мс) до выхода ДГУ на обороты (10–30 с).';
+    } else if(ovl){
+      pill.className = 'status-pill danger'; pill.textContent = 'ПЕРЕГРУЗКА Т2: kз = ' + fmt(kz, 2) + ' > 1,40!';
+      mKz.className = 'metric danger'; mCat.className = 'metric danger';
+      document.getElementById('v-cat').textContent = 'ОТКАЗ N+1';
+      verd.className = 'verdict danger';
+      verd.innerHTML = '<strong>Схема N+1 не выдерживает нагрузку ' + state.sLoad + ' кВА!</strong>' +
+        'При отказе Т1 загрузка Т2 равна ' + fmt(kz, 2) + ' (&gt; 1,40 по ГОСТ 14209-97), потери взлетают до ' + fmt(dp, 2) + ' кВт. Снизьте нагрузку до ≤ 882 кВА или переходите на 2×1000 кВА.';
+    } else if(!bothOk){
+      pill.className = 'status-pill warn'; pill.textContent = 'АВАРИЙНЫЙ РЕЖИМ N+1 (kз = ' + fmt(kz, 2) + ')';
+      mKz.className = 'metric warn'; mCat.className = 'metric ok';
+      document.getElementById('v-cat').textContent = 'АВР Q3 OK';
+      verd.className = 'verdict warn';
+      verd.innerHTML = '<strong>АВР переключил нагрузку на Т2 (kз = ' + fmt(kz, 2) + ' ≤ 1,40)</strong>' +
+        'Ток ввода вырос до ' + fmt(iIn, 1) + ' А (нужен автомат 1 250–1 600 А!), а потери в одном баке — до ' + fmt(dp, 2) + ' кВт. Режим допустим до 6 ч/сут не более 5 сут.';
+    } else {
+      pill.className = 'status-pill'; pill.textContent = 'НОРМА: N+1 (kз = ' + fmt(kz, 2) + ')';
+      mKz.className = 'metric ok'; mCat.className = 'metric ok';
+      document.getElementById('v-cat').textContent = kz <= 0.701 ? 'N+1 OK' : 'ВЫШЕ 0,70!';
+      verd.className = 'verdict' + (kz <= 0.701 ? '' : ' warn');
+      verd.innerHTML = kz <= 0.701 ?
+        '<strong>Нормальный режим с честным резервом N+1</strong>Оба трансформатора загружены на ' + fmt(kz * 100, 1) + ' % (≤ 70 %). При отказе одного второй безопасно примет всю нагрузку.' :
+        '<strong>Внимание: нормальная загрузка выше 70 %!</strong>Сейчас оба ТР работают спокойно, но при отказе Т1 загрузка Т2 превысит 1,40 — честный резерв N+1 потерян.';
+    }
+
+    document.getElementById('svg-sum').textContent =
+      '2×630 кВА: Sнагр = ' + state.sLoad + ' кВА · kз = ' + fmt(kz, 2) + ' · Ток ввода = ' + fmt(iIn, 1) + ' А · Потери ΔP = ' + fmt(dp, 2) + ' кВт';
+    document.getElementById('btn-t1-on').classList.toggle('active', state.t1Ok);
+    document.getElementById('btn-t1-off').classList.toggle('active', !state.t1Ok);
+    document.getElementById('rng-s').value = String(state.sLoad);
+    document.getElementById('lbl-s').textContent = state.sLoad + ' кВА';
+  }
+
+  const presets = {
+    norm:     { t1Ok: true,  t2Ok: true,  sLoad: 882  },
+    fail_t1:  { t1Ok: false, t2Ok: true,  sLoad: 882  },
+    overload: { t1Ok: false, t2Ok: true,  sLoad: 1100 },
+    blackout: { t1Ok: false, t2Ok: false, sLoad: 882  }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-t1-on').addEventListener('click', () => { state.t1Ok = true; state.t2Ok = true; updateScheme(); });
+  document.getElementById('btn-t1-off').addEventListener('click', () => { state.t1Ok = false; state.t2Ok = true; updateScheme(); });
+  document.getElementById('rng-s').addEventListener('input', e => { state.sLoad = Number(e.target.value); updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: 2x630 kVA losses norm vs emergency (Task 3)
+  function drawN1Plot(){
+    const c = setupCanvas('cv-n1');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const sVal = Number(document.getElementById('p2-rng-s').value);
+    const maxS = 1200;
+    const maxP = 30;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let p = 0; p <= 30; p += 6){
+      const y = pad.t + ph - (p / maxP) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(p + ' кВт', pad.l - 5, y + 4);
+    }
+    for(let s = 300; s <= 1200; s += 150){
+      const x = pad.l + ((s - 300) / (maxS - 300)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(String(s), x, h - 22);
+    }
+
+    // 882 kVA limit line
+    const x882 = pad.l + ((882 - 300) / (maxS - 300)) * pw;
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x882, pad.t); ctx.lineTo(x882, pad.t + ph); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'right'; ctx.fillText('Предел 882 кВА (kз=1,40)', x882 - 4, pad.t + 14);
+
+    // Norm (2 TR)
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for(let s = 300; s <= maxS; s += 15){
+      const k = s / 1260;
+      const p = 2 * (P_XX + P_KZ * k * k);
+      const x = pad.l + ((s - 300) / (maxS - 300)) * pw;
+      const y = pad.t + ph - (Math.min(maxP, p) / maxP) * ph;
+      if(s === 300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Emergency (1 TR)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let s = 300; s <= maxS; s += 15){
+      const k = s / 630;
+      const p = P_XX + P_KZ * k * k;
+      const x = pad.l + ((s - 300) / (maxS - 300)) * pw;
+      const y = pad.t + ph - (Math.min(maxP, p) / maxP) * ph;
+      if(s === 300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const kNorm = sVal / 1260, kAv = sVal / 630;
+    const pNorm = 2 * (P_XX + P_KZ * kNorm * kNorm);
+    const pAv = P_XX + P_KZ * kAv * kAv;
+    const mx = pad.l + ((sVal - 300) / (maxS - 300)) * pw;
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (Math.min(maxP, pNorm) / maxP) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (Math.min(maxP, pAv) / maxP) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Суммарная нагрузка здания Sнагр, кВА (2×630 кВА)', pad.l + pw / 2, h - 6);
+
+    const iAv = sVal * 1000 / (Math.sqrt(3) * 400);
+    document.getElementById('p2-s-val').textContent = sVal + ' кВА';
+    document.getElementById('p2-av-val').textContent = fmt(iAv, 0) + ' А · ' + fmt(pAv, 2) + ' кВт';
+    document.getElementById('p2-eq-n1').textContent =
+      'S = ' + sVal + ' кВА: Норма (2 ТР) ' + fmt(pNorm, 2) + ' кВт (kз=' + fmt(kNorm, 2) + ') → Авария (1 ТР) ' +
+      fmt(pAv, 2) + ' кВт (kз=' + fmt(kAv, 2) + ', рост ' + fmt(pAv / pNorm, 2) + '×)';
+  }
+
+  // Plot 2: SAIDI downtime log bars (Task 2)
+  function drawSaidiPlot(){
+    const c = setupCanvas('cv-saidi');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const selA = document.getElementById('p2-sel-a').value;
+    const rows = [
+      { key: '99',      lbl: '99 %',     min: 5256,  col: '#767D87' },
+      { key: '99.1781', lbl: 'ПУЭ III',  min: 4320,  col: '#8A530B' },
+      { key: '99.9',    lbl: '99,9 %',   min: 525.6, col: '#1E3A5F' },
+      { key: '99.99',   lbl: '99,99 %',  min: 52.56, col: '#1D5B37' },
+      { key: '99.999',  lbl: '99,999 %', min: 5.26,  col: '#15261F' }
+    ];
+    const minLg = 0, maxLg = 4; // 1 .. 10000 min
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    [1, 10, 100, 1000, 10000].forEach(m => {
+      const y = pad.t + ph - ((Math.log10(m) - minLg) / (maxLg - minLg)) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(m + ' мин', pad.l - 5, y + 3);
+    });
+
+    const gW = pw / rows.length;
+    const bW = Math.min(44, gW * 0.56);
+    rows.forEach((r, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const isSel = r.key === selA;
+      if(isSel){ ctx.fillStyle = '#F3EDE0'; ctx.fillRect(pad.l + idx * gW + 2, pad.t, gW - 4, ph); }
+      const bh = ((Math.log10(r.min) - minLg) / (maxLg - minLg)) * ph;
+      ctx.fillStyle = isSel ? '#9B1C1C' : r.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(r.min >= 100 ? fmt(r.min, 0) : fmt(r.min, 1), cx, pad.t + ph - bh - 5);
+      ctx.fillText(r.lbl, cx, h - 20);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    const cur = rows.find(r => r.key === selA);
+    document.getElementById('p2-a-val').textContent = cur.lbl;
+    document.getElementById('p2-downt-val').textContent = cur.min >= 120 ? (fmt(cur.min / 60, 2) + ' ч/год') : (fmt(cur.min, 2) + ' мин/год');
+  }
+
+  // Plot 3: UPS Battery sizing 48V vs 192V (Task 1)
+  function drawUpsPlot(){
+    const c = setupCanvas('cv-ups');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const pKw = Number(document.getElementById('p3-rng-p').value);
+    const tMin = Number(document.getElementById('p3-rng-t').value);
+    const eBrutto = (pKw * 1000 * (tMin / 60)) / (0.90 * 0.80 * 0.85);
+    const kPeuk = tMin <= 30 ? 0.62 : 0.72;
+    const c48 = (eBrutto / 48) / kPeuk;
+    const c192 = (eBrutto / 192) / kPeuk;
+    const i48 = (pKw * 1000) / (48 * 0.90);
+    const i192 = (pKw * 1000) / (192 * 0.90);
+    const maxC = Math.max(200, c48 * 1.2);
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let k = 0; k <= 5; k++){
+      const v = (k / 5) * maxC;
+      const y = pad.t + ph - (k / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(v, 0) + ' А·ч', pad.l - 5, y + 4);
+    }
+
+    const bars = [
+      { lbl: 'Шина 48 В (I=' + fmt(i48, 0) + ' А)',   val: c48,  col: '#9B1C1C' },
+      { lbl: 'Шина 192 В (I=' + fmt(i192, 0) + ' А)', val: c192, col: '#1D5B37' }
+    ];
+    const gW = pw / 2;
+    const bW = Math.min(82, gW * 0.45);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (b.val / maxC) * ph;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 12px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 1) + ' А·ч', cx, pad.t + ph - bh - 7);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p3-p-val').textContent = fmt(pKw, 1) + ' кВт';
+    document.getElementById('p3-t-val').textContent = tMin + ' мин';
+    document.getElementById('p3-eq-ups').textContent =
+      '48 В: Cпасп = ' + fmt(c48, 1) + ' А·ч, IDC = ' + fmt(i48, 1) + ' А · 192 В: ' + fmt(c192, 1) + ' А·ч, IDC = ' + fmt(i192, 1) + ' А (потери I²R ниже в 16×!)';
+  }
+
+  // Plot 4: DGU voltage dip on motor start
+  function drawDguPlot(){
+    const c = setupCanvas('cv-dgu');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const sp = Number(document.getElementById('p3-rng-sp').value);
+    const sd = Number(document.getElementById('p3-rng-sd').value);
+    const xd = 0.15;
+    const maxSd = 400;
+    const maxDu = 35;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let u = 0; u <= 35; u += 7){
+      const y = pad.t + ph - (u / maxDu) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(u + ' %', pad.l - 5, y + 4);
+    }
+    for(let s = 60; s <= 400; s += 68){
+      const x = pad.l + ((s - 60) / (maxSd - 60)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(Math.round(s) + ' кВА', x, h - 22);
+    }
+
+    // 15% limit
+    const y15 = pad.t + ph - (15 / maxDu) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y15); ctx.lineTo(w - pad.r, y15); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'right'; ctx.fillText('Допустимый провал ≤ 15 %', w - pad.r - 4, y15 - 4);
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let s = 60; s <= maxSd; s += 5){
+      const du = (sp / (sp + s / xd)) * 100;
+      const x = pad.l + ((s - 60) / (maxSd - 60)) * pw;
+      const y = pad.t + ph - (Math.min(maxDu, du) / maxDu) * ph;
+      if(s === 60) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curDu = (sp / (sp + sd / xd)) * 100;
+    const mx = pad.l + ((sd - 60) / (maxSd - 60)) * pw;
+    const my = pad.t + ph - (Math.min(maxDu, curDu) / maxDu) * ph;
+    ctx.fillStyle = curDu <= 15 ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Номинальная мощность дизель-генератора Sдгу, кВА', pad.l + pw / 2, h - 6);
+
+    document.getElementById('p3-sp-val').textContent = sp + ' кВА';
+    document.getElementById('p3-sd-val').textContent = sd + ' кВА';
+    document.getElementById('p3-eq-dgu').textContent =
+      'ΔUпуск = ' + fmt(curDu, 1) + ' % (' + (curDu <= 15 ? '≤ 15 % — ПРОХОДИТ' : '> 15 % — нужен УПП или большая ДГУ!') + ')';
+  }
+
+  function renderPlots(){
+    drawN1Plot();
+    drawSaidiPlot();
+    drawUpsPlot();
+    drawDguPlot();
+  }
+
+  document.getElementById('p2-rng-s').addEventListener('input', drawN1Plot);
+  document.getElementById('p2-sel-a').addEventListener('change', drawSaidiPlot);
+  document.getElementById('p3-rng-p').addEventListener('input', drawUpsPlot);
+  document.getElementById('p3-rng-t').addEventListener('input', drawUpsPlot);
+  document.getElementById('p3-rng-sp').addEventListener('input', drawDguPlot);
+  document.getElementById('p3-rng-sd').addEventListener('input', drawDguPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

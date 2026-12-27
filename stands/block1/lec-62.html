@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 62. Как строится профессиональный проект ЭОМ — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 62</div>
+        <h1 class="brand-title">Как строится проект ЭОМ: ГОСТ Р 21.101-2026, КЖ, нагрузки и баланс фаз</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 21.101-2026</span>
+      <span class="norm-tag">ГОСТ 21.613-2014</span>
+      <span class="norm-tag">ГОСТ 21.608-2014</span>
+      <span class="norm-tag">ГОСТ 21.110-2013</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Комплект листов ЭОМ (ЭМ + КЖ + ВРУ)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Кабельный журнал (Задача 1) и свод ВРУ (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Балансировка фаз (Задача 3) и цена коллизии</button>
+    <button class="tab-btn" data-tab="3">§ 4. Стадия П vs Р, смежники и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Проектный комплект ЭОМ по ГОСТ Р 21.101-2026: однолинейная схема ВРУ, КЖ и баланс фаз</h2>
+      <p>Единый источник данных проекта: от ТЗ и сводной таблицы нагрузок <code>ВРУ (61,17 кВА, 88,3 А)</code> до кабельного журнала (<code>120 → 182 м, +51,7 %</code>) и сбалансированного щита <code>ЩР-1</code> (перекос <code>1,7 %</code>, ток нуля <code>1,0 А</code>).</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Однолинейная схема ЭМ (ВРУ → ЩР-1 / ЩР-2 / ЩР-3) с таблицей ГОСТ 21.613-2014</span>
+          <span class="status-pill" id="pill-main">НОРМА: БАЛАНС 1,7 % · I_N = 1,0 А</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Однолинейная схема ЭМ проекта ЭОМ по ГОСТ 21.613-2014">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">ЛИСТ ЭОМ-03 — ПРИНЦИПИАЛЬНАЯ ОДНОЛИНЕЙНАЯ СХЕМА ВРУ 0,4 кВ (ГОСТ 21.613-2014)</text>
+            <text id="svg-sheet-tag" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ГОСТ Р 21.101-2026 · K_о = 0,85</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- Ввод от ТП 400 В -->
+            <line x1="120" y1="46" x2="120" y2="66" stroke="#1A1D20" stroke-width="2.2"/>
+            <!-- Засечка 5 жил -->
+            <line x1="114" y1="54" x2="126" y2="60" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="132" y="60" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">5 · Ввод 400 В TN-S</text>
+
+            <!-- Вводной QF0 100 А -->
+            <line x1="120" y1="66" x2="130" y2="86" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="116" y1="62" x2="124" y2="70" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="124" y1="62" x2="116" y2="70" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M120,86 v6 h7 v8 h-7 v6" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M120,106 a4.5,4.5 0 0,1 0,9" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="120" y1="115" x2="120" y2="132" stroke="#1A1D20" stroke-width="2.2"/>
+            <text id="svg-qf0-lbl" x="148" y="92" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">QF0 3P 100 А (I_ВРУ = 88,3 А)</text>
+            <text id="svg-vru-s" x="148" y="108" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F">S_ВРУ = 61,17 кВА · P = 54,49 кВт · cos φ = 0,891</text>
+
+            <!-- Сборные шины ВРУ -->
+            <line x1="40" y1="132" x2="780" y2="132" stroke="#1A1D20" stroke-width="2.8"/>
+            <text x="776" y="125" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ШИНЫ ВРУ 400 В (РЕЗЕРВ 20 %)</text>
+
+            <!-- Отходящие линии: ЩР-1, ЩР-2, ЩР-3 -->
+            <!-- ЩР-1 -->
+            <line x1="150" y1="132" x2="150" y2="152" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="150" y1="152" x2="158" y2="168" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="146" y1="148" x2="154" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="154" y1="148" x2="146" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M150,168 v5 h6 v6 h-6 v4" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M150,183 a4,4 0 0,1 0,8" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="150" y1="191" x2="150" y2="218" stroke="#1A1D20" stroke-width="1.8"/>
+            <text x="166" y="168" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF1 C40</text>
+            <text x="166" y="182" font-family="Consolas,monospace" font-size="8.5" fill="#525860">ВВГ 5×10 · 38 м</text>
+
+            <!-- ЩР-2 -->
+            <line x1="410" y1="132" x2="410" y2="152" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="410" y1="152" x2="418" y2="168" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="406" y1="148" x2="414" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="414" y1="148" x2="406" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M410,168 v5 h6 v6 h-6 v4" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M410,183 a4,4 0 0,1 0,8" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="410" y1="191" x2="410" y2="218" stroke="#1A1D20" stroke-width="1.8"/>
+            <text x="426" y="168" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF2 C63</text>
+            <text x="426" y="182" font-family="Consolas,monospace" font-size="8.5" fill="#525860">ВВГ 5×16</text>
+
+            <!-- ЩР-3 -->
+            <line x1="650" y1="132" x2="650" y2="152" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="650" y1="152" x2="658" y2="168" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="646" y1="148" x2="654" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="654" y1="148" x2="646" y2="156" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M650,168 v5 h6 v6 h-6 v4" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M650,183 a4,4 0 0,1 0,8" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="650" y1="191" x2="650" y2="218" stroke="#1A1D20" stroke-width="1.8"/>
+            <text x="666" y="168" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF3 C32</text>
+            <text x="666" y="182" font-family="Consolas,monospace" font-size="8.5" fill="#525860">FRLS 5×6</text>
+
+            <!-- Обязательная таблица под однолинейной схемой (ГОСТ 21.613-2014) -->
+            <rect x="28" y="218" width="764" height="128" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="28" y1="240" x2="792" y2="240" stroke="#1A1D20" stroke-width="1.0"/>
+            <line x1="28" y1="266" x2="792" y2="266" stroke="#DCD6CA" stroke-width="0.9"/>
+            <line x1="28" y1="292" x2="792" y2="292" stroke="#DCD6CA" stroke-width="0.9"/>
+            <line x1="28" y1="318" x2="792" y2="318" stroke="#DCD6CA" stroke-width="0.9"/>
+            <line x1="270" y1="218" x2="270" y2="346" stroke="#1A1D20" stroke-width="0.8"/>
+            <line x1="530" y1="218" x2="530" y2="346" stroke="#1A1D20" stroke-width="0.8"/>
+
+            <text x="150" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ЩР-1 (ОФИС · 28 кВт)</text>
+            <text x="400" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ЩР-2 (СЕРВЕР/ОВ/ВК · 36 кВт)</text>
+            <text x="660" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ЩР-3 (КУХНЯ/АВАР. · 22 кВт)</text>
+
+            <text x="150" y="257" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1A1D20">K_с=0,75 · P_р=21,0 кВт · Q=10,17</text>
+            <text x="400" y="257" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1A1D20">K_с=0,80 · P_р=28,8 кВт · Q=17,85</text>
+            <text x="660" y="257" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1A1D20">K_с=0,65 · P_р=14,3 кВт · Q=4,70</text>
+
+            <text x="150" y="283" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">cos φ=0,90 · S=23,33 кВА · I=33,7 А</text>
+            <text x="400" y="283" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">cos φ=0,85 · S=33,88 кВА · I=48,9 А</text>
+            <text x="660" y="283" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">cos φ=0,95 · S=15,05 кВА · I=21,7 А</text>
+
+            <text id="svg-bal-row" x="150" y="309" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">Фазы: 7,6 / 7,8 / 7,6 кВт (δ=1,7 %)</text>
+            <text x="400" y="309" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">3~ симметричная (ПЧ / насосы)</text>
+            <text x="660" y="309" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Огнестойкая линия нг(А)-FRLS</text>
+
+            <text id="svg-kj-row" x="150" y="336" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#8A6B3B">КЖ ЩР-1: план 120 м → КЖ 182 м (+51,7 %)</text>
+            <text x="400" y="336" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Увязка с ОВ / ВК (коллизии до Р!)</text>
+            <text x="660" y="336" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">СО по ГОСТ 21.110-2013 (Ф7/Ф8)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, ГОСТ 21.613-2014, ГОСТ Р 21.101-2026)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF0..QF3 — автоматические выключатели (x — контакт, ⊓ — тепловой расцепитель, ⊂ — электромагнитный расцепитель);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Косая засечка с цифрой «5» — число жил кабеля по ГОСТ 2.702-2011; нижняя сетка — расчётная таблица щита по ГОСТ 21.613-2014.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-svru">
+            <div class="metric-lbl">Мощность ВРУ S_ВРУ</div>
+            <div class="metric-val" id="v-svru">61,17 кВА</div>
+            <div class="metric-sub" id="s-svru">I_ВРУ = 88,3 А (QF 100 А)</div>
+          </div>
+          <div class="metric ok" id="m-bal">
+            <div class="metric-lbl">Перекос фаз ЩР-1</div>
+            <div class="metric-val" id="v-bal">1,7 %</div>
+            <div class="metric-sub" id="s-bal">I_N = 1,0 А (норма &lt;= 15 %)</div>
+          </div>
+          <div class="metric" id="m-kj">
+            <div class="metric-lbl">Кабельный журнал</div>
+            <div class="metric-val" id="v-kj">182 м</div>
+            <div class="metric-sub" id="s-kj">план 120 м (+51,7 %)</div>
+          </div>
+          <div class="metric" id="m-err">
+            <div class="metric-lbl">Ошибка сложения S</div>
+            <div class="metric-val" id="v-err">+18,1 %</div>
+            <div class="metric-sub" id="s-err">72,27 вместо 61,17 кВА</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и проверки проекта</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="good_proj" onclick="applyPreset('good_proj')">
+              Эталонный проект ЭОМ (Задачи 1–3 выполнены)
+              <small>ВРУ 61,17 кВА (88,3 А), КЖ 182 м, перекос ЩР-1 = 1,7 % (I_N = 1,0 А)</small>
+            </button>
+            <button class="preset-btn" data-preset="unbal" onclick="applyPreset('unbal')">
+              Задача 3А (ошибка): Несбалансированный ЩР-1 (11,4 / 6,2 / 5,4 кВт)
+              <small>Перекос δ = 48,7 % (размах 78,3 %), ток в нуле I_N = 27,3 А!</small>
+            </button>
+            <button class="preset-btn" data-preset="naive_s" onclick="applyPreset('naive_s')">
+              Задача 2 (ошибка): Наивное сложение полных мощностей S_i
+              <small>72,27 кВА (104,3 А) вместо 61,17 кВА — завышение заявки на +18,1 %!</small>
+            </button>
+            <button class="preset-btn" data-preset="flat_kj" onclick="applyPreset('flat_kj')">
+              Задача 1 (ошибка): Закупка кабеля по плоскому 2D-плану (120 м)
+              <small>Нехватка 62 м (+51,7 % на вертикали, изгибы, разделку и запас)!</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Балансировка фаз ЩР-1 (Задача 3)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" id="btn-b-raw" onclick="setBal(false)">До (48,7 %)</button>
+            <button class="tgl-btn active" id="btn-b-ok" onclick="setBal(true)">После (1,7 %)</button>
+            <button class="tgl-btn" id="btn-s-naive" onclick="toggleNaive()">Наивн. S</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Проект ЭОМ верифицирован (ГОСТ Р 21.101-2026, ГОСТ 21.613-2014)</strong>
+          Векторный свод ВРУ даёт 61,17 кВА (88,3 А → QF0 100 А), фазы ЩР-1 сбалансированы (δ = 1,7 %, I_N = 1,0 А), кабельный журнал учитывает вертикали и запасы (182 м).
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка K_о ВРУ и коэффициентов КЖ</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент одновременности K_о (ВРУ)</span><span class="ctrl-val" id="val-ko">0,85</span></div>
+              <input type="range" id="rng-ko" min="0.70" max="1.00" step="0.05" value="0.85" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент изгибов кабеля k_изг</span><span class="ctrl-val" id="val-kizg">1,05</span></div>
+              <input type="range" id="rng-kizg" min="1.00" max="1.10" step="0.01" value="1.05" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Кабельный журнал +51,7 % (Задача 1) и векторный свод нагрузок ВРУ (Задача 2)</h2>
+      <p>Как вертикальные опуски, изгибы и разделка превращают <code>120 м</code> плана в <code>182 м</code> закупки, и почему на ВРУ складывают <code>P</code> и <code>Q</code> раздельно, а не полные мощности <code>S</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Состав длины кабельного журнала ЩР-1 (120 → 182 м)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-kj"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Коэффициент изгибов k_изг</span><span class="ctrl-val" id="val-kizg2">1,05</span></div>
+            <input type="range" id="rng-kizg2" min="1.00" max="1.10" step="0.01" value="1.05" oninput="syncKizg(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Средний запас k_зап</span><span class="ctrl-val" id="val-kzap">7 %</span></div>
+            <input type="range" id="rng-kzap" min="0" max="15" step="1" value="7" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-kj">
+          План 120,0 м + верт. 28,5 м + изгибы (1,05) + разделка 11,5 м = 167,43 м → с запасом 5–10 % и округлением: 182 м (+51,7 %!).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Векторный свод ВРУ (61,17 кВА) vs наивная сумма (72,27 кВА)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-vru"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Коэффициент одновременности K_о</span><span class="ctrl-val" id="val-ko2">0,85</span></div>
+            <input type="range" id="rng-ko2" min="0.70" max="1.00" step="0.05" value="0.85" oninput="syncKo(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Выбор вводного автомата QF0</span><span class="ctrl-val" id="val-qf0">100 А</span></div>
+            <select id="sel-qf0" onchange="drawPanel1()">
+              <option value="100" selected>QF0 = 100 А (под реальные 88,3 А)</option>
+              <option value="125">QF0 = 125 А (с резервом развития)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-vru">
+          Векторно (K_о=0,85): P=54,49 кВт, Q=27,81 квар → S=61,17 кВА (88,3 А). Наивно ΣS_i = 72,27 кВА (+18,1 % завышения!).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Балансировка фаз ЩР-1 (Задача 3) и цена неснятой коллизии со смежниками</h2>
+      <p>Перенос двух групп с фазы <code>L1</code> снижает перекос с <code>48,7 %</code> до <code>1,7 %</code> и ток нуля в <code>27 раз</code> (<code>27,3 → 1,0 А</code>). Неснятая коллизия лотка с ОВ дорожает в <code>21,4 раза</code> от стадии П к стройке.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Токи фаз I_1/I_2/I_3 и ток в нейтрали I_N до и после балансировки</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-bal"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Перенос с L1 на L2</span><span class="ctrl-val" id="val-m12">1,6 кВт</span></div>
+            <input type="range" id="rng-m12" min="0" max="3.0" step="0.2" value="1.6" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Перенос с L1 на L3</span><span class="ctrl-val" id="val-m13">2,2 кВт</span></div>
+            <input type="range" id="rng-m13" min="0" max="3.0" step="0.2" value="2.2" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-bal">
+          До: 11,4 / 6,2 / 5,4 кВт (δ = 48,7 %, I_N = 27,3 А) → После переноса 1,6 и 2,2 кВт: 7,6 / 7,8 / 7,6 кВт (δ = 1,7 %, I_N = 1,0 А!).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Цена одной неснятой коллизии (лоток 300×100 vs воздуховод ОВ)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-clash"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Число неснятых коллизий на объекте</span><span class="ctrl-val" id="val-ncl">1 шт.</span></div>
+            <input type="range" id="rng-ncl" min="1" max="10" step="1" value="1" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ёмкость спецификации СО (ГОСТ 21.110-2013)</span></div>
+            <select id="sel-so" onchange="drawPanel2()">
+              <option value="4">4 листа СО (Ф7: 25 + 3×Ф8: 90 = 115 стр.)</option>
+              <option value="5" selected>5 листов СО (145 строк — с резервом!)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-clash">
+          1 коллизия: Стадия П = 18 000 ₽ → Стадия Р = 46 000 ₽ (×2,56) → Стройплощадка = 385 000 ₽ (×21,4 к П, ×8,4 к Р!).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Стадия П против Стадии Р, матрица смежников и нормы 2026 г.</h2>
+      <p>Разграничение проектной и рабочей документации, контроль увязки с АР/КР/ОВ/ВК/СС/ПБ и верификация комплекта ЭОМ.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица: Стадия П (ПП РФ № 87) против Стадии Р (ГОСТ Р 21.101-2026)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Критерий</th>
+              <th>Стадия П (Проектная документация)</th>
+              <th>Стадия Р (Рабочая документация)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Главный норматив</strong></td><td>ПП РФ № 87 (Раздел 5 ИОС, пп. 15–16)</td><td>ГОСТ Р 21.101-2026, 21.613-2014, 21.608-2014, 21.110-2013</td></tr>
+            <tr><td><strong>Основной читатель</strong></td><td>Экспертиза, техзаказчик, надзор</td><td>Монтажник, щитосборщик, сметчик, закупки</td></tr>
+            <tr><td><strong>Схемы и планы</strong></td><td>Укрупнённые схемы до ВРУ/ГРЩ и трасс</td><td>Полные однолинейные схемы до каждой группы, планы, СУП</td></tr>
+            <tr><td><strong>КЖ, СО, ОЛ</strong></td><td>В базовый состав не входят</td><td>Обязательны (КЖ, СО Формы 7–8, опросные листы НКУ)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент верификации проекта ЭОМ</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка шифров и актуальности норм:</strong> убедиться, что рабочая документация 2026 года оформлена строго по <code>ГОСТ Р 21.101-2026</code> (действует с 01.04.2026 без переходного периода).</li>
+          <li><strong>Сквозная сверка «Схема — КЖ — СО»:</strong> проверить совпадение марок и сечений кабелей, учёт вертикалей, изгибов (<code>1,05</code>), разделки и запаса <code>5–10 %</code> в КЖ и СО.</li>
+          <li><strong>Верификация свода нагрузок ВРУ:</strong> убедиться, что суммирование выполнено по <code>P</code> и <code>Q</code> раздельно с <code>K_о</code> (а не арифметической суммой <code>S_i</code>).</li>
+          <li><strong>Проверка балансировки фаз на схеме:</strong> перекос нагрузок <code>L1/L2/L3</code> не должен превышать <code>15 %</code> до передачи комплекта в сборку щита.</li>
+          <li><strong>Контроль заданий смежников:</strong> проверить пересечения лотков с воздуховодами ОВ, ригелями КР, мокрыми зонами ВК и проходками <code>EI</code> по заданию ПБ.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования верификации / безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> профессиональный проект ЭОМ собирается сверху вниз по единым данным: ТЗ/ТУ и задания смежников → расчёт нагрузок → однолинейная схема с балансом фаз → планы и СУП → кабельный журнал с запасами → спецификация СО (<code>ГОСТ 21.110-2013</code>) и опросные листы по <code>ГОСТ Р 21.101-2026</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование верификации и безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ГОСТ Р 21.101-2026):</strong> рабочая документация ЭОМ подлежит обязательной сквозной верификации нормоконтролем и ГИПом. Сборка щитов, прокладка линий и ПНР выполняются квалифицированным персоналом при снятом напряжении; любые отступления на площадке оформляются разрешением на внесение изменений по <code>ГОСТ Р 21.101-2026</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ Р 21.101-2026</strong> (утв. 12.02.2026 № 129-ст, с 01.04.2026), <strong>ГОСТ 21.613-2014</strong> (ЭМ), <strong>ГОСТ 21.608-2014</strong> (ЭО), <strong>ГОСТ 21.110-2013</strong> (СО Ф7/Ф8), <strong>ПП РФ № 87</strong> (Раздел 5 ИОС), <strong>СП 256.1325800.2016</strong> (Изм. № 9).</li>
+          <li>Daszczyński T., Ostapowski M., Szerner A. (2022). Clash Cost Analysis in Electrical Installations Based on BIM Technologies. <em>Energies</em>, 15(5), 1679. DOI: <code>10.3390/en15051679</code></li>
+          <li>Bitaraf I. et al. (2024). Improved BIM-Based Method for Prioritizing Clash Detection. <em>Buildings</em>, 14(11), 3611. DOI: <code>10.3390/buildings14113611</code></li>
+          <li>Hu Y. et al. (2023). Clash context representation and change component prediction based on GCN in MEP. <em>Adv. Eng. Inform.</em>, 55, 101896. DOI: <code>10.1016/j.aei.2023.101896</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 61 (резервное питание DC) · <strong>Продолжение:</strong> Лекция № 63 (Revit MEP для электрика: семейства, цепи и ФОП).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { balanced:true, naive:false, flatKj:false, ko:0.85, kIzg:1.05 };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 'good_proj'){
+    st = { balanced:true, naive:false, flatKj:false, ko:0.85, kIzg:1.05 };
+    document.getElementById('rng-m12').value = '1.6';
+    document.getElementById('rng-m13').value = '2.2';
+  } else if (id === 'unbal'){
+    st = { balanced:false, naive:false, flatKj:false, ko:0.85, kIzg:1.05 };
+    document.getElementById('rng-m12').value = '0';
+    document.getElementById('rng-m13').value = '0';
+  } else if (id === 'naive_s'){
+    st = { balanced:true, naive:true, flatKj:false, ko:0.85, kIzg:1.05 };
+  } else if (id === 'flat_kj'){
+    st = { balanced:true, naive:false, flatKj:true, ko:0.85, kIzg:1.05 };
+  }
+  document.getElementById('rng-ko').value = st.ko;
+  document.getElementById('rng-ko2').value = st.ko;
+  document.getElementById('rng-kizg').value = st.kIzg;
+  document.getElementById('rng-kizg2').value = st.kIzg;
+  document.getElementById('btn-b-raw').classList.toggle('active', !st.balanced);
+  document.getElementById('btn-b-ok').classList.toggle('active', st.balanced);
+  document.getElementById('btn-s-naive').classList.toggle('active', st.naive);
+  updateAll();
+}
+
+function setBal(ok){
+  st.balanced = ok;
+  document.getElementById('rng-m12').value = ok ? '1.6' : '0';
+  document.getElementById('rng-m13').value = ok ? '2.2' : '0';
+  document.getElementById('btn-b-raw').classList.toggle('active', !ok);
+  document.getElementById('btn-b-ok').classList.toggle('active', ok);
+  updateAll();
+}
+function toggleNaive(){
+  st.naive = !st.naive;
+  document.getElementById('btn-s-naive').classList.toggle('active', st.naive);
+  updateAll();
+}
+function syncKo(v){ document.getElementById('rng-ko').value = v; document.getElementById('rng-ko2').value = v; updateAll(); }
+function syncKizg(v){ document.getElementById('rng-kizg').value = v; document.getElementById('rng-kizg2').value = v; updateAll(); }
+
+function updateAll(){
+  st.ko = Number(document.getElementById('rng-ko').value);
+  st.kIzg = Number(document.getElementById('rng-kizg').value);
+  document.getElementById('val-ko').textContent = fmt(st.ko, 2);
+  document.getElementById('val-ko2').textContent = fmt(st.ko, 2);
+  document.getElementById('val-kizg').textContent = fmt(st.kIzg, 2);
+  document.getElementById('val-kizg2').textContent = fmt(st.kIzg, 2);
+
+  const Psum = 64.10, Qsum = 32.72;
+  const Pvru = Psum * st.ko, Qvru = Qsum * st.ko;
+  const SvruVec = Math.hypot(Pvru, Qvru);
+  const Snaive = 23.33 + 33.88 + 15.05; // 72,26
+  const Sshow = st.naive ? Snaive : SvruVec;
+  const Ivru = (Sshow * 1000) / (Math.sqrt(3) * 400);
+  const cosVru = Pvru / SvruVec;
+
+  const delta = st.balanced ? 1.7 : 48.7;
+  const iN = st.balanced ? 1.0 : 27.3;
+  const lKj = st.flatKj ? 120 : Math.round(((120 + 28.5) * st.kIzg + 11.5) * 1.087);
+
+  // SVG
+  document.getElementById('svg-sheet-tag').textContent = `ГОСТ Р 21.101-2026 · K_о = ${fmt(st.ko,2)}`;
+  document.getElementById('svg-qf0-lbl').textContent = `QF0 3P ${Ivru > 100 ? '125' : '100'} А (I_ВРУ = ${fmt(Ivru,1)} А)`;
+  document.getElementById('svg-vru-s').textContent = `S_ВРУ = ${fmt(Sshow,2)} кВА · P = ${fmt(Pvru,2)} кВт · cos φ = ${fmt(cosVru,3)}`;
+  document.getElementById('svg-bal-row').textContent = st.balanced ? 'Фазы: 7,6 / 7,8 / 7,6 кВт (δ=1,7 %)' : 'Фазы: 11,4 / 6,2 / 5,4 кВт (δ=48,7 %!)';
+  document.getElementById('svg-bal-row').setAttribute('fill', st.balanced ? '#1D5B37' : '#9B1C1C');
+  document.getElementById('svg-kj-row').textContent = st.flatKj ? 'ОШИБКА: КЖ по плану 120 м (нехватка 62 м!)' : `КЖ ЩР-1: план 120 м → КЖ ${lKj} м (+${fmt(((lKj-120)/120)*100,1)} %)`;
+
+  // Метрики
+  document.getElementById('v-svru').textContent = fmt(Sshow, 2) + ' кВА';
+  document.getElementById('s-svru').textContent = `I_ВРУ = ${fmt(Ivru,1)} А`;
+  document.getElementById('m-svru').className = 'metric ' + (st.naive ? 'warn' : 'ok');
+  document.getElementById('v-bal').textContent = fmt(delta, 1) + ' %';
+  document.getElementById('s-bal').textContent = `I_N = ${fmt(iN,1)} А (норма <= 15 %)`;
+  document.getElementById('m-bal').className = 'metric ' + (st.balanced ? 'ok' : 'danger');
+  document.getElementById('v-kj').textContent = lKj + ' м';
+  document.getElementById('s-kj').textContent = st.flatKj ? 'нехватка 62 м!' : `план 120 м (+${fmt(((lKj-120)/120)*100,1)} %)`;
+  document.getElementById('m-kj').className = 'metric ' + (st.flatKj ? 'danger' : 'ok');
+  document.getElementById('v-err').textContent = '+' + fmt(((Snaive - SvruVec)/SvruVec)*100, 1) + ' %';
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (!st.balanced || st.flatKj || st.naive){
+    pill.className = 'status-pill ' + (!st.balanced || st.flatKj ? 'danger' : 'warn');
+    pill.textContent = !st.balanced ? 'ОШИБКА: ПЕРЕКОС 48,7 % (I_N = 27,3 А)' : (st.flatKj ? 'ОШИБКА КЖ: НЕХВАТКА 62 м' : 'ЗАВЫШЕНИЕ ВРУ +18,1 %');
+    verd.className = 'verdict ' + (!st.balanced || st.flatKj ? 'danger' : 'warn');
+    verd.innerHTML = `<strong>Замечание нормоконтроля проекта ЭОМ</strong>` +
+      (!st.balanced ? 'Перекос фаз ЩР-1 (48,7 %) превышает допуск 15 % и гонит 27,3 А по нулю. Перенесите 1,6 кВт на L2 и 2,2 кВт на L3. ' : '') +
+      (st.flatKj ? 'Закупка по плоскому плану 120 м без вертикалей, изгибов и запаса приведёт к остановке монтажа (нужно 182 м). ' : '') +
+      (st.naive ? 'Арифметическая сумма S_i = 72,27 кВА завышает заявку на +18,1 %. Складывайте P и Q векторно с K_о!' : '');
+  } else {
+    pill.className = 'status-pill'; pill.textContent = `НОРМА: БАЛАНС 1,7 % · I_N = 1,0 А`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Проект ЭОМ верифицирован (ГОСТ Р 21.101-2026, ГОСТ 21.613-2014)</strong>Векторный свод ВРУ даёт <b>${fmt(SvruVec,2)} кВА (${fmt(Ivru,1)} А)</b>, фазы ЩР-1 сбалансированы (δ = 1,7 %, I_N = 1,0 А), КЖ учитывает вертикали и запасы (${lKj} м).`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Состав КЖ
+  {
+    const { ctx, w, h } = setupCanvas('cv-kj');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const kZap = Number(document.getElementById('rng-kzap').value) / 100;
+    document.getElementById('val-kzap').textContent = Math.round(kZap * 100) + ' %';
+
+    const lPlan = 120.0, lVert = 28.5, lIzg = (lPlan + lVert) * (st.kIzg - 1), lRazd = 11.5;
+    const lGeom = lPlan + lVert + lIzg + lRazd;
+    const lTot = Math.ceil(lGeom * (1 + kZap));
+
+    const bars = [
+      { lbl:'2D план', v:lPlan, c:'#525860' },
+      { lbl:'+Вертикали', v:lPlan+lVert, c:'#1E3A5F' },
+      { lbl:'+Изг./разд.', v:lGeom, c:'#8A6B3B' },
+      { lbl:'Итого КЖ', v:lTot, c:'#1D5B37' }
+    ];
+    const maxV = Math.max(210, lTot * 1.15);
+    const pad = { l:48, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 40){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' м', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 4;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 24, y, 48, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,0) + ' м', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-kj').innerHTML =
+      `План 120 м → геометрия (k_изг=${fmt(st.kIzg,2)}) = ${fmt(lGeom,1)} м → КЖ (+${Math.round(kZap*100)} %) = <b>${lTot} м</b> (+${fmt(((lTot-120)/120)*100,1)} % к плану).`;
+  }
+
+  // График 2: Свод ВРУ (векторно vs наивно)
+  {
+    const { ctx, w, h } = setupCanvas('cv-vru');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const qf0 = Number(document.getElementById('sel-qf0').value);
+    document.getElementById('val-qf0').textContent = qf0 + ' А';
+
+    const Pvru = 64.10 * st.ko, Qvru = 32.72 * st.ko;
+    const Svru = Math.hypot(Pvru, Qvru);
+    const Snaive = 72.27;
+    const Ivru = (Svru * 1000) / (Math.sqrt(3) * 400);
+
+    const bars = [
+      { lbl:'ЩР-1 (23,3)', v:23.33, c:'#525860' },
+      { lbl:'ЩР-2 (33,9)', v:33.88, c:'#1E3A5F' },
+      { lbl:'ЩР-3 (15,1)', v:15.05, c:'#8A6B3B' },
+      { lbl:'ВРУ векторн.', v:Svru, c:'#1D5B37' },
+      { lbl:'Наивн. ΣS', v:Snaive, c:'#9B1C1C' }
+    ];
+    const pad = { l:52, r:14, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 85) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 80; v += 20){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' кВА', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 5;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 18, y, 36, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1), cx, y - 4);
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-vru').innerHTML =
+      `K_о = ${fmt(st.ko,2)}: S_ВРУ = <b>${fmt(Svru,2)} кВА</b> (I = <b>${fmt(Ivru,1)} А</b>, QF0 ${qf0} А). Наивная ΣS = 72,27 кВА (+${fmt(((Snaive-Svru)/Svru)*100,1)} %!).`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Балансировка фаз ЩР-1
+  {
+    const { ctx, w, h } = setupCanvas('cv-bal');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const m12 = Number(document.getElementById('rng-m12').value);
+    const m13 = Number(document.getElementById('rng-m13').value);
+    document.getElementById('val-m12').textContent = fmt(m12, 1) + ' кВт';
+    document.getElementById('val-m13').textContent = fmt(m13, 1) + ' кВт';
+
+    const p1 = 11.4 - m12 - m13, p2 = 6.2 + m12, p3 = 5.4 + m13;
+    const pAvg = (p1 + p2 + p3) / 3;
+    const delta = (Math.max(Math.abs(p1-pAvg), Math.abs(p2-pAvg), Math.abs(p3-pAvg)) / pAvg) * 100;
+    const i1 = (p1 * 1000) / (230 * 0.9), i2 = (p2 * 1000) / (230 * 0.9), i3 = (p3 * 1000) / (230 * 0.9);
+    const iN = Math.sqrt(Math.max(0, i1*i1 + i2*i2 + i3*i3 - i1*i2 - i2*i3 - i1*i3));
+
+    const bars = [
+      { lbl:'L1', v:i1, c:'#7C4A21' },
+      { lbl:'L2', v:i2, c:'#22262A' },
+      { lbl:'L3', v:i3, c:'#5F6770' },
+      { lbl:'Нейтраль N', v:iN, c:iN > 10 ? '#9B1C1C' : '#1E4E8C' }
+    ];
+    const pad = { l:48, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 62) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 60; v += 15){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' А', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 4;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 24, y, 48, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1) + ' А', cx, y - 5);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-bal').innerHTML =
+      `L1=${fmt(p1,1)}, L2=${fmt(p2,1)}, L3=${fmt(p3,1)} кВт → перекос δ = <b>${fmt(delta,1)} %</b> (${delta <= 15 ? 'норма <= 15 %' : 'ПРЕВЫШЕНИЕ!'}), I_N = <b>${fmt(iN,1)} А</b>.`;
+  }
+
+  // График 4: Цена коллизии П -> Р -> стройка
+  {
+    const { ctx, w, h } = setupCanvas('cv-clash');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const nCl = Number(document.getElementById('rng-ncl').value);
+    const nSo = Number(document.getElementById('sel-so').value);
+    document.getElementById('val-ncl').textContent = nCl + ' шт.';
+
+    const bars = [
+      { lbl:'Стадия П', v:18 * nCl, c:'#1D5B37' },
+      { lbl:'Стадия Р (×2,56)', v:46 * nCl, c:'#8A530B' },
+      { lbl:'Стройка (×21,4)', v:385 * nCl, c:'#9B1C1C' }
+    ];
+    const maxV = Math.max(420, 385 * nCl * 1.15);
+    const pad = { l:62, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxV / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(v) + ' т.₽', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Math.round(b.v) + ' т.₽', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    const rowsSo = 25 + (nSo - 1) * 30;
+    document.getElementById('eq-clash').innerHTML =
+      `${nCl} коллиз.: П = ${18*nCl} т.₽ → Р = ${46*nCl} т.₽ → Стройка = <b>${385*nCl} т.₽</b>. Ёмкость СО (${nSo} л., Ф7/Ф8): <b>${rowsSo} строк</b>.`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 69. Частотные преобразователи (ПЧ) и УПП: влияние на сеть и УЗО — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 69. Частотные преобразователи (ПЧ) и УПП: влияние на сеть и УЗО</h1>
+        <p>Интерактивный стенд (Тип Г): закон подобия P ∝ n³, отражённая волна 2·U_DC, ВЧ-утечки, ВДТ Type B и PE ≥ 10 мм²</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61800-3-2022</span>
+      <span class="norm-tag">ГОСТ IEC 61800-5-1-2019</span>
+      <span class="norm-tag">ГОСТ IEC 62423-2013</span>
+      <span class="norm-tag">ГОСТ Р 50571.5.54-2024 п. 543.7</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Силовой тракт ПЧ / УПП, ВДТ и PE</button>
+    <button class="tab-btn" data-tab="1">§ 2. Закон подобия P ∝ n³ и отражённая волна</button>
+    <button class="tab-btn" data-tab="2">§ 3. ВЧ-утечка кабеля и CAPEX/OPEX</button>
+    <button class="tab-btn" data-tab="3">§ 4. ПЧ vs УПП, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Силовой тракт 400 В: ВДТ (QD) — QF — Дроссель — ПЧ/УПП — Фильтр — Кабель 360° — АД</h2>
+          <span class="status-pill st-ok" id="g-status">КОМПЛЕКТ ПЧ: НОРМА</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="vfd-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#161A1D">СХЕМА ПОДКЛЮЧЕНИЯ ПРИВОДА 3×400 В (ЭМС КАТЕГОРИИ C2, ГОСТ IEC 61800-3)</text>
+            <text id="svg-sub" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#1E3A5F">ПЧ 30 кВт | L_каб = 35 м | f_sw = 4 кГц</text>
+
+            <!-- QD (VDT) GOST symbol: TTNP oval + IΔ, NO thermal/magnetic -->
+            <line x1="28" y1="145" x2="62" y2="145" stroke="#161A1D" stroke-width="2"/>
+            <rect id="qd-box" x="54" y="86" width="88" height="114" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.4"/>
+            <text id="txt-qd-h" x="98" y="104" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">QD Тип B</text>
+            <g transform="translate(62,130)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="15" x2="14" y2="15" stroke-width="1.6"/>
+              <line x1="14" y1="15" x2="34" y2="7" stroke-width="1.7"/>
+              <line x1="34" y1="15" x2="72" y2="15" stroke-width="1.6"/>
+              <ellipse cx="52" cy="15" rx="7" ry="12" stroke="#1E3A5F" stroke-width="1.4"/>
+              <text x="52" y="38" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">IΔ 300 мА</text>
+            </g>
+            <text id="txt-qd-st" x="98" y="190" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">DC-утечка OK</text>
+
+            <!-- QF breaker -->
+            <line x1="142" y1="145" x2="162" y2="145" stroke="#161A1D" stroke-width="2"/>
+            <g transform="translate(162,131)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="8" y2="14" stroke-width="1.6"/>
+              <line x1="5" y1="10" x2="11" y2="18" stroke-width="1.3"/><line x1="11" y1="10" x2="5" y2="18" stroke-width="1.3"/>
+              <line x1="8" y1="14" x2="26" y2="6" stroke-width="1.7"/>
+              <line x1="26" y1="14" x2="52" y2="14" stroke-width="1.6"/>
+              <path d="M 31 14 L 31 20 L 37 20 L 37 14" stroke-width="1.2"/>
+              <path d="M 41 14 A 4 4 0 0 0 48 14" stroke-width="1.2"/>
+              <text x="26" y="-2" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700">QF1</text>
+            </g>
+
+            <!-- AC Line Reactor 3-4% -->
+            <line x1="214" y1="145" x2="234" y2="145" stroke="#161A1D" stroke-width="2"/>
+            <g id="grp-ac-choke">
+              <path d="M 234 145 A 7 7 0 0 1 248 145 A 7 7 0 0 1 262 145 A 7 7 0 0 1 276 145" fill="none" stroke="#1E3A5F" stroke-width="1.8"/>
+              <text id="txt-choke" x="255" y="130" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1E3A5F">L 4 %</text>
+            </g>
+            <line x1="276" y1="145" x2="296" y2="145" stroke="#161A1D" stroke-width="2"/>
+
+            <!-- Main Drive Block (VFD vs Soft Starter) -->
+            <rect id="drv-box" x="296" y="76" width="194" height="142" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text id="txt-drv-h" x="393" y="96" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">ПЧ (B6 → DC → IGBT)</text>
+            <rect x="308" y="108" width="50" height="44" fill="#FFFFFF" stroke="#1E3A5F"/>
+            <text id="txt-st1" x="333" y="133" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5">B6 AC/DC</text>
+            <rect x="368" y="108" width="50" height="44" fill="#FDF3E3" stroke="#8A530B"/>
+            <text id="txt-st2" x="393" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700">DC-link</text>
+            <text id="txt-st2b" x="393" y="142" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5">565 В</text>
+            <rect x="428" y="108" width="50" height="44" fill="#FFFFFF" stroke="#1E3A5F"/>
+            <text id="txt-st3" x="453" y="133" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5">IGBT ШИМ</text>
+            <text id="txt-drv-1" x="393" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">THDi ≈ 35 % | КПД 96 %</text>
+            <text id="txt-drv-2" x="393" y="196" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">f_sw = 4 кГц | t_r = 150 нс</text>
+
+            <!-- Output Filter (dU/dt or Sine) -->
+            <line x1="490" y1="145" x2="512" y2="145" stroke="#161A1D" stroke-width="2"/>
+            <rect id="flt-box" x="512" y="118" width="72" height="54" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.4"/>
+            <text id="txt-flt-1" x="548" y="140" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">dU/dt</text>
+            <text id="txt-flt-2" x="548" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#3E454D">фильтр</text>
+
+            <!-- Shielded Motor Cable 360° -->
+            <line x1="584" y1="145" x2="672" y2="145" stroke="#161A1D" stroke-width="2.2"/>
+            <rect x="598" y="135" width="60" height="20" fill="none" stroke="#1D5B37" stroke-width="1.3" stroke-dasharray="3 2"/>
+            <text x="628" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">Экран 360°</text>
+            <text id="txt-cab-l" x="628" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">L = 35 м</text>
+
+            <!-- Motor M 3~ -->
+            <rect id="mot-box" x="672" y="88" width="122" height="126" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.5"/>
+            <circle cx="733" cy="136" r="24" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.8"/>
+            <text x="733" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700">M 3~</text>
+            <text id="txt-upik" x="733" y="180" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">U_пик: 780 В</text>
+            <text id="txt-edm" x="733" y="198" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">Изоляция ОК</text>
+
+            <!-- Reinforced PE Bus (bottom) -->
+            <line x1="60" y1="264" x2="733" y2="264" stroke="#1D5B37" stroke-width="3" stroke-dasharray="8 4"/>
+            <line x1="393" y1="218" x2="393" y2="264" stroke="#1D5B37" stroke-width="2"/>
+            <line x1="733" y1="214" x2="733" y2="264" stroke="#1D5B37" stroke-width="2"/>
+            <rect id="pe-box" x="195" y="248" width="380" height="32" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.3"/>
+            <text id="txt-pe" x="385" y="268" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">УСИЛЕННЫЙ PE ≥ 10 мм² Cu (I_утеч = 78,2 мА &gt; 10 мА, п. 543.7)</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ IEC 62423-2013, ГОСТ Р 50571.5.54-2024):</text>
+            <g transform="translate(36,360)">
+              <ellipse cx="14" cy="14" rx="5" ry="9" fill="none" stroke="#1E3A5F" stroke-width="1.2"/>
+              <text x="26" y="16" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QD — ВДТ (ТТНП + IΔ, тип B для 3-ф ПЧ)</text>
+              <line x1="2" y1="30" x2="22" y2="30" stroke="#1D5B37" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <text x="26" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">PE ≥ 10 мм² Cu (при I_утеч &gt; 10 мА)</text>
+            </g>
+            <g transform="translate(380,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF1 — автомат (×, ⊓ тепл., ⊂ эл.-магн.)</text>
+              <path d="M 4 31 A 5 5 0 0 1 14 31 A 5 5 0 0 1 24 31 A 5 5 0 0 1 34 31" fill="none" stroke="#1E3A5F" stroke-width="1.2"/>
+              <text x="48" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">L 3–4 % — сетевой дроссель (0,398/0,531 мГн)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Пик на клеммах U_пик</div><div class="m-val" id="m1-v">780 В</div><div class="m-sub" id="m1-s">l_крит = 12,0 м</div></div>
+          <div class="metric"><div class="m-lbl">ВЧ-утечка I_утеч</div><div class="m-val" id="m2-v">78,2 мА</div><div class="m-sub" id="m2-s">порог PE: 10 мА</div></div>
+          <div class="metric"><div class="m-lbl">Дроссель L (4 %)</div><div class="m-val" id="m3-v">0,531 мГн</div><div class="m-sub" id="m3-s">ΔU_ф = 9,24 В</div></div>
+          <div class="metric"><div class="m-lbl">Защита ВДТ / PE</div><div class="m-val" id="m4-v">Тип B / 10 мм²</div><div class="m-sub" id="m4-s">ГОСТ IEC 62423</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Конфигурация привода и сценарии</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="vfd_ok"><strong>ПЧ 30 кВт (полный)</strong><span>Дроссель 4 %, dU/dt, ВДТ B, PE 10</span></button>
+          <button class="preset-btn" data-preset="t2"><strong>Задача 2: Волна 1029 В</strong><span>Кабель 35 м без фильтра (IGBT)</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Утечка 110 мА</strong><span>Кабель 50 м, 4 кГц → PE ≥ 10 мм²</span></button>
+          <button class="preset-btn" data-preset="ss"><strong>УПП с байпасом (45 кВт)</strong><span>Нет гармоник, КПД 99,8 %, ВДТ A</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-vfd">ПЧ (IGBT ШИМ)</button>
+          <button class="tgl-btn" id="btn-ss">УПП (тиристоры + байпас)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn" id="btn-fnone">Без фильтра</button>
+          <button class="tgl-btn active" id="btn-fdudt">dU/dt-фильтр</button>
+          <button class="tgl-btn" id="btn-fsine">Синус-фильтр</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-qdb">ВДТ Тип B (300 мА)</button>
+          <button class="tgl-btn" id="btn-qda">ВДТ Тип A (ошибка!)</button>
+        </div>
+
+        <div class="verdict v-ok" id="g-verdict">
+          Грамотный комплект ПЧ: сетевой дроссель 4 % снижает THDi до ~35 %, dU/dt-фильтр удерживает пики ниже 800 В, ВДТ типа B не слепнет от DC-утечек, а усиленный PE ≥ 10 мм² Cu выполняет п. 543.7 ГОСТ Р 50571.5.54-2024.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры кабеля и ШИМ</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Длина моторного кабеля L (м) <span id="v-l">35 м</span></label><input type="range" id="s-l" min="5" max="150" step="5" value="35"></div>
+            <div class="ctrl"><label>Фронт импульса t_r (нс: 50 SiC / 150 IGBT) <span id="v-tr">150 нс</span></label><input type="range" id="s-tr" min="50" max="250" step="10" value="150"></div>
+            <div class="ctrl"><label>Несущая частота ШИМ f_sw (кГц) <span id="v-fsw">4 кГц</span></label><input type="range" id="s-fsw" min="2" max="12" step="1" value="4"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Закон подобия P ∝ n³: ПЧ против воздушной заслонки (30 кВт)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Расход воздуха Q/Q₀ (%) <span id="v-p1-q">80 %</span></label><input type="range" id="s-p1-q" min="40" max="100" step="5" value="80"></div>
+          <div class="ctrl"><label>Тариф (руб./кВт·ч) <span id="v-p1-tar">7,50 ₽</span></label><input type="range" id="s-p1-tar" min="4.0" max="12.0" step="0.5" value="7.5"></div>
+        </div>
+        <canvas class="plot" id="c-aff"></canvas>
+        <div class="equation" id="eq-aff">30 кВт, 4000 ч/год: на 80 % расхода ПЧ = 17,39 кВт vs заслонка 30,00 кВт → экономия 378 261 руб./год!</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Отражённая волна U_пик(L): IGBT (150 нс) vs SiC (50 нс)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Напряжение DC-звена U_DC (В) <span id="v-p2-udc">565 В</span></label><input type="range" id="s-p2-udc" min="520" max="620" step="5" value="565"></div>
+          <div class="ctrl"><label>Сопротивление двигателя Z_M (Ом) <span id="v-p2-zm">800 Ом</span></label><input type="range" id="s-p2-zm" min="300" max="2000" step="100" value="800"></div>
+        </div>
+        <canvas class="plot" id="c-wave"></canvas>
+        <div class="equation" id="eq-wave">Γ = 0,818 → U_пик = 1028,5 В (предел 1130 В) | l_крит: 12,0 м (IGBT, 3,77 кВ/мкс) vs 4,0 м (SiC, 11,3 кВ/мкс)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Фоновая ВЧ-утечка кабеля (50 Гц + 4 кГц) и порог 10 мА</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Удельная ёмкость C_уд (пФ/м) <span id="v-p3-c">250 пФ/м</span></label><input type="range" id="s-p3-c" min="100" max="400" step="25" value="250"></div>
+          <div class="ctrl"><label>Утечка ЭМС-фильтра 50 Гц (мА) <span id="v-p3-ie">15 мА</span></label><input type="range" id="s-p3-ie" min="5" max="35" step="1" value="15"></div>
+        </div>
+        <canvas class="plot" id="c-leak"></canvas>
+        <div class="equation" id="eq-leak">L=50 м, 4 кГц: I_50=17,71 мА, I_4к=108,4 мА → I_утеч,RMS = 109,8 мА (&gt; 10 мА → обязателен PE ≥ 10 мм² Cu!)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>CAPEX / OPEX (45 кВт, 5000 ч/год): когда выгоднее УПП, а когда ПЧ</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Средний расход объекта (%) <span id="v-p4-q">80 %</span></label><input type="range" id="s-p4-q" min="60" max="100" step="5" value="80"></div>
+          <div class="ctrl"><label>Часы работы в год <span id="v-p4-h">5000 ч</span></label><input type="range" id="s-p4-h" min="1000" max="8000" step="500" value="5000"></div>
+        </div>
+        <canvas class="plot" id="c-capex"></canvas>
+        <div class="equation" id="eq-capex">На расходе 100 % УПП экономит 75 605 руб./год потерь; на 80 % ПЧ экономит 665 323 руб./год (окупаемость 4,1 мес.)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение УПП и ПЧ по ключевым параметрам</h2></div>
+        <table class="acad">
+          <thead><tr><th>Параметр</th><th>УПП (Soft Starter)</th><th>ПЧ (VFD)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Силовая схема</strong></td><td>3 пары тиристоров + байпас</td><td>Выпрямитель B6 + DC-звено + IGBT ШИМ</td></tr>
+            <tr><td><strong>Скорость / КПД</strong></td><td>Только 50 Гц / ~99,8 % на байпасе</td><td>0–400 Гц (P ∝ n³) / 95–97 %</td></tr>
+            <tr><td><strong>Гармоники / dU/dt</strong></td><td>Нет в работе (байпас замкнут)</td><td>THDi 35–90 %, пики до 2·U_DC (1130 В)</td></tr>
+            <tr><td><strong>Кабель до АД</strong></td><td>Обычный ВВГнг / КГ</td><td>Экранированный симметричный, заделка 360°</td></tr>
+            <tr><td><strong>Требуемое УЗО</strong></td><td>Тип A (или без УЗО)</td><td><strong>Только Тип B</strong> (1-ф ПЧ — мин. Тип F)</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист проектирования и монтажа шкафа с ПЧ</h2></div>
+        <ol class="check-list">
+          <li><strong>Сетевой дроссель 3–4 %:</strong> обязателен при доле ПЧ &gt; 15–20 % на ТП (`0,398 / 0,531 мГн` для `30 кВт`), снижает THDi с 80 % до 35 %.</li>
+          <li><strong>Моторные фильтры:</strong> до `30–70 м` — моторный дроссель; `50–150 м` — `dU/dt`-фильтр; `&gt; 150 м` или старый АД — синус-фильтр.</li>
+          <li><strong>Заделка экрана 360°:</strong> с обоих концов через EMC-сальники; «поросячий хвостик» (pigtail) не работает на мегагерцах ШИМ!</li>
+          <li><strong>Защита подшипников (EDM):</strong> для АД &gt; 30–75 кВт — изолированный подшипник NDE, щётка заземления вала или синус-фильтр.</li>
+          <li><strong>УЗО без слепоты:</strong> для 3-ф ПЧ — только `Type B` (обычно `300 мА`); запрещено ставить `AC/A` выше по схеме перед `Type B`.</li>
+          <li><strong>Усиленный PE (п. 543.7):</strong> при утечке `&gt; 10 мА` прокладывайте неразрывный `PE ≥ 10 мм² Cu` либо два независимых проводника PE.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> <strong>УПП</strong> — для плавного пуска и постоянной скорости (байпас, без гармоник). <strong>ПЧ</strong> — для переменного расхода (`P ∝ n³`), но в полном комплекте: дроссель `3–4 %`, экранированный кабель `360°`, `dU/dt`- или синус-фильтр, усиленный `PE ≥ 10 мм² Cu` и ВДТ `Type B`.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> все работы в шкафах ПЧ и УПП выполняются только квалифицированным персоналом при снятом напряжении по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong>. <strong>Обязательно выдерживайте время разряда конденсаторов DC-звена (5–15 мин по паспорту ПЧ) и проверяйте отсутствие 540–565 В DC!</strong> Никогда не разрывайте PE на включённом приводе.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 61800-3-2022</strong> (вводится с 01.01.2027 с правом досрочного применения) и <strong>ГОСТ IEC 61800-5-1-2019</strong>.</li>
+          <li><strong>ГОСТ IEC 62423-2013</strong> (ВДТ типа F и B); <strong>ГОСТ Р 50571.5.54-2024</strong> (п. 543.7 — усиленный PE); <strong>ГОСТ 32144-2013</strong>.</li>
+          <li>Abdo F.A. et al. (2026). Impact of Cable Length on Overvoltages & Bearing Currents. <em>Machines</em>, 14(9). <a href="https://doi.org/10.3390/machines14090970" target="_blank" rel="noopener">DOI: 10.3390/machines14090970</a></li>
+          <li>Henda B., Khedher A. (2025). Overvoltage in PWM Inverter–Cable–Motor. <em>Electricity</em>, 7(1). <a href="https://doi.org/10.3390/electricity7010001" target="_blank" rel="noopener">DOI: 10.3390/electricity7010001</a></li>
+          <li>Tariq H., Czapp S. (2026). Residual Current Protection in AC/DC LV Systems. <em>Energies</em>, 19(23). <a href="https://doi.org/10.3390/en19235843" target="_blank" rel="noopener">DOI: 10.3390/en19235843</a></li>
+          <li>Gu J.-C. et al. (2021). Design of a Type B Residual Current Device. <em>IEEE IAS</em>. <a href="https://doi.org/10.1109/IAS48185.2021.9677446" target="_blank" rel="noopener">DOI: 10.1109/IAS48185.2021.9677446</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 68</em> мы разобрали прямой пуск АД и Y/Δ; здесь закрыли силовую электронику ПЧ и УПП; в <em>Лекции 70</em> разберём поверхностный эффект и эффект близости в кабелях и шинах больших сечений.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 'vfd_ok',
+    isVfd: true,
+    flt: 'dudt', // 'none', 'dudt', 'sine'
+    qdType: 'B',
+    L: 35,
+    trNs: 150,
+    fSw: 4,
+    qPct: 80,
+    tar: 7.5,
+    uDc: 565,
+    zM: 800,
+    cUd: 250,
+    iEmc50: 15,
+    qCapex: 80,
+    hrs: 5000
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 'vfd_ok') {
+      state.isVfd = true; state.flt = 'dudt'; state.qdType = 'B'; state.L = 35; state.trNs = 150; state.fSw = 4;
+    } else if (name === 't2') {
+      state.isVfd = true; state.flt = 'none'; state.qdType = 'B'; state.L = 35; state.trNs = 150; state.fSw = 4;
+    } else if (name === 't3') {
+      state.isVfd = true; state.flt = 'dudt'; state.qdType = 'B'; state.L = 50; state.trNs = 150; state.fSw = 4;
+    } else if (name === 'ss') {
+      state.isVfd = false; state.flt = 'none'; state.qdType = 'A'; state.L = 35;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-l').value = state.L;
+    $('s-tr').value = state.trNs;
+    $('s-fsw').value = state.fSw;
+    $('btn-vfd').classList.toggle('active', state.isVfd);
+    $('btn-ss').classList.toggle('active', !state.isVfd);
+    $('btn-fnone').classList.toggle('active', state.flt === 'none');
+    $('btn-fdudt').classList.toggle('active', state.flt === 'dudt');
+    $('btn-fsine').classList.toggle('active', state.flt === 'sine');
+    $('btn-qdb').classList.toggle('active', state.qdType === 'B');
+    $('btn-qda').classList.toggle('active', state.qdType === 'A');
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-vfd').addEventListener('click', () => { state.isVfd = true; syncInputs(); updateAll(); });
+  $('btn-ss').addEventListener('click', () => { state.isVfd = false; syncInputs(); updateAll(); });
+  $('btn-fnone').addEventListener('click', () => { state.flt = 'none'; syncInputs(); updateAll(); });
+  $('btn-fdudt').addEventListener('click', () => { state.flt = 'dudt'; syncInputs(); updateAll(); });
+  $('btn-fsine').addEventListener('click', () => { state.flt = 'sine'; syncInputs(); updateAll(); });
+  $('btn-qdb').addEventListener('click', () => { state.qdType = 'B'; syncInputs(); updateAll(); });
+  $('btn-qda').addEventListener('click', () => { state.qdType = 'A'; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-l', v => state.L = v);
+  bindR('s-tr', v => state.trNs = v);
+  bindR('s-fsw', v => state.fSw = v);
+  bindR('s-p1-q', v => state.qPct = v);
+  bindR('s-p1-tar', v => state.tar = v);
+  bindR('s-p2-udc', v => state.uDc = v);
+  bindR('s-p2-zm', v => state.zM = v);
+  bindR('s-p3-c', v => state.cUd = v);
+  bindR('s-p3-ie', v => state.iEmc50 = v);
+  bindR('s-p4-q', v => state.qCapex = v);
+  bindR('s-p4-h', v => state.hrs = v);
+
+  function calcVfd() {
+    const zC = 80, vWave = 1.6e8;
+    const gamma = (state.zM - zC) / (state.zM + zC);
+    const lCrit = (vWave * state.trNs * 1e-9) / 2;
+    let uPeak = 565;
+    if (!state.isVfd) {
+      uPeak = 565;
+    } else if (state.flt === 'sine') {
+      uPeak = 590;
+    } else if (state.flt === 'dudt') {
+      uPeak = Math.min(820, state.uDc * (1 + 0.38 * gamma));
+    } else {
+      const fLen = Math.min(1.0, state.L / Math.max(0.5, lCrit));
+      uPeak = state.uDc * (1 + gamma * fLen);
+    }
+
+    const cTot = 3 * state.cUd * 1e-12 * state.L;
+    const iCab50 = 2 * Math.PI * 50 * cTot * 230 * 1000;
+    const i50 = state.isVfd ? (state.iEmc50 + iCab50) : iCab50;
+    const fMult = state.flt === 'sine' ? 0.12 : state.flt === 'dudt' ? 0.65 : 1.0;
+    const iHf = state.isVfd ? (2 * Math.PI * state.fSw * 1000 * cTot * 115 * 1000 * fMult) : 0;
+    const iLeak = Math.hypot(i50, iHf);
+    return { gamma, lCrit, uPeak, i50, iHf, iLeak };
+  }
+
+  function updateSVG(c) {
+    $('v-l').textContent = fmt(state.L, 0) + ' м';
+    $('v-tr').textContent = fmt(state.trNs, 0) + ' нс';
+    $('v-fsw').textContent = fmt(state.fSw, 0) + ' кГц';
+    $('v-p1-q').textContent = fmt(state.qPct, 0) + ' %';
+    $('v-p1-tar').textContent = fmt(state.tar, 2) + ' ₽';
+    $('v-p2-udc').textContent = fmt(state.uDc, 0) + ' В';
+    $('v-p2-zm').textContent = fmt(state.zM, 0) + ' Ом';
+    $('v-p3-c').textContent = fmt(state.cUd, 0) + ' пФ/м';
+    $('v-p3-ie').textContent = fmt(state.iEmc50, 0) + ' мА';
+    $('v-p4-q').textContent = fmt(state.qCapex, 0) + ' %';
+    $('v-p4-h').textContent = fmt(state.hrs, 0) + ' ч';
+
+    const qdErr = state.isVfd && state.qdType === 'A';
+    const waveErr = state.isVfd && c.uPeak > 950;
+    const needPe10 = c.iLeak > 10;
+
+    $('svg-sub').textContent = (state.isVfd ? 'ПЧ 30 кВт' : 'УПП 45 кВт (байпас)') + ' | L=' + state.L + ' м | f_sw=' + state.fSw + ' кГц';
+
+    $('qd-box').setAttribute('fill', qdErr ? '#FCECEC' : '#E9F3EC');
+    $('qd-box').setAttribute('stroke', qdErr ? '#9B1C1C' : '#1D5B37');
+    $('txt-qd-h').setAttribute('fill', qdErr ? '#9B1C1C' : '#1D5B37');
+    $('txt-qd-h').textContent = state.qdType === 'B' ? 'QD Тип B' : 'QD Тип A';
+    $('txt-qd-st').setAttribute('fill', qdErr ? '#9B1C1C' : '#1D5B37');
+    $('txt-qd-st').textContent = qdErr ? 'ОСЛЕПНЕТ ОТ DC!' : 'Защита DC OK';
+
+    $('grp-ac-choke').setAttribute('opacity', state.isVfd ? '1' : '0.2');
+    $('txt-drv-h').textContent = state.isVfd ? 'ПЧ (B6 → DC → IGBT)' : 'УПП (Тиристоры + байпас)';
+    $('txt-st1').textContent = state.isVfd ? 'B6 AC/DC' : 'SCR пуск';
+    $('txt-st2').textContent = state.isVfd ? 'DC-link' : 'Байпас';
+    $('txt-st2b').textContent = state.isVfd ? (state.uDc + ' В') : 'КМ замкн.';
+    $('txt-st3').textContent = state.isVfd ? 'IGBT ШИМ' : '50 Гц';
+    $('txt-drv-1').textContent = state.isVfd ? 'THDi ≈ 35 % | КПД 96 %' : 'THDi = 0 % | КПД 99,8 %';
+    $('txt-drv-2').textContent = state.isVfd ? ('f_sw=' + state.fSw + ' кГц | t_r=' + state.trNs + ' нс') : 'Плавный пуск 2,5–4× I_н';
+
+    $('flt-box').setAttribute('fill', state.flt === 'none' ? '#FAF9F5' : '#E9F3EC');
+    $('flt-box').setAttribute('stroke', state.flt === 'none' ? '#9C9486' : '#1D5B37');
+    $('txt-flt-1').textContent = state.flt === 'none' ? 'Нет' : state.flt === 'dudt' ? 'dU/dt' : 'Синус';
+    $('txt-cab-l').textContent = 'L = ' + state.L + ' м';
+
+    $('mot-box').setAttribute('fill', waveErr ? '#FCECEC' : '#E9F3EC');
+    $('mot-box').setAttribute('stroke', waveErr ? '#9B1C1C' : '#1D5B37');
+    $('txt-upik').setAttribute('fill', waveErr ? '#9B1C1C' : '#1D5B37');
+    $('txt-upik').textContent = 'U_пик: ' + fmt(c.uPeak, 0) + ' В';
+    $('txt-edm').textContent = waveErr ? 'ПРОБОЙ ИЗОЛЯЦИИ!' : 'Изоляция ОК';
+
+    $('pe-box').setAttribute('fill', needPe10 ? '#FDF3E3' : '#E9F3EC');
+    $('pe-box').setAttribute('stroke', needPe10 ? '#8A530B' : '#1D5B37');
+    $('txt-pe').setAttribute('fill', needPe10 ? '#8A530B' : '#1D5B37');
+    $('txt-pe').textContent = needPe10
+      ? ('ОБЯЗАТЕЛЕН PE ≥ 10 мм² Cu (I_утеч = ' + fmt(c.iLeak,1) + ' мА > 10 мА, п. 543.7)')
+      : ('PE стандартный (I_утеч = ' + fmt(c.iLeak,1) + ' мА ≤ 10 мА)');
+
+    $('m1-v').textContent = fmt(c.uPeak, 0) + ' В';
+    $('m1-s').textContent = 'l_крит = ' + fmt(c.lCrit, 1) + ' м';
+    $('m2-v').textContent = fmt(c.iLeak, 1) + ' мА';
+    $('m2-s').textContent = '50 Гц: ' + fmt(c.i50,1) + ' | ВЧ: ' + fmt(c.iHf,1);
+    $('m3-v').textContent = state.isVfd ? '0,531 мГн' : 'не нужен';
+    $('m3-s').textContent = state.isVfd ? 'L 4 % (30 кВт)' : 'байпас 50 Гц';
+    $('m4-v').textContent = (state.isVfd ? 'Тип B' : 'Тип A') + ' / ' + (needPe10 ? '10 мм²' : 'станд.');
+    $('m4-s').textContent = needPe10 ? 'п. 543.7 обязат.' : 'утечка ≤ 10 мА';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (qdErr || waveErr) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = qdErr ? 'ОШИБКА: ВДТ ТИП A!' : ('ВОЛНА: ' + fmt(c.uPeak,0) + ' В!');
+      verd.className = 'verdict v-danger';
+      verd.textContent = (qdErr ? 'КРИТИЧЕСКАЯ ОШИБКА: перед 3-фазным ПЧ запрещено ставить ВДТ типа A/AC — гладкая DC-утечка ослепит сердечник! Требуется Тип B (ГОСТ IEC 62423-2013). ' : '') +
+        (waveErr ? 'Отражённая волна на кабеле ' + state.L + ' м (l_крит=' + fmt(c.lCrit,1) + ' м) поднимает пик до ' + fmt(c.uPeak,0) + ' В — частичные разряды разрушат изоляцию АД! Поставьте dU/dt- или синус-фильтр.' : '');
+    } else if (!state.isVfd) {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'УПП НА БАЙПАСЕ (99,8 %)';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'УПП после разгона шунтируется байпасным контактором: нет гармоник, нет отражённой волны (U_пик = 565 В), нет ВЧ-утечек (I_утеч = ' + fmt(c.iLeak,1) + ' мА) и не нужен ВДТ типа B. Идеально для постоянной скорости.';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'КОМПЛЕКТ ПЧ: НОРМА';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Комплект ПЧ согласован: ВДТ типа B (300 мА), фильтр удерживает U_пик = ' + fmt(c.uPeak,0) + ' В, фоновая утечка ' + fmt(c.iLeak,1) + ' мА закрыта усиленным PE ≥ 10 мм² Cu по ГОСТ Р 50571.5.54-2024 п. 543.7.';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawAffPlot() {
+    const { ctx, w, h } = setupCanvas('c-aff');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(36 * i / 4) + ' кВт', pad.l - 6, y + 3);
+    }
+
+    const pNet100 = 30 / 0.92;
+    // Damper curve (linearized: 100%->100%, 80%->92%, 70%->85%, 40%->64%)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let q = 40; q <= 100; q += 5) {
+      const kDamp = 0.40 + 0.60 * (q / 100) + (q === 80 ? 0.04 : q === 70 ? 0.03 : 0);
+      const pD = pNet100 * Math.min(1, kDamp);
+      const x = pad.l + ((q - 40) / 60) * pw;
+      const y = pad.t + ph - (pD / 36) * ph;
+      if (q === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // VFD cubic curve
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let q = 40; q <= 100; q += 2) {
+      const pV = (30 * ((q / 100) ** 3)) / (0.92 * 0.96);
+      const x = pad.l + ((q - 40) / 60) * pw;
+      const y = pad.t + ph - (pV / 36) * ph;
+      if (q === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const q = state.qPct;
+    const pDampCur = q === 80 ? 30.0 : q === 70 ? 27.72 : pNet100 * (0.40 + 0.60 * q / 100);
+    const pVfdCur = (30 * ((q / 100) ** 3)) / (0.92 * 0.96);
+    const xm = pad.l + ((q - 40) / 60) * pw;
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (pVfdCur / 36) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('-- Красный: заслонка   — Зелёный: ПЧ (P ∝ n³)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [40, 60, 70, 80, 100].forEach(v => ctx.fillText(v + '%', pad.l + ((v - 40) / 60) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Расход вентилятора Q / Q₀ (%)', pad.l + pw / 2, h - 4);
+
+    const dP = Math.max(0, pDampCur - pVfdCur);
+    const saveRub = dP * 4000 * state.tar;
+    $('eq-aff').textContent = 'Расход ' + q + '%: заслонка ' + fmt(pDampCur,2) + ' кВт vs ПЧ ' + fmt(pVfdCur,2) + ' кВт (ΔP=' + fmt(dP,2) + ' кВт) → экономия ' + fmtInt(saveRub) + ' руб./год';
+  }
+
+  function drawWavePlot() {
+    const { ctx, w, h } = setupCanvas('c-wave');
+    const pad = { l: 52, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const gamma = (state.zM - 80) / (state.zM + 80);
+    const maxV = 1250;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const v = i * 250;
+      const y = pad.t + ph - (v / maxV) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' В', pad.l - 6, y + 3);
+    }
+
+    // 1000 V standard insulation limit
+    const y1000 = pad.t + ph - (1000 / maxV) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y1000); ctx.lineTo(w - pad.r, y1000); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог станд. АД ~1000 В', w - pad.r - 4, y1000 - 4);
+
+    // IGBT (150 ns, l_crit=12 m) vs SiC (50 ns, l_crit=4 m)
+    [[12.0, '#1E3A5F'], [4.0, '#9B1C1C']].forEach(([lc, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let l = 0; l <= 50; l += 1) {
+        const u = state.uDc * (1 + gamma * Math.min(1, l / lc));
+        const x = pad.l + (l / 50) * pw;
+        const y = pad.t + ph - (u / maxV) * ph;
+        if (l === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Синий: IGBT (t_r=150 нс, l_кр=12 м)   — Красный: SiC (50 нс, l_кр=4 м)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [0, 10, 20, 35, 50].forEach(l => ctx.fillText(l + ' м', pad.l + (l / 50) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Длина моторного кабеля L (м)', pad.l + pw / 2, h - 4);
+
+    const uMax = state.uDc * (1 + gamma);
+    $('eq-wave').textContent = 'Γ = ' + fmt(gamma,3) + ' → U_пик = ' + fmt(uMax,1) + ' В (идеал 2·U_DC = ' + fmt(2*state.uDc,0) + ' В) | На 35 м отражённая волна полная для обоих!';
+  }
+
+  function drawLeakPlot() {
+    const { ctx, w, h } = setupCanvas('c-leak');
+    const pad = { l: 52, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxI = 250;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 50) + ' мА', pad.l - 6, y + 3);
+    }
+
+    // 30 mA VDT limit & 10 mA PE limit
+    [[30, '#8A530B', 'ВДТ 30 мА (ложные!)'], [10, '#9B1C1C', 'Порог PE 10 мм² (10 мА)']].forEach(([val, col, txt]) => {
+      const y = pad.t + ph - (val / maxI) * ph;
+      ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font = '9px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(txt, w - pad.r - 4, y - 3);
+    });
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let l = 5; l <= 100; l += 5) {
+      const cTot = 3 * state.cUd * 1e-12 * l;
+      const i50 = state.iEmc50 + 2 * Math.PI * 50 * cTot * 230 * 1000;
+      const iHf = 2 * Math.PI * state.fSw * 1000 * cTot * 115 * 1000;
+      const rms = Math.hypot(i50, iHf);
+      const x = pad.l + ((l - 5) / 95) * pw;
+      const y = pad.t + ph - (Math.min(maxI, rms) / maxI) * ph;
+      if (l === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const c50 = 3 * state.cUd * 1e-12 * 50;
+    const i50_50 = state.iEmc50 + 2 * Math.PI * 50 * c50 * 230 * 1000;
+    const iHf_50 = 2 * Math.PI * state.fSw * 1000 * c50 * 115 * 1000;
+    const rms50 = Math.hypot(i50_50, iHf_50);
+    const xm = pad.l + ((50 - 5) / 95) * pw;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, pad.t + ph - (Math.min(maxI, rms50) / maxI) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    [5, 25, 50, 75, 100].forEach(l => ctx.fillText(l + ' м', pad.l + ((l - 5) / 95) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Длина экранированного моторного кабеля (м)', pad.l + pw / 2, h - 4);
+
+    $('eq-leak').textContent = 'На 50 м (f_sw=' + state.fSw + ' кГц): I_50=' + fmt(i50_50,2) + ' мА, I_ВЧ=' + fmt(iHf_50,1) + ' мА → I_RMS=' + fmt(rms50,1) + ' мА (ВДТ 30 мА выбьет, нужен Тип B 300 мА + PE ≥ 10 мм²)';
+  }
+
+  function drawCapexPlot() {
+    const { ctx, w, h } = setupCanvas('c-capex');
+    const pad = { l: 56, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const pNom = 45;
+    const pDamp = (pNom / 0.92) * (state.qCapex === 100 ? 1.0 : (0.40 + 0.60 * state.qCapex / 100 + (state.qCapex === 80 ? 0.04 : 0)));
+    const pVfd = (pNom * ((state.qCapex / 100) ** 3)) / (0.92 * 0.96);
+    const cSsY = pDamp * state.hrs * state.tar / 1000; // тыс. руб/год
+    const cVfdY = pVfd * state.hrs * state.tar / 1000;
+
+    const maxK = Math.max(2000, (85 + 3 * cSsY) * 1.05);
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxK * i / 4, 0) + ' т.₽', pad.l - 6, y + 3);
+    }
+
+    // 3 years TCO
+    [[85, cSsY, '#8A530B'], [310, cVfdY, '#1D5B37']].forEach(([cap, op, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let yr = 0; yr <= 3; yr += 0.25) {
+        const val = cap + op * yr;
+        const x = pad.l + (yr / 3) * pw;
+        const y = pad.t + ph - (Math.min(maxK, val) / maxK) * ph;
+        if (yr === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Бронз.: УПП (85 т.₽)   — Зелёный: ПЧ (310 т.₽)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [0, 1, 2, 3].forEach(yr => ctx.fillText(yr + ' г.', pad.l + (yr / 3) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Срок эксплуатации, лет (CAPEX + OPEX электроэнергии)', pad.l + pw / 2, h - 4);
+
+    const diffY = (cSsY - cVfdY) * 1000;
+    const payMo = diffY > 0 ? (225000 / diffY * 12) : Infinity;
+    $('eq-capex').textContent = state.qCapex === 100
+      ? ('На 100 % расходе УПП экономит ' + fmtInt(-diffY) + ' руб./год за счёт байпаса (ПЧ не окупается!)')
+      : ('На ' + state.qCapex + ' % расходе ПЧ экономит ' + fmtInt(diffY) + ' руб./год → окупаемость разницы 225 т.₽ за ' + fmt(payMo,1) + ' мес.');
+  }
+
+  function drawAllPlots() {
+    drawAffPlot();
+    drawWavePlot();
+    drawLeakPlot();
+    drawCapexPlot();
+  }
+
+  function updateAll() {
+    const c = calcVfd();
+    updateSVG(c);
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

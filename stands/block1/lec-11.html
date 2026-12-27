@@ -1,1164 +1,2559 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080A0F">
-<title>Интерактивный 3D-стенд · Лекция 11: Повторное заземление на вводе (4 / 10 / 30 Ом)</title>
-<link rel="modulepreload" href="../../assets/vendor/three/three.module.min.js">
-<link rel="modulepreload" href="../../assets/vendor/three/OrbitControls.js">
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #080A0F;
-  --bg-soft: #0E121B;
-  --paper: #121723;
-  --surface: rgba(20, 26, 38, 0.78);
-  --surface-solid: #141A26;
-  --gold: #C8A26A;
-  --gold-bright: #E0BE8B;
-  --gold-soft: rgba(200, 162, 106, 0.14);
-  --copper: #C87A4B;
-  --ice: #58A6FF;
-  --ice-soft: rgba(88, 166, 255, 0.14);
-  --ok: #3FB950;
-  --ok-soft: rgba(63, 185, 80, 0.14);
-  --warn: #E5A00D;
-  --warn-soft: rgba(229, 160, 13, 0.15);
-  --danger: #F85149;
-  --danger-soft: rgba(248, 81, 73, 0.15);
-  --ink: #F3F5F8;
-  --ink-muted: #9BA4B5;
-  --ink-dim: #6C7689;
-  --rule: rgba(200, 162, 106, 0.18);
-  --rule-strong: rgba(200, 162, 106, 0.38);
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: var(--font-sans);
-  color: var(--ink);
-  background: radial-gradient(circle at 15% -10%, rgba(200, 162, 106, 0.12), transparent 40%),
-              radial-gradient(circle at 85% 15%, rgba(88, 166, 255, 0.08), transparent 45%),
-              var(--bg);
-  min-height: 100vh;
-  line-height: 1.55;
-  overflow-x: hidden;
-}
-.topbar {
-  position: sticky; top: 0; z-index: 40;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 14px 28px;
-  background: rgba(8, 10, 15, 0.86);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--rule);
-}
-.topbar-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.back-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 7px 14px; border-radius: 999px;
-  background: var(--surface); border: 1px solid var(--rule-strong);
-  color: var(--gold-bright); text-decoration: none;
-  font-size: 13px; font-weight: 600; white-space: nowrap;
-  transition: all 0.2s ease;
-}
-.back-btn:hover { background: var(--gold-soft); transform: translateX(-2px); }
-.brand-id { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
-.brand-sub { font-size: 13px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-.pill {
-  font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--ink-muted);
-}
-.hero { max-width: 1360px; margin: 0 auto; padding: 26px 28px 14px; }
-.hero-kicker {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--gold-bright); margin-bottom: 8px;
-}
-.hero h1 { font-size: clamp(22px, 3vw, 31px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; }
-.hero-lead { color: var(--ink-muted); font-size: 14.5px; max-width: 960px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лекция № 11. Повторное заземление на вводе: теория, физика процессов, нормы и расчёт</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --paper: #FFFFFF;
+      --paper-alt: #FAF9F5;
+      --header-bg: #15261F;
+      --ink: #1A1D20;
+      --ink-muted: #525860;
+      --ink-light: #767D87;
+      --accent: #15261F;
+      --brass: #8A6B3B;
+      --brass-soft: #F3EDE0;
+      --rule: #DCD6CA;
+      --rule-strong: #BEB6A6;
+      --navy: #1E3A5F;
+      --ok: #1D5B37;
+      --ok-bg: #EFF6F1;
+      --warn: #8A530B;
+      --warn-bg: #FBF5EA;
+      --danger: #9B1C1C;
+      --danger-bg: #FDF2F2;
+      --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+    }
 
-.tabs-bar { max-width: 1360px; margin: 10px auto 0; padding: 0 28px; display: flex; gap: 6px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
-.tab-btn {
-  font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--ink-muted);
-  background: transparent; border: none; border-bottom: 2px solid transparent;
-  padding: 14px 16px; cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 9px; transition: all 0.18s ease;
-}
-.tab-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.03); }
-.tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold); background: linear-gradient(180deg, transparent 0%, rgba(200, 162, 106, 0.08) 100%); }
-.tab-idx {
-  font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06); color: var(--ink-muted);
-}
-.tab-btn.active .tab-idx { background: var(--gold-soft); color: var(--gold-bright); }
+    *, *::before, *::after { box-sizing: border-box; }
 
-.stage { max-width: 1360px; margin: 0 auto; padding: 20px 28px 46px; }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-.grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
-.grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-@media (max-width: 1020px) { .grid-main, .grid-equal, .grid-3 { grid-template-columns: 1fr; } }
+    /* === TOPBAR === */
+    .topbar {
+      background: var(--header-bg);
+      color: #F6F4EF;
+      border-bottom: 2px solid var(--brass);
+      padding: 12px 24px;
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      display: inline-block;
+      color: #F6F4EF;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border: 1px solid rgba(246, 244, 239, 0.35);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--brass);
+    }
+    .brand-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #D7C29C;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 2px;
+    }
+    .norm-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .norm-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #E7E2D7;
+      border: 1px solid rgba(215, 194, 156, 0.4);
+      padding: 3px 7px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
 
-.card {
-  background: linear-gradient(180deg, rgba(22, 28, 42, 0.92) 0%, rgba(14, 18, 27, 0.96) 100%);
-  border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 18px 20px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
-}
-.card.gold-edge { border-color: var(--rule-strong); }
-.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.card-title { font-size: 16px; font-weight: 700; color: var(--ink); }
-.card-sub { font-size: 12px; font-family: var(--font-mono); color: var(--ink-muted); }
+    /* === CONTAINER & HERO === */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 24px 40px;
+    }
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: 2px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 4px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      line-height: 1.25;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      max-width: 980px;
+      font-size: 13.5px;
+    }
 
-.viewport-wrap {
-  position: relative; width: 100%; height: 490px; border-radius: var(--radius-md);
-  border: 1px solid var(--rule-strong);
-  background: radial-gradient(circle at 50% 42%, #131B2B 0%, #090C12 100%);
-  overflow: hidden;
-}
-#threeMount { position: absolute; inset: 0; width: 100%; height: 100%; }
-.three-loader {
-  position: absolute; inset: 0; z-index: 4;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: radial-gradient(circle at 50% 42%, rgba(19, 27, 43, 0.92) 0%, rgba(9, 12, 18, 0.96) 100%);
-  color: var(--ink-muted); font-family: var(--font-mono); font-size: 12px;
-  transition: opacity 0.25s ease, visibility 0.25s ease; pointer-events: none;
-}
-.three-loader.hidden { opacity: 0; visibility: hidden; }
-.three-spinner {
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 2px solid rgba(200, 162, 106, 0.2); border-top-color: var(--gold);
-  animation: threeSpin 0.8s linear infinite;
-}
-@keyframes threeSpin { to { transform: rotate(360deg); } }
+    /* === TABS === */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--rule-strong);
+      border-bottom: none;
+      background: var(--paper-alt);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 2px 2px 0 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn .sec-num {
+      font-family: var(--font-serif);
+      color: var(--brass);
+      font-weight: 700;
+    }
+    .tab-btn:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .tab-btn.active .sec-num {
+      color: #E3CBA0;
+    }
 
-.viewport-hud-top {
-  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5;
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-  pointer-events: none;
-}
-.hud-badge {
-  pointer-events: auto; padding: 6px 12px; border-radius: 999px;
-  background: rgba(8, 10, 15, 0.84); border: 1px solid var(--rule);
-  backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 11px; color: var(--ink);
-}
-.hud-badge.ok { border-color: rgba(63, 185, 80, 0.55); background: rgba(16, 40, 24, 0.88); color: #9AF2A6; }
-.hud-badge.warn { border-color: rgba(229, 160, 13, 0.6); background: rgba(45, 32, 12, 0.88); color: #F7D388; }
-.hud-badge.danger { border-color: rgba(248, 81, 73, 0.7); background: rgba(52, 14, 16, 0.9); color: #FFA29C; }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
-.cam-bar { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.cam-btn {
-  font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 8px;
-  background: rgba(8, 10, 15, 0.82); border: 1px solid var(--rule); color: var(--ink-muted); cursor: pointer;
-}
-.cam-btn.active, .cam-btn:hover { border-color: var(--gold); color: var(--gold-bright); background: rgba(200, 162, 106, 0.16); }
+    /* === GRID LAYOUTS === */
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-plots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .grid-main, .grid-plots {
+        grid-template-columns: 1fr;
+      }
+    }
 
-.viewport-hud-bottom {
-  position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 5; pointer-events: none;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.legend-strip {
-  pointer-events: auto; display: flex; flex-wrap: wrap; gap: 12px;
-  padding: 6px 12px; border-radius: 10px; background: rgba(8, 10, 15, 0.82); border: 1px solid var(--rule);
-  font-size: 11px; color: var(--ink-muted);
-}
-.legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    /* === CARDS & FRAMES === */
+    .card, .fig-frame {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+    .fig-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+    }
+    .fig-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 2px;
+      border: 1px solid;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .status-pill.ok { color: var(--ok); background: var(--ok-bg); border-color: #B4D5C0; }
+    .status-pill.warn { color: var(--warn); background: var(--warn-bg); border-color: #E2C694; }
+    .status-pill.danger { color: var(--danger); background: var(--danger-bg); border-color: #E3B3B3; }
 
-.gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
-@media (max-width: 720px) { .gauges { grid-template-columns: repeat(2, 1fr); } }
-.gauge {
-  padding: 11px 12px; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.gauge.ok { border-color: rgba(63, 185, 80, 0.4); background: rgba(63, 185, 80, 0.07); }
-.gauge.warn { border-color: rgba(229, 160, 13, 0.45); background: rgba(229, 160, 13, 0.08); }
-.gauge.danger { border-color: rgba(248, 81, 73, 0.55); background: rgba(248, 81, 73, 0.1); }
-.gauge-label { font-size: 11px; color: var(--ink-muted); }
-.gauge-val { font-family: var(--font-mono); font-size: 19px; font-weight: 700; margin: 3px 0 2px; }
-.gauge-note { font-size: 11px; color: var(--ink-dim); }
+    .svg-wrap {
+      padding: 10px;
+      background: #FFFFFF;
+    }
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .svg-node-hit {
+      cursor: pointer;
+    }
+    .svg-node-hit:hover .hit-outline {
+      stroke: var(--brass);
+      stroke-width: 1.6;
+      stroke-dasharray: 4 2;
+    }
 
-.c-gold { color: var(--gold-bright); }
-.c-ice { color: var(--ice); }
-.c-ok { color: var(--ok); }
-.c-warn { color: var(--warn); }
-.c-danger { color: var(--danger); }
+    /* === INSPECTOR === */
+    .inspector {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--navy);
+      border-radius: 2px;
+      font-size: 12.5px;
+    }
+    .inspector-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
 
-.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.btn {
-  font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
-  padding: 9px 12px; border-radius: 10px;
-  border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.03);
-  color: var(--ink); cursor: pointer; transition: all 0.16s ease;
-}
-.btn:hover { border-color: var(--rule-strong); background: rgba(200, 162, 106, 0.1); }
-.btn.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(200, 162, 106, 0.22), rgba(200, 162, 106, 0.08)); color: var(--gold-bright); }
-.btn.danger-btn { border-color: rgba(248, 81, 73, 0.4); color: #FF9A94; }
-.btn.danger-btn.active { border-color: var(--danger); background: var(--danger-soft); color: #FFD1CE; }
+    /* === METRICS === */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric-card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-top: 2px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 9px 11px;
+    }
+    .metric-card.ok { border-top-color: var(--ok); }
+    .metric-card.warn { border-top-color: var(--warn); }
+    .metric-card.danger { border-top-color: var(--danger); }
+    .metric-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .metric-card.ok .metric-val { color: var(--ok); }
+    .metric-card.warn .metric-val { color: var(--warn); }
+    .metric-card.danger .metric-val { color: var(--danger); }
+    .metric-sub {
+      font-size: 11px;
+      color: var(--ink-light);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
 
-.ctrl { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.07); }
-.ctrl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.ctrl-name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.ctrl-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--gold-bright); }
-input[type="range"] { width: 100%; accent-color: var(--gold); height: 5px; cursor: pointer; }
+    /* === SIDE PANEL CONTROLS === */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel-box {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+    .box-heading {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brass);
+      margin: 0 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .preset-btn strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .preset-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .preset-btn:hover {
+      background: var(--brass-soft);
+      border-color: var(--brass);
+    }
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .preset-btn.active strong { color: #FFFFFF; }
+    .preset-btn.active span { color: #D8E0DC; }
 
-.formula-box {
-  padding: 12px 14px; border-radius: 12px;
-  background: rgba(8, 10, 15, 0.72); border: 1px solid var(--rule);
-  font-family: var(--font-mono); font-size: 13px; color: var(--gold-bright); margin: 12px 0;
-}
-.f-words { display: block; font-family: var(--font-sans); font-size: 12.5px; color: var(--ink-muted); margin-top: 6px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .toggle-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: block;
+      font-weight: 400;
+    }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: var(--paper-alt);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      cursor: pointer;
+      border-right: 1px solid var(--rule);
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .seg-btn.active-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
 
-.callout {
-  padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--gold);
-  background: rgba(200, 162, 106, 0.08); font-size: 13px; color: var(--ink);
-}
-.callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
-.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
-.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
-.callout.ice { border-left-color: var(--ice); background: var(--ice-soft); }
+    /* === VERDICT === */
+    .verdict {
+      border: 1px solid;
+      border-left: 4px solid;
+      border-radius: 2px;
+      padding: 11px 13px;
+      font-size: 12.8px;
+      line-height: 1.48;
+    }
+    .verdict.ok { background: var(--ok-bg); border-color: #B4D5C0; border-left-color: var(--ok); }
+    .verdict.warn { background: var(--warn-bg); border-color: #E2C694; border-left-color: var(--warn); }
+    .verdict.danger { background: var(--danger-bg); border-color: #E3B3B3; border-left-color: var(--danger); }
+    .verdict-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .verdict.ok .verdict-title { color: var(--ok); }
+    .verdict.warn .verdict-title { color: var(--warn); }
+    .verdict.danger .verdict-title { color: var(--danger); }
 
-canvas.plot {
-  width: 100%; height: auto; display: block; border-radius: 12px;
-  background: rgba(8, 10, 15, 0.85); border: 1px solid var(--rule);
-}
+    /* === ADVANCED DETAILS & SLIDERS === */
+    details.adv-box {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+    }
+    details.adv-box summary {
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      cursor: pointer;
+      background: var(--paper-alt);
+      border-bottom: 1px solid transparent;
+      user-select: none;
+    }
+    details.adv-box[open] summary {
+      border-bottom-color: var(--rule);
+    }
+    .adv-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .ctrl-name { color: var(--ink); font-weight: 600; }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+    select.acad-select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
 
-table.spec { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-table.spec th, table.spec td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
-table.spec th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold-bright); background: rgba(200, 162, 106, 0.08); }
+    /* === PLOT CARDS (§ 2 & § 3) === */
+    .plot-card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .plot-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .equation {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--brass);
+      padding: 8px 12px;
+      border-radius: 2px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .equation .eq-note {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-sans);
+      font-size: 11.8px;
+      color: var(--ink-muted);
+    }
+    .canvas-wrap {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 4px;
+    }
+    canvas.plot {
+      display: block;
+      width: 100%;
+      height: 295px;
+    }
+    .plot-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      padding: 10px 12px;
+      border-radius: 2px;
+    }
+    @media (max-width: 600px) {
+      .plot-controls { grid-template-columns: 1fr; }
+    }
+    .plot-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      padding: 7px 10px;
+      background: var(--brass-soft);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+    }
+    .plot-readout strong { color: var(--navy); }
 
-.q-box { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.025); margin-bottom: 12px; }
-.q-title { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
-.q-opt {
-  display: block; width: 100%; text-align: left; margin-bottom: 7px; padding: 9px 12px;
-  border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03);
-  color: var(--ink); font-size: 13px; cursor: pointer;
-}
-.q-opt:hover { border-color: var(--gold); }
-.q-opt.correct { border-color: var(--ok); background: var(--ok-soft); color: #B4F8BE; }
-.q-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: #FFB3AE; }
-.q-exp { font-size: 12.5px; color: var(--ink-muted); margin-top: 8px; display: none; }
-</style>
+    /* === REFERENCE TAB (§ 4) === */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .ref-block {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+    .ref-block h2 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+    }
+    .ref-block h3 {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      margin: 14px 0 6px;
+      color: var(--navy);
+    }
+
+    /* Booktabs Academic Table */
+    table.acad {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.acad thead tr {
+      border-top: 2px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+    }
+    table.acad th {
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--paper-alt);
+    }
+    table.acad td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      color: var(--ink);
+    }
+    table.acad tbody tr:last-child td {
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .num-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    ol.check-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    ol.check-list li {
+      padding-left: 4px;
+      color: var(--ink);
+    }
+    ol.check-list li strong {
+      color: var(--navy);
+    }
+
+    .thesis-box {
+      background: var(--brass-soft);
+      border: 1px solid var(--brass);
+      border-left: 4px solid var(--accent);
+      padding: 13px 16px;
+      border-radius: 2px;
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .safety-box {
+      background: var(--danger-bg);
+      border: 1px solid #E3B3B3;
+      border-left: 4px solid var(--danger);
+      padding: 12px 15px;
+      border-radius: 2px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .safety-box strong { color: var(--danger); }
+
+    .bib-list {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      font-size: 12.8px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bib-list a {
+      color: var(--navy);
+      text-decoration: underline;
+    }
+    .bridges-line {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .bridges-line span {
+      color: var(--brass);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
 
 <header class="topbar">
-  <div class="topbar-left">
-    <a class="back-btn" href="../../index.html">← На портал</a>
-    <div>
-      <div class="brand-id">Лекция 11 · Блок 1: Основы сетей 0,4 кВ</div>
-      <div class="brand-sub">Повторное заземление на вводе: физика, нормы 4/10/30 Ом и замер 61,8%</div>
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Лекция № 11 · Электроснабжение 0,4 кВ</div>
+        <div class="brand-title">Повторное заземление на вводе: нормы 4 / 10 / 30 Ом, обрыв PEN и метод 61,8%</div>
+      </div>
     </div>
-  </div>
-  <div class="topbar-pills">
-    <span class="pill">ПУЭ-7 пп. 1.7.61, 1.7.101–1.7.119</span>
-    <span class="pill">ГОСТ Р 50571.5.54-2024</span>
-    <span class="pill">РД 153-34.0-20.525-00</span>
+    <div class="norm-tags">
+      <span class="norm-tag">ПУЭ-7 пп. 1.7.61, 1.7.101–1.7.117</span>
+      <span class="norm-tag">ГОСТ Р 50571.5.54-2024</span>
+      <span class="norm-tag">ГОСТ 30331.1-2013</span>
+      <span class="norm-tag">РД 153-34.0-20.525-00</span>
+    </div>
   </div>
 </header>
 
-<section class="hero">
-  <div class="hero-kicker">Интерактивный 3D-стенд и расчётная лаборатория · Смирнов И. С.</div>
-  <h1>Повторное заземление на вводе: зачем 30 Ом, какой нужен спуск и метод «61,8%»</h1>
-  <p class="hero-lead">Повторное заземление на вводе — не «волшебный щит» от обрыва нуля, а страховочный якорь. Чем лучше ваш контур, тем больший ток несимметрии с улицы он втянет в себя при обрыве PEN на воздушной линии — поэтому ПУЭ-7 жёстко нормирует и сечение спуска, и материал электродов.</p>
-</section>
+<main class="container">
+  <div class="hero">
+    <div class="hero-kicker">Интерактивное расчётно-графическое приложение к лекции № 11</div>
+    <h1>Повторное заземление на вводе: физика аварийного тока, потенциал ГЗШ и полевой замер</h1>
+    <p>Повторное заземление на вводе в здание (норма ≤ 30 Ом по ПУЭ-7 пп. 1.7.61, 1.7.103) не заменяет 4 Ом подстанции и не отменяет реле контроля напряжения. При обрыве PEN на ВЛИ через контур и спуск дома длительно протекает ток несимметрии улицы (до десятков ампер), а достоверность монтажа подтверждается трёхпроводным замером с проверкой плато по методу 61,8%.</p>
+  </div>
 
-<nav class="tabs-bar">
-  <button class="tab-btn active" onclick="switchTab(0)"><span class="tab-idx">01</span> 3D-Лаборатория: ВЛ, Опора, Дом и Спуск</button>
-  <button class="tab-btn" onclick="switchTab(1)"><span class="tab-idx">02</span> Делитель тока и расчёт штырей (Задачи 1, 2, 5)</button>
-  <button class="tab-btn" onclick="switchTab(2)"><span class="tab-idx">03</span> Замер «61,8%» и 30 Ом vs 10 Ом (Задачи 3, 4)</button>
-  <button class="tab-btn" onclick="switchTab(3)"><span class="tab-idx">04</span> Нормы 4/10/30 Ом и сравнение конструкций</button>
-  <button class="tab-btn" onclick="switchTab(4)"><span class="tab-idx">05</span> Практикум, главная мысль и источники</button>
-</nav>
+  <nav class="tabs-bar" role="tablist" aria-label="Разделы стенда">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="0"><span class="sec-num">§ 1</span> Схема Э3 и режимы</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="1"><span class="sec-num">§ 2</span> Ток спуска и обрыв PEN</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="2"><span class="sec-num">§ 3</span> Грунт и метод 61,8%</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="3"><span class="sec-num">§ 4</span> Справочник и нормы 2026</button>
+  </nav>
 
-<main class="stage">
+  <!-- ==================== § 1: СХЕМА Э3 И ТЕЛЕМЕТРИЯ ==================== -->
+  <section id="panel-0" class="panel active" role="tabpanel">
+    <div class="grid-main">
+      <div>
+        <div class="fig-frame">
+          <div class="fig-header">
+            <span class="fig-title">Схема Э3 · Повторное заземление PEN на вводе TN-C-S (ГОСТ 2.702, 2.755, 33542)</span>
+            <span id="statusPill" class="status-pill ok">НОРМА</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="schemeSvg" viewBox="0 0 860 545" xmlns="http://www.w3.org/2000/svg" aria-label="Принципиальная многолинейная схема Э3 повторного заземления на вводе">
+              <!-- Белое поле и чертёжная рамка по ГОСТ 2.303 -->
+              <rect x="0" y="0" width="860" height="545" fill="#FFFFFF"/>
+              <rect x="8" y="8" width="844" height="529" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
 
-<!-- ==================== TAB 0: 3D LAB ==================== -->
-<section class="tab-panel active" id="panel-0">
-  <div class="grid-main">
-    <div class="card gold-edge">
-      <div class="card-head">
-        <div class="card-title">3D-трасса: КТП (R₀) → Опора ВЛ (R<sub>сос</sub>) → ВРУ дома (ГЗШ и контур R<sub>дом</sub>)</div>
-        <div class="card-sub" id="engineBadge">WebGL 3D · Вращайте мышью</div>
-      </div>
+              <!-- Границы зон -->
+              <rect x="18" y="20" width="166" height="335" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="6 3"/>
+              <text x="26" y="36" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#525860">ТП 10/0,4 кВ (Yн)</text>
 
-      <div class="viewport-wrap">
-        <div id="threeMount"></div>
-        <div class="three-loader" id="threeLoader">
-          <div class="three-spinner"></div>
-          <span>Загрузка 3D-сцены…</span>
-        </div>
+              <rect x="196" y="20" width="218" height="335" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="6 3"/>
+              <text x="204" y="36" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#525860">ВЛИ 0,4 кВ (СИП · PEN)</text>
 
-        <div class="viewport-hud-top">
-          <div class="hud-badge ok" id="s11Hud">● НОРМА: PEN на ВЛ цел · через спуск дома текут лишь мА выравнивания</div>
-          <div class="cam-bar">
-            <button class="cam-btn active" onclick="setCamPreset('overview', this)">Общий вид</button>
-            <button class="cam-btn" onclick="setCamPreset('vru', this)">ВРУ и спуск</button>
-            <button class="cam-btn" onclick="setCamPreset('probe', this)">Замер 61,8%</button>
+              <rect x="426" y="20" width="416" height="335" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="6 3"/>
+              <text x="434" y="36" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#525860">ВРУ ЗДАНИЯ · СИСТЕМА TN-C-S</text>
+
+              <!-- Линия уровня грунта -->
+              <line x1="18" y1="366" x2="842" y2="366" stroke="#8A6B3B" stroke-width="1.1" stroke-dasharray="10 4"/>
+              <text x="24" y="381" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#8A6B3B">УРОВЕНЬ ГРУНТА · ЦЕПЬ ВОЗВРАТА ТОКА ЧЕРЕЗ ЗЕМЛЮ (R_повт + R0)</text>
+
+              <!-- === ТРАНСФОРМАТОР ТП (УГО ГОСТ 2.723 — полуокружности) === -->
+              <g class="svg-node-hit" data-node="tp">
+                <rect class="hit-outline" x="24" y="48" width="152" height="190" fill="transparent" stroke="transparent"/>
+                <!-- Первичная шина 10 кВ -->
+                <line x1="36" y1="68" x2="36" y2="205" stroke="#1A1D20" stroke-width="2.4"/>
+                <text x="27" y="60" font-family="Consolas, monospace" font-size="9.5" fill="#525860">10 кВ</text>
+                <!-- Первичная обмотка Δ -->
+                <path d="M 52 76 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+                <path d="M 52 126 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+                <path d="M 52 176 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12 a 6 6 0 0 1 0 12" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="36" y1="76" x2="52" y2="76" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="36" y1="126" x2="52" y2="126" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="36" y1="176" x2="52" y2="176" stroke="#1A1D20" stroke-width="1.2"/>
+                <!-- Магнитопровод -->
+                <line x1="65" y1="68" x2="65" y2="216" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="69" y1="68" x2="69" y2="216" stroke="#1A1D20" stroke-width="1.2"/>
+                <!-- Вторичная обмотка 0,4 кВ (L1, L2, L3) -->
+                <path d="M 86 76 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12" fill="none" stroke="#7C4A21" stroke-width="1.5"/>
+                <path d="M 86 126 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12" fill="none" stroke="#22262A" stroke-width="1.5"/>
+                <path d="M 86 176 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12 a 6 6 0 0 0 0 12" fill="none" stroke="#5F6770" stroke-width="1.5"/>
+                <!-- Звезда нейтрали N0 -->
+                <line x1="86" y1="112" x2="104" y2="112" stroke="#1D5B37" stroke-width="1.5"/>
+                <line x1="86" y1="162" x2="104" y2="162" stroke="#1D5B37" stroke-width="1.5"/>
+                <line x1="86" y1="212" x2="104" y2="212" stroke="#1D5B37" stroke-width="1.5"/>
+                <line x1="104" y1="112" x2="104" y2="246" stroke="#1D5B37" stroke-width="1.8"/>
+                <circle cx="104" cy="162" r="2.8" fill="#1D5B37"/>
+                <circle cx="104" cy="212" r="2.8" fill="#1D5B37"/>
+                <circle cx="104" cy="246" r="3" fill="#1D5B37"/>
+                <text x="111" y="238" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">N0</text>
+                <!-- Вывод к R0 -->
+                <line x1="104" y1="246" x2="104" y2="302" stroke="#1D5B37" stroke-width="1.8"/>
+                <!-- Резистор R0 (прямоугольник ГОСТ 2.728) -->
+                <rect x="97" y="302" width="14" height="34" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="104" y1="336" x2="104" y2="394" stroke="#1D5B37" stroke-width="1.8"/>
+                <!-- Знак заземления ТП (ГОСТ 2.721) -->
+                <line x1="90" y1="394" x2="118" y2="394" stroke="#1A1D20" stroke-width="1.6"/>
+                <line x1="94" y1="400" x2="114" y2="400" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="99" y1="406" x2="109" y2="406" stroke="#1A1D20" stroke-width="1.2"/>
+                <text id="svgR0Val" x="120" y="324" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">R0 = 4,0 Ом</text>
+                <text x="120" y="338" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">норма ≤ 4 Ом</text>
+              </g>
+
+              <!-- === ФАЗНЫЕ ЛИНИИ L1, L2, L3 ОТ ТП ЧЕРЕЗ ВЛИ К ВВОДУ === -->
+              <!-- L1 коричневый #7C4A21 -->
+              <polyline points="86,76 472,76" fill="none" stroke="#7C4A21" stroke-width="1.9"/>
+              <text x="132" y="71" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#7C4A21">L1 (A)</text>
+              <!-- L2 чёрный #22262A -->
+              <polyline points="86,126 472,126" fill="none" stroke="#22262A" stroke-width="1.9"/>
+              <text x="132" y="121" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#22262A">L2 (B)</text>
+              <!-- L3 серый #5F6770 -->
+              <polyline points="86,176 472,176" fill="none" stroke="#5F6770" stroke-width="1.9"/>
+              <text x="132" y="171" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#5F6770">L3 (C)</text>
+
+              <!-- === ПРОВОДНИК PEN (жёлто-зелёный штрихпунктир + синие муфты на концах по ГОСТ 33542) === -->
+              <!-- Левый участок PEN (ТП -> точка обрыва) -->
+              <line x1="104" y1="246" x2="262" y2="246" stroke="#1D5B37" stroke-width="2.1" stroke-dasharray="10 3 2 3"/>
+              <!-- Синяя муфта на выходе ТП -->
+              <line x1="112" y1="246" x2="128" y2="246" stroke="#1E4E8C" stroke-width="3.2"/>
+
+              <!-- Узел обрыва PEN на ВЛИ -->
+              <g class="svg-node-hit" data-node="pen">
+                <rect class="hit-outline" x="252" y="220" width="90" height="54" fill="transparent" stroke="transparent"/>
+                <!-- Замкнутый PEN (когда нет обрыва) -->
+                <line id="svgPenIntact" x1="262" y1="246" x2="332" y2="246" stroke="#1D5B37" stroke-width="2.1" stroke-dasharray="10 3 2 3"/>
+                <!-- Разрыв PEN (когда авария) -->
+                <g id="svgPenBroken" display="none">
+                  <line x1="262" y1="246" x2="282" y2="246" stroke="#9B1C1C" stroke-width="2.2"/>
+                  <line x1="312" y1="246" x2="332" y2="246" stroke="#9B1C1C" stroke-width="2.2"/>
+                  <line x1="282" y1="238" x2="288" y2="254" stroke="#9B1C1C" stroke-width="1.8"/>
+                  <line x1="306" y1="238" x2="312" y2="254" stroke="#9B1C1C" stroke-width="1.8"/>
+                  <rect x="260" y="216" width="76" height="17" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1"/>
+                  <text x="298" y="228" text-anchor="middle" font-family="Consolas, monospace" font-size="9.8" font-weight="700" fill="#9B1C1C">ОБРЫВ PEN</text>
+                </g>
+              </g>
+
+              <!-- Правый участок PEN (точка обрыва -> ГЗШ ВРУ, минуя QF!) -->
+              <line id="svgPenRight" x1="332" y1="246" x2="478" y2="246" stroke="#1D5B37" stroke-width="2.1" stroke-dasharray="10 3 2 3"/>
+              <!-- Синяя муфта PEN на вводе в ГЗШ -->
+              <line x1="454" y1="246" x2="474" y2="246" stroke="#1E4E8C" stroke-width="3.2"/>
+              <text x="206" y="238" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">PEN</text>
+
+              <!-- === СОСЕДНИЕ ПОВТОРНЫЕ ЗУ НА ОПОРАХ ВЛИ (R_сос) === -->
+              <g id="svgNeighborGroup" class="svg-node-hit" data-node="neighbor">
+                <rect class="hit-outline" x="344" y="250" width="66" height="162" fill="transparent" stroke="transparent"/>
+                <circle cx="372" cy="246" r="3" fill="#1D5B37"/>
+                <line x1="372" y1="246" x2="372" y2="302" stroke="#1D5B37" stroke-width="1.6" stroke-dasharray="6 2 2 2"/>
+                <rect x="365" y="302" width="14" height="34" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="372" y1="336" x2="372" y2="394" stroke="#1D5B37" stroke-width="1.6"/>
+                <line x1="359" y1="394" x2="385" y2="394" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="363" y1="400" x2="381" y2="400" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="368" y1="406" x2="376" y2="406" stroke="#1A1D20" stroke-width="1.1"/>
+                <text id="svgRsosVal" x="358" y="286" text-anchor="end" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#525860">Rсос=20 Ом</text>
+                <text id="svgIsosVal" x="358" y="298" text-anchor="end" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">Iсос=0,0 А</text>
+              </g>
+
+              <!-- === ВВОДНОЙ АВТОМАТ QF (3P, ГОСТ 2.755: ×, ⊓ тепловой, ⊂ электромагнитный) === -->
+              <!-- PEN обходит QF снизу и приходит прямо на ГЗШ! -->
+              <g id="svgQF">
+                <!-- Контакты фаз L1, L2, L3 -->
+                <!-- L1 -->
+                <line x1="472" y1="76" x2="482" y2="76" stroke="#7C4A21" stroke-width="1.9"/>
+                <path d="M 479 73 L 485 79 M 485 73 L 479 79" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="482" y1="76" x2="504" y2="68" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="504" y1="76" x2="520" y2="76" stroke="#7C4A21" stroke-width="1.9"/>
+                <!-- Тепловой ⊓ и ЭМ ⊂ -->
+                <polyline points="520,76 520,71 527,71 527,76" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <path d="M 531 76 A 4 4 0 0 1 539 76" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="539" y1="76" x2="665" y2="76" stroke="#7C4A21" stroke-width="1.9"/>
+
+                <!-- L2 -->
+                <line x1="472" y1="126" x2="482" y2="126" stroke="#22262A" stroke-width="1.9"/>
+                <path d="M 479 123 L 485 129 M 485 123 L 479 129" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="482" y1="126" x2="504" y2="118" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="504" y1="126" x2="520" y2="126" stroke="#22262A" stroke-width="1.9"/>
+                <polyline points="520,126 520,121 527,121 527,126" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <path d="M 531 126 A 4 4 0 0 1 539 126" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="539" y1="126" x2="665" y2="126" stroke="#22262A" stroke-width="1.9"/>
+
+                <!-- L3 -->
+                <line x1="472" y1="176" x2="482" y2="176" stroke="#5F6770" stroke-width="1.9"/>
+                <path d="M 479 173 L 485 179 M 485 173 L 479 179" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="482" y1="176" x2="504" y2="168" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="504" y1="176" x2="520" y2="176" stroke="#5F6770" stroke-width="1.9"/>
+                <polyline points="520,176 520,171 527,171 527,176" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <path d="M 531 176 A 4 4 0 0 1 539 176" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="539" y1="176" x2="665" y2="176" stroke="#5F6770" stroke-width="1.9"/>
+
+                <!-- Механическая связь полюсов QF -->
+                <line x1="493" y1="72" x2="493" y2="172" stroke="#1A1D20" stroke-width="1" stroke-dasharray="3 2"/>
+                <text x="506" y="57" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">QF (3P)</text>
+              </g>
+
+              <!-- === РЕЛЕ КОНТРОЛЯ НАПРЯЖЕНИЯ KV (ГОСТ 2.756, подключено к фазам и шине N) === -->
+              <g id="svgKV">
+                <rect x="574" y="190" width="54" height="24" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+                <text x="601" y="206" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">KV U&lt;&gt;</text>
+                <!-- Отводы от L1, L2, L3 и N к KV -->
+                <line x1="586" y1="76" x2="586" y2="190" stroke="#7C4A21" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="586" cy="76" r="2.2" fill="#7C4A21"/>
+                <line x1="601" y1="126" x2="601" y2="190" stroke="#22262A" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="601" cy="126" r="2.2" fill="#22262A"/>
+                <line x1="616" y1="176" x2="616" y2="190" stroke="#5F6770" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="616" cy="176" r="2.2" fill="#5F6770"/>
+                <!-- Связь KV с шиной N -->
+                <line x1="601" y1="214" x2="601" y2="230" stroke="#1E4E8C" stroke-width="1.1"/>
+                <circle cx="601" cy="230" r="2.3" fill="#1E4E8C"/>
+                <text id="svgKvNote" x="601" y="186" text-anchor="middle" font-family="Consolas, monospace" font-size="8.8" fill="#1E3A5F">РКН 253 В</text>
+              </g>
+
+              <!-- === ГЗШ (PE) И ИЗОЛИРОВАННАЯ ШИНА N (РАЗДЕЛЕНИЕ PEN) === -->
+              <g class="svg-node-hit" data-node="gzsh">
+                <rect class="hit-outline" x="466" y="220" width="160" height="84" fill="transparent" stroke="transparent"/>
+                <!-- ГЗШ (PE) — сборная шина -->
+                <line x1="478" y1="246" x2="478" y2="294" stroke="#1D5B37" stroke-width="3.2"/>
+                <circle cx="478" cy="246" r="3" fill="#1D5B37"/>
+                <circle cx="478" cy="264" r="2.8" fill="#1D5B37"/>
+                <circle cx="478" cy="284" r="2.8" fill="#1D5B37"/>
+                <text x="486" y="254" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ГЗШ (PE)</text>
+                <!-- Перемычка ГЗШ -> шина N -->
+                <polyline points="478,264 548,264 548,230" fill="none" stroke="#1E4E8C" stroke-width="2"/>
+                <circle cx="548" cy="230" r="2.8" fill="#1E4E8C"/>
+                <!-- Изолированная шина N на диэлектрических стойках -->
+                <line x1="548" y1="230" x2="634" y2="230" stroke="#1E4E8C" stroke-width="2.8"/>
+                <rect x="556" y="232" width="6" height="6" fill="#FFFFFF" stroke="#525860" stroke-width="1"/>
+                <rect x="618" y="232" width="6" height="6" fill="#FFFFFF" stroke="#525860" stroke-width="1"/>
+                <text x="564" y="225" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1E4E8C">Шина N</text>
+                <!-- Живой потенциал ГЗШ -->
+                <rect id="svgPhiBg" x="490" y="271" width="122" height="20" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1"/>
+                <text id="svgPhiVal" x="551" y="275" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">φ_PE = 0,0 В</text>
+              </g>
+
+              <!-- === ПРОВОДНИК N К НАГРУЗКАМ === -->
+              <polyline points="634,230 756,230 756,76" fill="none" stroke="#1E4E8C" stroke-width="1.8"/>
+              <circle cx="756" cy="126" r="2.6" fill="#1E4E8C"/>
+              <circle cx="756" cy="176" r="2.6" fill="#1E4E8C"/>
+              <circle cx="756" cy="230" r="2.6" fill="#1E4E8C"/>
+
+              <!-- === НАГРУЗКИ ФАЗ A, B, C (РЕЗИСТОРЫ ГОСТ 2.728) === -->
+              <g class="svg-node-hit" data-node="loads">
+                <rect class="hit-outline" x="656" y="54" width="178" height="156" fill="transparent" stroke="transparent"/>
+                <!-- Фаза A -->
+                <rect x="665" y="69" width="46" height="14" fill="#FFFFFF" stroke="#7C4A21" stroke-width="1.4"/>
+                <line x1="711" y1="76" x2="756" y2="76" stroke="#1E4E8C" stroke-width="1.6"/>
+                <text id="svgLoadA" x="688" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#7C4A21">RA=15 Ом</text>
+                <text id="svgUaVal" x="764" y="80" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">230,0 В</text>
+
+                <!-- Фаза B (слабо нагруженная — критическая) -->
+                <rect x="665" y="119" width="46" height="14" fill="#FFFFFF" stroke="#22262A" stroke-width="1.4"/>
+                <line x1="711" y1="126" x2="756" y2="126" stroke="#1E4E8C" stroke-width="1.6"/>
+                <text id="svgLoadB" x="688" y="114" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#22262A">RB=150 Ом</text>
+                <text id="svgUbVal" x="764" y="130" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">230,0 В</text>
+
+                <!-- Фаза C -->
+                <rect x="665" y="169" width="46" height="14" fill="#FFFFFF" stroke="#5F6770" stroke-width="1.4"/>
+                <line x1="711" y1="176" x2="756" y2="176" stroke="#1E4E8C" stroke-width="1.6"/>
+                <text id="svgLoadC" x="688" y="164" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#5F6770">RC=50 Ом</text>
+                <text id="svgUcVal" x="764" y="180" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">230,0 В</text>
+              </g>
+
+              <!-- === ОПЧ (КОРПУСА ОБОРУДОВАНИЯ) И ПРОВОДНИК PE === -->
+              <polyline id="svgPeWire" points="478,284 700,284 700,312" fill="none" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+              <text x="642" y="279" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1D5B37">PE к ОПЧ</text>
+              <!-- Корпус прибора (ОПЧ — штриховка «гребёнка» по ГОСТ 2.721) -->
+              <rect x="668" y="312" width="152" height="30" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+              <text x="744" y="331" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">ОПЧ (корпуса ЭП)</text>
+              <!-- Знак корпуса («гребёнка» ГОСТ 2.721) -->
+              <line x1="650" y1="327" x2="668" y2="327" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="650" y1="319" x2="650" y2="335" stroke="#1A1D20" stroke-width="1.4"/>
+              <line x1="650" y1="321" x2="644" y2="325" stroke="#1A1D20" stroke-width="1.1"/>
+              <line x1="650" y1="327" x2="644" y2="331" stroke="#1A1D20" stroke-width="1.1"/>
+              <line x1="650" y1="333" x2="644" y2="337" stroke="#1A1D20" stroke-width="1.1"/>
+
+              <!-- === ЗАЗЕМЛЯЮЩИЙ СПУСК И ПОВТОРНЫЙ КОНТУР R_повт === -->
+              <g class="svg-node-hit" data-node="rpovt">
+                <rect class="hit-outline" x="454" y="294" width="160" height="122" fill="transparent" stroke="transparent"/>
+                <!-- Спуск от ГЗШ к контуру -->
+                <line id="svgDownWire" x1="478" y1="294" x2="478" y2="320" stroke="#1D5B37" stroke-width="2.4"/>
+                <!-- Резистор R_повт (прямоугольник ГОСТ 2.728) -->
+                <rect x="471" y="320" width="14" height="34" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <line id="svgDownWire2" x1="478" y1="354" x2="478" y2="394" stroke="#1D5B37" stroke-width="2.4"/>
+                <!-- Знак заземлителя R_повт (ГОСТ 2.721) -->
+                <line x1="464" y1="394" x2="492" y2="394" stroke="#1A1D20" stroke-width="1.6"/>
+                <line x1="468" y1="400" x2="488" y2="400" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="473" y1="406" x2="483" y2="406" stroke="#1A1D20" stroke-width="1.2"/>
+                <text id="svgRpovtVal" x="496" y="334" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">Rповт = 30,0 Ом</text>
+                <text id="svgSpuskVal" x="496" y="349" font-family="Consolas, monospace" font-size="10" fill="#525860">Спуск: Cu 10 мм²</text>
+                <text id="svgIdownVal" x="496" y="395" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">Iспуска = 0,00 А</text>
+              </g>
+
+              <!-- === КОНТУР ВОЗВРАТА ТОКА ЧЕРЕЗ ГРУНТ (ВИДЕН ТОЛЬКО ПРИ ОБРЫВЕ PEN!) === -->
+              <g id="svgEarthReturn" display="none">
+                <polyline points="478,412 478,426 104,426 104,412" fill="none" stroke="#9B1C1C" stroke-width="2" stroke-dasharray="6 3"/>
+                <!-- Стрелка направления тока возврата к N0 ТП -->
+                <polygon points="282,426 293,421 293,431" fill="#9B1C1C"/>
+                <rect x="210" y="432" width="166" height="17" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="0.9"/>
+                <text id="svgEarthCurrent" x="293" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#9B1C1C">Iз через грунт = 3,01 А</text>
+              </g>
+
+              <!-- === РАМКА «РАСШИФРОВКА УГО ПО ГОСТ РФ» === -->
+              <rect x="18" y="458" width="824" height="71" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1"/>
+              <line x1="18" y1="477" x2="842" y2="477" stroke="#1A1D20" stroke-width="0.8"/>
+              <text x="26" y="471" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.721-74, 2.723-68, 2.728-74, 2.755-87, 2.756-76, 33542-2015)</text>
+
+              <!-- Элементы расшифровки строка 1 -->
+              <line x1="28" y1="493" x2="54" y2="493" stroke="#7C4A21" stroke-width="2"/>
+              <text x="60" y="497" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">L1 / L2 / L3 (BN, BK, GY)</text>
+
+              <line x1="196" y1="493" x2="222" y2="493" stroke="#1E4E8C" stroke-width="2"/>
+              <text x="228" y="497" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">N — рабочий нуль (BU)</text>
+
+              <line x1="362" y1="493" x2="390" y2="493" stroke="#1D5B37" stroke-width="2" stroke-dasharray="8 2 2 2"/>
+              <line x1="382" y1="493" x2="390" y2="493" stroke="#1E4E8C" stroke-width="3"/>
+              <text x="396" y="497" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">PEN (GNYE + синяя муфта)</text>
+
+              <rect x="556" y="488" width="22" height="9" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="584" y="497" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">R0, Rповт — сопротивление ЗУ</text>
+
+              <!-- Элементы расшифровки строка 2 -->
+              <path d="M 28 511 L 34 517 M 34 511 L 28 517" stroke="#1A1D20" stroke-width="1.2"/>
+              <polyline points="38,515 38,510 44,510 44,515" fill="none" stroke="#1A1D20" stroke-width="1.1"/>
+              <path d="M 47 515 A 3.5 3.5 0 0 1 54 515" fill="none" stroke="#1A1D20" stroke-width="1.1"/>
+              <text x="60" y="518" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">QF (× выкл., ⊓ тепл., ⊂ ЭМ)</text>
+
+              <rect x="196" y="507" width="24" height="13" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.1"/>
+              <text x="208" y="517" text-anchor="middle" font-family="Consolas, monospace" font-size="8" font-weight="700" fill="#1E3A5F">U&lt;&gt;</text>
+              <text x="228" y="518" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">KV — реле контроля напр.</text>
+
+              <line x1="367" y1="511" x2="385" y2="511" stroke="#1A1D20" stroke-width="1.4"/>
+              <line x1="370" y1="515" x2="382" y2="515" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="373" y1="519" x2="379" y2="519" stroke="#1A1D20" stroke-width="1.1"/>
+              <text x="396" y="518" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">Заземлитель (ГОСТ 2.721)</text>
+
+              <line x1="564" y1="508" x2="564" y2="520" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="564" y1="510" x2="559" y2="513" stroke="#1A1D20" stroke-width="1"/>
+              <line x1="564" y1="514" x2="559" y2="517" stroke="#1A1D20" stroke-width="1"/>
+              <line x1="564" y1="518" x2="559" y2="521" stroke="#1A1D20" stroke-width="1"/>
+              <text x="584" y="518" font-family="Segoe UI, sans-serif" font-size="10" fill="#1A1D20">Корпус / ОПЧ (ГОСТ 2.721)</text>
+            </svg>
           </div>
         </div>
 
-        <div class="viewport-hud-bottom">
-          <div class="legend-strip">
-            <span class="legend-item"><span class="swatch" style="background:#E89B3C"></span> Фазы L1–L3</span>
-            <span class="legend-item"><span class="swatch" style="background:#8CE63B"></span> PEN (с синей меткой)</span>
-            <span class="legend-item"><span class="swatch" style="background:#4AD66D"></span> Спуск и контур ЗУ</span>
-            <span class="legend-item"><span class="swatch" style="background:#F85149"></span> Ток аварии / обрыв</span>
+        <div id="nodeInspector" class="inspector">
+          <div class="inspector-title">Инспектор узла (кликните элемент схемы Э3)</div>
+          <div id="inspectorText">Кликните по трансформатору ТП (R0), точке обрыва PEN, ГЗШ, повторному контуру Rповт, соседней опоре Rсос или нагрузкам A/B/C, чтобы просмотреть точные параметры узла и ссылку на пункт ПУЭ-7.</div>
+        </div>
+
+        <div class="metrics">
+          <div id="mCardPhi" class="metric-card ok">
+            <div class="metric-label">Потенциал на ГЗШ / PE</div>
+            <div id="mPhi" class="metric-val">0,0 В</div>
+            <div id="mPhiSub" class="metric-sub">порог ≤ 50 В</div>
+          </div>
+          <div id="mCardUb" class="metric-card ok">
+            <div class="metric-label">Напряжение слабой фазы B</div>
+            <div id="mUb" class="metric-val">230,0 В</div>
+            <div id="mUbSub" class="metric-sub">ГОСТ 29322: ≤ 253 В</div>
+          </div>
+          <div id="mCardIdown" class="metric-card ok">
+            <div class="metric-label">Ток через спуск контура</div>
+            <div id="mIdown" class="metric-val">0,00 А</div>
+            <div id="mIdownSub" class="metric-sub">спуск Cu 10 мм²</div>
+          </div>
+          <div id="mCardNorm" class="metric-card ok">
+            <div class="metric-label">Контур Rповт / норма</div>
+            <div id="mNorm" class="metric-val">30,0 / 30 Ом</div>
+            <div id="mNormSub" class="metric-sub">ПУЭ-7 п. 1.7.103</div>
           </div>
         </div>
       </div>
 
-      <div class="gauges">
-        <div class="gauge" id="g11IdomCard">
-          <div class="gauge-label">Ток через спуск I<sub>дом</sub></div>
-          <div class="gauge-val c-gold" id="g11Idom">0,05 А</div>
-          <div class="gauge-note" id="g11IdomNote">PEN на линии цел</div>
+      <aside class="side-panel">
+        <div class="panel-box">
+          <div class="box-heading">Пресеты расчётных задач лекции</div>
+          <div class="preset-list">
+            <button class="preset-btn active" data-preset="normal">
+              <strong>1. Штатный режим ВЛИ (PEN цел)</strong>
+              <span>Rповт = 30 Ом, R0 = 4 Ом, спуск Cu 10 мм² — ток в контуре ≈ 0 А</span>
+            </button>
+            <button class="preset-btn" data-preset="task2a">
+              <strong>2. Задача 2А: Обрыв PEN на вводе, Rповт = 30 Ом</strong>
+              <span>RA=15, RB=150, RC=50 Ом → |U'B| = 308,2 В, φ_PE = 90,2 В</span>
+            </button>
+            <button class="preset-btn" data-preset="task2b">
+              <strong>3. Задача 2Б: Обрыв PEN на вводе, Rповт = 10 Ом</strong>
+              <span>Усиление контура в 3× → φ_PE = 54,4 В, но |U'B| = 286,8 В</span>
+            </button>
+            <button class="preset-btn" data-preset="task1">
+              <strong>4. Задача 1: Обрыв PEN на ВЛ, фундамент 2 Ом</strong>
+              <span>Rдом = 2 Ом, Rсос = 20 Ом, Iлин = 40 А → Iдом = 36,4 А (90,9%)</span>
+            </button>
+            <button class="preset-btn" data-preset="error">
+              <strong>5. Ошибка монтажа: тонкий спуск 2,5 мм² + R = 60 Ом</strong>
+              <span>Нарушение ПУЭ-7 пп. 1.7.103, 1.7.117 — риск отгорания и выноса</span>
+            </button>
+          </div>
         </div>
-        <div class="gauge">
-          <div class="gauge-label">Доля тока ВЛ в контур</div>
-          <div class="gauge-val c-ice" id="g11Share">0 %</div>
-          <div class="gauge-note">R<sub>сос</sub> / (R<sub>дом</sub> + R<sub>сос</sub>)</div>
+
+        <div class="panel-box">
+          <div class="box-heading">Ключевые переключатели режима</div>
+          <div class="toggle-row">
+            <div>
+              <span class="toggle-label">Целостность PEN на ВЛИ</span>
+              <span class="toggle-sub">Аварийный разрыв совмещённого нуля</span>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" id="btnPenOk">Цел</button>
+              <button class="seg-btn" id="btnPenBreak">Обрыв PEN</button>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <span class="toggle-label">Модель аварийного тока</span>
+              <span class="toggle-sub">Ввод одного дома или делитель улицы</span>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" id="btnModeHouse">Ввод (Зад. 2)</button>
+              <button class="seg-btn" id="btnModeLine">Улица (Зад. 1)</button>
+            </div>
+          </div>
         </div>
-        <div class="gauge" id="g11UCard">
-          <div class="gauge-label">Потенциал ГЗШ U<sub>ГЗШ</sub></div>
-          <div class="gauge-val c-ok" id="g11U">0,1 В</div>
-          <div class="gauge-note">I<sub>дом</sub> · R<sub>дом</sub></div>
+
+        <div id="verdictBox" class="verdict ok">
+          <div id="verdictTitle" class="verdict-title">Штатный режим — требования ПУЭ-7 выполнены</div>
+          <div id="verdictBody">PEN-проводник цел, потенциал на ГЗШ близок к нулю, напряжение всех фаз составляет 230,0 В. Повторное заземление Rповт = 30,0 Ом соответствует норме ПУЭ-7 п. 1.7.103 (≤ 30 Ом), спуск Cu 10 мм² удовлетворяет п. 1.7.117.</div>
         </div>
-        <div class="gauge" id="g11WireCard">
-          <div class="gauge-label">Спуск к контуру</div>
-          <div class="gauge-val c-ok" id="g11Wire">10 мм² Cu</div>
-          <div class="gauge-note">ПУЭ п. 1.7.117</div>
-        </div>
-      </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка параметров модели</summary>
+          <div class="adv-body">
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Повторное ЗУ дома Rповт (Rдом)</span>
+                <span id="valRpovt" class="ctrl-val">30,0 Ом</span>
+              </div>
+              <input id="slRpovt" type="range" min="1" max="80" step="0.5" value="30">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Заземление нейтрали ТП R0</span>
+                <span id="valR0" class="ctrl-val">4,0 Ом</span>
+              </div>
+              <input id="slR0" type="range" min="1" max="10" step="0.5" value="4">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Удельное сопротивление грунта ρрасч</span>
+                <span id="valRho" class="ctrl-val">100 Ом·м</span>
+              </div>
+              <input id="slRho" type="range" min="30" max="1000" step="10" value="100">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Соседние ЗУ линии Rсос (Задача 1)</span>
+                <span id="valRsos" class="ctrl-val">20,0 Ом</span>
+              </div>
+              <input id="slRsos" type="range" min="5" max="60" step="1" value="20">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Ток несимметрии ВЛ Iлин (Задача 1)</span>
+                <span id="valIlin" class="ctrl-val">40,0 А</span>
+              </div>
+              <input id="slIlin" type="range" min="10" max="80" step="1" value="40">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Нагрузки фаз RA / RB (Задача 2)</span>
+                <span id="valRloads" class="ctrl-val">15 / 150 Ом</span>
+              </div>
+              <input id="slRa" type="range" min="8" max="60" step="1" value="15">
+              <input id="slRb" type="range" min="30" max="250" step="5" value="150">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Сечение спуска (ПУЭ-7 п. 1.7.117)</span>
+              </div>
+              <select id="selSpusk" class="acad-select">
+                <option value="cu10" selected>Медь 10 мм² (норма ≥ 10 мм², Iдд ≈ 55 А)</option>
+                <option value="cu16">Медь 16 мм² (усиленный, Iдд ≈ 75 А)</option>
+                <option value="fe160">Сталь полоса 40×4 мм (160 мм² ≥ 75 мм²)</option>
+                <option value="cu25">Медь 2,5 мм² — НАРУШЕНИЕ (Iдд ≈ 25 А)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </aside>
     </div>
+  </section>
 
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">Режимы работы и параметры сети</div>
-        <div class="card-sub">Задачи 1 и 4</div>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn active" id="m11-norm" onclick="setS11Mode('norm')">● Норма: PEN на ВЛ цел</button>
-        <button class="btn danger-btn" id="m11-break" onclick="setS11Mode('break_vl')">⚡ Задача 1: Обрыв PEN на ВЛ (ток в спуск!)</button>
-        <button class="btn danger-btn" id="m11-thin" onclick="setS11Mode('thin_wire')">🔥 Авария: Спуск 2,5 мм² + арматура (отгорание!)</button>
-        <button class="btn" id="m11-meas" onclick="setS11Mode('measure')">📏 Задача 4: Замер контура «61,8%» (C и P)</button>
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-top"><span class="ctrl-name">Повторное ЗУ дома R<sub>дом</sub></span><span class="ctrl-val" id="v11Rdom">2 Ом</span></div>
-        <input type="range" id="sl11Rdom" min="1" max="50" step="1" value="2" oninput="on11Sliders()">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-top"><span class="ctrl-name">ЗУ опоры / соседей R<sub>сос</sub></span><span class="ctrl-val" id="v11Rsos">20 Ом</span></div>
-        <input type="range" id="sl11Rsos" min="5" max="60" step="1" value="20" oninput="on11Sliders()">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-top"><span class="ctrl-name">Ток несимметрии на ВЛ I<sub>лин</sub></span><span class="ctrl-val" id="v11Ilin">40 А</span></div>
-        <input type="range" id="sl11Ilin" min="10" max="80" step="2" value="40" oninput="on11Sliders()">
-      </div>
-
-      <div class="formula-box" id="f11Box">
-        I<sub>дом</sub> = I<sub>лин</sub> · R<sub>сос</sub> / (R<sub>дом</sub> + R<sub>сос</sub>)
-        <span class="f-words">Чем меньше сопротивление контура вашего дома (например, фундамент 2 Ом), тем большую часть тока улицы он примет на себя при обрыве PEN.</span>
-      </div>
-
-      <div class="callout ok" id="s11Verdict">
-        <strong>Штатный режим:</strong> Через спуск повторного заземления текут лишь миллиамперы выравнивания. Нажмите «Обрыв PEN на ВЛ», чтобы увидеть Задачу 1.
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== TAB 1: CURRENT DIVIDER & ROD CALC ==================== -->
-<section class="tab-panel" id="panel-1">
-  <div class="grid-equal">
-    <div class="card gold-edge">
-      <div class="card-head">
-        <div class="card-title">График 1 (Задача 1): Делитель тока I<sub>дом</sub>(R<sub>дом</sub>) при обрыве PEN</div>
-        <div class="card-sub">Почему тонкий спуск 2,5 мм² сгорает на хорошем контуре</div>
-      </div>
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">R<sub>дом</sub></span><span class="ctrl-val" id="v11RdomT1">2 Ом</span></div>
-          <input type="range" id="sl11RdomT1" min="1" max="50" step="1" value="2" oninput="on11Tab1Sliders()">
+  <!-- ==================== § 2: ТОК СПУСКА И ОБРЫВ PEN (ЗАДАЧИ 1 И 2) ==================== -->
+  <section id="panel-1" class="panel" role="tabpanel">
+    <div class="grid-plots">
+      <!-- График 1: Задача 1 — Делитель тока -->
+      <article class="plot-card">
+        <div class="fig-header">
+          <span class="fig-title">Задача 1 · Ток через спуск дома при обрыве PEN на ВЛ (делитель тока)</span>
+          <span id="pillPlot1" class="status-pill warn">36,4 А (90,9%)</span>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">R<sub>сос</sub></span><span class="ctrl-val" id="v11RsosT1">20 Ом</span></div>
-          <input type="range" id="sl11RsosT1" min="5" max="60" step="1" value="20" oninput="on11Tab1Sliders()">
+        <div class="plot-body">
+          <div class="equation">
+            I<sub>дом</sub> = I<sub>лин</sub> · R<sub>сос</sub> / (R<sub>дом</sub> + R<sub>сос</sub>) &nbsp;&nbsp;(2.1)
+            <span class="eq-note">Чем ниже R<sub>дом</sub> по сравнению с соседними опорами R<sub>сос</sub>, тем большую долю аварийного тока всей улицы притягивает спуск дома, минуя вводной автомат и ВДТ.</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="plotDivider" class="plot"></canvas>
+          </div>
+          <div id="readoutPlot1" class="plot-readout"></div>
+          <div class="plot-controls">
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Контур дома Rдом</span>
+                <span id="p1ValRdom" class="ctrl-val">2,0 Ом</span>
+              </div>
+              <input id="p1Rdom" type="range" min="1" max="40" step="0.5" value="2">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Соседние ЗУ линии Rсос</span>
+                <span id="p1ValRsos" class="ctrl-val">20,0 Ом</span>
+              </div>
+              <input id="p1Rsos" type="range" min="5" max="60" step="1" value="20">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Ток несимметрии ВЛ Iлин</span>
+                <span id="p1ValIlin" class="ctrl-val">40,0 А</span>
+              </div>
+              <input id="p1Ilin" type="range" min="10" max="80" step="1" value="40">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Пресет Задачи 1</span>
+              </div>
+              <button id="btnResetTask1" class="preset-btn" style="padding:5px 9px; text-align:center;">
+                <strong>Сброс: Rдом=2, Rсос=20, Iлин=40 А</strong>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">I<sub>лин</sub></span><span class="ctrl-val" id="v11IlinT1">40 А</span></div>
-          <input type="range" id="sl11IlinT1" min="10" max="80" step="2" value="40" oninput="on11Tab1Sliders()">
+      </article>
+
+      <!-- График 2: Задача 2 — Снижение R_повт с 30 до 10 Ом -->
+      <article class="plot-card">
+        <div class="fig-header">
+          <span class="fig-title">Задача 2 · Эффект снижения Rповт (30 → 10 Ом) при обрыве PEN на вводе</span>
+          <span id="pillPlot2" class="status-pill danger">РКН ОБЯЗАТЕЛЕН</span>
         </div>
-      </div>
-      <canvas id="div11Canvas" class="plot" width="600" height="340"></canvas>
-      <div class="callout warn" style="margin-top:10px;">
-        <strong>Парадокс (Задача 1):</strong> При фундаментном ЗУ R<sub>дом</sub> = 2 Ом и I<sub>лин</sub> = 40 А в спуск уходит <strong>36,4 А (90,9%)</strong>! Поэтому ПУЭ-7 (п. 1.7.117) требует спуск не тоньше <strong>10 мм² Cu / 16 мм² Al / 75 мм² Fe</strong>.
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">График 2 (Задачи 2 и 5): Расчёт контура R<sub>зу</sub>(n) и глубина штыря</div>
-        <div class="card-sub">Формула Бургсдорфа–Якобса · Норма ПУЭ 30 Ом</div>
-      </div>
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">Грунт ρ<sub>расч</sub></span><span class="ctrl-val" id="v11Rho">120 Ом·м</span></div>
-          <input type="range" id="sl11Rho" min="30" max="600" step="10" value="120" oninput="drawRods11()">
+        <div class="plot-body">
+          <div class="equation">
+            <u>U</u><sub>N0</sub> = (<u>U</u><sub>A</sub>Y<sub>A</sub> + <u>U</u><sub>B</sub>Y<sub>B</sub> + <u>U</u><sub>C</sub>Y<sub>C</sub>) / (Y<sub>A</sub> + Y<sub>B</sub> + Y<sub>C</sub> + Y<sub>з</sub>), &nbsp; Y<sub>з</sub> = 1/(R<sub>0</sub> + R<sub>повт</sub>), &nbsp; φ<sub>PE</sub> = |<u>U</u><sub>N0</sub>| · R<sub>повт</sub>/(R<sub>0</sub> + R<sub>повт</sub>)
+            <span class="eq-note">Снижение R<sub>повт</sub> втрое заметно уменьшает потенциал корпусов φ<sub>PE</sub> (с 90,2 до 54,4 В), но фаза B остаётся выше порога ГОСТ 29322 (286,8 В &gt; 253 В).</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="plotTask2" class="plot"></canvas>
+          </div>
+          <div id="readoutPlot2" class="plot-readout"></div>
+          <div class="plot-controls">
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Повторный контур Rповт</span>
+                <span id="p2ValRpovt" class="ctrl-val">30,0 Ом</span>
+              </div>
+              <input id="p2Rpovt" type="range" min="1" max="60" step="0.5" value="30">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Заземление ТП R0</span>
+                <span id="p2ValR0" class="ctrl-val">4,0 Ом</span>
+              </div>
+              <input id="p2R0" type="range" min="1" max="10" step="0.5" value="4">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Нагрузка фазы A (RA)</span>
+                <span id="p2ValRa" class="ctrl-val">15 Ом</span>
+              </div>
+              <input id="p2Ra" type="range" min="8" max="60" step="1" value="15">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Нагрузка фазы B (RB)</span>
+                <span id="p2ValRb" class="ctrl-val">150 Ом</span>
+              </div>
+              <input id="p2Rb" type="range" min="30" max="250" step="5" value="150">
+            </div>
+          </div>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">Длина штыря l</span><span class="ctrl-val" id="v11Len">3,0 м</span></div>
-          <input type="range" id="sl11Len" min="1.5" max="12.0" step="0.5" value="3.0" oninput="drawRods11()">
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== § 3: ГРУНТ И МЕТОД ЗАМЕРА 61,8% ==================== -->
+  <section id="panel-2" class="panel" role="tabpanel">
+    <div class="grid-plots">
+      <!-- График 3: Поправка ρ/100 и глубинный штырь (формула 2.2) -->
+      <article class="plot-card">
+        <div class="fig-header">
+          <span class="fig-title">Поправка ПУЭ-7 (ρ/100) и сопротивление одиночного штыря (2.2)</span>
+          <span id="pillPlot3" class="status-pill ok">19,9 Ом ≤ 45 Ом</span>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">Число штырей n</span><span class="ctrl-val" id="v11Num">2 шт</span></div>
-          <input type="range" id="sl11Num" min="1" max="6" step="1" value="2" oninput="drawRods11()">
+        <div class="plot-body">
+          <div class="equation">
+            R<sub>в</sub> = [ρ<sub>расч</sub> / (2πl)] · [ln(2l/d) + ½·ln((4t + l)/(4t − l))], &nbsp; R<sub>доп</sub> = 30 · min(max(ρ/100; 1); 10) &nbsp;&nbsp;(2.2)
+            <span class="eq-note">В сухом песке (600 Ом·м) формальный потолок 180 Ом не защищает корпуса; глубинный штырь l = 9 м во влажном суглинке (150 Ом·м) даёт ≈ 19,9 Ом.</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="plotSoil" class="plot"></canvas>
+          </div>
+          <div id="readoutPlot3" class="plot-readout"></div>
+          <div class="plot-controls">
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Удельное сопр. грунта ρрасч</span>
+                <span id="p3ValRho" class="ctrl-val">150 Ом·м</span>
+              </div>
+              <input id="p3Rho" type="range" min="30" max="1000" step="10" value="150">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Длина стержня l</span>
+                <span id="p3ValL" class="ctrl-val">9,0 м</span>
+              </div>
+              <input id="p3L" type="range" min="2" max="15" step="0.5" value="9">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Диаметр стержня d</span>
+                <span id="p3ValD" class="ctrl-val">16 мм</span>
+              </div>
+              <input id="p3D" type="range" min="14" max="32" step="2" value="16">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Глубина верха стержня t0</span>
+                <span id="p3ValT0" class="ctrl-val">0,7 м</span>
+              </div>
+              <input id="p3T0" type="range" min="0.5" max="1.5" step="0.1" value="0.7">
+            </div>
+          </div>
         </div>
-      </div>
-      <canvas id="rods11Canvas" class="plot" width="600" height="340"></canvas>
-      <div class="callout ok" id="rods11Callout" style="margin-top:10px;">
-        <strong>Задача 2:</strong> При ρ<sub>расч</sub> = 120 Ом·м один штырь 3 м даёт <strong>39,24 Ом</strong> (&gt; 30 Ом), а два штыря — <strong>23,08 Ом ≤ 30 Ом</strong>!
-      </div>
-    </div>
-  </div>
-</section>
+      </article>
 
-<!-- ==================== TAB 2: 61.8% METHOD & 30 vs 10 OHM ==================== -->
-<section class="tab-panel" id="panel-2">
-  <div class="grid-equal">
-    <div class="card gold-edge">
-      <div class="card-head">
-        <div class="card-title">График 3 (Задача 4): Полевой замер контура методом «61,8%»</div>
-        <div class="card-sub">РД 153-34.0-20.525-00 · Исключение экранирования зондов</div>
-      </div>
-      <div class="grid-equal" style="margin-bottom:10px;">
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">Дистанция до токового C (d<sub>C</sub>)</span><span class="ctrl-val" id="v11Dc">30 м</span></div>
-          <input type="range" id="sl11Dc" min="10" max="60" step="2" value="30" oninput="drawProbe11()">
+      <!-- График 4: Задача 3 — Полевой замер методом «61,8%» -->
+      <article class="plot-card">
+        <div class="fig-header">
+          <span class="fig-title">Задача 3 · Кривая падения потенциала и правило «61,8%» (РД 153-34.0-20.525-00)</span>
+          <span id="pillPlot4" class="status-pill ok">ПЛАТО ≤ 5%</span>
         </div>
-        <div class="ctrl">
-          <div class="ctrl-top"><span class="ctrl-name">Положение зонда P (% от d<sub>C</sub>)</span><span class="ctrl-val" id="v11Xp">61,8 %</span></div>
-          <input type="range" id="sl11Xp" min="20" max="90" step="0.2" value="61.8" oninput="drawProbe11()">
+        <div class="plot-body">
+          <div class="equation">
+            d<sub>P</sub> = 0,618 · d<sub>C</sub>; &nbsp;&nbsp; d<sub>P1,2</sub> = d<sub>P</sub> ± 0,10 · d<sub>C</sub>; &nbsp;&nbsp; |R(d<sub>P2</sub>) − R(d<sub>P1</sub>)| / R(d<sub>P</sub>) ≤ 5% &nbsp;&nbsp;(2.3)
+            <span class="eq-note">При d<sub>C</sub> = 30 м зонд P ставят на 18,54 м, контроль — 15,54 м и 21,54 м. Перед замером контур обязательно отсоединяют от шины PEN/ГЗШ!</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="plotMethod" class="plot"></canvas>
+          </div>
+          <div id="readoutPlot4" class="plot-readout"></div>
+          <div class="plot-controls">
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Дистанция токового электрода dC</span>
+                <span id="p4ValDc" class="ctrl-val">30,0 м</span>
+              </div>
+              <input id="p4Dc" type="range" min="8" max="50" step="1" value="30">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Истинное сопротивление контура Rист</span>
+                <span id="p4ValRtrue" class="ctrl-val">12,0 Ом</span>
+              </div>
+              <input id="p4Rtrue" type="range" min="4" max="35" step="0.5" value="12">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Сезонный коэффициент kсез</span>
+                <span id="p4ValKsez" class="ctrl-val">1,3</span>
+              </div>
+              <input id="p4Ksez" type="range" min="1.0" max="2.0" step="0.1" value="1.3">
+            </div>
+            <div class="ctrl">
+              <div class="ctrl-head">
+                <span class="ctrl-name">Отсоединение от ГЗШ/PEN</span>
+              </div>
+              <div class="seg-group" style="width:100%;">
+                <button id="btnDiscOk" class="seg-btn active" style="flex:1;">Отсоединён</button>
+                <button id="btnDiscErr" class="seg-btn" style="flex:1;">Подключён (ошибка)</button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <canvas id="probe11Canvas" class="plot" width="600" height="340"></canvas>
-      <div class="callout ice" id="probe11Callout" style="margin-top:10px;">
-        <strong>Задача 4:</strong> При d<sub>C</sub> = 30 м потенциальный зонд забивают на <strong>18,54 м (61,8%)</strong>; контрольные точки ±10%: 15,5 м и 21,5 м должны отличаться &lt; 5%.
-      </div>
+      </article>
     </div>
+  </section>
 
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">График 4 (Задача 3): Сравнение R<sub>повт</sub> = 30 Ом vs 10 Ом при обрыве PEN</div>
-        <div class="card-sub">Усиление контура снижает |U<sub>N0</sub>|, но без РКН на фазе B всё равно &gt; 286 В</div>
-      </div>
-      <div class="ctrl" style="margin-bottom:10px;">
-        <div class="ctrl-top"><span class="ctrl-name">Сопротивление повторного ЗУ R<sub>повт</sub></span><span class="ctrl-val" id="v11Rpeat">30 Ом</span></div>
-        <input type="range" id="sl11Rpeat" min="2" max="60" step="1" value="30" oninput="drawCompare11()">
-      </div>
-      <canvas id="comp11Canvas" class="plot" width="600" height="340"></canvas>
-      <div class="callout danger" id="comp11Callout" style="margin-top:10px;">
-        <strong>Задача 3:</strong> При R<sub>повт</sub> = 30 Ом: |U<sub>N0</sub>| = <strong>102,3 В</strong>, |U'<sub>B</sub>| = <strong>308,2 В</strong>. При усилении до 10 Ом: |U<sub>N0</sub>| = <strong>76,2 В</strong>, |U'<sub>B</sub>| = <strong>286,8 В</strong> — РКН обязательно!
-      </div>
+  <!-- ==================== § 4: ИНЖЕНЕРНЫЙ СПРАВОЧНИК И НОРМЫ 2026 ==================== -->
+  <section id="panel-3" class="panel" role="tabpanel">
+    <div class="ref-grid">
+      <!-- Блок 1: Сравнительная таблица норм и конструкций -->
+      <article class="ref-block">
+        <h2>1. Нормативная география (4 / 10 / 30 Ом) и сравнение конструктивных решений</h2>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Объект заземления (сеть 230/400 В)</th>
+              <th>Норма ПУЭ-7</th>
+              <th>Пункт ПУЭ-7</th>
+              <th>Инженерный смысл и границы применимости</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Нейтраль трансформатора ТП (R<sub>0</sub>)</strong> с учётом всех повторных ЗУ</td>
+              <td class="num-cell">≤ 4 Ом</td>
+              <td>п. 1.7.101</td>
+              <td>Обеспечивает владелец подстанции; удерживает нейтраль у нуля и ограничивает перенапряжение при пробое 10/0,4 кВ.</td>
+            </tr>
+            <tr>
+              <td><strong>Сумма всех повторных ЗУ на ВЛ</strong></td>
+              <td class="num-cell">≤ 10 Ом</td>
+              <td>п. 1.7.103</td>
+              <td>Параллельная работа повторных ЗУ опор и вводов вдоль воздушной линии; три контура по 30 Ом дают 10 Ом.</td>
+            </tr>
+            <tr>
+              <td><strong>Отдельное повторное ЗУ на вводе (R<sub>повт</sub>)</strong></td>
+              <td class="num-cell">≤ 30 Ом</td>
+              <td>пп. 1.7.61, 1.7.103</td>
+              <td>Максимум для одного ввода; при ρ &gt; 100 Ом·м допускается умножение на ρ/100 (не более 10×). Практическая цель — ≤ 10 Ом.</td>
+            </tr>
+            <tr>
+              <td><strong>Естественный заземлитель (ж/б фундамент)</strong></td>
+              <td class="num-cell">1–5 Ом (факт)</td>
+              <td>п. 1.7.109</td>
+              <td>Непрерывно сваренная арматура в щелочной среде бетона (срок 50+ лет); не работает при сплошной битумной/полимерной гидроизоляции.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Сравнение вариантов повторного ЗУ и требования к сечениям (ПУЭ-7 табл. 1.7.4, ГОСТ Р 50571.5.54-2024)</h3>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Конструкция контура / элемент</th>
+              <th>Типичное R<sub>повт</sub> / мин. размер</th>
+              <th>Срок службы</th>
+              <th>Область применения и ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Фундаментный заземлитель</strong> (п. 1.7.109)</td>
+              <td class="num-cell">1–5 Ом</td>
+              <td>50+ лет</td>
+              <td>Закладывается на этапе заливки; требует вывода полосы на ГЗШ и отсутствия сплошной диэлектрической гидроизоляции.</td>
+            </tr>
+            <tr>
+              <td><strong>Модульные омеднённые / нерж. штыри</strong> (2–6 шт. × 3 м)</td>
+              <td class="num-cell">5–25 Ом</td>
+              <td>25–40 лет</td>
+              <td>Шаг между штырями a ≥ l (обычно l…2l); сварка или сертифицированные зажимы в ревизионном колодце.</td>
+            </tr>
+            <tr>
+              <td><strong>Глубинный модульный штырь</strong> (9–15 м)</td>
+              <td class="num-cell">10–25 Ом</td>
+              <td>25–40 лет</td>
+              <td>Оптимален в сухом песке и при стеснённом участке; доходит до влажных непромерзающих слоёв (ниже k<sub>сез</sub>).</td>
+            </tr>
+            <tr>
+              <td><strong>Спуск ГЗШ → контур</strong> (п. 1.7.117, табл. 1.7.4)</td>
+              <td class="num-cell">Cu ≥ 10 мм² · Fe ≥ 75 мм²</td>
+              <td>Весь срок ЭУ</td>
+              <td>Al ≥ 16 мм² только вне грунта (прокладка алюминия в грунте запрещена); полоса в грунте ≥ 40×4 мм (100 мм²), круг ≥ Ø16 мм.</td>
+            </tr>
+            <tr>
+              <td><strong>Неоцинкованная рифлёная арматура + спуск 2,5 мм²</strong></td>
+              <td class="num-cell">40–120 Ом</td>
+              <td>Быстрая коррозия</td>
+              <td><strong>Нарушение ПУЭ-7 (табл. 1.7.4, п. 1.7.117):</strong> воздушные пустоты у рёбер, быстрое ржавление, отгорание спуска при обрыве PEN.</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- Блок 2: Типовые ошибки и регламент полевого замера -->
+      <article class="ref-block">
+        <h2>2. Типовые ошибки и пошаговый регламент полевого замера (РД 153-34.0-20.525-00)</h2>
+        <ol class="check-list">
+          <li><strong>Подготовка и отсоединение от ГЗШ/PEN:</strong> замер проводят не во время грозы; перед измерением заземляющий спуск обязательно отсоединяют от шины PEN/ГЗШ, иначе прибор измерит параллельное сопротивление всей уличной сети и ТП (ложные 1–3 Ом).</li>
+          <li><strong>Вынос токового электрода C:</strong> вспомогательный электрод C забивают в грунт на расстоянии d<sub>C</sub> = 20–40 м (не менее 3–5 наибольших диагоналей контура), чтобы зоны растекания не перекрывались.</li>
+          <li><strong>Установка потенциального зонда P по правилу 61,8%:</strong> зонд P размещают на одной прямой с контуром и электродом C на расстоянии d<sub>P</sub> = 0,618 · d<sub>C</sub> (при d<sub>C</sub> = 30 м это 18,54 м).</li>
+          <li><strong>Три контрольных замера и критерий плато:</strong> фиксируют показания в точке d<sub>P</sub> и при смещении зонда на ±10% от d<sub>C</sub> (для 30 м — в точках 15,54 м и 21,54 м). Если разброс всех трёх показаний не превышает 5%, выход на горизонтальное плато подтверждён; при росте значений электрод C выносят дальше.</li>
+          <li><strong>Приведение к расчётным условиям и проверка спуска:</strong> при замере во влажный сезон результат умножают на сезонный коэффициент k<sub>сез</sub>, сравнивают с нормой ≤ 30 Ом (с поправкой ρ/100 при высокоомном грунте), проверяют сечение спуска (≥ 10 мм² Cu / ≥ 75 мм² Fe) и оформляют протокол.</li>
+        </ol>
+      </article>
+
+      <!-- Блок 3: Главный тезис и требование безопасности ПОТЭЭ -->
+      <article class="ref-block">
+        <h2>3. Главный инженерный тезис и требования безопасности</h2>
+        <div class="thesis-box">
+          Норма повторного заземления на вводе в здание — <strong>≤ 30 Ом</strong> (ПУЭ-7 п. 1.7.103), минимальный спуск к нему — <strong>≥ 10 мм² Cu</strong> или <strong>≥ 75 мм² Fe</strong> (п. 1.7.117), электроды — гладкий стальной, омеднённый или нержавеющий прокат либо фундаментный контур (табл. 1.7.4, п. 1.7.109), а достоверный замер выполняется с отсоединением от ГЗШ строго по правилу <strong>61,8%</strong> с контролем плато. Снижение R<sub>повт</sub> до 10 Ом существенно уменьшает потенциал на PE, но не отменяет обязательной установки РКН и ОСУП.
+        </div>
+        <div class="safety-box">
+          <strong>Требование электробезопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> все работы в электроустановках, включая проверку целостности PEN, осмотр ГЗШ, отсоединение заземляющего спуска от ГЗШ на время замера и измерения сопротивления контуров, должен выполнять <strong>только квалифицированный электротехнический персонал</strong> при <strong>снятом напряжении</strong> (с проверкой отсутствия напряжения, вывешиванием плакатов и исключением работ во время грозы). На время отсоединения спуска здание временно остаётся без повторного заземления.
+        </div>
+      </article>
+
+      <!-- Блок 4: Нормативно-научная база 2026 г. и мостики -->
+      <article class="ref-block">
+        <h2>4. Актуальная нормативно-научная база (срез 2026 г.)</h2>
+        <h3>Действующие нормативные документы РФ</h3>
+        <ol class="bib-list">
+          <li><strong>ПУЭ-7</strong> (пп. 1.7.61, 1.7.101–1.7.119, табл. 1.7.4) — нормы сопротивления заземления нейтрали (4 Ом), ВЛ (10 Ом), повторного ЗУ на вводе (30 Ом), сечения спусков и электродов.</li>
+          <li><strong>ГОСТ Р 50571.5.54-2024</strong> (введён с 01.08.2024 взамен ред. 2013 г., разд. 542) — заземляющие устройства и защитные проводники.</li>
+          <li><strong>ГОСТ 30331.1-2013</strong> (IEC 60364-1:2005) — классификация систем заземления TN-C, TN-S, TN-C-S, TT, IT.</li>
+          <li><strong>РД 153-34.0-20.525-00</strong> (СО 34.20.525-00) — методика полевых замеров сопротивления заземляющих устройств (метод падения потенциала 61,8%).</li>
+          <li><strong>СО 153-34.21.122-2003</strong> и <strong>ГОСТ Р 59789-2021</strong> (IEC 62305-3) — требования к заземлителям при совмещении с молниезащитой.</li>
+          <li><strong>ГОСТ 29322-2014</strong> (номинальное напряжение 230 В ±10%, верхний порог 253 В) и <strong>ГОСТ Р 50571.4.41-2022</strong> (защита от поражения электрическим током).</li>
+        </ol>
+        <h3>Научные публикации (2023–2026)</h3>
+        <ol class="bib-list" start="7">
+          <li>Daadaa, M., Brettschneider, S., Volat, C., &amp; Simard, G. (2023). Numerical Investigation of the Use of Electrically Conductive Concrete-Encased Electrodes. <em>Energies</em>, 16(11), 4410. <a href="https://doi.org/10.3390/en16114410" target="_blank" rel="noopener">DOI: 10.3390/en16114410</a></li>
+          <li>Sarker, M. T., Al Qwaid, M., Hossen, M. S., &amp; Ramasamy, G. (2025). Performance Optimization of Grounding System for Multi-Voltage Electrical Installation. <em>Applied Sciences</em>, 15(15), 8600. <a href="https://doi.org/10.3390/app15158600" target="_blank" rel="noopener">DOI: 10.3390/app15158600</a></li>
+          <li>Al-Ameri, S. M., Hamanah, W. M., Salem, A. A., et al. (2026). Grounding systems enhancement using biodegradable waste soil additives: Measurement and analysis. <em>PLoS ONE</em>, 21. <a href="https://doi.org/10.1371/journal.pone.0355934" target="_blank" rel="noopener">DOI: 10.1371/journal.pone.0355934</a></li>
+          <li>Sylla, A., Volat, C., Jafari, R., &amp; Simard, G. (2026). Transient Lightning Response of a New Substation Grounding Method Using General FEM Software. <em>Applied Sciences</em>, 16(5), 2182. <a href="https://doi.org/10.3390/app16052182" target="_blank" rel="noopener">DOI: 10.3390/app16052182</a></li>
+        </ol>
+        <div class="bridges-line">
+          <span>Опора:</span> Лекция № 10 (Обрыв нуля и перекос фаз) ·
+          <span>Расчёт числа стержней:</span> Лекция № 38 (Заземляющее устройство) ·
+          <span>Продолжение:</span> Лекция № 12 (Мощности P, Q, S и cos φ)
+        </div>
+      </article>
     </div>
-  </div>
-</section>
-
-<!-- ==================== TAB 3: NORMS & MATRIX ==================== -->
-<section class="tab-panel" id="panel-3">
-  <div class="card gold-edge" style="margin-bottom:18px;">
-    <div class="card-head">
-      <div class="card-title">Нормативная география ПУЭ-7: почему 4 Ом, 10 Ом и 30 Ом — это разные точки сети</div>
-      <div class="card-sub">пп. 1.7.61, 1.7.101, 1.7.103, 1.7.109</div>
-    </div>
-    <table class="spec">
-      <thead><tr><th>Что заземляем</th><th>Норма ПУЭ-7 (230/400 В)</th><th>Пункт ПУЭ-7</th><th>Инженерный смысл</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Нейтраль ТП (R<sub>0</sub>)</strong> и сумма всех ЗУ</td><td class="c-ok"><strong>≤ 4 Ом</strong></td><td>п. 1.7.101</td><td>Удерживает потенциал нейтрали около нуля и гасит перенапряжение при пробое 10/0,4 кВ</td></tr>
-        <tr><td><strong>Сумма всех повторных ЗУ на ВЛ</strong></td><td class="c-ice"><strong>≤ 10 Ом</strong></td><td>п. 1.7.103</td><td>Распределённая страховка вдоль всей воздушной линии</td></tr>
-        <tr><td><strong>Повторное ЗУ на вводе в дом</strong></td><td class="c-gold"><strong>≤ 30 Ом</strong> (при ρ&gt;100: × ρ/100)</td><td>пп. 1.7.61, 1.7.103</td><td>Обязательно на каждом вводе (при отходящих цепях, трубах, ВЛ)</td></tr>
-        <tr><td><strong>Фундаментный заземлитель дома</strong></td><td class="c-ok"><strong>1–5 Ом</strong></td><td>п. 1.7.109</td><td>Ж/б фундамент без сплошной битумной гидроизоляции — лучший и вечный контур</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">Сравнение конструкций повторного ЗУ на вводе (2020–2026)</div>
-      <div class="card-sub">ГОСТ Р 50571.5.54-2024 · Daadaa et al. (2023) · Sarker et al. (2025)</div>
-    </div>
-    <table class="spec">
-      <thead><tr><th>Вариант конструкции</th><th>Типичное R<sub>повт</sub></th><th>Срок службы</th><th>Ограничения и статус ПУЭ-7</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Фундаментный заземлитель</strong></td><td class="c-ok"><strong>1–5 Ом</strong></td><td>50+ лет</td><td>Закладывается только при заливке фундамента без битумной изоляции</td></tr>
-        <tr><td><strong>Омеднённые / нерж. штыри (3–6 шт. × 3 м)</strong></td><td class="c-ok"><strong>5–20 Ом</strong></td><td>25–40 лет</td><td>Шаг a ≥ l, сертифицированные зажимы/сварка в ревизионном колодце</td></tr>
-        <tr><td><strong>Глубинный модульный штырь (9–15 м)</strong></td><td class="c-ice"><strong>10–25 Ом</strong></td><td>25–40 лет</td><td>Решает задачу даже в сухом песке (Задача 5); не идёт в скалу без бурения</td></tr>
-        <tr><td><strong>Рифлёная арматура + спуск 2,5 мм²</strong></td><td class="c-danger">40–120 Ом</td><td class="c-danger">Отгорает / сгнивает</td><td class="c-danger">Грубое нарушение ПУЭ-7 (табл. 1.7.4, п. 1.7.117)</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ==================== TAB 4: QUIZ & NORMS ==================== -->
-<section class="tab-panel" id="panel-4">
-  <div class="grid-equal">
-    <div class="card gold-edge">
-      <div class="card-head">
-        <div class="card-title">Экзаменационный практикум по Лекции 11</div>
-        <div class="card-sub">3 контрольных вопроса</div>
-      </div>
-      <div id="quizMount"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">Главная мысль и актуальные нормы 2026</div>
-        <div class="card-sub">Навигатор по стандартам</div>
-      </div>
-      <div class="callout ok" style="margin-bottom:14px;">
-        <strong>Главная мысль лекции:</strong> Норма повторного заземления на вводе — <strong>≤ 30 Ом</strong> (ПУЭ-7 п. 1.7.103), спуск к нему — <strong>≥ 10 мм² Cu / 75 мм² Fe</strong> (п. 1.7.117), электроды — только гладкая сталь/омеднение/фундамент без рифлёной арматуры (табл. 1.7.4), а достоверный замер — строго по правилу <strong>61,8%</strong> с контролем плато.
-      </div>
-      <div class="callout" style="margin-bottom:12px;">
-        <strong>Нормативная база:</strong><br>
-        • ПУЭ-7 (пп. 1.7.61, 1.7.101–1.7.119, табл. 1.7.4)<br>
-        • ГОСТ Р 50571.5.54-2024 (разд. 542 — вместо редакции 2013 г.)<br>
-        • РД 153-34.0-20.525-00 (методика замеров контуров)<br>
-        • СО 153-34.21.122-2003 / ГОСТ Р 59789-2021 (молниезащита)
-      </div>
-      <div class="callout ice">
-        <strong>Научные публикации (2023–2026):</strong><br>
-        • Daadaa et al. (2023), <em>Energies</em> — фундаментные бетонные электроды (DOI: 10.3390/en16114410)<br>
-        • Sarker et al. (2025), <em>Applied Sciences</em> — оптимизация глубинных ЗУ (DOI: 10.3390/app15158600)<br>
-        • Al-Ameri et al. (2026), <em>PLoS ONE</em> — улучшение грунта вокруг ЗУ (DOI: 10.1371/journal.pone.0355934)
-      </div>
-    </div>
-  </div>
-</section>
-
+  </section>
 </main>
 
 <script>
-const fmt = (n, d = 1) => Number(n).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+(function () {
+  'use strict';
 
-const s11 = { mode: 'norm', Rdom: 2, Rsos: 20, Ilin: 40 };
-
-function switchTab(idx) {
-  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
-  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
-  if (idx === 0 && window._threeResize) setTimeout(window._threeResize, 40);
-  if (idx === 1) { drawDiv11(); drawRods11(); }
-  if (idx === 2) { drawProbe11(); drawCompare11(); }
-}
-
-function setS11Mode(m) {
-  s11.mode = m;
-  document.querySelectorAll('#panel-0 .btn').forEach(b => b.classList.remove('active'));
-  const map = { norm: 'm11-norm', break_vl: 'm11-break', thin_wire: 'm11-thin', measure: 'm11-meas' };
-  document.getElementById(map[m])?.classList.add('active');
-  update11();
-}
-
-function on11Sliders() {
-  s11.Rdom = +document.getElementById('sl11Rdom').value;
-  s11.Rsos = +document.getElementById('sl11Rsos').value;
-  s11.Ilin = +document.getElementById('sl11Ilin').value;
-  sync11Sliders();
-  update11();
-}
-function on11Tab1Sliders() {
-  s11.Rdom = +document.getElementById('sl11RdomT1').value;
-  s11.Rsos = +document.getElementById('sl11RsosT1').value;
-  s11.Ilin = +document.getElementById('sl11IlinT1').value;
-  sync11Sliders();
-  update11();
-}
-function sync11Sliders() {
-  ['sl11Rdom', 'sl11RdomT1'].forEach(id => { const e = document.getElementById(id); if (e) e.value = s11.Rdom; });
-  ['sl11Rsos', 'sl11RsosT1'].forEach(id => { const e = document.getElementById(id); if (e) e.value = s11.Rsos; });
-  ['sl11Ilin', 'sl11IlinT1'].forEach(id => { const e = document.getElementById(id); if (e) e.value = s11.Ilin; });
-  ['v11Rdom', 'v11RdomT1'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = `${s11.Rdom} Ом`; });
-  ['v11Rsos', 'v11RsosT1'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = `${s11.Rsos} Ом`; });
-  ['v11Ilin', 'v11IlinT1'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = `${s11.Ilin} А`; });
-}
-
-function update11() {
-  sync11Sliders();
-  const isBreak = s11.mode === 'break_vl' || s11.mode === 'thin_wire';
-  const share = s11.Rsos / (s11.Rdom + s11.Rsos);
-  const Idom = isBreak ? (s11.mode === 'thin_wire' ? 0 : s11.Ilin * share) : 0.05;
-  const Ugzsh = Idom * s11.Rdom;
-
-  const hud = document.getElementById('s11Hud');
-  const verd = document.getElementById('s11Verdict');
-  const gIdom = document.getElementById('g11Idom');
-  const gIdomCard = document.getElementById('g11IdomCard');
-  const gShare = document.getElementById('g11Share');
-  const gU = document.getElementById('g11U');
-  const gUCard = document.getElementById('g11UCard');
-  const gWire = document.getElementById('g11Wire');
-  const gWireCard = document.getElementById('g11WireCard');
-
-  if (s11.mode === 'norm') {
-    hud.className = 'hud-badge ok'; hud.textContent = '● НОРМА: PEN на ВЛ цел · через спуск дома текут лишь мА выравнивания';
-    gIdom.textContent = '0,05 А'; gIdom.className = 'gauge-val c-ok'; gIdomCard.className = 'gauge ok';
-    gShare.textContent = '0 %'; gU.textContent = '0,1 В'; gU.className = 'gauge-val c-ok'; gUCard.className = 'gauge ok';
-    gWire.textContent = '10 мм² Cu'; gWire.className = 'gauge-val c-ok'; gWireCard.className = 'gauge ok';
-    verd.className = 'callout ok';
-    verd.innerHTML = '<strong>Штатный режим:</strong> Рабочий ток возвращается по целому проводу PEN линии. В повторное заземление уходят только миллиамперы выравнивания.';
-  } else if (s11.mode === 'break_vl') {
-    hud.className = 'hud-badge warn'; hud.textContent = `⚡ ОБРЫВ PEN НА ВЛ: в спуск дома уходит ${fmt(Idom,1)} А (${fmt(share*100,1)}% тока линии)!`;
-    gIdom.textContent = `${fmt(Idom,1)} А`; gIdom.className = 'gauge-val c-danger'; gIdomCard.className = 'gauge danger';
-    gShare.textContent = `${fmt(share*100,1)} %`; gU.textContent = `${fmt(Ugzsh,1)} В`; gU.className = 'gauge-val c-warn'; gUCard.className = 'gauge warn';
-    gWire.textContent = '10 мм² Cu ✓'; gWire.className = 'gauge-val c-ok'; gWireCard.className = 'gauge ok';
-    verd.className = 'callout warn';
-    verd.innerHTML = `<strong>Задача 1 (делитель тока):</strong> При R<sub>дом</sub> = ${s11.Rdom} Ом и R<sub>сос</sub> = ${s11.Rsos} Ом спуск дома берёт на себя <strong>${fmt(Idom,1)} А из ${s11.Ilin} А</strong>! Толстый медный спуск ≥ 10 мм² выдерживает ток длительно.`;
-  } else if (s11.mode === 'thin_wire') {
-    hud.className = 'hud-badge danger'; hud.textContent = '🔥 АВАРИЯ: спуск 2,5 мм² отгорел от тока улицы! Дом остался без повторного ЗУ!';
-    gIdom.textContent = 'ОБРЫВ!'; gIdom.className = 'gauge-val c-danger'; gIdomCard.className = 'gauge danger';
-    gShare.textContent = '0 %'; gU.textContent = 'ОПАСНО!'; gU.className = 'gauge-val c-danger'; gUCard.className = 'gauge danger';
-    gWire.textContent = '2,5 мм² ✕'; gWire.className = 'gauge-val c-danger'; gWireCard.className = 'gauge danger';
-    verd.className = 'callout danger';
-    verd.innerHTML = '<strong>Нарушение ПУЭ-7 (п. 1.7.117 и табл. 1.7.4):</strong> Проволочка 2,5 мм² сгорает от тока несимметрии ВЛ, а рифлёная арматура в грунте сгнивает от коррозии!';
-  } else {
-    hud.className = 'hud-badge ok'; hud.textContent = '📏 ЗАМЕР «61,8%»: зонд P на плато (18,54 м при d_C = 30 м) · РД 153-34.0-20.525-00';
-    gIdom.textContent = 'Замер ЗУ'; gIdom.className = 'gauge-val c-ice'; gIdomCard.className = 'gauge';
-    gShare.textContent = '61,8 %'; gU.textContent = `${s11.Rdom} Ом`; gU.className = 'gauge-val c-ok'; gUCard.className = 'gauge ok';
-    gWire.textContent = 'Спуск откл.'; gWire.className = 'gauge-val c-ice'; gWireCard.className = 'gauge';
-    verd.className = 'callout ice';
-    verd.innerHTML = '<strong>Задача 4 (метод падения потенциала):</strong> Зонд P устанавливается на <strong>0,618 · d<sub>C</sub></strong> — на горизонтальном плато вне зон влияния контура дома и токового электрода C.';
+  // === ФОРМАТИРОВАНИЕ С ДЕСЯТИЧНОЙ ЗАПЯТОЙ ===
+  function fmt(v, d) {
+    if (!Number.isFinite(v)) return '—';
+    return Number(v).toFixed(d === undefined ? 1 : d).replace('.', ',');
   }
 
-  drawDiv11();
-  if (window._sync3DReEarth) window._sync3DReEarth(s11);
-}
-
-/* ==================== 2D GRAPHS ==================== */
-function drawDiv11() {
-  const cvs = document.getElementById('div11Canvas'); if (!cvs) return;
-  const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-  const padL = 54, padR = 20, padT = 28, padB = 38, pw = W - padL - padR, ph = H - padT - padB;
-  const mx = r => padL + ((r - 1) / 49) * pw;
-  const my = i => padT + ph - (Math.min(i, s11.Ilin) / s11.Ilin) * ph;
-
-  // Limit line 25A (typical 2.5mm2 overload zone)
-  const yLim = my(Math.min(25, s11.Ilin));
-  ctx.fillStyle = 'rgba(248,81,73,0.10)'; ctx.fillRect(padL, padT, pw, yLim - padT);
-  ctx.strokeStyle = '#F85149'; ctx.setLineDash([4, 4]);
-  ctx.beginPath(); ctx.moveTo(padL, yLim); ctx.lineTo(W - padR, yLim); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#FF9A94'; ctx.font = '10.5px Consolas, monospace';
-  ctx.fillText('25 А (предел провода 2,5 мм²)', W - 205, yLim - 5);
-
-  ctx.strokeStyle = '#C8A26A'; ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let r = 1; r <= 50; r += 0.5) {
-    const ic = s11.Ilin * (s11.Rsos / (r + s11.Rsos));
-    const x = mx(r), y = my(ic);
-    if (r === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  const iCur = s11.Ilin * (s11.Rsos / (s11.Rdom + s11.Rsos));
-  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(s11.Rdom), my(iCur), 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11.5px Consolas, monospace';
-  ctx.fillText(`R_дом=${s11.Rdom} Ом → I_дом=${fmt(iCur,1)} А`, Math.min(mx(s11.Rdom) + 10, W - 220), Math.max(my(iCur) - 8, 42));
-  ctx.fillStyle = '#9BA4B5'; ctx.fillText('R_дом (Ом) от 1 до 50 Ом', padL + 150, H - 10);
-}
-
-function drawRods11() {
-  const cvs = document.getElementById('rods11Canvas'); if (!cvs) return;
-  const rho = +document.getElementById('sl11Rho').value;
-  const l = +document.getElementById('sl11Len').value;
-  const nSel = +document.getElementById('sl11Num').value;
-  document.getElementById('v11Rho').textContent = `${rho} Ом·м`;
-  document.getElementById('v11Len').textContent = `${fmt(l,1)} м`;
-  document.getElementById('v11Num').textContent = `${nSel} шт`;
-
-  const d = 0.018;
-  const t = 0.7 + l / 2;
-  const Rv = (rho / (2 * Math.PI * l)) * (Math.log((2 * l) / d) + 0.5 * Math.log((4 * t + l) / (4 * t - l)));
-  const etas = [1.0, 0.85, 0.78, 0.72, 0.68, 0.64];
-  const rLimit = rho > 100 ? Math.min(300, 30 * (rho / 100)) : 30;
-  const Rcur = Rv / (nSel * etas[nSel - 1]);
-
-  document.getElementById('rods11Callout').innerHTML =
-    `<strong>Расчёт:</strong> 1 штырь (${fmt(l,1)} м): <strong>${fmt(Rv,2)} Ом</strong> · ${nSel} шт.: <strong>${fmt(Rcur,2)} Ом</strong> · Допустимо по ПУЭ-7 (п. 1.7.103): <strong>≤ ${fmt(rLimit,0)} Ом</strong> (${Rcur <= rLimit ? 'ПРОХОДИТ ✓' : 'НУЖНО БОЛЬШЕ ШТЫРЕЙ/ГЛУБИНЫ ✕'}).`;
-
-  const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-  const padL = 52, padR = 20, padT = 28, padB = 42, pw = W - padL - padR, ph = H - padT - padB;
-  const maxY = Math.max(80, Rv * 1.15, rLimit * 1.15);
-  const my = r => padT + ph - (Math.min(r, maxY) / maxY) * ph;
-
-  ctx.strokeStyle = '#3FB950'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(padL, my(30)); ctx.lineTo(W - padR, my(30)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#3FB950'; ctx.font = '10.5px Consolas, monospace'; ctx.fillText('30 Ом (база ПУЭ)', W - 135, my(30) - 5);
-
-  for (let i = 1; i <= 6; i++) {
-    const val = Rv / (i * etas[i - 1]);
-    const x = padL + 22 + (i - 1) * ((pw - 40) / 5.5);
-    const y = my(val);
-    ctx.fillStyle = i === nSel ? '#E0BE8B' : (val <= rLimit ? '#3FB950' : '#F85149');
-    ctx.fillRect(x, y, 42, Math.max(4, padT + ph - y));
-    ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11px Consolas, monospace';
-    ctx.fillText(`${fmt(val,1)}`, x + 2, y - 6);
-    ctx.fillStyle = '#9BA4B5'; ctx.fillText(`${i} шт`, x + 6, H - 14);
-  }
-}
-
-function drawProbe11() {
-  const cvs = document.getElementById('probe11Canvas'); if (!cvs) return;
-  const dC = +document.getElementById('sl11Dc').value;
-  const xp = +document.getElementById('sl11Xp').value;
-  document.getElementById('v11Dc').textContent = `${dC} м`;
-  document.getElementById('v11Xp').textContent = `${fmt(xp,1)} %`;
-
-  const distP = (xp / 100) * dC;
-  const errPct = Math.abs(xp - 61.8) < 6 ? 0 : (xp < 61.8 ? -((61.8 - xp) * 0.85) : ((xp - 61.8) * 1.1));
-  const ok = Math.abs(xp - 61.8) <= 6;
-  document.getElementById('probe11Callout').className = 'callout ' + (ok ? 'ok' : 'warn');
-  document.getElementById('probe11Callout').innerHTML =
-    `<strong>Зонд P на ${fmt(distP,2)} м из ${dC} м (${fmt(xp,1)}%):</strong> ${ok ? 'Зонд на горизонтальном плато нулевого потенциала — замер достоверный ✓' : `Погрешность из-за зоны влияния электрода: <strong>${errPct > 0 ? '+' : ''}${fmt(errPct,1)}%</strong>! Верните зонд на 61,8% (${fmt(0.618*dC,2)} м).`}`;
-
-  const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-  const padL = 48, padR = 20, padT = 28, padB = 38, pw = W - padL - padR, ph = H - padT - padB;
-  const mx = p => padL + (p / 100) * pw;
-  const my = v => padT + ph - v * ph;
-
-  // Plateau band 55..68%
-  ctx.fillStyle = 'rgba(63,185,80,0.12)'; ctx.fillRect(mx(55), padT, mx(68) - mx(55), ph);
-  ctx.fillStyle = '#3FB950'; ctx.font = '10.5px Consolas, monospace'; ctx.fillText('Плато 61,8%', mx(55.5), padT + 14);
-
-  const sCurve = p => {
-    const u = (p - 50) / 16;
-    return 0.5 + 0.48 * Math.tanh(u * 0.9);
+  // === СОСТОЯНИЕ МОДЕЛИ ===
+  var state = {
+    penBroken: false,
+    mode: 'house', // 'house' (Задача 2) | 'line' (Задача 1)
+    rPovt: 30.0,
+    r0: 4.0,
+    rho: 100,
+    rSos: 20.0,
+    iLin: 40.0,
+    rA: 15,
+    rB: 150,
+    rC: 50,
+    spusk: 'cu10', // cu10, cu16, fe160, cu25
+    // Для § 2 (Задача 1 и 2 независимые / синхронизированные параметры)
+    p1Rdom: 2.0,
+    p1Rsos: 20.0,
+    p1Ilin: 40.0,
+    // Для § 3 (Грунт и штырь, метод 61,8%)
+    p3Rho: 150,
+    p3L: 9.0,
+    p3D: 16, // мм
+    p3T0: 0.7, // м
+    p4Dc: 30.0,
+    p4Rtrue: 12.0,
+    p4Ksez: 1.3,
+    p4Disconnected: true
   };
-  ctx.strokeStyle = '#58A6FF'; ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let p = 5; p <= 95; p += 1) {
-    const x = mx(p), y = my(sCurve(p));
-    if (p === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
 
-  const yP = my(sCurve(xp));
-  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(xp), yP, 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11.5px Consolas, monospace';
-  ctx.fillText(`P = ${fmt(distP,1)} м (${fmt(xp,1)}%)`, Math.min(mx(xp) + 10, W - 165), yP - 10);
-  ctx.fillStyle = '#9BA4B5'; ctx.fillText('0% (Контур E)', padL, H - 12);
-  ctx.fillText('100% (Электрод C)', W - 135, H - 12);
-}
-
-function solvePenBreak(RA, RB, RC, Rpeat) {
-  const R0 = 4;
-  const Y0 = 1 / (R0 + Rpeat);
-  const YA = 1 / RA, YB = 1 / RB, YC = 1 / RC;
-  const eA = { re: 230, im: 0 }, eB = { re: -115, im: -199.1858 }, eC = { re: -115, im: 199.1858 };
-  const Ys = YA + YB + YC + Y0;
-  const UN0 = { re: (eA.re * YA + eB.re * YB + eC.re * YC) / Ys, im: (eA.im * YA + eB.im * YB + eC.im * YC) / Ys };
-  const mag = z => Math.hypot(z.re, z.im);
-  return {
-    UN0: mag(UN0),
-    UB: mag({ re: eB.re - UN0.re, im: eB.im - UN0.im })
+  var SPUSK_META = {
+    cu10:  { label: 'Cu 10 мм²',        iMax: 55, ok: true,  desc: 'Медь 10 мм² (соответствует ПУЭ-7 п. 1.7.117)' },
+    cu16:  { label: 'Cu 16 мм²',        iMax: 75, ok: true,  desc: 'Медь 16 мм² (с запасом по ПУЭ-7 п. 1.7.117)' },
+    fe160: { label: 'Fe 40×4 (160 мм²)', iMax: 80, ok: true,  desc: 'Стальная полоса 40×4 мм (160 мм² ≥ 75 мм², табл. 1.7.4)' },
+    cu25:  { label: 'Cu 2,5 мм² (!)',   iMax: 25, ok: false, desc: 'Медь 2,5 мм² — НАРУШЕНИЕ ПУЭ-7 п. 1.7.117 (мин. 10 мм² Cu)' }
   };
-}
 
-function drawCompare11() {
-  const cvs = document.getElementById('comp11Canvas'); if (!cvs) return;
-  const rP = +document.getElementById('sl11Rpeat').value;
-  document.getElementById('v11Rpeat').textContent = `${rP} Ом`;
+  // === ФИЗИЧЕСКИЕ РАСЧЁТЫ СТРОГО ПО КОНСПЕКТУ ЛЕКЦИИ 11 ===
 
-  const res = solvePenBreak(15, 150, 50, rP);
-  document.getElementById('comp11Callout').innerHTML =
-    `<strong>При R<sub>повт</sub> = ${rP} Ом:</strong> |U<sub>N0</sub>| = <strong>${fmt(res.UN0,1)} В</strong> · На слабой фазе B: |U'<sub>B</sub>| = <strong>${fmt(res.UB,1)} В</strong> (${res.UB > 253 ? 'превышает 253 В ГОСТ — нужно РКН!' : 'в норме'})`;
-
-  const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-  const padL = 52, padR = 20, padT = 28, padB = 38, pw = W - padL - padR, ph = H - padT - padB;
-  const mx = r => padL + ((r - 2) / 58) * pw;
-  const my = u => padT + ph - (Math.min(u, 360) / 360) * ph;
-
-  ctx.strokeStyle = '#3FB950'; ctx.setLineDash([5, 4]);
-  ctx.beginPath(); ctx.moveTo(padL, my(253)); ctx.lineTo(W - padR, my(253)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#3FB950'; ctx.font = '10.5px Consolas, monospace'; ctx.fillText('253 В (ГОСТ макс.)', W - 135, my(253) - 5);
-
-  ctx.strokeStyle = '#F85149'; ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let r = 2; r <= 60; r += 1) {
-    const p = solvePenBreak(15, 150, 50, r);
-    const x = mx(r), y = my(p.UB);
-    if (r === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  ctx.strokeStyle = '#58A6FF'; ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  for (let r = 2; r <= 60; r += 1) {
-    const p = solvePenBreak(15, 150, 50, r);
-    const x = mx(r), y = my(p.UN0);
-    if (r === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  ctx.fillStyle = '#E0BE8B'; ctx.beginPath(); ctx.arc(mx(rP), my(res.UB), 6, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(mx(rP), my(res.UN0), 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#F3F5F8'; ctx.font = 'bold 11px Consolas, monospace';
-  ctx.fillText(`U'_B=${fmt(res.UB,1)} В`, Math.min(mx(rP) + 8, W - 115), my(res.UB) - 8);
-  ctx.fillStyle = '#58A6FF';
-  ctx.fillText(`U_N0=${fmt(res.UN0,1)} В`, Math.min(mx(rP) + 8, W - 115), my(res.UN0) - 8);
-}
-
-/* ==================== TAB 4: QUIZ ==================== */
-const QUIZ11 = [
-  {
-    q: '1. Почему в Задаче 1 при обрыве PEN на ВЛ именно в самый лучший контур (2 Ом) уходит 36,4 А из 40 А?',
-    opts: [
-      'По правилу делителя тока параллельных ветвей меньшее сопротивление забирает большую долю тока; поэтому ПУЭ п. 1.7.117 запрещает тонкий спуск 2,5 мм²',
-      'Потому что фундамент сам генерирует ток',
-      'Потому что на столбе отключается автомат'
-    ],
-    ans: 0,
-    exp: 'I_дом = 40 · 20 / (2 + 20) = 36,4 А. Тонкая проволочка 2,5 мм² при таком длительном токе раскалится и отгорит.'
-  },
-  {
-    q: '2. Чем отличаются нормы 4 Ом (ПУЭ п. 1.7.101), 10 Ом и 30 Ом (п. 1.7.103)?',
-    opts: [
-      '4 Ом — норма для нейтрали трансформаторной подстанции (ТП), 10 Ом — сумма всех повторных ЗУ на ВЛ, 30 Ом — отдельное повторное ЗУ на вводе в дом',
-      '4 Ом обязательно должен делать каждый дачник у себя на участке',
-      '30 Ом относится только к молниезащите'
-    ],
-    ans: 0,
-    exp: 'Требовать 4 Ом от частного дома в сухом песке — типичная ошибка путаницы пунктов 1.7.101 и 1.7.103.'
-  },
-  {
-    q: '3. Зачем при замере контура по методу «61,8%» делают контрольные замеры на ±10% от дистанции d_C?',
-    opts: [
-      'Чтобы убедиться, что зонд P попал на горизонтальное плато нулевого потенциала (изменение < 5%), а не в зону влияния электрода C или контура E',
-      'Чтобы разрядить конденсаторы в счётчике',
-      'Чтобы проверить частоту 50 Гц'
-    ],
-    ans: 0,
-    exp: 'Если при смещении зонда на ±10% показания меняются более чем на 5%, токовый электрод C забит слишком близко.'
-  }
-];
-
-function buildQuiz() {
-  const m = document.getElementById('quizMount');
-  m.innerHTML = QUIZ11.map((item, qi) => `
-    <div class="q-box">
-      <div class="q-title">${item.q}</div>
-      ${item.opts.map((o, oi) => `<button class="q-opt" onclick="ansQuiz(${qi},${oi},this)">${o}</button>`).join('')}
-      <div class="q-exp" id="qexp11-${qi}"></div>
-    </div>
-  `).join('');
-}
-function ansQuiz(qi, oi, btn) {
-  const item = QUIZ11[qi];
-  btn.parentElement.querySelectorAll('.q-opt').forEach((b, i) => {
-    b.disabled = true;
-    if (i === item.ans) b.classList.add('correct');
-    else if (i === oi) b.classList.add('wrong');
-  });
-  const e = document.getElementById(`qexp11-${qi}`);
-  e.style.display = 'block'; e.textContent = item.exp;
-}
-
-buildQuiz();
-update11();
-</script>
-
-<script type="module">
-const mount = document.getElementById('threeMount');
-const badge = document.getElementById('engineBadge');
-const loaderEl = document.getElementById('threeLoader');
-const panel0El = document.getElementById('panel-0');
-
-async function loadThree() {
-  const local = ['../../assets/vendor/three/three.module.min.js', '../../assets/vendor/three/OrbitControls.js'];
-  if (location.protocol !== 'file:') {
-    try {
-      const [THREE, ctrl] = await Promise.all([import(local[0]), import(local[1])]);
-      return { THREE, OrbitControls: ctrl.OrbitControls };
-    } catch (e) {}
-  }
-  const cdns = [
-    ['https://cdn.jsdelivr.net/npm/three@0.170.0/+esm', 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm'],
-    ['https://esm.sh/three@0.170.0', 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js']
-  ];
-  try {
-    return await Promise.any(cdns.map(async ([tUrl, oUrl]) => {
-      const [THREE, ctrl] = await Promise.all([import(tUrl), import(oUrl)]);
-      return { THREE, OrbitControls: ctrl.OrbitControls };
-    }));
-  } catch (e) {
-    return null;
-  }
-}
-
-const libs = await loadThree();
-if (!libs) {
-  badge.textContent = '3D-проекция (офлайн-режим)';
-  if (loaderEl) loaderEl.classList.add('hidden');
-  window.setCamPreset = () => {};
-} else {
-  const { THREE, OrbitControls } = libs;
-
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x090C13, 0.018);
-
-  const camera = new THREE.PerspectiveCamera(38, mount.clientWidth / Math.max(mount.clientHeight, 1), 0.1, 100);
-  camera.position.set(0.4, 3.6, 9.6);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  renderer.setSize(mount.clientWidth, mount.clientHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  mount.appendChild(renderer.domElement);
-
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.target.set(0.2, 1.1, 0);
-
-  scene.add(new THREE.AmbientLight(0x9CB4DC, 0.78));
-  const key = new THREE.DirectionalLight(0xFFF0D9, 1.85);
-  key.position.set(6, 10, 8); key.castShadow = true; key.shadow.mapSize.set(512, 512); scene.add(key);
-
-  function makeTag(text, col = '#E0BE8B', w = 340) {
-    const c = document.createElement('canvas'); c.width = w; c.height = 60;
-    const x = c.getContext('2d');
-    x.fillStyle = 'rgba(9,13,21,0.9)'; x.strokeStyle = col; x.lineWidth = 3;
-    x.beginPath(); x.roundRect(4, 4, w - 8, 52, 12); x.fill(); x.stroke();
-    x.fillStyle = col; x.font = 'bold 19px Segoe UI, sans-serif';
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, 31);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
-    sp.scale.set(w / 220, 0.28, 1);
-    return sp;
+  // Допустимое сопротивление повторного ЗУ по ПУЭ-7 п. 1.7.103
+  function calcRnorm(rho) {
+    var k = rho > 100 ? Math.min(rho / 100, 10) : 1;
+    return 30 * k;
   }
 
-  // Soil cutaway + Ground surface
-  const soil = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.35, 3.8), new THREE.MeshLambertMaterial({ color: 0x16211B, transparent: true, opacity: 0.60 }));
-  soil.position.set(0.4, -0.74, 0); scene.add(soil);
-  const soilEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(12.2, 1.35, 3.8)), new THREE.LineBasicMaterial({ color: 0x3FB950, transparent: true, opacity: 0.35 }));
-  soilEdge.position.copy(soil.position); scene.add(soilEdge);
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.12, 3.8), new THREE.MeshLambertMaterial({ color: 0x1D2822 }));
-  ground.position.set(0.4, -0.04, 0); ground.receiveShadow = true; scene.add(ground);
+  // Задача 1: Делитель тока при обрыве PEN на ВЛ (формула 2.1)
+  function calcDivider(rDom, rSos, iLin) {
+    var iDom = iLin * (rSos / (rDom + rSos));
+    var iSos = iLin - iDom;
+    var sharePct = (rSos / (rDom + rSos)) * 100;
+    return { iDom: iDom, iSos: iSos, sharePct: sharePct };
+  }
 
-  // LEFT (-4.2): Cutaway KTP Substation with 3 coils + Neutral -> R0 = 4 Ohm
-  const ktp = new THREE.Group(); ktp.position.set(-4.2, 0, 0); scene.add(ktp);
-  const ktpPad = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 1.5), new THREE.MeshLambertMaterial({ color: 0x334155 }));
-  ktpPad.position.y = 0.06; ktp.add(ktpPad);
-  const ktpBack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.95, 0.14), new THREE.MeshPhongMaterial({ color: 0x243044, shininess: 40 }));
-  ktpBack.position.set(0, 1.08, -0.58); ktpBack.castShadow = true; ktp.add(ktpBack);
-  const ktpRoof = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.12, 1.4), new THREE.MeshPhongMaterial({ color: 0x1E293B, shininess: 45 }));
-  ktpRoof.position.set(0, 2.10, 0); ktp.add(ktpRoof);
-  [0xE89B3C, 0x58A6FF, 0xF06464].forEach((cCol, idx) => {
-    const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.85, 12), new THREE.MeshPhongMaterial({ color: cCol, emissive: cCol, emissiveIntensity: 0.2, shininess: 55 }));
-    coil.position.set(-0.38 + idx * 0.38, 1.05, -0.05); ktp.add(coil);
-  });
-  const r0Rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.45, 10), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.35, shininess: 40 }));
-  r0Rod.position.set(0.55, -0.54, 0.25); ktp.add(r0Rod);
-  const ktpLead = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.05, 8), new THREE.MeshPhongMaterial({ color: 0x4AD66D, shininess: 40 }));
-  ktpLead.position.set(0.55, 0.42, 0.25); ktp.add(ktpLead);
-  const tagKtp = makeTag('КТП · Нейтраль R₀ = 4 Ом', '#E0BE8B', 320);
-  tagKtp.position.set(0, 2.52, 0); ktp.add(tagKtp);
+  // Задача 2: Метод узловых потенциалов при обрыве PEN на вводе (230/400 В)
+  function calcNodePotentials(rA, rB, rC, r0, rPovt, penBroken) {
+    var Uf = 230.0;
+    if (!penBroken) {
+      return {
+        uN0: 0, uA: Uf, uB: Uf, uC: Uf, iZ: 0, phiPE: 0
+      };
+    }
+    var yA = 1 / rA;
+    var yB = 1 / rB;
+    var yC = 1 / rC;
+    var yZ = 1 / (r0 + rPovt);
 
-  // CENTER-LEFT (-1.35): Overhead Line Pole + Ceramic Insulators + Neighbor Earthing Rsos
-  const pole = new THREE.Group(); pole.position.set(-1.35, 0, -0.2); scene.add(pole);
-  const polePost = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.13, 3.3, 10), new THREE.MeshLambertMaterial({ color: 0x64748B }));
-  polePost.position.y = 1.65; polePost.castShadow = true; pole.add(polePost);
-  const crossArm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.10), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-  crossArm.position.set(0, 3.08, 0); pole.add(crossArm);
-  [-0.35, 0.35].forEach(ix => {
-    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.14, 10), new THREE.MeshPhongMaterial({ color: 0x92400E, shininess: 70 }));
-    ins.position.set(ix, 3.18, 0); pole.add(ins);
-  });
-  const rsosRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.028, 1.45, 10), new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.3, shininess: 40 }));
-  rsosRod.position.set(0, -0.54, 0.15); pole.add(rsosRod);
-  const rsosLead = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.10, 8), new THREE.MeshPhongMaterial({ color: 0x4AD66D, shininess: 40 }));
-  rsosLead.position.set(0, 1.55, 0.12); pole.add(rsosLead);
-  const tagPole = makeTag('Опора ВЛ · ЗУ соседей R_сос', '#9BA4B5', 340);
-  tagPole.position.set(0, 3.68, 0); pole.add(tagPole);
+    // Фазные векторы: A (0°), B (-120°), C (+120°)
+    var uAx = Uf,       uAy = 0;
+    var uBx = -Uf / 2,  uBy = -Uf * Math.sqrt(3) / 2;
+    var uCx = -Uf / 2,  uCy =  Uf * Math.sqrt(3) / 2;
 
-  // RIGHT (+1.7): Cutaway House (Floor, Wall, Roof Gable, Boiler) + Enlarged VRU + Re-earthing Contour Rdom
-  const house = new THREE.Group(); house.position.set(1.7, 0, -0.15); scene.add(house);
-  const hFloor = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 1.7), new THREE.MeshLambertMaterial({ color: 0x263145 }));
-  hFloor.position.set(0.1, 0.06, 0); house.add(hFloor);
-  const hWall = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.35, 0.18), new THREE.MeshLambertMaterial({ color: 0x1E2636 }));
-  hWall.position.set(0.1, 1.24, -0.75); hWall.receiveShadow = true; house.add(hWall);
-  const hRoof = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.12, 1.9), new THREE.MeshPhongMaterial({ color: 0x334155, shininess: 35 }));
-  hRoof.position.set(0.1, 2.46, 0); house.add(hRoof);
-  // Boiler inside house
-  const boilerMat = new THREE.MeshPhongMaterial({ color: 0xE2E8F0, emissive: 0x000000, emissiveIntensity: 0, shininess: 50 });
-  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 14), boilerMat);
-  boiler.position.set(0.85, 1.25, -0.42); house.add(boiler);
+    var numX = uAx * yA + uBx * yB + uCx * yC;
+    var numY = uAy * yA + uBy * yB + uCy * yC;
+    var den = yA + yB + yC + yZ;
 
-  // Enlarged VRU Cabinet on left inside wall of house
-  const vruCab = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.08, 0.18), new THREE.MeshPhongMaterial({ color: 0xCBD5E1, shininess: 45 }));
-  vruCab.position.set(-0.45, 1.42, -0.58); house.add(vruCab);
-  const vruIn = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.94, 0.04), new THREE.MeshPhongMaterial({ color: 0x141B29, shininess: 30 }));
-  vruIn.position.set(-0.45, 1.42, -0.49); house.add(vruIn);
-  const vru3P = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.08), new THREE.MeshPhongMaterial({ color: 0xECEFF4, shininess: 45 }));
-  vru3P.position.set(-0.68, 1.60, -0.45); house.add(vru3P);
-  const vruGzsh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.05), new THREE.MeshPhongMaterial({ color: 0xD97706, shininess: 55 }));
-  vruGzsh.position.set(-0.20, 1.15, -0.45); house.add(vruGzsh);
-  const vruBusN = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.05), new THREE.MeshPhongMaterial({ color: 0x2563EB, shininess: 45 }));
-  vruBusN.position.set(-0.68, 1.15, -0.45); house.add(vruBusN);
-  const vruJump = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), new THREE.MeshPhongMaterial({ color: 0xC87A4B, shininess: 55 }));
-  vruJump.position.set(-0.44, 1.15, -0.44); house.add(vruJump);
-  // Outgoing L, N, PE from VRU to Boiler inside house
-  const outL = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.35, 6), new THREE.MeshPhongMaterial({ color: 0xE89B3C, shininess: 40 }));
-  outL.rotation.z = Math.PI / 2; outL.position.set(0.15, 1.60, -0.45); house.add(outL);
-  const outN = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.50, 6), new THREE.MeshPhongMaterial({ color: 0x3B82F6, shininess: 40 }));
-  outN.rotation.z = Math.PI / 2; outN.position.set(0.08, 1.05, -0.45); house.add(outN);
-  const outPE = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 6), new THREE.MeshPhongMaterial({ color: 0x4AD66D, shininess: 40 }));
-  outPE.rotation.z = Math.PI / 2; outPE.position.set(0.32, 1.15, -0.45); house.add(outPE);
-  const tagVru = makeTag('Дом · ВРУ (3P, ГЗШ, N)', '#E0BE8B', 300);
-  tagVru.position.set(0.05, 2.86, 0); house.add(tagVru);
+    var unX = numX / den;
+    var unY = numY / den;
+    var uN0 = Math.hypot(unX, unY);
 
-  // House Re-earthing Contour (2 rods + steel strip in cutaway soil)
-  const rdomMat = new THREE.MeshPhongMaterial({ color: 0x4AD66D, emissive: 0x2EA043, emissiveIntensity: 0.35, shininess: 50 });
-  [-0.45, 0.25].forEach(rx => {
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.45, 10), rdomMat);
-    r.position.set(rx, -0.54, 0.15); house.add(r);
-  });
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.08), rdomMat);
-  strip.position.set(-0.10, -0.22, 0.15); house.add(strip);
+    var uA = Math.hypot(uAx - unX, uAy - unY);
+    var uB = Math.hypot(uBx - unX, uBy - unY);
+    var uC = Math.hypot(uCx - unX, uCy - unY);
 
-  // Dynamic wires, particles, and measurement probes
-  const dynGroup = new THREE.Group(); scene.add(dynGroup);
-  let particles = [];
+    var iZ = uN0 / (r0 + rPovt);
+    var phiPE = iZ * rPovt;
 
-  function addCurve(pts, col, r = 0.024, flow = false, spd = 0.5) {
-    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    dynGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 6, false), new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.32, shininess: 40 })));
-    if (flow) {
-      const pGeo = new THREE.SphereGeometry(0.06, 8, 8);
-      const pMat = new THREE.MeshBasicMaterial({ color: col });
-      for (let i = 0; i < 10; i++) {
-        const m = new THREE.Mesh(pGeo, pMat); dynGroup.add(m);
-        particles.push({ m, curve, u: i / 10, spd });
+    return { uN0: uN0, uA: uA, uB: uB, uC: uC, iZ: iZ, phiPE: phiPE };
+  }
+
+  // Формула (2.2): Сопротивление одиночного вертикального стержня
+  function calcVerticalRod(rho, l, dMm, t0) {
+    var d = dMm / 1000;
+    var t = t0 + l / 2;
+    return (rho / (2 * Math.PI * l)) * (Math.log((2 * l) / d) + 0.5 * Math.log((4 * t + l) / (4 * t - l)));
+  }
+
+  // Задача 3: Кривая падения потенциала (полусферическая модель, точно дающая плато в 0,618·dC)
+  function calcFallOfPotential(x, dC, rTrue, disconnected) {
+    if (!disconnected) {
+      // При неразорванной связи с PEN прибор измеряет параллельное ЗУ сети (~1,8 Ом)
+      return 1.8;
+    }
+    var rEq = 0.65; // характерный эквивалентный радиус контура дома, м
+    var eps = 0.35;
+    var xc = Math.max(eps, Math.min(dC - eps, x));
+    var factor = 1 - rEq / dC - rEq / xc + rEq / (dC - xc);
+    return Math.max(0.2, rTrue * factor);
+  }
+
+  // === ОБНОВЛЕНИЕ ВКЛАДКИ § 1 (СХЕМА Э3 И МЕТРИКИ) ===
+  function updatePanel0() {
+    var rNorm = calcRnorm(state.rho);
+    var sp = SPUSK_META[state.spusk];
+    var np = calcNodePotentials(state.rA, state.rB, state.rC, state.r0, state.rPovt, state.penBroken);
+    var div = calcDivider(state.rPovt, state.rSos, state.iLin);
+
+    var iDown = 0;
+    var phiPE = 0;
+    var uA = np.uA, uB = np.uB, uC = np.uC;
+    var iSos = 0;
+
+    if (state.penBroken) {
+      if (state.mode === 'house') {
+        iDown = np.iZ;
+        phiPE = np.phiPE;
+        iSos = 0;
+      } else {
+        iDown = div.iDom;
+        iSos = div.iSos;
+        phiPE = iDown * state.rPovt;
+        // В режиме уличной ветки также показываем перекос на вводе
       }
     }
-  }
-  function addDynTag(txt, col, x, y, z, w = 320) {
-    const sp = makeTag(txt, col, w); sp.position.set(x, y, z); dynGroup.add(sp);
-  }
 
-  window._sync3DReEarth = (st) => {
-    while (dynGroup.children.length) dynGroup.remove(dynGroup.children[0]);
-    particles = [];
-    boilerMat.emissive.setHex(0x000000); boilerMat.emissiveIntensity = 0;
+    // Обновление SVG-схемы
+    document.getElementById('svgPenIntact').setAttribute('display', state.penBroken ? 'none' : 'inline');
+    document.getElementById('svgPenBroken').setAttribute('display', state.penBroken ? 'inline' : 'none');
+    document.getElementById('svgEarthReturn').setAttribute('display', state.penBroken ? 'inline' : 'none');
 
-    // Phase line (KTP coil -> Pole insulator -> House VRU 3P -> Boiler)
-    addCurve([[-3.82, 1.60, -0.05], [-1.70, 3.22, -0.20], [1.02, 1.60, -0.60]], 0xE89B3C, 0.023, st.mode === 'norm' || st.mode === 'break_vl', 0.55);
-    addDynTag('Фаза L (ток питания)', '#E89B3C', -2.55, 2.70, -0.1, 230);
+    document.getElementById('svgR0Val').textContent = 'R0 = ' + fmt(state.r0, 1) + ' Ом';
+    document.getElementById('svgRpovtVal').textContent = 'Rповт = ' + fmt(state.rPovt, 1) + ' Ом';
+    document.getElementById('svgSpuskVal').textContent = 'Спуск: ' + sp.label;
+    document.getElementById('svgIdownVal').textContent = 'Iспуска = ' + fmt(iDown, state.mode === 'line' ? 1 : 2) + ' А';
+    document.getElementById('svgRsosVal').textContent = 'Rсос=' + fmt(state.rSos, 0) + ' Ом';
+    document.getElementById('svgIsosVal').textContent = 'Iсос=' + fmt(iSos, 1) + ' А';
 
-    if (st.mode === 'norm') {
-      // Intact PEN: return current flows House GZSh -> Pole -> KTP
-      addCurve([[1.50, 1.15, -0.60], [-1.00, 3.22, -0.20], [-3.65, 0.95, 0.25]], 0x8CE63B, 0.026, true, 0.45);
-      addCurve([[1.50, 1.15, -0.60], [1.50, -0.22, 0.0]], 0x4AD66D, 0.024, false);
-      addDynTag('PEN цел (ток обратно на КТП)', '#8CE63B', 0.15, 2.55, -0.2, 340);
-      addDynTag(`Спуск 10 мм² Cu (~0,05 А) → R_дом=${st.Rdom} Ом`, '#4AD66D', 1.85, -0.95, 0.2, 410);
-    } else if (st.mode === 'break_vl') {
-      const idom = st.Ilin * (st.Rsos / (st.Rdom + st.Rsos));
-      const isos = st.Ilin - idom;
-      // Dead dangling broken PEN ends between KTP and Pole (NO current!)
-      addCurve([[-3.65, 0.95, 0.25], [-2.95, 2.15, 0.02]], 0x64748B, 0.020, false);
-      addCurve([[-2.25, 2.70, -0.10], [-1.00, 3.22, -0.20]], 0x64748B, 0.020, false);
-      // 1) Major return share Idom: House GZSh -> downcomer -> R_dom -> soil -> KTP R0
-      addCurve([[1.50, 1.15, -0.60], [1.50, -0.22, 0.0]], 0xF85149, 0.030, true, 0.85);
-      addCurve([[1.50, -0.78, 0.0], [-1.35, -0.82, -0.05], [-3.65, -0.78, 0.25]], 0xF85149, 0.034, true, 0.65);
-      // 2) Minor return share Isos: House GZSh -> intact span House-to-Pole -> Pole R_sos -> soil -> KTP R0
-      addCurve([[1.50, 1.15, -0.60], [-1.00, 3.22, -0.20]], 0xE5A00D, 0.024, true, 0.45);
-      addCurve([[-1.00, 3.22, -0.20], [-1.35, 3.08, 0.12], [-1.35, -0.54, 0.15]], 0xE5A00D, 0.020, true, 0.45);
-      addCurve([[-1.35, -0.78, 0.15], [-3.65, -0.78, 0.25]], 0xE5A00D, 0.020, true, 0.45);
-      const spk = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 1), new THREE.MeshBasicMaterial({ color: 0xF85149 }));
-      spk.position.set(-2.60, 2.42, -0.04); dynGroup.add(spk);
-      addDynTag('ОБРЫВ PEN (тока здесь нет!)', '#F85149', -2.65, 2.98, 0, 300);
-      addDynTag(`Ветвь I_сос = ${isos.toFixed(1)} А`, '#E5A00D', -1.35, 1.25, 0.2, 220);
-      addDynTag(`Ветвь I_дом = ${idom.toFixed(1)} А (через спуск!)`, '#F85149', 2.05, 0.45, 0.25, 360);
-      addDynTag('Оба тока возвращаются через грунт на R₀ КТП', '#F85149', -1.0, -1.18, 0.25, 420);
-    } else if (st.mode === 'thin_wire') {
-      // Broken PEN + Thin burned 2.5mm2 wire!
-      addCurve([[-3.65, 0.95, 0.25], [-2.95, 2.15, 0.02]], 0xF85149, 0.025, false);
-      addCurve([[-2.25, 2.70, -0.10], [-1.00, 3.22, -0.20], [1.50, 1.15, -0.60]], 0xF85149, 0.026, false);
-      addCurve([[1.50, 1.15, -0.60], [1.50, 0.65, -0.35]], 0xF85149, 0.011, false);
-      addCurve([[1.50, 0.22, -0.18], [1.50, -0.22, 0.0]], 0xF85149, 0.011, false);
-      const spk2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 1), new THREE.MeshBasicMaterial({ color: 0xF85149 }));
-      spk2.position.set(1.50, 0.44, -0.26); dynGroup.add(spk2);
-      boilerMat.emissive.setHex(0xF85149); boilerMat.emissiveIntensity = 0.55;
-      addDynTag('Спуск 2,5 мм² ОТГОРЕЛ!', '#F85149', 2.25, 0.45, 0.2, 310);
-      addDynTag('Дом остался без ЗУ!', '#F85149', 2.55, 1.95, 0.1, 260);
+    document.getElementById('svgLoadA').textContent = 'RA=' + fmt(state.rA, 0) + ' Ом';
+    document.getElementById('svgLoadB').textContent = 'RB=' + fmt(state.rB, 0) + ' Ом';
+    document.getElementById('svgLoadC').textContent = 'RC=' + fmt(state.rC, 0) + ' Ом';
+
+    document.getElementById('svgUaVal').textContent = fmt(uA, 1) + ' В';
+    document.getElementById('svgUbVal').textContent = fmt(uB, 1) + ' В';
+    document.getElementById('svgUcVal').textContent = fmt(uC, 1) + ' В';
+    document.getElementById('svgUbVal').setAttribute('fill', uB > 253 ? '#9B1C1C' : '#1A1D20');
+
+    // Цветовая индикация потенциала на ГЗШ и проводниках PE/спуска
+    var phiDanger = phiPE > 50;
+    var spuskOverload = state.penBroken && iDown > sp.iMax;
+    var phiCol = phiDanger ? '#9B1C1C' : (phiPE > 25 ? '#8A530B' : '#1D5B37');
+    var phiBg  = phiDanger ? '#FDF2F2' : (phiPE > 25 ? '#FBF5EA' : '#EFF6F1');
+
+    document.getElementById('svgPhiVal').textContent = 'φ_PE = ' + fmt(phiPE, 1) + ' В';
+    document.getElementById('svgPhiVal').setAttribute('fill', phiCol);
+    document.getElementById('svgPhiBg').setAttribute('fill', phiBg);
+    document.getElementById('svgPhiBg').setAttribute('stroke', phiCol);
+
+    var downColor = (spuskOverload || !sp.ok) ? '#9B1C1C' : (state.penBroken ? '#8A530B' : '#1D5B37');
+    document.getElementById('svgDownWire').setAttribute('stroke', downColor);
+    document.getElementById('svgDownWire2').setAttribute('stroke', downColor);
+    document.getElementById('svgIdownVal').setAttribute('fill', downColor);
+    document.getElementById('svgPeWire').setAttribute('stroke', phiDanger ? '#9B1C1C' : '#1D5B37');
+    document.getElementById('svgPenRight').setAttribute('stroke', state.penBroken ? '#9B1C1C' : '#1D5B37');
+
+    if (state.penBroken) {
+      var retText = state.mode === 'line'
+        ? 'Iдом=' + fmt(iDown, 1) + ' А (' + fmt(div.sharePct, 1) + '% от ' + fmt(state.iLin, 0) + ' А)'
+        : 'Iз через грунт = ' + fmt(np.iZ, 2) + ' А';
+      document.getElementById('svgEarthCurrent').textContent = retText;
+    }
+
+    // Метрики (4 карточки)
+    var mPhi = document.getElementById('mPhi');
+    var mCardPhi = document.getElementById('mCardPhi');
+    mPhi.textContent = fmt(phiPE, 1) + ' В';
+    mCardPhi.className = 'metric-card ' + (phiPE > 50 ? 'danger' : (phiPE > 25 ? 'warn' : 'ok'));
+    document.getElementById('mPhiSub').textContent = phiPE > 50 ? 'ОПАСНО > 50 В (нужна ОСУП)' : 'порог ≤ 50 В';
+
+    var mUb = document.getElementById('mUb');
+    var mCardUb = document.getElementById('mCardUb');
+    mUb.textContent = fmt(uB, 1) + ' В';
+    mCardUb.className = 'metric-card ' + (uB > 253 ? 'danger' : 'ok');
+    document.getElementById('mUbSub').textContent = uB > 253 ? 'ПРЕВЫШЕНИЕ > 253 В (РКН!)' : 'ГОСТ 29322: ≤ 253 В';
+
+    var mIdown = document.getElementById('mIdown');
+    var mCardIdown = document.getElementById('mCardIdown');
+    mIdown.textContent = fmt(iDown, state.mode === 'line' ? 1 : 2) + ' А';
+    mCardIdown.className = 'metric-card ' + ((!sp.ok || spuskOverload) ? 'danger' : (iDown > 15 ? 'warn' : 'ok'));
+    document.getElementById('mIdownSub').textContent = sp.label + (state.mode === 'line' && state.penBroken ? ' · ' + fmt(div.sharePct, 1) + '%' : '');
+
+    var normOk = state.rPovt <= rNorm;
+    var mNorm = document.getElementById('mNorm');
+    var mCardNorm = document.getElementById('mCardNorm');
+    mNorm.textContent = fmt(state.rPovt, 1) + ' / ' + fmt(rNorm, 0) + ' Ом';
+    mCardNorm.className = 'metric-card ' + (!normOk ? 'danger' : (state.rPovt > 10 ? 'warn' : 'ok'));
+    document.getElementById('mNormSub').textContent = normOk
+      ? (state.rPovt <= 10 ? 'Отлично (≤ 10 Ом)' : 'В пределах ПУЭ-7')
+      : 'НАРУШЕНИЕ ПУЭ-7 п. 1.7.103';
+
+    // Статус-плашка и вердикт
+    var pill = document.getElementById('statusPill');
+    var vBox = document.getElementById('verdictBox');
+    var vTitle = document.getElementById('verdictTitle');
+    var vBody = document.getElementById('verdictBody');
+
+    if (!sp.ok || !normOk) {
+      pill.className = 'status-pill danger';
+      pill.textContent = 'НАРУШЕНИЕ НОРМЫ';
+      vBox.className = 'verdict danger';
+      vTitle.textContent = 'Нарушение требований ПУЭ-7 (пп. 1.7.103, 1.7.117)';
+      var reasons = [];
+      if (!normOk) reasons.push('Rповт = ' + fmt(state.rPovt, 1) + ' Ом превышает норму ' + fmt(rNorm, 0) + ' Ом (п. 1.7.103).');
+      if (!sp.ok) reasons.push('Спуск ' + sp.label + ' меньше минимально допустимых 10 мм² Cu / 75 мм² Fe (п. 1.7.117) — риск перегрева и отгорания при обрыве PEN.');
+      if (state.penBroken) reasons.push('При обрыве PEN на корпусах возникает φ_PE = ' + fmt(phiPE, 1) + ' В, а на фазе B — ' + fmt(uB, 1) + ' В.');
+      vBody.textContent = reasons.join(' ');
+    } else if (state.penBroken) {
+      if (state.mode === 'line') {
+        pill.className = spuskOverload ? 'status-pill danger' : 'status-pill warn';
+        pill.textContent = spuskOverload ? 'ПЕРЕГРУЗКА СПУСКА' : 'АВАРИЯ · ОБРЫВ PEN ВЛ';
+        vBox.className = spuskOverload ? 'verdict danger' : 'verdict warn';
+        vTitle.textContent = 'Задача 1 · Ток через спуск дома: ' + fmt(iDown, 1) + ' А (' + fmt(div.sharePct, 1) + '% тока линии)';
+        vBody.textContent = 'Из ' + fmt(state.iLin, 0) + ' А несимметрии ВЛ контур дома (' + fmt(state.rPovt, 1) + ' Ом) принимает ' + fmt(iDown, 1) + ' А, а соседние опоры (' + fmt(state.rSos, 0) + ' Ом) — лишь ' + fmt(iSos, 1) + ' А. Ток идёт через PEN → ГЗШ → спуск, минуя автомат QF и ВДТ. Спуск ' + sp.label + (spuskOverload ? ' НЕ ВЫДЕРЖИВАЕТ!' : ' выдерживает длительный ток (ПУЭ-7 п. 1.7.117).');
+      } else {
+        pill.className = 'status-pill danger';
+        pill.textContent = 'АВАРИЯ · ОБРЫВ PEN';
+        vBox.className = 'verdict danger';
+        vTitle.textContent = 'Задача 2 · Перекос фаз и вынос потенциала на ГЗШ';
+        vBody.textContent = 'Смещение нейтрали |UN0| = ' + fmt(np.uN0, 1) + ' В, ток через грунт Iз = ' + fmt(np.iZ, 2) + ' А, потенциал на шине PE φ_PE = ' + fmt(phiPE, 1) + ' В, напряжение слабой фазы |U\'B| = ' + fmt(uB, 1) + ' В. ' + (state.rPovt <= 10.5 ? 'Усиленный контур (≤ 10 Ом) ощутимо снизил φ_PE, но фаза B всё равно выше 253 В — защита техники возлагается на РКН (KV), а человека — на ОСУП.' : 'При Rповт = ' + fmt(state.rPovt, 1) + ' Ом на корпусах опасный потенциал > 50 В и перенапряжение > 253 В. Рекомендуется снизить Rповт до ≤ 10 Ом и установить РКН + ОСУП.');
+      }
     } else {
-      // Measurement Mode 61.8%: Tester Box + Plateau + Probe P + Current Electrode C
-      addCurve([[-3.65, 0.95, 0.25], [-1.00, 3.22, -0.20], [1.50, 1.15, -0.60]], 0x8CE63B, 0.025, false);
-      const tester = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.20, 0.26), new THREE.MeshPhongMaterial({ color: 0xE5A00D, shininess: 50 }));
-      tester.position.set(2.35, 0.14, 0.35); dynGroup.add(tester);
-      // Green plateau zone around P
-      const plateau = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.8), new THREE.MeshBasicMaterial({ color: 0x3FB950, transparent: true, opacity: 0.35 }));
-      plateau.position.set(4.15, 0.03, 0.2); dynGroup.add(plateau);
-      const probeP = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.75, 8), new THREE.MeshPhongMaterial({ color: 0x58A6FF, shininess: 50 }));
-      probeP.position.set(4.15, 0.10, 0.2); dynGroup.add(probeP);
-      const probeC = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.85, 8), new THREE.MeshPhongMaterial({ color: 0xE89B3C, shininess: 50 }));
-      probeC.position.set(5.65, 0.12, 0.2); dynGroup.add(probeC);
-      addCurve([[1.95, 0.05, 0.0], [2.35, 0.22, 0.35]], 0x4AD66D, 0.013, false);
-      addCurve([[2.35, 0.22, 0.35], [4.15, 0.42, 0.2]], 0x58A6FF, 0.013, true, 0.5);
-      addCurve([[2.35, 0.22, 0.35], [5.65, 0.48, 0.2]], 0xE89B3C, 0.013, true, 0.4);
-      addDynTag('Прибор ЗУ', '#E5A00D', 2.35, 0.65, 0.35, 160);
-      addDynTag('Зонд P · Плато 61,8% (18,5 м)', '#58A6FF', 4.15, 0.96, 0.2, 330);
-      addDynTag('Электрод C (d_C = 30 м)', '#E89B3C', 5.45, 1.42, 0.2, 290);
+      pill.className = 'status-pill ok';
+      pill.textContent = 'НОРМА';
+      vBox.className = 'verdict ok';
+      vTitle.textContent = 'Штатный режим — требования ПУЭ-7 выполнены';
+      vBody.textContent = 'PEN-проводник цел, потенциал на ГЗШ равен 0,0 В, фазные напряжения симметричны (230,0 В). Контур Rповт = ' + fmt(state.rPovt, 1) + ' Ом укладывается в норму ≤ ' + fmt(rNorm, 0) + ' Ом (ПУЭ-7 п. 1.7.103), спуск ' + sp.label + ' соответствует п. 1.7.117.';
     }
-  };
-  window._sync3DReEarth(s11);
 
-  let camPos = null, camLook = null;
-  const PRESETS = {
-    overview: { pos: [0.4, 3.6, 9.6],  look: [0.2, 1.1, 0] },
-    vru:      { pos: [1.6, 1.6, 3.5],  look: [1.5, 1.0, -0.1] },
-    probe:    { pos: [3.8, 1.9, 4.8],  look: [3.5, 0.4, 0.1] }
-  };
-  window.setCamPreset = (name, btn) => {
-    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    const p = PRESETS[name];
-    if (p) { camPos = new THREE.Vector3(...p.pos); camLook = new THREE.Vector3(...p.look); }
-  };
+    // Синхронизация подписей слайдеров § 1
+    document.getElementById('valRpovt').textContent = fmt(state.rPovt, 1) + ' Ом';
+    document.getElementById('valR0').textContent = fmt(state.r0, 1) + ' Ом';
+    document.getElementById('valRho').textContent = fmt(state.rho, 0) + ' Ом·м';
+    document.getElementById('valRsos').textContent = fmt(state.rSos, 1) + ' Ом';
+    document.getElementById('valIlin').textContent = fmt(state.iLin, 1) + ' А';
+    document.getElementById('valRloads').textContent = fmt(state.rA, 0) + ' / ' + fmt(state.rB, 0) + ' Ом';
 
-  window._threeResize = () => {
-    const w = mount.clientWidth, h = Math.max(mount.clientHeight, 1);
-    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-  };
-  window.addEventListener('resize', window._threeResize);
-
-  const clock = new THREE.Clock();
-  let firstFrameRendered = false;
-  function animate() {
-    requestAnimationFrame(animate);
-    if (document.hidden || (panel0El && !panel0El.classList.contains('active'))) { clock.getDelta(); return; }
-    const dt = Math.min(clock.getDelta(), 0.05);
-    if (camPos && camLook) {
-      camera.position.lerp(camPos, 0.08); controls.target.lerp(camLook, 0.08);
-      if (camera.position.distanceTo(camPos) < 0.05) { camPos = null; camLook = null; }
-    }
-    particles.forEach(p => { p.u = (p.u + dt * p.spd) % 1; p.m.position.copy(p.curve.getPoint(p.u)); });
-    controls.update();
-    renderer.render(scene, camera);
-    if (!firstFrameRendered) { firstFrameRendered = true; if (loaderEl) loaderEl.classList.add('hidden'); }
+    document.getElementById('btnPenOk').className = 'seg-btn' + (!state.penBroken ? ' active' : '');
+    document.getElementById('btnPenBreak').className = 'seg-btn' + (state.penBroken ? ' active-danger' : '');
+    document.getElementById('btnModeHouse').className = 'seg-btn' + (state.mode === 'house' ? ' active' : '');
+    document.getElementById('btnModeLine').className = 'seg-btn' + (state.mode === 'line' ? ' active' : '');
   }
-  animate();
-}
+
+  // === УТИЛИТА HIDPI CANVAS ===
+  function setupCanvas(canvas) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    var cssW = Math.max(280, Math.round(rect.width || 560));
+    var cssH = Math.max(220, Math.round(rect.height || 295));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: cssW, h: cssH };
+  }
+
+  function drawAxes(ctx, pad, w, h, xLabel, yLabel) {
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    // Сетка
+    ctx.strokeStyle = '#EAE6DC';
+    ctx.lineWidth = 1;
+    for (var i = 0; i <= 5; i++) {
+      var gy = pad.t + (ph * i) / 5;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      var gx = pad.l + (pw * i) / 5;
+      ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+    }
+
+    // Оси
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // Подписи осей
+    ctx.fillStyle = '#525860';
+    ctx.font = '600 11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(xLabel, pad.l + pw, h - 6);
+    ctx.textAlign = 'left';
+    ctx.fillText(yLabel, 8, pad.t - 8);
+  }
+
+  // === ГРАФИК 1 (§ 2): ЗАДАЧА 1 — ДЕЛИТЕЛЬ ТОКА I_дом(R_дом) ===
+  function drawPlotDivider() {
+    var canvas = document.getElementById('plotDivider');
+    if (!canvas) return;
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 52, r: 20, t: 24, b: 36 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    drawAxes(ctx, pad, w, h, 'Rдом, Ом', 'Iдом, А');
+
+    var xMax = 40;
+    var yMax = Math.max(50, Math.ceil((state.p1Ilin + 10) / 10) * 10);
+    var tx = function (x) { return pad.l + (x / xMax) * pw; };
+    var ty = function (y) { return pad.t + ph - (y / yMax) * ph; };
+
+    // Деления осей
+    ctx.fillStyle = '#767D87';
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (var xv = 0; xv <= xMax; xv += 8) {
+      ctx.fillText(fmt(xv, 0), tx(xv), pad.t + ph + 14);
+    }
+    ctx.textAlign = 'right';
+    for (var i = 0; i <= 5; i++) {
+      var yv = (yMax * i) / 5;
+      ctx.fillText(fmt(yv, 0), pad.l - 6, ty(yv) + 3.5);
+    }
+
+    // Штриховая линия допустимого тока тонкого провода Cu 2,5 мм² (25 А)
+    ctx.save();
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, ty(25));
+    ctx.lineTo(pad.l + pw, ty(25));
+    ctx.stroke();
+    ctx.fillStyle = '#9B1C1C';
+    ctx.font = '600 10.5px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Предел Cu 2,5 мм² (~25 А) — нарушение п. 1.7.117', pad.l + pw - 4, ty(25) - 5);
+
+    // Штриховая линия спуска Cu 10 мм² (~55 А)
+    if (55 <= yMax) {
+      ctx.strokeStyle = '#1D5B37';
+      ctx.beginPath();
+      ctx.moveTo(pad.l, ty(55));
+      ctx.lineTo(pad.l + pw, ty(55));
+      ctx.stroke();
+      ctx.fillStyle = '#1D5B37';
+      ctx.fillText('Спуск Cu 10 мм² (~55 А, норма ПУЭ-7)', pad.l + pw - 4, ty(55) - 5);
+    }
+    ctx.restore();
+
+    // Кривая I_дом(R_дом)
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (var r = 0.5; r <= xMax; r += 0.25) {
+      var res = calcDivider(r, state.p1Rsos, state.p1Ilin);
+      var px = tx(r), py = ty(res.iDom);
+      if (r === 0.5) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Живая маркерная точка
+    var cur = calcDivider(state.p1Rdom, state.p1Rsos, state.p1Ilin);
+    var mx = tx(state.p1Rdom), my = ty(cur.iDom);
+    ctx.fillStyle = cur.iDom > 25 ? '#9B1C1C' : '#1E3A5F';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Выноска маркера
+    var label = fmt(cur.iDom, 1) + ' А (' + fmt(cur.sharePct, 1) + '%)';
+    ctx.font = '700 11px Consolas, monospace';
+    var tw = ctx.measureText(label).width + 10;
+    var bx = Math.min(pad.l + pw - tw - 4, mx + 10);
+    var by = Math.max(pad.t + 4, my - 22);
+    ctx.fillStyle = '#FAF9F5';
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, tw, 18);
+    ctx.strokeRect(bx, by, tw, 18);
+    ctx.fillStyle = '#1E3A5F';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, bx + 5, by + 12.5);
+
+    // Обновление текстовых индикаторов
+    document.getElementById('p1ValRdom').textContent = fmt(state.p1Rdom, 1) + ' Ом';
+    document.getElementById('p1ValRsos').textContent = fmt(state.p1Rsos, 1) + ' Ом';
+    document.getElementById('p1ValIlin').textContent = fmt(state.p1Ilin, 1) + ' А';
+    document.getElementById('pillPlot1').textContent = fmt(cur.iDom, 1) + ' А (' + fmt(cur.sharePct, 1) + '%)';
+    document.getElementById('pillPlot1').className = 'status-pill ' + (cur.iDom > 25 ? 'danger' : 'ok');
+    document.getElementById('readoutPlot1').innerHTML =
+      '<span>Ток спуска Iдом = <strong>' + fmt(cur.iDom, 1) + ' А</strong> (' + fmt(cur.sharePct, 1) + '%)</span>' +
+      '<span>Ток соседних ЗУ Iсос = <strong>' + fmt(cur.iSos, 1) + ' А</strong></span>';
+  }
+
+  // === ГРАФИК 2 (§ 2): ЗАДАЧА 2 — |U'B| И φ_PE ОТ R_повт ===
+  function drawPlotTask2() {
+    var canvas = document.getElementById('plotTask2');
+    if (!canvas) return;
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 52, r: 20, t: 24, b: 36 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    drawAxes(ctx, pad, w, h, 'Rповт, Ом', 'U, φ, В');
+
+    var xMax = 60;
+    var yMax = 350;
+    var tx = function (x) { return pad.l + (x / xMax) * pw; };
+    var ty = function (y) { return pad.t + ph - (y / yMax) * ph; };
+
+    ctx.fillStyle = '#767D87';
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (var xv = 0; xv <= xMax; xv += 10) {
+      ctx.fillText(fmt(xv, 0), tx(xv), pad.t + ph + 14);
+    }
+    ctx.textAlign = 'right';
+    for (var yv = 0; yv <= yMax; yv += 70) {
+      ctx.fillText(fmt(yv, 0), pad.l - 6, ty(yv) + 3.5);
+    }
+
+    // Нормативные штриховые линии
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.1;
+
+    // 253 В (ГОСТ 29322)
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.moveTo(pad.l, ty(253)); ctx.lineTo(pad.l + pw, ty(253)); ctx.stroke();
+    ctx.fillStyle = '#9B1C1C';
+    ctx.font = '600 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Порог ГОСТ 29322 (+10%): 253 В', pad.l + pw - 4, ty(253) - 4);
+
+    // 50 В (безопасный порог прикосновения)
+    ctx.strokeStyle = '#1D5B37';
+    ctx.beginPath(); ctx.moveTo(pad.l, ty(50)); ctx.lineTo(pad.l + pw, ty(50)); ctx.stroke();
+    ctx.fillStyle = '#1D5B37';
+    ctx.fillText('Порог φ_PE (ГОСТ Р 50571.4.41): 50 В', pad.l + pw - 4, ty(50) - 4);
+
+    // Вертикальные отметки 10 Ом и 30 Ом
+    ctx.strokeStyle = '#8A6B3B';
+    ctx.beginPath(); ctx.moveTo(tx(10), pad.t); ctx.lineTo(tx(10), pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx(30), pad.t); ctx.lineTo(tx(30), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#8A6B3B';
+    ctx.textAlign = 'left';
+    ctx.fillText('10 Ом', tx(10) + 3, pad.t + 12);
+    ctx.fillText('30 Ом (ПУЭ)', tx(30) + 3, pad.t + 12);
+    ctx.restore();
+
+    // Кривая |U'_B|(R_повт)
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (var r = 1; r <= xMax; r += 0.5) {
+      var p = calcNodePotentials(state.rA, state.rB, state.rC, state.r0, r, true);
+      if (r === 1) ctx.moveTo(tx(r), ty(p.uB)); else ctx.lineTo(tx(r), ty(p.uB));
+    }
+    ctx.stroke();
+
+    // Кривая φ_PE(R_повт)
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (var r2 = 1; r2 <= xMax; r2 += 0.5) {
+      var p2 = calcNodePotentials(state.rA, state.rB, state.rC, state.r0, r2, true);
+      if (r2 === 1) ctx.moveTo(tx(r2), ty(p2.phiPE)); else ctx.lineTo(tx(r2), ty(p2.phiPE));
+    }
+    ctx.stroke();
+
+    // Текущие маркеры
+    var cur = calcNodePotentials(state.rA, state.rB, state.rC, state.r0, state.rPovt, true);
+    var mx = tx(Math.min(xMax, state.rPovt));
+
+    ctx.fillStyle = '#9B1C1C'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(mx, ty(cur.uB), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#1E3A5F';
+    ctx.beginPath(); ctx.arc(mx, ty(cur.phiPE), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Подписи маркеров
+    ctx.font = '700 10.5px Consolas, monospace';
+    ctx.fillStyle = '#9B1C1C';
+    ctx.textAlign = mx > pad.l + pw - 90 ? 'right' : 'left';
+    var dx = mx > pad.l + pw - 90 ? -8 : 8;
+    ctx.fillText("|U'B|=" + fmt(cur.uB, 1) + ' В', mx + dx, ty(cur.uB) - 6);
+    ctx.fillStyle = '#1E3A5F';
+    ctx.fillText('φPE=' + fmt(cur.phiPE, 1) + ' В', mx + dx, ty(cur.phiPE) - 6);
+
+    // Обновление индикаторов
+    document.getElementById('p2ValRpovt').textContent = fmt(state.rPovt, 1) + ' Ом';
+    document.getElementById('p2ValR0').textContent = fmt(state.r0, 1) + ' Ом';
+    document.getElementById('p2ValRa').textContent = fmt(state.rA, 0) + ' Ом';
+    document.getElementById('p2ValRb').textContent = fmt(state.rB, 0) + ' Ом';
+    document.getElementById('pillPlot2').textContent = cur.uB > 253 ? "|U'B|=" + fmt(cur.uB, 1) + ' В (РКН!)' : 'В НОРМЕ';
+    document.getElementById('pillPlot2').className = 'status-pill ' + (cur.uB > 253 ? 'danger' : 'ok');
+    document.getElementById('readoutPlot2').innerHTML =
+      '<span>|UN0| = <strong>' + fmt(cur.uN0, 1) + ' В</strong></span>' +
+      '<span>|U\'B| = <strong>' + fmt(cur.uB, 1) + ' В</strong></span>' +
+      '<span>Iз = <strong>' + fmt(cur.iZ, 2) + ' А</strong></span>' +
+      '<span>φPE = <strong>' + fmt(cur.phiPE, 1) + ' В</strong></span>';
+  }
+
+  // === ГРАФИК 3 (§ 3): ПОПРАВКА ПУЭ-7 (ρ/100) И ГЛУБИННЫЙ ШТЫРЬ (2.2) ===
+  function drawPlotSoil() {
+    var canvas = document.getElementById('plotSoil');
+    if (!canvas) return;
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 52, r: 20, t: 24, b: 36 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    drawAxes(ctx, pad, w, h, 'ρрасч, Ом·м', 'R, Ом');
+
+    var xMax = 1000;
+    var yMax = 320;
+    var tx = function (x) { return pad.l + (x / xMax) * pw; };
+    var ty = function (y) { return pad.t + ph - (y / yMax) * ph; };
+
+    ctx.fillStyle = '#767D87';
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (var xv = 0; xv <= xMax; xv += 200) {
+      ctx.fillText(fmt(xv, 0), tx(xv), pad.t + ph + 14);
+    }
+    ctx.textAlign = 'right';
+    for (var yv = 0; yv <= 300; yv += 60) {
+      ctx.fillText(fmt(yv, 0), pad.l - 6, ty(yv) + 3.5);
+    }
+
+    // Штриховая линия базовой нормы 30 Ом
+    ctx.save();
+    ctx.strokeStyle = '#1D5B37';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(pad.l, ty(30)); ctx.lineTo(pad.l + pw, ty(30)); ctx.stroke();
+    ctx.fillStyle = '#1D5B37';
+    ctx.font = '600 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Базовая норма 30 Ом (при ρ ≤ 100 Ом·м)', pad.l + pw - 4, ty(30) - 4);
+    ctx.restore();
+
+    // Кривая допустимого R_доп(ρ) по ПУЭ-7 п. 1.7.103
+    ctx.strokeStyle = '#8A530B';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    for (var r = 30; r <= xMax; r += 10) {
+      var rn = calcRnorm(r);
+      if (r === 30) ctx.moveTo(tx(r), ty(rn)); else ctx.lineTo(tx(r), ty(rn));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B';
+    ctx.font = '600 10.5px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Потолок ПУЭ-7: 30·(ρ/100), до 300 Ом', tx(430), ty(calcRnorm(430)) - 10);
+
+    // Кривая сопротивления одиночного штыря R_в(ρ) при текущих l, d, t0
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (var r2 = 30; r2 <= xMax; r2 += 10) {
+      var rv = Math.min(yMax, calcVerticalRod(r2, state.p3L, state.p3D, state.p3T0));
+      if (r2 === 30) ctx.moveTo(tx(r2), ty(rv)); else ctx.lineTo(tx(r2), ty(rv));
+    }
+    ctx.stroke();
+
+    // Живая маркерная точка
+    var curR = calcVerticalRod(state.p3Rho, state.p3L, state.p3D, state.p3T0);
+    var curNorm = calcRnorm(state.p3Rho);
+    var mx = tx(state.p3Rho);
+    var my = ty(Math.min(yMax, curR));
+
+    ctx.fillStyle = curR <= curNorm ? '#1D5B37' : '#9B1C1C';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.font = '700 10.5px Consolas, monospace';
+    ctx.fillStyle = '#1E3A5F';
+    ctx.textAlign = mx > pad.l + pw - 110 ? 'right' : 'left';
+    ctx.fillText('Rв=' + fmt(curR, 1) + ' Ом', mx + (mx > pad.l + pw - 110 ? -8 : 8), my - 7);
+
+    // Обновление индикаторов
+    var tMid = state.p3T0 + state.p3L / 2;
+    document.getElementById('p3ValRho').textContent = fmt(state.p3Rho, 0) + ' Ом·м';
+    document.getElementById('p3ValL').textContent = fmt(state.p3L, 1) + ' м';
+    document.getElementById('p3ValD').textContent = fmt(state.p3D, 0) + ' мм';
+    document.getElementById('p3ValT0').textContent = fmt(state.p3T0, 1) + ' м';
+
+    var ok = curR <= curNorm;
+    document.getElementById('pillPlot3').textContent = fmt(curR, 1) + ' Ом ' + (ok ? '≤ ' : '> ') + fmt(curNorm, 0) + ' Ом';
+    document.getElementById('pillPlot3').className = 'status-pill ' + (ok ? 'ok' : 'danger');
+    document.getElementById('readoutPlot3').innerHTML =
+      '<span>Rв (1 штырь) = <strong>' + fmt(curR, 1) + ' Ом</strong></span>' +
+      '<span>Глубина середины t = <strong>' + fmt(tMid, 1) + ' м</strong></span>' +
+      '<span>Норма ПУЭ-7 Rдоп = <strong>' + fmt(curNorm, 0) + ' Ом</strong></span>';
+  }
+
+  // === ГРАФИК 4 (§ 3): ЗАДАЧА 3 — ПОЛЕВОЙ ЗАМЕР МЕТОДОМ «61,8%» ===
+  function drawPlotMethod() {
+    var canvas = document.getElementById('plotMethod');
+    if (!canvas) return;
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 52, r: 20, t: 24, b: 36 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    drawAxes(ctx, pad, w, h, 'Положение зонда x, м', 'Rизм, Ом');
+
+    var dC = state.p4Dc;
+    var dP = 0.618 * dC;
+    var dP1 = dP - 0.1 * dC;
+    var dP2 = dP + 0.1 * dC;
+
+    var rP  = calcFallOfPotential(dP,  dC, state.p4Rtrue, state.p4Disconnected);
+    var rP1 = calcFallOfPotential(dP1, dC, state.p4Rtrue, state.p4Disconnected);
+    var rP2 = calcFallOfPotential(dP2, dC, state.p4Rtrue, state.p4Disconnected);
+    var spreadPct = state.p4Disconnected ? (Math.abs(rP2 - rP1) / rP) * 100 : 0;
+    var rCalc = rP * state.p4Ksez;
+
+    var yMax = Math.max(25, Math.ceil((state.p4Rtrue * 1.8) / 5) * 5);
+    var tx = function (x) { return pad.l + (x / dC) * pw; };
+    var ty = function (y) { return pad.t + ph - (Math.min(yMax, y) / yMax) * ph; };
+
+    ctx.fillStyle = '#767D87';
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (var i = 0; i <= 5; i++) {
+      var xv = (dC * i) / 5;
+      ctx.fillText(fmt(xv, 0), tx(xv), pad.t + ph + 14);
+    }
+    ctx.textAlign = 'right';
+    for (var j = 0; j <= 5; j++) {
+      var yv = (yMax * j) / 5;
+      ctx.fillText(fmt(yv, 0), pad.l - 6, ty(yv) + 3.5);
+    }
+
+    // Коридор ±5% вокруг истинного R_ист
+    ctx.fillStyle = 'rgba(29, 91, 55, 0.09)';
+    var yTop = ty(state.p4Rtrue * 1.05);
+    var yBot = ty(state.p4Rtrue * 0.95);
+    ctx.fillRect(pad.l, yTop, pw, yBot - yTop);
+
+    // Штриховая линия истинного R_ист
+    ctx.save();
+    ctx.strokeStyle = '#1D5B37';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, ty(state.p4Rtrue)); ctx.lineTo(pad.l + pw, ty(state.p4Rtrue)); ctx.stroke();
+    ctx.fillStyle = '#1D5B37';
+    ctx.font = '600 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Истинное Rист = ' + fmt(state.p4Rtrue, 1) + ' Ом (±5%)', pad.l + 6, yTop - 4);
+
+    // Вертикальные линии dP1, dP, dP2
+    ctx.strokeStyle = '#8A6B3B';
+    ctx.beginPath(); ctx.moveTo(tx(dP1), pad.t); ctx.lineTo(tx(dP1), pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx(dP2), pad.t); ctx.lineTo(tx(dP2), pad.t + ph); ctx.stroke();
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.beginPath(); ctx.moveTo(tx(dP), pad.t); ctx.lineTo(tx(dP), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#1E3A5F';
+    ctx.textAlign = 'center';
+    ctx.fillText('61,8% (' + fmt(dP, 2) + ' м)', tx(dP), pad.t + 11);
+    ctx.restore();
+
+    // Кривая R_изм(x)
+    ctx.strokeStyle = state.p4Disconnected ? '#1E3A5F' : '#9B1C1C';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    var steps = 120;
+    for (var s = 2; s <= steps - 2; s++) {
+      var x = (dC * s) / steps;
+      var y = calcFallOfPotential(x, dC, state.p4Rtrue, state.p4Disconnected);
+      if (s === 2) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+    }
+    ctx.stroke();
+
+    // 3 контрольные точки замера
+    var pts = [
+      { x: dP1, y: rP1, col: '#8A6B3B' },
+      { x: dP,  y: rP,  col: state.p4Disconnected ? '#1D5B37' : '#9B1C1C' },
+      { x: dP2, y: rP2, col: '#8A6B3B' }
+    ];
+    for (var k = 0; k < pts.length; k++) {
+      ctx.fillStyle = pts[k].col;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(tx(pts[k].x), ty(pts[k].y), k === 1 ? 5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Обновление индикаторов
+    document.getElementById('p4ValDc').textContent = fmt(dC, 1) + ' м';
+    document.getElementById('p4ValRtrue').textContent = fmt(state.p4Rtrue, 1) + ' Ом';
+    document.getElementById('p4ValKsez').textContent = fmt(state.p4Ksez, 1);
+
+    document.getElementById('btnDiscOk').className = 'seg-btn' + (state.p4Disconnected ? ' active' : '');
+    document.getElementById('btnDiscErr').className = 'seg-btn' + (!state.p4Disconnected ? ' active-danger' : '');
+
+    var pill4 = document.getElementById('pillPlot4');
+    if (!state.p4Disconnected) {
+      pill4.className = 'status-pill danger';
+      pill4.textContent = 'ЛОЖНЫЙ ЗАМЕР (СЕТЬ!)';
+    } else if (spreadPct <= 5.0) {
+      pill4.className = 'status-pill ok';
+      pill4.textContent = 'ПЛАТО ≤ 5% (' + fmt(spreadPct, 1) + '%)';
+    } else {
+      pill4.className = 'status-pill warn';
+      pill4.textContent = 'НЕТ ПЛАТО (' + fmt(spreadPct, 1) + '% > 5%)';
+    }
+
+    document.getElementById('readoutPlot4').innerHTML =
+      '<span>dP1 / dP / dP2 = <strong>' + fmt(dP1, 2) + ' / ' + fmt(dP, 2) + ' / ' + fmt(dP2, 2) + ' м</strong></span>' +
+      '<span>Замеры: <strong>' + fmt(rP1, 1) + ' / ' + fmt(rP, 1) + ' / ' + fmt(rP2, 1) + ' Ом</strong></span>' +
+      '<span>С учётом kсез: <strong>' + fmt(rCalc, 1) + ' Ом</strong></span>';
+  }
+
+  function renderAll() {
+    updatePanel0();
+    drawPlotDivider();
+    drawPlotTask2();
+    drawPlotSoil();
+    drawPlotMethod();
+  }
+
+  // === ПРЕСЕТЫ ЗАДАЧ ЛЕКЦИИ ===
+  function applyPreset(name) {
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-preset') === name);
+    });
+    if (name === 'normal') {
+      state.penBroken = false; state.mode = 'house'; state.rPovt = 30; state.r0 = 4; state.rho = 100;
+      state.rA = 15; state.rB = 150; state.rC = 50; state.spusk = 'cu10';
+    } else if (name === 'task2a') {
+      state.penBroken = true; state.mode = 'house'; state.rPovt = 30; state.r0 = 4; state.rho = 100;
+      state.rA = 15; state.rB = 150; state.rC = 50; state.spusk = 'cu10';
+    } else if (name === 'task2b') {
+      state.penBroken = true; state.mode = 'house'; state.rPovt = 10; state.r0 = 4; state.rho = 100;
+      state.rA = 15; state.rB = 150; state.rC = 50; state.spusk = 'cu10';
+    } else if (name === 'task1') {
+      state.penBroken = true; state.mode = 'line'; state.rPovt = 2; state.rSos = 20; state.iLin = 40;
+      state.r0 = 4; state.rho = 100; state.spusk = 'cu10';
+      state.p1Rdom = 2; state.p1Rsos = 20; state.p1Ilin = 40;
+    } else if (name === 'error') {
+      state.penBroken = true; state.mode = 'house'; state.rPovt = 60; state.r0 = 4; state.rho = 100;
+      state.rA = 15; state.rB = 150; state.rC = 50; state.spusk = 'cu25';
+    }
+    syncSlidersFromState();
+    renderAll();
+  }
+
+  function syncSlidersFromState() {
+    document.getElementById('slRpovt').value = state.rPovt;
+    document.getElementById('slR0').value = state.r0;
+    document.getElementById('slRho').value = state.rho;
+    document.getElementById('slRsos').value = state.rSos;
+    document.getElementById('slIlin').value = state.iLin;
+    document.getElementById('slRa').value = state.rA;
+    document.getElementById('slRb').value = state.rB;
+    document.getElementById('selSpusk').value = state.spusk;
+
+    document.getElementById('p1Rdom').value = state.p1Rdom;
+    document.getElementById('p1Rsos').value = state.p1Rsos;
+    document.getElementById('p1Ilin').value = state.p1Ilin;
+    document.getElementById('p2Rpovt').value = Math.min(60, state.rPovt);
+    document.getElementById('p2R0').value = state.r0;
+    document.getElementById('p2Ra').value = state.rA;
+    document.getElementById('p2Rb').value = state.rB;
+  }
+
+  // === ИНСПЕКТОР КЛИКНУТЫХ УЗЛОВ SVG ===
+  var NODE_INFO = {
+    tp: function () {
+      return 'Трансформаторная подстанция 10/0,4 кВ (Yн): заземление нейтрали R0 = ' + fmt(state.r0, 1) + ' Ом (норма ПУЭ-7 п. 1.7.101 — не более 4 Ом с учётом всех повторных ЗУ). Обеспечивается владельцем ТП.';
+    },
+    pen: function () {
+      return state.penBroken
+        ? 'Место обрыва PEN на ВЛИ: цепь возврата тока несимметрии по проводу разомкнута. Ток замыкается через грунт (Rповт + R0) и соседние повторные ЗУ Rсос.'
+        : 'Проводник PEN воздушной линии (СИП): в штатном режиме совмещает функции N и PE. По ПУЭ-7 п. 1.7.145 его коммутация в вводном автомате QF запрещена.';
+    },
+    neighbor: function () {
+      return 'Эквивалент остальных повторных заземлений на опорах и вводах ВЛ: Rсос = ' + fmt(state.rSos, 1) + ' Ом. Суммарная норма всех повторных ЗУ на линии — не более 10 Ом (ПУЭ-7 п. 1.7.103).';
+    },
+    gzsh: function () {
+      return 'Главная заземляющая шина (ГЗШ / PE) ВРУ: точка разделения PEN на PE и изолированную шину N (на диэлектрических стойках). Спуск к контуру подключается болтовым соединением напрямую к ГЗШ, минуя QF и ВДТ.';
+    },
+    rpovt: function () {
+      var rNorm = calcRnorm(state.rho);
+      return 'Повторное ЗУ на вводе: Rповт = ' + fmt(state.rPovt, 1) + ' Ом при норме ≤ ' + fmt(rNorm, 0) + ' Ом (ПУЭ-7 пп. 1.7.61, 1.7.103). Спуск: ' + SPUSK_META[state.spusk].desc + '.';
+    },
+    loads: function () {
+      var np = calcNodePotentials(state.rA, state.rB, state.rC, state.r0, state.rPovt, state.penBroken);
+      return 'Несимметричные нагрузки здания: RA=' + fmt(state.rA, 0) + ' Ом (UA=' + fmt(np.uA, 1) + ' В), RB=' + fmt(state.rB, 0) + ' Ом (UB=' + fmt(np.uB, 1) + ' В), RC=' + fmt(state.rC, 0) + ' Ом (UC=' + fmt(np.uC, 1) + ' В). При обрыве PEN слабая фаза B перенапряжена.';
+    }
+  };
+
+  // === ПРИВЯЗКА СОБЫТИЙ ===
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach(function (p, i) {
+        p.classList.toggle('active', String(i) === idx);
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyPreset(btn.getAttribute('data-preset'));
+    });
+  });
+
+  document.getElementById('btnPenOk').addEventListener('click', function () {
+    state.penBroken = false; renderAll();
+  });
+  document.getElementById('btnPenBreak').addEventListener('click', function () {
+    state.penBroken = true; renderAll();
+  });
+  document.getElementById('btnModeHouse').addEventListener('click', function () {
+    state.mode = 'house'; renderAll();
+  });
+  document.getElementById('btnModeLine').addEventListener('click', function () {
+    state.mode = 'line'; renderAll();
+  });
+
+  document.querySelectorAll('.svg-node-hit').forEach(function (g) {
+    g.addEventListener('click', function () {
+      var key = g.getAttribute('data-node');
+      if (NODE_INFO[key]) {
+        document.getElementById('inspectorText').textContent = NODE_INFO[key]();
+      }
+    });
+  });
+
+  // Слайдеры § 1
+  document.getElementById('slRpovt').addEventListener('input', function (e) {
+    state.rPovt = parseFloat(e.target.value);
+    document.getElementById('p2Rpovt').value = Math.min(60, state.rPovt);
+    renderAll();
+  });
+  document.getElementById('slR0').addEventListener('input', function (e) {
+    state.r0 = parseFloat(e.target.value);
+    document.getElementById('p2R0').value = state.r0;
+    renderAll();
+  });
+  document.getElementById('slRho').addEventListener('input', function (e) {
+    state.rho = parseFloat(e.target.value); renderAll();
+  });
+  document.getElementById('slRsos').addEventListener('input', function (e) {
+    state.rSos = parseFloat(e.target.value);
+    state.p1Rsos = state.rSos;
+    document.getElementById('p1Rsos').value = state.p1Rsos;
+    renderAll();
+  });
+  document.getElementById('slIlin').addEventListener('input', function (e) {
+    state.iLin = parseFloat(e.target.value);
+    state.p1Ilin = state.iLin;
+    document.getElementById('p1Ilin').value = state.p1Ilin;
+    renderAll();
+  });
+  document.getElementById('slRa').addEventListener('input', function (e) {
+    state.rA = parseFloat(e.target.value);
+    document.getElementById('p2Ra').value = state.rA;
+    renderAll();
+  });
+  document.getElementById('slRb').addEventListener('input', function (e) {
+    state.rB = parseFloat(e.target.value);
+    document.getElementById('p2Rb').value = state.rB;
+    renderAll();
+  });
+  document.getElementById('selSpusk').addEventListener('change', function (e) {
+    state.spusk = e.target.value; renderAll();
+  });
+
+  // Слайдеры § 2
+  document.getElementById('p1Rdom').addEventListener('input', function (e) {
+    state.p1Rdom = parseFloat(e.target.value); drawPlotDivider();
+  });
+  document.getElementById('p1Rsos').addEventListener('input', function (e) {
+    state.p1Rsos = parseFloat(e.target.value); drawPlotDivider();
+  });
+  document.getElementById('p1Ilin').addEventListener('input', function (e) {
+    state.p1Ilin = parseFloat(e.target.value); drawPlotDivider();
+  });
+  document.getElementById('btnResetTask1').addEventListener('click', function () {
+    state.p1Rdom = 2.0; state.p1Rsos = 20.0; state.p1Ilin = 40.0;
+    syncSlidersFromState();
+    drawPlotDivider();
+  });
+
+  document.getElementById('p2Rpovt').addEventListener('input', function (e) {
+    state.rPovt = parseFloat(e.target.value);
+    document.getElementById('slRpovt').value = state.rPovt;
+    renderAll();
+  });
+  document.getElementById('p2R0').addEventListener('input', function (e) {
+    state.r0 = parseFloat(e.target.value);
+    document.getElementById('slR0').value = state.r0;
+    renderAll();
+  });
+  document.getElementById('p2Ra').addEventListener('input', function (e) {
+    state.rA = parseFloat(e.target.value);
+    document.getElementById('slRa').value = state.rA;
+    renderAll();
+  });
+  document.getElementById('p2Rb').addEventListener('input', function (e) {
+    state.rB = parseFloat(e.target.value);
+    document.getElementById('slRb').value = state.rB;
+    renderAll();
+  });
+
+  // Слайдеры § 3
+  document.getElementById('p3Rho').addEventListener('input', function (e) {
+    state.p3Rho = parseFloat(e.target.value); drawPlotSoil();
+  });
+  document.getElementById('p3L').addEventListener('input', function (e) {
+    state.p3L = parseFloat(e.target.value); drawPlotSoil();
+  });
+  document.getElementById('p3D').addEventListener('input', function (e) {
+    state.p3D = parseFloat(e.target.value); drawPlotSoil();
+  });
+  document.getElementById('p3T0').addEventListener('input', function (e) {
+    state.p3T0 = parseFloat(e.target.value); drawPlotSoil();
+  });
+
+  document.getElementById('p4Dc').addEventListener('input', function (e) {
+    state.p4Dc = parseFloat(e.target.value); drawPlotMethod();
+  });
+  document.getElementById('p4Rtrue').addEventListener('input', function (e) {
+    state.p4Rtrue = parseFloat(e.target.value); drawPlotMethod();
+  });
+  document.getElementById('p4Ksez').addEventListener('input', function (e) {
+    state.p4Ksez = parseFloat(e.target.value); drawPlotMethod();
+  });
+  document.getElementById('btnDiscOk').addEventListener('click', function () {
+    state.p4Disconnected = true; drawPlotMethod();
+  });
+  document.getElementById('btnDiscErr').addEventListener('click', function () {
+    state.p4Disconnected = false; drawPlotMethod();
+  });
+
+  window.addEventListener('resize', renderAll);
+
+  // Старт
+  syncSlidersFromState();
+  renderAll();
+})();
 </script>
 </body>
 </html>

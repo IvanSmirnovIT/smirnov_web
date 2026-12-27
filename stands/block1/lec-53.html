@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 53. Пусковые токи LED-светильников (Inrush current) — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 53</div>
+        <h1 class="brand-title">Пусковые токи LED-светильников (Inrush): почему 1 кВт выбивает C10</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60898-1-2020</span>
+      <span class="norm-tag">NEMA 410</span>
+      <span class="norm-tag">ГОСТ IEC 60669-1</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 пуска LED</button>
+    <button class="tab-btn" data-tab="1">§ 2. RC-импульс (Задача 1) и группа 25×40 Вт (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Предел N_max на B/C/D (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение решений, проверки и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: силовой контур пуска LED-группы и управление Zero-Crossing / ICL</h2>
+      <p>В момент включения на пике синусоиды (<code>325,27 В</code>) разряженные электролитические конденсаторы <code>N</code> параллельных драйверов создают короткий импульс сотен ампер, переводящий автомат <code>C10</code> в зону электромагнитной отсечки (<code>50–100 А</code>).</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: 230 В AC (QF, KM/ICL, R_line, N драйверов) + 24 В DC (Zero-Crossing / Каскад)</span>
+          <span class="status-pill danger" id="pill-main">ОТСЕЧКА C10: I_RMS,10мс = 79,08 А</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 пускового тока группы LED-светильников">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СХЕМА Э3 — ПУСК ГРУППЫ LED-СВЕТИЛЬНИКОВ (ЯРУС А: 230 В AC · ЯРУС Б: 24 В DC)</text>
+            <text id="svg-mode-lbl" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">ПИК 90° (325,3 В) · БЕЗ ОГРАНИЧЕНИЯ</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: 230 В AC -->
+            <rect x="20" y="46" width="780" height="164" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — СИЛОВАЯ ЛИНИЯ 230 В, 50 Гц (N ПАРАЛЛЕЛЬНЫХ ДРАЙВЕРОВ)</text>
+
+            <!-- L1 и N -->
+            <line x1="36" y1="96" x2="96" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="36" y="89" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#7C4A21">L1</text>
+            <line x1="36" y1="168" x2="540" y2="168" stroke="#1E4E8C" stroke-width="2.0"/>
+            <text x="36" y="161" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E4E8C">N</text>
+
+            <!-- Автомат QF1 -->
+            <line x1="96" y1="96" x2="118" y2="86" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="92" y1="92" x2="100" y2="100" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="100" y1="92" x2="92" y2="100" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M122,96 h6 v-7 h8 v7 h6" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M142,96 a5,5 0 0,1 10,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="152" y1="96" x2="195" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+            <text id="svg-qf-name" x="124" y="76" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">QF1 C10</text>
+            <text id="svg-qf-thr" x="124" y="116" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">50–100 А</text>
+
+            <!-- Коммутатор KM1 / SA1 -->
+            <line x1="195" y1="96" x2="225" y2="85" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="225" y1="96" x2="265" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="210" y="76" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">KM1 (AX)</text>
+
+            <!-- Ограничитель R_огр (NTC / ICL) -->
+            <rect id="svg-icl-rect" x="265" y="88" width="48" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text id="svg-icl-txt" x="289" y="99" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1A1D20">0 Ом</text>
+            <text x="289" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">NTC / ICL</text>
+            <line x1="313" y1="96" x2="345" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+
+            <!-- Сопротивление кабеля R_line -->
+            <rect x="345" y="88" width="52" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text id="svg-rline-txt" x="371" y="99" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1A1D20">0,35 Ом</text>
+            <text x="371" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">R_line</text>
+            <line x1="397" y1="96" x2="540" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+
+            <!-- Параллельная группа N драйверов -->
+            <rect x="440" y="74" width="160" height="114" fill="#FFFFFF" stroke="#15261F" stroke-width="1.5"/>
+            <text id="svg-grp-title" x="520" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">N = 25 ДРАЙВЕРОВ</text>
+            <!-- Эквивалентный R_drv/N + C_Σ -->
+            <rect x="462" y="102" width="44" height="16" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="484" y="113" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#1A1D20">R_drv/N</text>
+            <line x1="506" y1="110" x2="538" y2="110" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="538" y1="110" x2="538" y2="128" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="528" y1="128" x2="548" y2="128" stroke="#1A1D20" stroke-width="2.2"/>
+            <line x1="528" y1="136" x2="548" y2="136" stroke="#1A1D20" stroke-width="2.2"/>
+            <line x1="538" y1="136" x2="538" y2="154" stroke="#1A1D20" stroke-width="1.4"/>
+            <text id="svg-csum-txt" x="520" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">C_Σ = 798 мкФ</text>
+
+            <!-- Телеметрия броска справа -->
+            <rect x="616" y="70" width="172" height="122" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="626" y="88" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ПАРАМЕТРЫ БРОСКА</text>
+            <text id="svg-ipk" x="626" y="108" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">I_peak = 481,7 А</text>
+            <text id="svg-t05" x="626" y="126" font-family="Consolas,monospace" font-size="10" fill="#1A1D20">T_0,5 = 373,7 мкс</text>
+            <text id="svg-i2t" x="626" y="144" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">I²t = 62,54 А²·с</text>
+            <text id="svg-rms10" x="626" y="162" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">I_RMS,10мс = 79,08 А</text>
+            <text id="svg-isteady" x="626" y="180" font-family="Consolas,monospace" font-size="9.5" fill="#525860">I_раб = 4,83 А</text>
+
+            <!-- ЯРУС Б: УПРАВЛЕНИЕ 24 В DC (Zero-Crossing / Каскад) -->
+            <rect x="20" y="220" width="780" height="126" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="236" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ЦЕПИ УПРАВЛЕНИЯ SELV 24 В DC (ДЕТЕКТОР НУЛЯ ZERO-CROSSING / КАСКАДНОЕ РЕЛЕ ВРЕМЕНИ KT)</text>
+
+            <rect x="40" y="252" width="220" height="74" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+            <text x="150" y="272" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">КОНТРОЛЛЕР ПУСКА (24 В DC)</text>
+            <text id="svg-ctrl-l1" x="150" y="292" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Фаза замыкания: φ = 90° (пик)</text>
+            <text id="svg-ctrl-l2" x="150" y="310" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Каскад: 1 ступень (все сразу)</text>
+
+            <!-- Штриховая связь управления с KM1 -->
+            <line x1="210" y1="252" x2="210" y2="104" stroke="#1E3A5F" stroke-width="1.2" stroke-dasharray="5 3"/>
+
+            <!-- Блок каскадирования 9+8+8 -->
+            <rect x="290" y="252" width="498" height="74" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="304" y="272" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">ЗАЩИТА КОНТАКТОВ (NEMA 410 / КАТЕГОРИЯ AX · AgSnO2)</text>
+            <text id="svg-cont-l1" x="304" y="292" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Опасность микросварки: I²t = 62,54 А²·с (в 62,5× выше резистивного 10 А за 10 мс)</text>
+            <text id="svg-cont-l2" x="304" y="310" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Рекомендация: каскад 9+8+8 (t = 0,3 с), ограничитель ICL или реле Zero-Crossing</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.728-74, 2.755-87, 2.756-76, IEC 60898-1-2020)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — автоматический выключатель (x — контакт, ⊓ — тепловой расцепитель, ⊂ — электромагнитный расцепитель B/C/D);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">KM1 — реле/контактор (AX / NEMA 410); прямоугольники — активные сопротивления R_line, NTC/ICL, R_drv; штриховая линия — управление 24 В DC.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric danger" id="m-ipk">
+            <div class="metric-lbl">Пиковый ток I_peak</div>
+            <div class="metric-val" id="v-ipk">481,7 А</div>
+            <div class="metric-sub" id="s-ipk">I_раб = 4,83 А</div>
+          </div>
+          <div class="metric danger" id="m-rms">
+            <div class="metric-lbl">I_RMS за 10 мс</div>
+            <div class="metric-val" id="v-rms">79,08 А</div>
+            <div class="metric-sub" id="s-rms">порог C10: 50–100 А</div>
+          </div>
+          <div class="metric" id="m-i2t">
+            <div class="metric-lbl">Интеграл I²t</div>
+            <div class="metric-val" id="v-i2t">62,54 А²·с</div>
+            <div class="metric-sub" id="s-i2t">T_0,5 = 373,7 мкс</div>
+          </div>
+          <div class="metric" id="m-nmax">
+            <div class="metric-lbl">Предел N_max</div>
+            <div class="metric-val" id="v-nmax">12 шт.</div>
+            <div class="metric-sub" id="s-nmax">для выбранного QF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и меры защиты</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t2_trip" onclick="applyPreset('t2_trip')">
+              Задача 2: 25 × 40 Вт на C10 (R_line = 0,35 Ом, пик 90°)
+              <small>I_раб = 4,83 А, но I_peak = 481,7 А → I_RMS,10мс = 79,08 А (выбивает C10!)</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_cascade" onclick="applyPreset('t2_cascade')">
+              Решение: Каскадное включение 9 + 8 + 8 (на C10)
+              <small>Ступень 9 шт.: I_peak = 259,5 А, I_RMS,10мс = 34,83 А (&lt; 50 А)!</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_single" onclick="applyPreset('t1_single')">
+              Задача 1А: Один драйвер 47 мкФ (R_Σ = 5,0 Ом)
+              <small>I_peak = 65,05 А · T_0,5 = 162,9 мкс · I²t = 0,497 А²·с</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_ntc" onclick="applyPreset('t1_ntc')">
+              Задача 1Б: Один драйвер + NTC 10 Ом (R_Σ = 15,0 Ом)
+              <small>I_peak = 21,68 А · I²t = 0,166 А²·с (ниже ровно в 3,0 раза)</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_60a" onclick="applyPreset('t3_60a')">
+              Задача 3: Прожекторы 60 А / 200 мкс на C16 (11 шт.)
+              <small>I_RMS,10мс,1 = 7,21 А → на C16 допускается до 11 шт.</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Способ коммутации / ограничения</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" data-mit="none" onclick="setMit('none')">Прямой пик</button>
+            <button class="tgl-btn" data-mit="icl" onclick="setMit('icl')">ICL (+10 Ом)</button>
+            <button class="tgl-btn" data-mit="zc" onclick="setMit('zc')">Zero-Cross</button>
+          </div>
+        </div>
+
+        <div class="verdict danger" id="verdict-box">
+          <strong>Срабатывание электромагнитной отсечки C10 (ГОСТ IEC 60898-1-2020)</strong>
+          Эквивалентный ток за 10 мс равен 79,08 А и попадает прямо в коридор отсечки C10 (50–100 А). Используйте каскад 9+8+8, ограничитель ICL или реле Zero-Crossing.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка группы и автомата</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Автоматический выключатель QF1</span></div>
+              <select id="sel-qf" onchange="updateAll()">
+                <option value="B10">B10 (отсечка 30–50 А)</option>
+                <option value="C10" selected>C10 (отсечка 50–100 А)</option>
+                <option value="D10">D10 (отсечка 100–200 А)</option>
+                <option value="B16">B16 (отсечка 48–80 А)</option>
+                <option value="C16">C16 (отсечка 80–160 А)</option>
+                <option value="D16">D16 (отсечка 160–320 А)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Число одновременно включаемых LED N</span><span class="ctrl-val" id="val-n">25 шт.</span></div>
+              <input type="range" id="rng-n" min="1" max="35" step="1" value="25" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Паспортный I_peak,1 одного драйвера</span><span class="ctrl-val" id="val-ip1">40 А</span></div>
+              <input type="range" id="rng-ip1" min="15" max="85" step="1" value="40" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длительность полуспада T_0,5</span><span class="ctrl-val" id="val-t05">180 мкс</span></div>
+              <input type="range" id="rng-t05" min="80" max="400" step="10" value="180" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Сопротивление линии R_line</span><span class="ctrl-val" id="val-rl">0,35 Ом</span></div>
+              <input type="range" id="rng-rl" min="0.00" max="1.20" step="0.05" value="0.35" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Осциллограмма RC-заряда (Задача 1) и групповой ток против отсечки C10 (Задача 2)</h2>
+      <p>Экспоненциальный импульс <code>i(t) = (U_m / R_Σ) · e^(−t/τ)</code> при <code>U_m = 325,27 В</code> и рост полупериодного эквивалента <code>I_RMS,10мс</code> с числом драйверов <code>N</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Пусковой импульс i(t) одного драйвера 47 мкФ</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-pulse"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Сопротивление контура R_Σ</span><span class="ctrl-val" id="val-rsig">5,0 Ом</span></div>
+            <input type="range" id="rng-rsig" min="4.0" max="15.0" step="0.5" value="5.0" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ёмкость конденсатора C_bulk</span><span class="ctrl-val" id="val-cbulk">47 мкФ</span></div>
+            <input type="range" id="rng-cbulk" min="22" max="100" step="1" value="47" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-pulse">
+          U_m = 325,27 В;  I_peak = 65,05 А;  τ = 235,0 мкс;  T_0,5 = 162,9 мкс;  E_C = 2,486 Дж;  I²t = 0,497 А²·с (Zero-Crossing: 4,80 А)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: I_RMS,10мс(N) против коридора отсечки автомата</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-group"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Число светильников N</span><span class="ctrl-val" id="val-n2">25 шт.</span></div>
+            <input type="range" id="rng-n2" min="1" max="35" step="1" value="25" oninput="syncN(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Сопротивление линии R_line</span><span class="ctrl-val" id="val-rl2">0,35 Ом</span></div>
+            <input type="range" id="rng-rl2" min="0.05" max="1.20" step="0.05" value="0.35" oninput="syncRl(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-group">
+          N = 25 (40 А / 180 мкс, R_line = 0,35 Ом): I_peak,гр = 481,7 А;  I²t = 62,54 А²·с;  I_RMS,10мс = 79,08 А (коридор C10: 50–100 А)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Максимальное число LED-светильников N_max на автоматах B10–D16 (Задача 3)</h2>
+      <p>Консервативная оценка <code>N_max = floor(I_mag,min / I_RMS,10мс,1)</code> по нижней границе электромагнитного расцепителя <code>ГОСТ IEC 60898-1-2020</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Допустимое число драйверов N_max по типам автоматов</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-nmax"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>I_peak одного драйвера</span><span class="ctrl-val" id="val-ip3">60 А</span></div>
+            <input type="range" id="rng-ip3" min="20" max="100" step="5" value="60" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Длительность T_0,5</span><span class="ctrl-val" id="val-t3">200 мкс</span></div>
+            <input type="range" id="rng-t3" min="100" max="400" step="20" value="200" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-nmax">
+          Для 60 А / 200 мкс: τ = 288,5 мкс, I²t_1 = 0,519 А²·с, I_RMS,10мс,1 = 7,21 А → B10: 4 · C10: 6 · D10: 13 · B16: 6 · C16: 11 · D16: 22 шт.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сравнение теплового интеграла I²t при разных методах защиты (25 шт.)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-mit"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Задержка / сопротивление ICL</span><span class="ctrl-val" id="val-ricl">10 Ом</span></div>
+            <input type="range" id="rng-ricl" min="5" max="25" step="1" value="10" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Число ступеней каскада</span></div>
+            <select id="sel-stages" onchange="drawPanel2()">
+              <option value="2">2 ступени (13 + 12 шт.)</option>
+              <option value="3" selected>3 ступени (9 + 8 + 8 шт.)</option>
+              <option value="4">4 ступени (7 + 6 + 6 + 6 шт.)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-mit">
+          Прямой пуск 25 шт.: 62,54 А²·с → каскад 9+8+8: 12,13 А²·с (в 5,15× ниже!) → ICL 10 Ом: 3,96 А²·с → Zero-Crossing (25 шт.): 16,64 А²·с (1 драйвер &lt; 0,1 А²·с)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Инженерный справочник борьбы с Inrush, проверки и нормы 2026 г.</h2>
+      <p>Матрица инженерных решений, чек-лист проектирования световых групп и актуальная нормативная база.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица методов ограничения пускового тока LED</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Инженерное решение</th>
+              <th>Как работает</th>
+              <th>Плюсы</th>
+              <th>Ограничения и риски</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Замена C10 → D10</strong></td><td>Поднимает отсечку с 5–10× до 10–20× I_n</td><td>Дёшево, не требует переделки линий</td><td>Не снижает ток через контакты; обязательна проверка петли КЗ (I_кз &gt;= 200 А для D10!)</td></tr>
+            <tr><td><strong>NTC-термистор</strong></td><td>Холодное R_25 снижает I_peak и I²t в 2–5×</td><td>Компактно и недорого</td><td>Эффект горячего перезапуска: при быстром «выкл–вкл» NTC не ограничивает ток</td></tr>
+            <tr><td><strong>Ограничитель ICL</strong></td><td>Балластный резистор 10–30 Ом + шунт-реле</td><td>Работает на горячую, почти нет потерь</td><td>Занимает 1–2 модуля DIN-рейки, требует расчёта циклов</td></tr>
+            <tr><td><strong>Каскад (9+8+8)</strong></td><td>Делит группу на ступени с задержкой 0,3 с</td><td>Снижает I²t ступени в 5×, держит C10</td><td>Дополнительные линии или реле времени</td></tr>
+            <tr><td><strong>Реле Zero-Crossing</strong></td><td>Замыкает цепь строго при φ ≈ 0° (0 В)</td><td>Убирает пик на 325 В, спасает контакты</td><td>Выше стоимость, нужна стабильность детектора нуля</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Чтение паспорта LED-драйвера:</strong> всегда запрашивать <code>I_peak</code> (А), <code>T_0,5</code> (мкс) и таблицу <code>Max. drivers per MCB</code> — расчёт только по мощности в ваттах ошибочен.</li>
+          <li><strong>Проверка контактов выключателя и реле:</strong> не ставить бытовые реле <code>AC-1</code> на группы LED — требовать маркировку <code>AX</code>, <code>NEMA 410</code>, контакты <code>AgSnO2</code> или <code>Zero-Crossing</code>.</li>
+          <li><strong>Проверка петли «фаза–ноль» перед переходом на D:</strong> при замене <code>C10 → D10</code> или <code>C16 → D16</code> обязательно измерить минимальный ток КЗ в самом дальнем светильнике (<code>&gt;= 200 А</code> для <code>D10</code>, <code>&gt;= 320 А</code> для <code>D16</code>).</li>
+          <li><strong>Контроль горячего перезапуска NTC:</strong> на объектах с частыми переключениями датчиков движения применять активные <code>ICL</code> с шунтирующим реле вместо голых NTC.</li>
+          <li><strong>Проверка каскадирования:</strong> для крупных групп (<code>20+</code> панелей) разбивать включение на 2–3 ступени с паузой <code>0,3–0,5 с</code>, удерживая <code>I_RMS,10мс</code> ниже нижней границы автомата.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> линии LED-освещения нельзя считать только по установившемуся току. Обязательно проверяйте <code>I_peak</code>, <code>T_0,5</code>, интеграл <code>I²t</code> и полупериодный эквивалент <code>I_RMS,10мс</code>. Надёжные решения — каскадное включение, ограничители <code>ICL</code>, реле <code>Zero-Crossing</code> и контакты <code>NEMA 410 / AX</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> замена автоматов, монтаж <code>ICL</code> и контакторов выполняются квалифицированным персоналом при снятом напряжении. Запрещается переходить с характеристики <code>C</code> на <code>D</code> без расчётного или приборного подтверждения петли «фаза–ноль» по <code>ГОСТ Р 50571.4.41-2022</code> и <code>ПУЭ-7 п. 1.7.79</code> — иначе линия теряет защиту от КЗ.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ IEC 60898-1-2020</strong> (диапазоны электромагнитной отсечки <code>B: 3–5×</code>, <code>C: 5–10×</code>, <code>D: 10–20× I_n</code>), <strong>NEMA 410</strong>, <strong>ГОСТ IEC 60669-1</strong>, <strong>ГОСТ Р 50571.4.41-2022</strong>, <strong>ПУЭ-7</strong> (п. 1.7.79, 3.1.4).</li>
+          <li>Abramov A. V. et al. (2021). Inrush Current Measurement Methodology of LED Lighting Fixtures. <em>Light &amp; Engineering</em>, 01-2021, 39–47. DOI: <code>10.33383/2020-035</code></li>
+          <li>Chęciński J. (2021). A simple LED lamp with a stable luminous flux supplied from 230V AC and free from inrush current. <em>Przegląd Elektrotechniczny</em>, 1(2), 34–37. DOI: <code>10.15199/48.2021.02.08</code></li>
+          <li>Smugala D., Bonk M. (2023). Modeling of Inrush Current Surges—LED Strip Drivers Case Study. <em>Energies</em>, 16(3), 1473. DOI: <code>10.3390/en16031473</code></li>
+          <li>Ivanova V. R., Safin R. R. (2026). Experimental assessment of active-resistive circuit implementation in LED drivers for reducing inrush current. <em>Power engineering: research, equipment, technology</em>, 28(4), 31–45. DOI: <code>10.30724/1998-9903-2026-28-4-31-45</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 52 (устройство LED-драйвера и буферный конденсатор) · <strong>Продолжение:</strong> Лекция № 54 (протоколы DALI, 0–10 В, PWM, Triac) и Лекция № 59 (выбор реле, актуаторов и снабберы).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const UM = 230 * Math.SQRT2; // 325,269 В
+const QF_DB = {
+  B10:{ in:10, min:30,  max:50  },
+  C10:{ in:10, min:50,  max:100 },
+  D10:{ in:10, min:100, max:200 },
+  B16:{ in:16, min:48,  max:80  },
+  C16:{ in:16, min:80,  max:160 },
+  D16:{ in:16, min:160, max:320 }
+};
+
+let st = { qf:'C10', n:25, ip1:40, t05:180, rLine:0.35, mit:'none' };
+
+function fmt(v, d=1){ return Number(v).toFixed(d).replace('.', ','); }
+
+function calcGroup(n, ip1, t05Us, rLine, mit){
+  const rDrv = UM / ip1;
+  const tau1 = (t05Us * 1e-6) / Math.LN2;
+  const c1 = tau1 / rDrv;
+  const cSum = n * c1;
+  if (mit === 'zc'){
+    const iPeak = 2 * Math.PI * 50 * cSum * UM;
+    const i2t = 0.5 * iPeak * iPeak * 0.005;
+    const iRms10 = Math.sqrt(i2t / 0.01);
+    return { iPeak, t05Us: 3500, i2t, iRms10, cSumUf: cSum * 1e6, rSig: rLine + rDrv / n };
+  }
+  const rExtra = mit === 'icl' ? 10.0 : 0;
+  const rSig = rLine + rExtra + rDrv / n;
+  const iPeak = UM / rSig;
+  const tauG = rSig * cSum;
+  const t05G = tauG * Math.LN2 * 1e6;
+  const i2t = (UM * UM * cSum) / (2 * rSig);
+  const iRms10 = Math.sqrt(i2t / 0.01);
+  return { iPeak, t05Us: t05G, i2t, iRms10, cSumUf: cSum * 1e6, rSig };
+}
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't2_trip'){
+    st = { qf:'C10', n:25, ip1:40, t05:180, rLine:0.35, mit:'none' };
+  } else if (id === 't2_cascade'){
+    st = { qf:'C10', n:9, ip1:40, t05:180, rLine:0.35, mit:'none' };
+  } else if (id === 't1_single'){
+    st = { qf:'C10', n:1, ip1:65.05, t05:162.9, rLine:0.00, mit:'none' };
+  } else if (id === 't1_ntc'){
+    st = { qf:'C10', n:1, ip1:65.05, t05:162.9, rLine:0.00, mit:'icl' };
+  } else if (id === 't3_60a'){
+    st = { qf:'C16', n:11, ip1:60, t05:200, rLine:0.35, mit:'none' };
+  }
+  document.getElementById('sel-qf').value = st.qf;
+  document.getElementById('rng-n').value = st.n;
+  document.getElementById('rng-n2').value = st.n;
+  document.getElementById('rng-ip1').value = Math.round(st.ip1);
+  document.getElementById('rng-t05').value = Math.round(st.t05 / 10) * 10;
+  document.getElementById('rng-rl').value = st.rLine;
+  document.getElementById('rng-rl2').value = Math.max(0.05, st.rLine);
+  document.querySelectorAll('[data-mit]').forEach(b => b.classList.toggle('active', b.dataset.mit === st.mit));
+  updateAll();
+}
+
+function setMit(m){
+  st.mit = m;
+  document.querySelectorAll('[data-mit]').forEach(b => b.classList.toggle('active', b.dataset.mit === m));
+  updateAll();
+}
+
+function syncN(v){ document.getElementById('rng-n').value = v; document.getElementById('rng-n2').value = v; updateAll(); }
+function syncRl(v){ document.getElementById('rng-rl').value = v; document.getElementById('rng-rl2').value = v; updateAll(); }
+
+function updateAll(){
+  st.qf = document.getElementById('sel-qf').value;
+  st.n = Number(document.getElementById('rng-n').value);
+  st.ip1 = Number(document.getElementById('rng-ip1').value);
+  st.t05 = Number(document.getElementById('rng-t05').value);
+  st.rLine = Number(document.getElementById('rng-rl').value);
+
+  document.getElementById('val-n').textContent = st.n + ' шт.';
+  document.getElementById('val-n2').textContent = st.n + ' шт.';
+  document.getElementById('val-ip1').textContent = st.ip1 + ' А';
+  document.getElementById('val-t05').textContent = st.t05 + ' мкс';
+  document.getElementById('val-rl').textContent = fmt(st.rLine, 2) + ' Ом';
+  document.getElementById('val-rl2').textContent = fmt(st.rLine, 2) + ' Ом';
+
+  const qf = QF_DB[st.qf];
+  const g = calcGroup(st.n, st.ip1, st.t05, st.rLine, st.mit);
+  const iSteady = (st.n * 40) / (230 * 0.90);
+
+  // Оценка N_max по формуле Задачи 3
+  const tau1 = (st.t05 * 1e-6) / Math.LN2;
+  const i2t1 = 0.5 * st.ip1 * st.ip1 * tau1;
+  const iRms1 = Math.sqrt(i2t1 / 0.01);
+  const nMax = Math.floor(qf.min / iRms1);
+
+  // SVG
+  document.getElementById('svg-qf-name').textContent = 'QF1 ' + st.qf;
+  document.getElementById('svg-qf-thr').textContent = `${qf.min}–${qf.max} А`;
+  document.getElementById('svg-icl-txt').textContent = st.mit === 'icl' ? '10 Ом' : (st.mit === 'zc' ? 'ZC 0°' : '0 Ом');
+  document.getElementById('svg-rline-txt').textContent = fmt(st.rLine, 2) + ' Ом';
+  document.getElementById('svg-grp-title').textContent = `N = ${st.n} ДРАЙВЕРОВ`;
+  document.getElementById('svg-csum-txt').textContent = `C_Σ = ${fmt(g.cSumUf, 0)} мкФ`;
+  document.getElementById('svg-ipk').textContent = `I_peak = ${fmt(g.iPeak, 1)} А`;
+  document.getElementById('svg-t05').textContent = `T_0,5 = ${fmt(g.t05Us, 1)} мкс`;
+  document.getElementById('svg-i2t').textContent = `I²t = ${fmt(g.i2t, 2)} А²·с`;
+  document.getElementById('svg-rms10').textContent = `I_RMS,10мс = ${fmt(g.iRms10, 2)} А`;
+  document.getElementById('svg-isteady').textContent = `I_раб = ${fmt(iSteady, 2)} А`;
+
+  const modeLbl = document.getElementById('svg-mode-lbl');
+  if (st.mit === 'zc'){
+    modeLbl.textContent = 'ZERO-CROSSING (φ = 0°) · ПЛАВНЫЙ ЗАРЯД';
+    modeLbl.setAttribute('fill', '#1D5B37');
+    document.getElementById('svg-ctrl-l1').textContent = 'Фаза замыкания: φ = 0° (переход через 0 В)';
+  } else if (st.mit === 'icl'){
+    modeLbl.textContent = 'ПИК 90° + ОГРАНИЧИТЕЛЬ ICL / NTC (+10 Ом)';
+    modeLbl.setAttribute('fill', '#1E3A5F');
+    document.getElementById('svg-ctrl-l1').textContent = 'Фаза замыкания: φ = 90° · балласт 10 Ом';
+  } else {
+    modeLbl.textContent = 'ПИК 90° (325,3 В) · БЕЗ ОГРАНИЧЕНИЯ';
+    modeLbl.setAttribute('fill', g.iRms10 >= qf.min ? '#9B1C1C' : '#1D5B37');
+    document.getElementById('svg-ctrl-l1').textContent = 'Фаза замыкания: φ = 90° (пик 325,27 В)';
+  }
+  document.getElementById('svg-ctrl-l2').textContent = st.n <= 10 ? `Ступень ${st.n} шт. (каскад / малая группа)` : `Одновременный пуск ${st.n} шт.`;
+
+  const trip = g.iRms10 >= qf.min;
+  const near = !trip && g.iRms10 >= qf.min * 0.8;
+  document.getElementById('svg-ipk').setAttribute('fill', trip ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-rms10').setAttribute('fill', trip ? '#9B1C1C' : (near ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-cont-l1').textContent = `Тепловой импульс контактов: I²t = ${fmt(g.i2t,2)} А²·с (в ${fmt(g.i2t / 1.0,1)}× от 10 А за 10 мс)`;
+  document.getElementById('svg-cont-l1').setAttribute('fill', g.i2t > 15 ? '#9B1C1C' : '#1D5B37');
+
+  // Метрики
+  document.getElementById('v-ipk').textContent = fmt(g.iPeak, 1) + ' А';
+  document.getElementById('s-ipk').textContent = `I_раб = ${fmt(iSteady, 2)} А`;
+  document.getElementById('v-rms').textContent = fmt(g.iRms10, 2) + ' А';
+  document.getElementById('s-rms').textContent = `порог ${st.qf}: ${qf.min}–${qf.max} А`;
+  document.getElementById('v-i2t').textContent = fmt(g.i2t, 2) + ' А²·с';
+  document.getElementById('s-i2t').textContent = `T_0,5 = ${fmt(g.t05Us, 1)} мкс`;
+  document.getElementById('v-nmax').textContent = nMax + ' шт.';
+  document.getElementById('s-nmax').textContent = `консерв. для ${st.qf}`;
+
+  const cls = trip ? 'danger' : (near ? 'warn' : 'ok');
+  document.getElementById('m-ipk').className = 'metric ' + cls;
+  document.getElementById('m-rms').className = 'metric ' + cls;
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (trip){
+    pill.className = 'status-pill danger';
+    pill.textContent = `ОТСЕЧКА ${st.qf}: I_RMS,10мс = ${fmt(g.iRms10,2)} А`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Срабатывание электромагнитной отсечки ${st.qf} (ГОСТ IEC 60898-1-2020)</strong>Полупериодный эквивалент <b>${fmt(g.iRms10,2)} А</b> вошёл в коридор отсечки ${st.qf} (${qf.min}–${qf.max} А), несмотря на малый рабочий ток ${fmt(iSteady,2)} А. Примените каскад, ICL или Zero-Crossing.`;
+  } else if (near){
+    pill.className = 'status-pill warn';
+    pill.textContent = `НА ГРАНИ ОТСЕЧКИ ${st.qf} (${fmt(g.iRms10,1)} А)`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Граничный режим пуска (запас &lt; 20 %)</strong>I_RMS,10мс = ${fmt(g.iRms10,2)} А близок к нижнему порогу ${st.qf} (${qf.min} А). Рекомендуется разбить группу или установить ограничитель ICL.`;
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: ${st.qf} ДЕРЖИТ ПУСК (${fmt(g.iRms10,1)} А)`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Успешное включение без ложного срабатывания ${st.qf}</strong>Полупериодный ток <b>${fmt(g.iRms10,2)} А</b> уверенно ниже порога отсечки ${qf.min} А. Интеграл I²t = ${fmt(g.i2t,2)} А²·с.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Задача 1 — RC-импульс одного драйвера
+  {
+    const { ctx, w, h } = setupCanvas('cv-pulse');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const rSig = Number(document.getElementById('rng-rsig').value);
+    const cUf = Number(document.getElementById('rng-cbulk').value);
+    document.getElementById('val-rsig').textContent = fmt(rSig, 1) + ' Ом';
+    document.getElementById('val-cbulk').textContent = cUf + ' мкФ';
+
+    const cF = cUf * 1e-6;
+    const iPeak = UM / rSig;
+    const tauUs = rSig * cF * 1e6;
+    const t05Us = tauUs * Math.LN2;
+    const eJ = 0.5 * cF * UM * UM;
+    const i2t = (UM * UM * cF) / (2 * rSig);
+    const iZc = 2 * Math.PI * 50 * cF * UM;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tMax = 1500;
+    const xOf = t => pad.l + (t / tMax) * pw;
+    const yOf = i => pad.t + ph - (Math.min(i, 90) / 90) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 0; t <= tMax; t += 300){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + ' мкс', x, pad.t + ph + 16);
+    }
+    for (let i = 0; i <= 90; i += 15){
+      const y = yOf(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(i + ' А', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Линия Zero-Crossing
+    const yZc = yOf(iZc);
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yZc); ctx.lineTo(pad.l + pw, yZc); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`Zero-Crossing (φ=0°): ${fmt(iZc,2)} А`, pad.l + pw - 4, yZc - 4);
+
+    // Кривая i(t)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = 0; t <= tMax; t += 10){
+      const iv = iPeak * Math.exp(-t / tauUs);
+      const x = xOf(t), y = yOf(iv);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Маркер T_0.5
+    const mx = xOf(Math.min(t05Us, tMax)), my = yOf(iPeak * 0.5);
+    ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillText(`T_0,5 = ${fmt(t05Us,1)} мкс (${fmt(iPeak*0.5,1)} А)`, Math.min(mx + 8, pad.l + pw - 140), my - 6);
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Время t после замыкания на пике 325,27 В, мкс', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-pulse').innerHTML =
+      `I_peak = <b>${fmt(iPeak,2)} А</b>;  τ = ${fmt(tauUs,1)} мкс;  T_0,5 = <b>${fmt(t05Us,1)} мкс</b>;  E_C = ${fmt(eJ,3)} Дж;  I²t = <b>${fmt(i2t,3)} А²·с</b> (в нуле: ${fmt(iZc,2)} А)`;
+  }
+
+  // График 2: Задача 2 — I_RMS,10мс(N)
+  {
+    const { ctx, w, h } = setupCanvas('cv-group');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const qf = QF_DB[st.qf];
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = n => pad.l + ((n - 1) / 34) * pw;
+    const yMax = Math.max(130, qf.min * 1.6);
+    const yOf = i => pad.t + ph - (Math.min(i, yMax) / yMax) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let n = 5; n <= 35; n += 5){
+      const x = xOf(n); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(n), x, pad.t + ph + 16);
+    }
+    for (let i = 0; i <= yMax; i += 25){
+      const y = yOf(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(i), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Коридор срабатывания QF
+    const yMin = yOf(qf.min), yHigh = yOf(Math.min(qf.max, yMax));
+    ctx.fillStyle = 'rgba(155,28,28,0.09)';
+    ctx.fillRect(pad.l, yHigh, pw, yMin - yHigh);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yMin); ctx.lineTo(pad.l + pw, yMin); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Нижний порог ${st.qf}: ${qf.min} А`, pad.l + 6, yMin - 5);
+
+    // Кривая I_RMS,10мс(N)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let n = 1; n <= 35; n++){
+      const g = calcGroup(n, st.ip1, st.t05, st.rLine, st.mit);
+      const x = xOf(n), y = yOf(g.iRms10);
+      if (n === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const cur = calcGroup(st.n, st.ip1, st.t05, st.rLine, st.mit);
+    const mx = xOf(st.n), my = yOf(cur.iRms10);
+    ctx.fillStyle = cur.iRms10 >= qf.min ? '#9B1C1C' : '#1D5B37';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillText(`${fmt(cur.iRms10,2)} А`, Math.min(mx + 8, pad.l + pw - 70), my - 6);
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Число одновременно включаемых LED-драйверов N, шт.', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-group').innerHTML =
+      `N = ${st.n} (${st.ip1} А / ${st.t05} мкс, R_line = ${fmt(st.rLine,2)} Ом): I_peak,гр = <b>${fmt(cur.iPeak,1)} А</b>;  I²t = <b>${fmt(cur.i2t,2)} А²·с</b>;  I_RMS,10мс = <b>${fmt(cur.iRms10,2)} А</b>`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Задача 3 — N_max по автоматам
+  {
+    const { ctx, w, h } = setupCanvas('cv-nmax');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const ip = Number(document.getElementById('rng-ip3').value);
+    const t05 = Number(document.getElementById('rng-t3').value);
+    document.getElementById('val-ip3').textContent = ip + ' А';
+    document.getElementById('val-t3').textContent = t05 + ' мкс';
+
+    const tau = (t05 * 1e-6) / Math.LN2;
+    const i2t1 = 0.5 * ip * ip * tau;
+    const iRms1 = Math.sqrt(i2t1 / 0.01);
+
+    const keys = ['B10', 'C10', 'D10', 'B16', 'C16', 'D16'];
+    const vals = keys.map(k => Math.floor(QF_DB[k].min / iRms1));
+    const maxV = Math.max(26, Math.max(...vals) + 4);
+
+    const pad = { l:46, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 5){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(v), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / keys.length;
+    keys.forEach((k, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(vals[i]);
+      ctx.fillStyle = k.startsWith('D') ? '#8A6B3B' : (k.startsWith('C') ? '#1E3A5F' : '#1D5B37');
+      ctx.fillRect(cx - 20, y, 40, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(vals[i] + ' шт.', cx, y - 5);
+      ctx.font = 'bold 11px Consolas,monospace';
+      ctx.fillText(k, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-nmax').innerHTML =
+      `I_peak = ${ip} А, T_0,5 = ${t05} мкс → I²t_1 = <b>${fmt(i2t1,3)} А²·с</b>, I_RMS,10мс,1 = <b>${fmt(iRms1,2)} А</b> → ` +
+      keys.map((k,i) => `${k}: <b>${vals[i]}</b>`).join(' · ') + ' шт.';
+  }
+
+  // График 4: Сравнение I²t методов подавления
+  {
+    const { ctx, w, h } = setupCanvas('cv-mit');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const rIcl = Number(document.getElementById('rng-ricl').value);
+    const stages = Number(document.getElementById('sel-stages').value);
+    document.getElementById('val-ricl').textContent = rIcl + ' Ом';
+
+    const nStage = Math.ceil(25 / stages);
+    const gDirect = calcGroup(25, 40, 180, 0.35, 'none');
+    const gCasc = calcGroup(nStage, 40, 180, 0.35, 'none');
+    const gIcl = calcGroup(25, 40, 180, 0.35 + rIcl, 'none');
+    const gZc = calcGroup(25, 40, 180, 0.35, 'zc');
+
+    const bars = [
+      { lbl:'Прямой пуск (25)', v:gDirect.i2t, c:'#9B1C1C' },
+      { lbl:`Каскад (${stages} ст.)`, v:gCasc.i2t, c:'#8A6B3B' },
+      { lbl:`ICL (${rIcl} Ом)`, v:gIcl.i2t, c:'#1E3A5F' },
+      { lbl:'Zero-Crossing', v:gZc.i2t, c:'#1D5B37' }
+    ];
+    const maxV = Math.max(70, gDirect.i2t * 1.15);
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 15){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(v), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / bars.length;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 26, y, 52, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,2) + ' А²·с', cx, y - 5);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-mit').innerHTML =
+      `Прямой пуск 25 шт.: <b>${fmt(gDirect.i2t,2)} А²·с</b> → Каскад (${stages} ст., max ${nStage} шт.): <b>${fmt(gCasc.i2t,2)} А²·с</b> (в ${fmt(gDirect.i2t/gCasc.i2t,2)}× ниже) → ICL ${rIcl} Ом: <b>${fmt(gIcl.i2t,2)} А²·с</b>`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

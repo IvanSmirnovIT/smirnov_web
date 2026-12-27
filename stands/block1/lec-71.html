@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 71. Системы с ИБП и токи КЗ при работе от батарей — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 71. Системы с ИБП (VFI/VI/VFD) и токи КЗ от батарей</h1>
+        <p>Интерактивный стенд (Тип Г): ограничение КЗ инвертором (1,5–3×), байпас SCR (I²t), Пейкерт и «плавающий ноль»</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 62040-3-2024</span>
+      <span class="norm-tag">ГОСТ IEC 62040-1-2024</span>
+      <span class="norm-tag">ГОСТ IEC 60898-1-2020</span>
+      <span class="norm-tag">ГОСТ Р 70646.1-2023</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема ИБП 10 кВА (АКБ vs байпас SCR)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Селективность C16/B10 и I²t байпаса</button>
+    <button class="tab-btn" data-tab="2">§ 3. Закон Пейкерта и «плавающий ноль»</button>
+    <button class="tab-btn" data-tab="3">§ 4. Топологии, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Схема ИБП 10 кВА (VFI-SS-111): Инвертор IGBT ∥ Байпас SCR → Щит ГП</h2>
+          <span class="status-pill st-danger" id="g-status">БЛЭКАУТ: C16 НЕ СРАБОТАЛ!</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="ups-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="21" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">СХЕМА ГАРАНТИРОВАННОГО ПИТАНИЯ 230 В (ИБП 10 кВА, I_н = 43,48 А)</text>
+            <text id="svg-sub" x="800" y="36" text-anchor="end" font-family="Consolas,monospace" font-size="10" fill="#9B1C1C">Режим: ОТ БАТАРЕЙ (сети нет) | I_кз = 86,96 А</text>
+
+            <!-- Grid Input -->
+            <rect id="grid-box" x="24" y="68" width="110" height="104" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="79" y="88" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700">СЕТЬ 230 В</text>
+            <text id="txt-grid-st" x="79" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">ОТКЛЮЧЕНА</text>
+            <text x="79" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">I_кз,сети = 1500 А</text>
+            <text id="txt-in-qf" x="79" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">Ввод: 1P (N сквозн.)</text>
+
+            <!-- Static Bypass Line (Top) -->
+            <path id="path-byp" d="M 134 95 L 485 95 L 485 150" fill="none" stroke="#9C9486" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <rect id="byp-box" x="255" y="74" width="145" height="40" rx="2" fill="#FAF9F5" stroke="#9C9486" stroke-width="1.4"/>
+            <text id="txt-byp" x="327" y="98" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#6B7280">Байпас SCR (недоступен)</text>
+
+            <!-- Online UPS Inverter Path (Middle) -->
+            <line x1="134" y1="150" x2="185" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+            <rect id="inv-box" x="185" y="126" width="275" height="106" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text x="322" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">ОНЛАЙН-ИБП VFI-SS-111 (10 кВА)</text>
+            <rect x="200" y="158" width="76" height="36" fill="#FFFFFF" stroke="#1E3A5F"/>
+            <text x="238" y="180" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5">AC → DC</text>
+            <rect x="304" y="158" width="140" height="36" fill="#FDF3E3" stroke="#8A530B" stroke-width="1.4"/>
+            <text id="txt-inv-lim" x="374" y="174" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A530B">IGBT: 2,0×I_н = 87,0 А</text>
+            <text x="374" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#3E454D">вирт. импеданс Z_v</text>
+            <text id="txt-inv-t" x="322" y="218" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">Лимит перегрузки: 100–500 мс → СТОП</text>
+
+            <!-- Battery Block -->
+            <rect x="200" y="252" width="145" height="58" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="272" y="272" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">АКБ (AGM C20=100)</text>
+            <text x="272" y="290" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">Пейкерт k=1,25: 78 мин</text>
+            <line x1="272" y1="232" x2="272" y2="252" stroke="#161A1D" stroke-width="2"/>
+
+            <!-- Floating Neutral Indicator -->
+            <rect id="npe-box" x="360" y="252" width="175" height="58" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.3"/>
+            <text id="txt-npe-1" x="447" y="272" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">Нейтраль N–PE: СВЯЗАНА</text>
+            <text id="txt-npe-2" x="447" y="292" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">V_N-PE ≈ 0 В | УЗО работает</text>
+
+            <!-- Output Bus to Breakers -->
+            <line x1="460" y1="176" x2="545" y2="176" stroke="#161A1D" stroke-width="2.2"/>
+            <line x1="545" y1="110" x2="545" y2="236" stroke="#1E3A5F" stroke-width="3.2"/>
+
+            <!-- Faulted Feeder (Top) -->
+            <line x1="545" y1="132" x2="578" y2="132" stroke="#9B1C1C" stroke-width="2"/>
+            <g transform="translate(578,118)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="8" y2="14" stroke-width="1.6"/>
+              <line x1="5" y1="10" x2="11" y2="18" stroke-width="1.3"/><line x1="11" y1="10" x2="5" y2="18" stroke-width="1.3"/>
+              <line x1="8" y1="14" x2="26" y2="6" stroke-width="1.7"/>
+              <line x1="26" y1="14" x2="52" y2="14" stroke-width="1.6"/>
+              <path d="M 31 14 L 31 20 L 37 20 L 37 14" stroke-width="1.2"/>
+              <path d="M 41 14 A 4 4 0 0 0 48 14" stroke-width="1.2"/>
+              <text id="txt-qf-out" x="26" y="-2" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">QF1 C16</text>
+            </g>
+            <line x1="630" y1="132" x2="665" y2="132" stroke="#9B1C1C" stroke-width="2"/>
+            <rect id="flt-ld" x="665" y="104" width="128" height="58" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text x="729" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">КЗ НА ЛИНИИ 1!</text>
+            <text id="txt-trip-st" x="729" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">87 А &lt; 160 А (НЕТ!)</text>
+
+            <!-- Healthy Server Rack (Bottom) -->
+            <line x1="545" y1="212" x2="665" y2="212" stroke="#161A1D" stroke-width="1.8"/>
+            <rect id="srv-box" x="665" y="182" width="128" height="62" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text x="729" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">СЕРВЕРЫ (Стойка 2)</text>
+            <text id="txt-srv-st" x="729" y="224" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">ПОГАСЛИ (БЛЭКАУТ)</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ IEC 62040-3-2024, ГОСТ IEC 60898-1-2020):</text>
+            <g transform="translate(36,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF1 — автомат (B: 3–5×I_н, C: 5–10×I_н)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">VFI-SS-111 — онлайн-ИБП двойного преобразования</text>
+            </g>
+            <g transform="translate(415,360)">
+              <text x="0" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">SCR — тиристорный статический байпас (10×I_н)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Правило: I_n,B ≤ I_n,ИБП / 5 | I_n,C ≤ I_n,ИБП / 10</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Ток КЗ источника</div><div class="m-val" id="m1-v">86,96 А</div><div class="m-sub" id="m1-s">2,0 × I_н (инвертор)</div></div>
+          <div class="metric"><div class="m-lbl">Порог отсечки АВ</div><div class="m-val" id="m2-v">160,0 А</div><div class="m-sub" id="m2-s">C16 (10 × 16 А)</div></div>
+          <div class="metric"><div class="m-lbl">Запас I_кз / I_m,max</div><div class="m-val" id="m3-v">0,54×</div><div class="m-sub" id="m3-s">−45,7 % (НЕ ХВАТАЕТ!)</div></div>
+          <div class="metric"><div class="m-lbl">Стойка 2 (селект.)</div><div class="m-val" id="m4-v">БЛЭКАУТ</div><div class="m-sub" id="m4-s">ИБП ушёл в защиту</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии КЗ и режимы ИБП</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1_c16"><strong>Задача 1: АКБ + C16</strong><span>86,96 А &lt; 160 А → блэкаут!</span></button>
+          <button class="preset-btn" data-preset="t1_b10"><strong>Задача 1: АКБ + B10</strong><span>86,96 А &gt; 50 А (1,74×) → PASS</span></button>
+          <button class="preset-btn" data-preset="t2_byp"><strong>Задача 2: Байпас 1500 А</strong><span>Сеть жива → C16 за &lt; 10 мс</span></button>
+          <button class="preset-btn" data-preset="t3_flt"><strong>Задача 3: Плавающий N</strong><span>2P открыт, 50 БП → 68,9 мА!</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-bat">Работа от АКБ (инвертор)</button>
+          <button class="tgl-btn" id="btn-byp">Сеть жива (байпас SCR)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-c16">C16</button>
+          <button class="tgl-btn" id="btn-b16">B16</button>
+          <button class="tgl-btn" id="btn-b10">B10</button>
+          <button class="tgl-btn" id="btn-b6">B6</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-n-ok">N–PE связана</button>
+          <button class="tgl-btn" id="btn-n-flt">Плавающий N (2P)</button>
+        </div>
+
+        <div class="verdict v-danger" id="g-verdict">
+          БЛЭКАУТ СЕРВЕРНОЙ! В режиме АКБ инвертор 10 кВА ограничивает КЗ до 86,96 А (2,0× I_н), что на 45,7 % ниже порога магнитной отсечки C16 (160 А). ИБП отключается по перегрузке за 100–500 мс, гася все исправные стойки. Замените линии на B10 / B6!
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры ИБП и сети</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Мощность 1-ф ИБП S (кВА) <span id="v-s">10 кВА</span></label><input type="range" id="s-s" min="3" max="30" step="1" value="10"></div>
+            <div class="ctrl"><label>Ограничение инвертора k_огр (× I_н) <span id="v-ko">2,0×</span></label><input type="range" id="s-ko" min="1.5" max="3.0" step="0.1" value="2.0"></div>
+            <div class="ctrl"><label>Ток КЗ внешней сети (А) <span id="v-ig">1500 А</span></label><input type="range" id="s-ig" min="500" max="3000" step="100" value="1500"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Ток КЗ инвертора vs гарантированный порог отсечки АВ</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Мощность ИБП S (кВА) <span id="v-p1-s">10 кВА</span></label><input type="range" id="s-p1-s" min="5" max="25" step="1" value="10"></div>
+          <div class="ctrl"><label>Коэф. ограничения k_огр <span id="v-p1-k">2,0×</span></label><input type="range" id="s-p1-k" min="1.5" max="3.0" step="0.1" value="2.0"></div>
+        </div>
+        <canvas class="plot" id="c-sel"></canvas>
+        <div class="equation" id="eq-sel">10 кВА (I_н=43,48 А): при 2,0× (86,96 А) проходят B10 (50 А, 1,74×) и B6 (30 А); C16 (160 А) и C10 (100 А) — FAIL!</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Тепловой интеграл I²t статического байпаса SCR</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Ток КЗ сети I_кз,сети (А) <span id="v-p2-ik">1500 А</span></label><input type="range" id="s-p2-ik" min="600" max="2500" step="100" value="1500"></div>
+          <div class="ctrl"><label>Время откл. АВ t_откл (мс) <span id="v-p2-t">10 мс</span></label><input type="range" id="s-p2-t" min="3" max="20" step="1" value="10"></div>
+        </div>
+        <canvas class="plot" id="c-i2t"></canvas>
+        <div class="equation" id="eq-i2t">Предел байпаса (10×I_н, 100 мс) = 18 904 А²·с | При 1500 А: 10 мс = 22 500 А²·с (&gt; предела! Нужен АВ класса 3 или aR/gG)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Закон Пейкерта: реальная автономия АКБ AGM (k=1,25) vs LiFePO₄</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Мощность нагрузки P (кВт, шина 240 В) <span id="v-p3-p">10 кВт</span></label><input type="range" id="s-p3-p" min="2" max="20" step="1" value="10"></div>
+          <div class="ctrl"><label>Показатель Пейкерта AGM k <span id="v-p3-k">1,25</span></label><input type="range" id="s-p3-k" min="1.05" max="1.35" step="0.02" value="1.25"></div>
+        </div>
+        <canvas class="plot" id="c-peuk"></canvas>
+        <div class="equation" id="eq-peuk">10 кВт (I=44,33 А, C20=100 А·ч): наивно 135 мин → AGM (k=1,25): 78 мин (−42 %) | LiFePO₄ (k=1,05): 121 мин</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. «Плавающий ноль»: ток через человека I_h от числа БП (C_Y)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Число импульсных БП на стойке N <span id="v-p4-n">50 шт.</span></label><input type="range" id="s-p4-n" min="1" max="80" step="1" value="50"></div>
+          <div class="ctrl"><label>Ёмкость 1 фильтра C_Y (нФ) <span id="v-p4-c">20 нФ</span></label><input type="range" id="s-p4-c" min="10" max="30" step="5" value="20"></div>
+        </div>
+        <canvas class="plot" id="c-float"></canvas>
+        <div class="equation" id="eq-float">1 прибор (10 нФ): I_h = 0,723 мА (0,72 В) | Стойка 50 БП (1,0 мкФ): I_з = 72,26 мА, I_h = 68,93 мА (68,9 В — ОПАСНО!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Топологии ИБП по ГОСТ IEC 62040-3-2024 и токи КЗ</h2></div>
+        <table class="acad">
+          <thead><tr><th>Топология</th><th>Переход</th><th>КЗ от сети</th><th>КЗ от АКБ</th><th>Применение</th></tr></thead>
+          <tbody>
+            <tr><td><strong>VFD (offline)</strong></td><td>4–12 мс</td><td>Полный I_кз,сети</td><td>1,1–2,0 × I_н</td><td>ПК, роутер, быт</td></tr>
+            <tr><td><strong>VI (line-int.)</strong></td><td>2–6 мс</td><td>I_кз,сети (−10–30 %)</td><td>1,5–2,5 × I_н</td><td>Малые серверные, АСУ</td></tr>
+            <tr><td><strong>VFI (online)</strong></td><td><strong>0 мс</strong></td><td>Байпас SCR 10–20×</td><td><strong>1,5–3,0 × I_н</strong></td><td>ЦОД, медицина, стойки</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист проектирования щита гарантированного питания</h2></div>
+        <ol class="check-list">
+          <li><strong>Правило 1/5 и 1/10:</strong> в режиме АКБ ставьте автоматы `B` (`I_n,B ≤ I_n,ИБП / 5`), а `C` — только если `I_n,C ≤ I_n,ИБП / 10`.</li>
+          <li><strong>Пример ЦОД 100 кВА:</strong> `I_n = 144,34 А`, КЗ от АКБ `288,7 А` — стоечный `C32` (320 А) не проходит, замена на `B32` (160 А) даёт запас `1,80×`.</li>
+          <li><strong>Проверка I²t байпаса:</strong> сквозная энергия отходящего АВ должна быть ниже ударного предела тиристоров SCR (`aR / gG` или АВ класса 3).</li>
+          <li><strong>Автономия по Пейкерту:</strong> не делите `C20 / I`; закладывайте запас `20–25 %` на старение АКБ и проверяйте таблицы `W/cell`.</li>
+          <li><strong>Нейтраль N–PE:</strong> не рвите сквозной N перед бестрансформаторным ИБП; за разделительным тр-ром делайте перемычку `N–PE` либо полноценную `IT` с `IMD`.</li>
+          <li><strong>Актуальные стандарты:</strong> ссылайтесь на `ГОСТ IEC 62040-3-2024` (с 01.02.2025) и `ГОСТ IEC 62040-1-2024` (с 01.04.2026).</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> защиту за ИБП всегда считают в <strong>двух режимах</strong>. При живой сети КЗ гасит <strong>статический байпас</strong> (проверяйте `I²t`). От батарей ток срезан до `1,5–3 × I_н` — поэтому линии строят на `B6/B10/B16` (или `eFuse`) с проверкой автономии по Пейкерту и привязки `N–PE`.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> работы в щитах ГП, цепях `N–PE` и АКБ выполняет только квалифицированный персонал по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> при снятом напряжении. <strong>Отключение вводного автомата НЕ обесточивает выход и DC-шину ИБП!</strong> Обязательно отключайте батарейный автомат и проверяйте отсутствие напряжения на всех полюсах и между N и PE.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 62040-3-2024</strong> (с 01.02.2025) и <strong>ГОСТ IEC 62040-1-2024</strong> (с 01.04.2026) — Системы бесперебойного энергоснабжения (UPS).</li>
+          <li><strong>ГОСТ IEC 60898-1-2020</strong>; <strong>ГОСТ Р 50571.4.41-2022</strong>; <strong>ГОСТ Р 70646.1-2023 (NEQ IEC 60479-1:2018)</strong>; <strong>ПУЭ-7</strong> (гл. 1.7, 3.1).</li>
+          <li>Katarzyński J., Olesz M. (2020). Fault Loop Impedance in Circuits Fed by UPS. <em>Sustainability</em>, 12(23). <a href="https://doi.org/10.3390/su122310126" target="_blank" rel="noopener">DOI: 10.3390/su122310126</a></li>
+          <li>Hu X. et al. (2024). Adaptive Virtual-Impedance Current-Limiting Method. <em>Electronics</em>, 13(14). <a href="https://doi.org/10.3390/electronics13142750" target="_blank" rel="noopener">DOI: 10.3390/electronics13142750</a></li>
+          <li>Sankhwar P., Sankhwar K. (2026). Arc-Flash Hazards in Healthcare & Data Centers. <em>Standards</em>, 6(2). <a href="https://doi.org/10.3390/standards6020019" target="_blank" rel="noopener">DOI: 10.3390/standards6020019</a></li>
+          <li>Zhang Y., Feng Q. (2026). Power Electronics for Next-Gen AI Data Centers. <em>Electronics</em>, 15(23). <a href="https://doi.org/10.3390/electronics15235508" target="_blank" rel="noopener">DOI: 10.3390/electronics15235508</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 70</em> мы разобрали скин-эффект в мощных линиях; здесь решили проблему селективности за ИБП; в <em>Лекции 72</em> переходим к ДГУ — затухающему току КЗ альтернатора и схеме переключения нейтрали в АВР.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1_c16',
+    mode: 'bat', // 'bat' or 'byp'
+    breaker: 'C16',
+    floatN: false,
+    sKva: 10,
+    kOgr: 2.0,
+    iGrid: 1500,
+    tTripMs: 10,
+    pBat: 10,
+    kPeuk: 1.25,
+    nPsu: 50,
+    cYnf: 20
+  };
+
+  const brkMap = { C16: [16, 10], B16: [16, 5], B10: [10, 5], B6: [6, 5] };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1_c16') {
+      state.mode = 'bat'; state.breaker = 'C16'; state.floatN = false; state.sKva = 10; state.kOgr = 2.0;
+    } else if (name === 't1_b10') {
+      state.mode = 'bat'; state.breaker = 'B10'; state.floatN = false; state.sKva = 10; state.kOgr = 2.0;
+    } else if (name === 't2_byp') {
+      state.mode = 'byp'; state.breaker = 'C16'; state.floatN = false; state.sKva = 10; state.iGrid = 1500;
+    } else if (name === 't3_flt') {
+      state.mode = 'bat'; state.breaker = 'B10'; state.floatN = true; state.nPsu = 50; state.cYnf = 20;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-s').value = state.sKva; $('s-p1-s').value = state.sKva;
+    $('s-ko').value = state.kOgr; $('s-p1-k').value = state.kOgr;
+    $('s-ig').value = state.iGrid; $('s-p2-ik').value = state.iGrid;
+    $('btn-bat').classList.toggle('active', state.mode === 'bat');
+    $('btn-byp').classList.toggle('active', state.mode === 'byp');
+    ['C16','B16','B10','B6'].forEach(k => $('btn-' + k.toLowerCase()).classList.toggle('active', state.breaker === k));
+    $('btn-n-ok').classList.toggle('active', !state.floatN);
+    $('btn-n-flt').classList.toggle('active', state.floatN);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-bat').addEventListener('click', () => { state.mode = 'bat'; syncInputs(); updateAll(); });
+  $('btn-byp').addEventListener('click', () => { state.mode = 'byp'; syncInputs(); updateAll(); });
+  ['C16','B16','B10','B6'].forEach(k => $('btn-' + k.toLowerCase()).addEventListener('click', () => { state.breaker = k; syncInputs(); updateAll(); }));
+  $('btn-n-ok').addEventListener('click', () => { state.floatN = false; syncInputs(); updateAll(); });
+  $('btn-n-flt').addEventListener('click', () => { state.floatN = true; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-s', v => { state.sKva = v; $('s-p1-s').value = v; });
+  bindR('s-ko', v => { state.kOgr = v; $('s-p1-k').value = v; });
+  bindR('s-ig', v => { state.iGrid = v; $('s-p2-ik').value = v; });
+  bindR('s-p1-s', v => { state.sKva = v; $('s-s').value = v; });
+  bindR('s-p1-k', v => { state.kOgr = v; $('s-ko').value = v; });
+  bindR('s-p2-ik', v => { state.iGrid = v; $('s-ig').value = v; });
+  bindR('s-p2-t', v => state.tTripMs = v);
+  bindR('s-p3-p', v => state.pBat = v);
+  bindR('s-p3-k', v => state.kPeuk = v);
+  bindR('s-p4-n', v => state.nPsu = v);
+  bindR('s-p4-c', v => state.cYnf = v);
+
+  function updateSVG() {
+    $('v-s').textContent = fmt(state.sKva, 0) + ' кВА';
+    $('v-ko').textContent = fmt(state.kOgr, 1) + '×';
+    $('v-ig').textContent = fmt(state.iGrid, 0) + ' А';
+    $('v-p1-s').textContent = fmt(state.sKva, 0) + ' кВА';
+    $('v-p1-k').textContent = fmt(state.kOgr, 1) + '×';
+    $('v-p2-ik').textContent = fmt(state.iGrid, 0) + ' А';
+    $('v-p2-t').textContent = fmt(state.tTripMs, 0) + ' мс';
+    $('v-p3-p').textContent = fmt(state.pBat, 0) + ' кВт';
+    $('v-p3-k').textContent = fmt(state.kPeuk, 2);
+    $('v-p4-n').textContent = fmt(state.nPsu, 0) + ' шт.';
+    $('v-p4-c').textContent = fmt(state.cYnf, 0) + ' нФ';
+
+    const iNom = (state.sKva * 1000) / 230;
+    const iInv = state.kOgr * iNom;
+    const iSrc = state.mode === 'byp' ? state.iGrid : iInv;
+    const [inBrk, kEm] = brkMap[state.breaker];
+    const iMag = inBrk * kEm;
+    const ratio = iSrc / iMag;
+    const trips = ratio >= 1.0;
+
+    $('svg-sub').textContent = (state.mode === 'byp' ? 'Режим: БАЙПАС SCR (сеть жива)' : 'Режим: ОТ БАТАРЕЙ (инвертор)') + ' | I_кз = ' + fmt(iSrc, 1) + ' А';
+    $('svg-sub').setAttribute('fill', trips ? '#1D5B37' : '#9B1C1C');
+
+    $('grid-box').setAttribute('fill', state.mode === 'byp' ? '#E9F3EC' : '#FCECEC');
+    $('grid-box').setAttribute('stroke', state.mode === 'byp' ? '#1D5B37' : '#9B1C1C');
+    $('txt-grid-st').setAttribute('fill', state.mode === 'byp' ? '#1D5B37' : '#9B1C1C');
+    $('txt-grid-st').textContent = state.mode === 'byp' ? 'В НОРМЕ (230 В)' : 'ОТКЛЮЧЕНА';
+    $('txt-in-qf').textContent = state.floatN ? 'Ввод: 2P РАЗОРВАН!' : 'Ввод: 1P (N сквозн.)';
+
+    $('path-byp').setAttribute('stroke', state.mode === 'byp' ? '#1D5B37' : '#9C9486');
+    $('path-byp').setAttribute('stroke-dasharray', state.mode === 'byp' ? 'none' : '5 3');
+    $('byp-box').setAttribute('fill', state.mode === 'byp' ? '#E9F3EC' : '#FAF9F5');
+    $('byp-box').setAttribute('stroke', state.mode === 'byp' ? '#1D5B37' : '#9C9486');
+    $('txt-byp').setAttribute('fill', state.mode === 'byp' ? '#1D5B37' : '#6B7280');
+    $('txt-byp').textContent = state.mode === 'byp' ? 'Байпас SCR АКТИВЕН' : 'Байпас SCR (недоступен)';
+
+    $('txt-inv-lim').textContent = 'IGBT: ' + fmt(state.kOgr,1) + '×I_н = ' + fmt(iInv,1) + ' А';
+    $('txt-qf-out').textContent = 'QF1 ' + state.breaker;
+    $('txt-qf-out').setAttribute('fill', trips ? '#1D5B37' : '#9B1C1C');
+    $('txt-trip-st').textContent = fmt(iSrc,0) + ' А ' + (trips ? '≥ ' : '< ') + iMag + ' А (' + (trips ? 'ОТКЛ.!' : 'НЕТ!') + ')';
+    $('txt-trip-st').setAttribute('fill', trips ? '#1D5B37' : '#9B1C1C');
+
+    $('srv-box').setAttribute('fill', trips ? '#E9F3EC' : '#FCECEC');
+    $('srv-box').setAttribute('stroke', trips ? '#1D5B37' : '#9B1C1C');
+    $('txt-srv-st').setAttribute('fill', trips ? '#1D5B37' : '#9B1C1C');
+    $('txt-srv-st').textContent = trips ? 'РАБОТАЮТ (PASS)' : 'ПОГАСЛИ (БЛЭКАУТ)';
+
+    $('npe-box').setAttribute('fill', state.floatN ? '#FCECEC' : '#E9F3EC');
+    $('npe-box').setAttribute('stroke', state.floatN ? '#9B1C1C' : '#1D5B37');
+    $('txt-npe-1').setAttribute('fill', state.floatN ? '#9B1C1C' : '#1D5B37');
+    $('txt-npe-1').textContent = state.floatN ? 'ПЛАВАЮЩИЙ N (115 В)!' : 'Нейтраль N–PE: СВЯЗАНА';
+    $('txt-npe-2').textContent = state.floatN ? 'При пробое: I_h = 68,9 мА!' : 'V_N-PE ≈ 0 В | УЗО работает';
+
+    $('m1-v').textContent = fmt(iSrc, 1) + ' А';
+    $('m1-s').textContent = state.mode === 'byp' ? 'через байпас SCR' : (fmt(state.kOgr,1) + '× I_н (инвертор)');
+    $('m2-v').textContent = fmt(iMag, 0) + ' А';
+    $('m2-s').textContent = state.breaker + ' (' + kEm + '×' + inBrk + ' А)';
+    $('m3-v').textContent = fmt(ratio, 2) + '×';
+    $('m3-s').textContent = trips ? 'гарант. отсечка' : ('дефицит ' + fmt((ratio-1)*100,1) + ' %');
+    $('m4-v').textContent = trips ? 'РАБОТАЕТ' : 'БЛЭКАУТ';
+    $('m4-s').textContent = trips ? 'селективность OK' : 'ИБП ушёл в защиту';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (state.floatN) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'ПЛАВАЮЩИЙ НОЛЬ (68,9 мА)';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'ОПАСНОСТЬ ПЛАВАЮЩЕГО НУЛЯ: разрыв входного N двухполюсным автоматом оторвал выход от PE. Потенциал N–PE поднялся до 115 В, а на стойке из 50 БП (C_Y=1,0 мкФ) ток первого пробоя через человека достигает 68,93 мА (68,9 В) — зона тяжёлого поражения по ГОСТ Р 70646.1-2023!';
+    } else if (!trips) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'БЛЭКАУТ: ' + state.breaker + ' НЕ СРАБОТАЛ!';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'СЕЛЕКТИВНОСТЬ НАРУШЕНА! Инвертор ' + state.sKva + ' кВА отдаёт лишь ' + fmt(iSrc,1) + ' А, а порог мгновенной отсечки ' + state.breaker + ' равен ' + iMag + ' А (запас ' + fmt(ratio,2) + '×). ИБП выключится за 100–500 мс и погасит все серверы. Перейдите на B10 / B6!';
+    } else if (state.mode === 'byp') {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'БАЙПАС SCR: PASS (' + fmt(iSrc,0) + ' А)';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Сеть жива: статический байпас за 0–4 мс перекинул КЗ на сеть (' + fmt(iSrc,0) + ' А), автомат ' + state.breaker + ' отключился быстрее полупериода (< 10 мс), стойка 2 продолжает работу. Обязательно проверьте I²t тиристора байпаса!';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'АКБ + ' + state.breaker + ': PASS (' + fmt(ratio,2) + '×)';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Селективность от батарей обеспечена! Ток КЗ инвертора ' + fmt(iSrc,1) + ' А превышает верхнюю границу отсечки ' + state.breaker + ' (' + iMag + ' А) в ' + fmt(ratio,2) + '×. Аварийная линия отключается за 5–20 мс, остальные серверы остаются в работе.';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawSelPlot() {
+    const { ctx, w, h } = setupCanvas('c-sel');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const iInv = state.kOgr * (state.sKva * 1000 / 230);
+    const brks = [
+      { lbl: 'C16', v: 160 }, { lbl: 'C10', v: 100 }, { lbl: 'B16', v: 80 }, { lbl: 'B10', v: 50 }, { lbl: 'B6', v: 30 }
+    ];
+    const maxI = Math.max(180, iInv * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxI * i / 4) + ' А', pad.l - 6, y + 3);
+    }
+
+    const bw = Math.min(54, pw / 7);
+    const gap = (pw - bw * brks.length) / (brks.length + 1);
+    brks.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxI) * ph;
+      const ok = iInv >= b.v;
+      ctx.fillStyle = ok ? '#1D5B37' : '#9B1C1C';
+      ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(b.v + ' А', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Consolas,monospace';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    const yInv = pad.t + ph - (iInv / maxI) * ph;
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yInv); ctx.lineTo(w - pad.r, yInv); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1E3A5F'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('I_кз,инв = ' + fmt(iInv,1) + ' А', w - pad.r - 4, yInv - 5);
+
+    $('eq-sel').textContent = state.sKva + ' кВА (' + fmt(state.kOgr,1) + '×): I_кз,инв = ' + fmt(iInv,1) + ' А | Проходят автоматы с I_m,max ≤ ' + fmt(iInv,1) + ' А (зелёные столбцы)';
+  }
+
+  function drawI2tPlot() {
+    const { ctx, w, h } = setupCanvas('c-i2t');
+    const pad = { l: 58, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const iNom = (state.sKva * 1000) / 230;
+    const limScr = (10 * iNom) ** 2 * 0.1;
+    const i2tCur = (state.iGrid ** 2) * (state.tTripMs / 1000);
+    const i2tLim3 = Math.min(i2tCur, i2tCur * 0.42); // current-limiting class 3 estimate
+    const maxV = Math.max(limScr, i2tCur) * 1.2;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxV * i / 4000, 0) + 'к', pad.l - 6, y + 3);
+    }
+
+    const bars = [
+      { lbl: 'Предел SCR', v: limScr, col: '#1E3A5F' },
+      { lbl: 'Без огранич.', v: i2tCur, col: i2tCur > limScr ? '#9B1C1C' : '#1D5B37' },
+      { lbl: 'АВ класса 3', v: i2tLim3, col: i2tLim3 > limScr ? '#8A530B' : '#1D5B37' }
+    ];
+    const bw = Math.min(82, pw / 4.5);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxV) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmtInt(b.v), x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-i2t').textContent = 'Предел SCR = ' + fmtInt(limScr) + ' А²·с | I_кз=' + state.iGrid + ' А за ' + state.tTripMs + ' мс = ' + fmtInt(i2tCur) + ' А²·с (' + (i2tCur > limScr ? 'ПРЕВЫШАЕТ SCR — нужен АВ кл. 3 / aR!' : 'PASS') + ')';
+  }
+
+  function drawPeukPlot() {
+    const { ctx, w, h } = setupCanvas('c-peuk');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxMin = 180;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxMin * i / 4) + ' м', pad.l - 6, y + 3);
+    }
+
+    const peukMin = (pKw, k) => {
+      const iDis = (pKw * 1000) / (0.94 * 240);
+      return 20 * Math.pow(100 / (iDis * 20), k) * 60;
+    };
+
+    [[1.0, '#9C9486', [4,4]], [1.05, '#1D5B37', []], [state.kPeuk, '#9B1C1C', []]].forEach(([k, col, dash]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let p = 4; p <= 20; p += 1) {
+        const t = peukMin(p, k);
+        const x = pad.l + ((p - 4) / 16) * pw;
+        const y = pad.t + ph - (Math.min(maxMin, t) / maxMin) * ph;
+        if (p === 4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+
+    const tLin = peukMin(state.pBat, 1.0), tAgm = peukMin(state.pBat, state.kPeuk), tLfp = peukMin(state.pBat, 1.05);
+    const xm = pad.l + ((Math.max(4, state.pBat) - 4) / 16) * pw;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, pad.t + ph - (Math.min(maxMin, tAgm) / maxMin) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('-- Серый: C20/I   — Зелёный: LiFePO₄ (1,05)   — Красный: AGM (k=' + fmt(state.kPeuk,2) + ')', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [4, 8, 10, 14, 20].forEach(p => ctx.fillText(p + ' кВт', pad.l + ((p - 4) / 16) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Нагрузка ИБП P (кВт, шина 240 В, C20 = 100 А·ч)', pad.l + pw / 2, h - 4);
+
+    $('eq-peuk').textContent = state.pBat + ' кВт: наивно ' + fmt(tLin,0) + ' мин → AGM (k=' + fmt(state.kPeuk,2) + '): ' + fmt(tAgm,0) + ' мин (' + fmt((tAgm/tLin-1)*100,0) + ' %) | LiFePO₄: ' + fmt(tLfp,0) + ' мин';
+  }
+
+  function drawFloatPlot() {
+    const { ctx, w, h } = setupCanvas('c-float');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxMa = 100;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 20) + ' мА', pad.l - 6, y + 3);
+    }
+
+    // 30 mA danger threshold
+    const y30 = pad.t + ph - (30 / maxMa) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y30); ctx.lineTo(w - pad.r, y30); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог 30 мА (ГОСТ Р 70646.1-2023)', w - pad.r - 4, y30 - 4);
+
+    const calcIh = (n) => {
+      const cTot = n * state.cYnf * 1e-9;
+      const xc = 1 / (2 * Math.PI * 50 * cTot);
+      return (230 / Math.hypot(1000, xc)) * 1000;
+    };
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let n = 1; n <= 80; n += 1) {
+      const ih = calcIh(n);
+      const x = pad.l + ((n - 1) / 79) * pw;
+      const y = pad.t + ph - (Math.min(maxMa, ih) / maxMa) * ph;
+      if (n === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const ihCur = calcIh(state.nPsu);
+    const xm = pad.l + ((state.nPsu - 1) / 79) * pw;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, pad.t + ph - (Math.min(maxMa, ihCur) / maxMa) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    [1, 20, 40, 60, 80].forEach(n => ctx.fillText(n + ' БП', pad.l + ((n - 1) / 79) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Число импульсных БП на стойке за ИБП с «плавающим нулём»', pad.l + pw / 2, h - 4);
+
+    $('eq-float').textContent = state.nPsu + ' БП × ' + state.cYnf + ' нФ = ' + fmt(state.nPsu * state.cYnf / 1000, 2) + ' мкФ → I_h = ' + fmt(ihCur,2) + ' мА (V_h = ' + fmt(ihCur,1) + ' В) — ' + (ihCur > 30 ? 'ЗОНА ТЯЖЁЛОЙ ОПАСНОСТИ!' : 'безопасно');
+  }
+
+  function drawAllPlots() {
+    drawSelPlot();
+    drawI2tPlot();
+    drawPeukPlot();
+    drawFloatPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

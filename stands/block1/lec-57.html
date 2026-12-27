@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 57. Проектирование щита с автоматизацией (KNX / Wiren Board) — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 57</div>
+        <h1 class="brand-title">Щит с автоматизацией (KNX / Wiren Board): ЭМС-зонирование, питание и тепло</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+      <span class="norm-tag">ГОСТ EN 50491-3-2017</span>
+      <span class="norm-tag">ГОСТ IEC 61439-1-2024</span>
+      <span class="norm-tag">ПУЭ-7 п. 2.1.16</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема Э3 + ЭМС-зонирование СБ щита</button>
+    <button class="tab-btn" data-tab="1">§ 2. Бюджет KNX 640 мА (Задача 1) и 24 В DC (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Модули DIN и нагрев шкафа (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник SELV/PELV, шины и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3 и ЭМС-зонирование СБ шкафа автоматизации (Band I / Band II)</h2>
+      <p>Разделение силовых цепей <code>230/400 В (Band II)</code> и слаботочных шин <code>KNX SELV 29 В / RS-485 PELV 24 В (Band I)</code> перегородкой по <code>ПУЭ-7 п. 2.1.16</code>, <code>ГОСТ Р 50571.4.41-2022 п. 414.4.2</code> и тепловой расчёт шкафа по <code>ГОСТ IEC 61439-1-2024</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Компоновка СБ + двухъярусная схема Э3 шкафа KNX / Wiren Board</span>
+          <span class="status-pill" id="pill-main">НОРМА: ΔT = 6,6 К · KNX 72,8 %</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ЭМС-зонирование СБ и двухъярусная схема Э3 щита автоматизации KNX и Wiren Board">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СБ + Э3 ЩИТА АВТОМАТИЗАЦИИ — ЭМС-ЗОНИРОВАНИЕ BAND II (230/400 В) И BAND I (SELV/PELV)</text>
+            <text id="svg-cab-hdr" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">1200×800×250 · ΔT = 6,6 К</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЗОНА BAND II (СИЛА 230/400 В — СЛЕВА) -->
+            <rect x="20" y="46" width="376" height="298" fill="#FAF9F5" stroke="#7C4A21" stroke-width="1.4"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЗОНА BAND II — СИЛА 230/400 В AC (ОТДЕЛЬНЫЙ КОРОБ)</text>
+
+            <!-- Верх: Ввод + РКН + ВДТ -->
+            <rect x="30" y="72" width="356" height="72" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <text x="40" y="88" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">РЕЙКА 1: ВВОД QF 3P + УЗИП + РКН + 4×ВДТ</text>
+            <!-- УГО QF -->
+            <line x1="48" y1="108" x2="72" y2="108" stroke="#7C4A21" stroke-width="1.8"/>
+            <line x1="72" y1="108" x2="90" y2="98" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="68" y1="104" x2="76" y2="112" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="76" y1="104" x2="68" y2="112" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M94,108 h5 v-6 h6 v6 h5" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M110,108 a4,4 0 0,1 8,0" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="118" y1="108" x2="150" y2="108" stroke="#7C4A21" stroke-width="1.8"/>
+            <text x="164" y="112" font-family="Consolas,monospace" font-size="9.5" fill="#525860">32 АВ 1P · потери базы: 50,0 Вт</text>
+            <text x="40" y="134" font-family="Consolas,monospace" font-size="9" fill="#525860">Силовые жгуты 230 В идут строго слева и снизу</text>
+
+            <!-- Середина: Релейные актуаторы и диммеры -->
+            <rect x="30" y="154" width="356" height="82" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <text x="40" y="170" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">РЕЙКА 2: АКТУАТОРЫ WB-MR6C (4×) + ДИММЕРЫ (2×)</text>
+            <text x="40" y="190" font-family="Consolas,monospace" font-size="9.5" fill="#8A530B">Тепловыделение реле/диммеров: 32,0 Вт</text>
+            <text x="40" y="208" font-family="Consolas,monospace" font-size="9" fill="#525860">Снабберы RC на катушках 230 В · диоды на 24 В</text>
+            <text x="40" y="224" font-family="Consolas,monospace" font-size="9" fill="#1D5B37">Пересечение силовых и шинных трасс строго под 90°</text>
+
+            <!-- Низ: 3-уровневые клеммники L/NT/PE -->
+            <rect x="30" y="246" width="356" height="86" fill="#FFFFFF" stroke="#15261F" stroke-width="1.2"/>
+            <text x="40" y="264" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РЕЙКА 3: 3-УРОВНЕВЫЕ КЛЕММЫ L / NT / PE (32 шт.)</text>
+            <text x="40" y="284" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Длина: 223,6 мм вместо 515,6 мм (−56,6 % рейки!)</text>
+            <text x="40" y="302" font-family="Consolas,monospace" font-size="9" fill="#525860">Разрывной нож NT — поиск утечки ВДТ за 2 мин</text>
+            <text x="40" y="320" font-family="Consolas,monospace" font-size="9" fill="#525860">Запас снизу 100–120 мм до кабельных сальников</text>
+
+            <!-- ПЕРЕГОРОДКА ПУЭ п. 2.1.16 (0,25 ч) -->
+            <g id="svg-divider">
+              <rect x="401" y="46" width="10" height="298" fill="#15261F"/>
+              <text x="406" y="200" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF" transform="rotate(-90 406 200)">ПЕРЕГОРОДКА BAND I / II (ПУЭ п. 2.1.16)</text>
+            </g>
+
+            <!-- ЗОНА BAND I (СЛАБОТОЧКА SELV / PELV — СПРАВА) -->
+            <rect x="416" y="46" width="384" height="298" fill="#FAF9F5" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="426" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЗОНА BAND I — АВТОМАТИКА SELV / PELV (KNX, RS-485, 24 В DC)</text>
+
+            <!-- БП KNX с дросселем -->
+            <rect x="426" y="72" width="364" height="82" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.2"/>
+            <text x="436" y="88" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">БП KNX 640 мА + ДРОССЕЛЬ (SELV 29 В — НЕ ЗАЗЕМЛЯТЬ!)</text>
+            <text id="svg-knx-i" x="436" y="108" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">Ток: 466 мА (72,8 % · с +20 %: 559,2 мА)</text>
+            <text id="svg-knx-u" x="436" y="126" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">U_кон (распр. 290 м): 24,13 В (норма >= 21 В)</text>
+            <text x="436" y="144" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Кабель J-Y(St)Y 2×2×0,8 (4 кВ AC) · без кольца</text>
+
+            <!-- БП 24 В DC + Предохранительные клеммы -->
+            <rect x="426" y="164" width="364" height="86" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.2"/>
+            <text x="436" y="180" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">БП 24 В DC (HDR-100-24) + СЕЛЕКТИВНЫЕ FU 5×20 мм</text>
+            <text id="svg-dc-p" x="436" y="200" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">P_Σ = 54,80 Вт (+30 %: 71,24 Вт · 2,97 А)</text>
+            <text id="svg-dc-u" x="436" y="218" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Коллектор 25 м (0,75 мм²): U = 23,42 В (ΔU = 2,43 %)</text>
+            <text x="436" y="238" font-family="Consolas,monospace" font-size="8.5" fill="#525860">4 ветки через FU: WB / Реле / Датчики / Сервоприводы</text>
+
+            <!-- Контроллер WB + RS-485 -->
+            <rect x="426" y="260" width="364" height="72" fill="#FFFFFF" stroke="#15261F" stroke-width="1.2"/>
+            <text x="436" y="278" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">КОНТРОЛЛЕР WIREN BOARD + ШИНА RS-485 (MODBUS RTU)</text>
+            <text x="436" y="296" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Шина daisy-chain (не звезда!) · терминаторы 120 Ом</text>
+            <text id="svg-heat-sum" x="436" y="316" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A530B">Всего: 134 мод. (+25 % → 168) · P_loss = 112,0 Вт</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, ГОСТ Р 50571.4.41-2022, ГОСТ EN 50491-3-2017)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF — вводной автомат (x — контакт, ⊓ — тепловой, ⊂ — эл.-магн.); FU — предохранительные клеммы 24 В DC (5×20 мм);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Сплошная перегородка — разделение Band I (SELV/PELV) и Band II (230/400 В) по ПУЭ-7 п. 2.1.16; экран RS-485 — на PE с 1 стороны.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-knx">
+            <div class="metric-lbl">Загрузка KNX 640 мА</div>
+            <div class="metric-val" id="v-knx">72,8 %</div>
+            <div class="metric-sub" id="s-knx">466 мА (U_кон 24,13 В)</div>
+          </div>
+          <div class="metric ok" id="m-dc">
+            <div class="metric-lbl">Бюджет 24 В DC (+30 %)</div>
+            <div class="metric-val" id="v-dc">71,24 Вт</div>
+            <div class="metric-sub" id="s-dc">БП HDR-100-24</div>
+          </div>
+          <div class="metric ok" id="m-dt">
+            <div class="metric-lbl">Перегрев ΔT шкафа</div>
+            <div class="metric-val" id="v-dt">6,6 К</div>
+            <div class="metric-sub" id="s-dt">T_ср = 31,6 °C</div>
+          </div>
+          <div class="metric" id="m-mod">
+            <div class="metric-lbl">Мест на DIN (+25 %)</div>
+            <div class="metric-val" id="v-mod">168 мод.</div>
+            <div class="metric-sub" id="s-mod">2,48× классического</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и выбор корпуса</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="smart_big" onclick="applyPreset('smart_big')">
+              Задача 3А: Умный щит (112 Вт) в шкафу 1200×800×250
+              <small>A_e = 3,088 м² → ΔT = 6,6 К (T_ср = 31,6 °C) — норма без обдува!</small>
+            </button>
+            <button class="preset-btn" data-preset="smart_small" onclick="applyPreset('smart_small')">
+              Задача 3Б: Ошибка — умный щит в тесном 800×600×200
+              <small>A_e = 1,608 м² → ΔT = 12,7 К (на верхней рейке 45–48 °C!)</small>
+            </button>
+            <button class="preset-btn" data-preset="classic" onclick="applyPreset('classic')">
+              Задача 3В: Классический щит 32 гр. (50 Вт, 54→68 мод.)
+              <small>В корпусе 800×600×200: ΔT = 5,7 К (T_ср = 30,7 °C)</small>
+            </button>
+            <button class="preset-btn" data-preset="knx_lump" onclick="applyPreset('knx_lump')">
+              Задача 1 (риск): Весь ток KNX 466 мА в конце линии 290 м
+              <small>Сосредоточенно: ΔU = 9,73 В → U_кон = 19,27 В (&lt; 21 В!)</small>
+            </button>
+            <button class="preset-btn" data-preset="no_div" onclick="applyPreset('no_div')">
+              Ошибка монтажа: Смешанный короб без перегородки Band I/II
+              <small>Нарушение ПУЭ-7 п. 2.1.16 и ГОСТ Р 50571.4.41-2022 п. 414.4.2</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Габарит металлического корпуса</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" id="btn-c-sm" onclick="setCab('small')">800×600×200</button>
+            <button class="tgl-btn active" id="btn-c-bg" onclick="setCab('big')">1200×800×250</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормативный проект щита автоматизации (ГОСТ IEC 61439-1-2024)</strong>
+          Корпус 1200×800×250 мм (A_e = 3,088 м²) отводит 112 Вт с перегревом 6,6 К. Перегородка Band I/II установлена, KNX (466 мА) и 24 В DC (71,24 Вт) имеют запас.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка нагрузок KNX, 24 В DC и теплопотерь</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Ток шины KNX (42 устр. = 466 мА)</span><span class="ctrl-val" id="val-knx">466 мА</span></div>
+              <input type="range" id="rng-knx" min="100" max="640" step="10" value="466" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длина до дальнего узла KNX</span><span class="ctrl-val" id="val-lknx">290 м</span></div>
+              <input type="range" id="rng-lknx" min="50" max="350" step="10" value="290" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Суммарные теплопотери щита P_loss</span><span class="ctrl-val" id="val-ploss">112 Вт</span></div>
+              <input type="range" id="rng-ploss" min="40" max="160" step="2" value="112" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Температура помещения T_пом</span><span class="ctrl-val" id="val-troom">+25 °C</span></div>
+              <input type="range" id="rng-troom" min="18" max="35" step="1" value="25" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Напряжение на линии KNX TP1 (Задача 1) и бюджет 24 В DC Wiren Board (Задача 2)</h2>
+      <p>Сравнение сосредоточенной и распределённой просадки <code>KNX (29 → 21 В)</code> и расчёт мощности БП <code>24 В DC</code> с запасом <code>+30 %</code> и просадкой до коллектора <code>25 м</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Напряжение на конце линии KNX TP1 (72 Ом/км)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-knx"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ток линии KNX</span><span class="ctrl-val" id="val-knx2">466 мА</span></div>
+            <input type="range" id="rng-knx2" min="100" max="640" step="10" value="466" oninput="syncKnx(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Дистанция до дальнего узла</span><span class="ctrl-val" id="val-lknx2">290 м</span></div>
+            <input type="range" id="rng-lknx2" min="50" max="350" step="10" value="290" oninput="syncLknx(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-knx">
+          I = 466 мА (с +20 %: 559,2 мА &lt;= 640 мА): распр. U_кон = 24,13 В (&gt;= 21 В); сосредоточенно на 290 м: 19,27 В (&lt; 21 В!).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Структура бюджета 24 В DC (54,8 Вт → 71,24 Вт с +30 %)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-dc"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина линии к коллектору (0,75 мм²)</span><span class="ctrl-val" id="val-lcol">25 м</span></div>
+            <input type="range" id="rng-lcol" min="5" max="50" step="5" value="25" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Сечение кабеля коллектора</span></div>
+            <select id="sel-scol" onchange="drawPanel1()">
+              <option value="0.5">0,50 мм²</option>
+              <option value="0.75" selected>0,75 мм² (по задаче)</option>
+              <option value="1.5">1,50 мм²</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-dc">
+          P_Σ = 54,80 Вт (2,283 А) → с +30 %: 71,24 Вт (БП 100 Вт, потери 6,09 Вт). Линия 25 м (0,75 мм², 0,5 А): ΔU = 0,583 В (2,43 % → 23,42 В).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Габарит DIN-рейки и тепловой баланс шкафа: классический против умного (Задача 3)</h2>
+      <p>Почему щит автоматизации занимает в <code>2,48 раза</code> больше места (<code>168</code> против <code>68</code> модулей) и выделяет в <code>2,24 раза</code> больше тепла (<code>112</code> против <code>50 Вт</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Перегрев ΔT(P_loss) в корпусах 800×600 и 1200×800</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-therm"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Теплопотери P_loss</span><span class="ctrl-val" id="val-ploss2">112 Вт</span></div>
+            <input type="range" id="rng-ploss2" min="40" max="160" step="2" value="112" oninput="syncPloss(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Температура комнаты T_пом</span><span class="ctrl-val" id="val-troom2">+25 °C</span></div>
+            <input type="range" id="rng-troom2" min="18" max="35" step="1" value="25" oninput="syncTroom(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-therm">
+          ΔT = P_loss / (5,5 · A_e): малый 800×600 (1,608 м²) → 12,7 К (верх ~46 °C!); большой 1200×800 (3,088 м²) → 6,6 К (T_ср = 31,6 °C).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сравнение модулей DIN-рейки и экономия на 3-уровневых клеммах</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-din"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Число управляемых линий</span><span class="ctrl-val" id="val-lines">32 лин.</span></div>
+            <input type="range" id="rng-lines" min="12" max="48" step="4" value="32" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Тип клеммного поля</span></div>
+            <select id="sel-term" onchange="drawPanel2()">
+              <option value="3lvl" selected>3-уровневые L/NT/PE (5,2 мм/лин.)</option>
+              <option value="1lvl">1-уровневые (3×5,2 мм/лин.)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-din">
+          На 32 линии: 1-уровневые = 515,6 мм (28,6 мод.) → 3-уровневые L/NT/PE = 223,6 мм (12,4 мод.) — экономия 292,0 мм (56,6 %)!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник систем SELV/PELV, полевых шин и норм 2026 г.</h2>
+      <p>Разграничение сверхнизковольтных цепей, сравнение шин автоматизации и регламент приёмки щита.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица полевых шин щита автоматизации</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Параметр</th>
+              <th>KNX TP1</th>
+              <th>RS-485 (Modbus RTU)</th>
+              <th>1-Wire</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Класс цепи / питание</strong></td><td>SELV 29 В DC (не заземлять!), дроссель</td><td>PELV 24 В DC (отдельно от A/B)</td><td>5 В DC (DQ + общий + 5 В)</td></tr>
+            <tr><td><strong>Топология</strong></td><td>Линия, дерево, звезда (без кольца!)</td><td>Только последовательная шина</td><td>Линия с малыми отводами</td></tr>
+            <tr><td><strong>Предел длины / согласование</strong></td><td>350 м от БП / 1000 м всего; без R_т</td><td>До 1200 м; резисторы 120 Ом по краям</td><td>5–30 м; подтяжка 4,7 кОм</td></tr>
+            <tr><td><strong>Главный риск в щите</strong></td><td>Кольцо, обычный БП без дросселя</td><td>«Звезда», отсутствие общего провода</td><td>Наводки от силовых жгутов 230 В</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки щита</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка защитного разделения Band I / II:</strong> убедиться в наличии перегородки (<code>ПУЭ-7 п. 2.1.16</code>) или раздельных коробов, пересечении трасс строго под <code>90°</code> и дивайдера на клеммной рейке.</li>
+          <li><strong>Проверка изоляции KNX SELV:</strong> мультиметром убедиться, что жилы шины KNX нигде не соединены с <code>PE</code>, а питание подано от специализированного БП KNX со встроенным дросселем.</li>
+          <li><strong>Контроль селективности 24 В DC:</strong> проверить наличие предохранительных клемм <code>5×20 мм</code> (1–2 А) на отдельных ветвях (контроллер, реле, датчики, сервоприводы) и отделение БП автоматики от БП LED-лент.</li>
+          <li><strong>Проверка шины RS-485:</strong> убедиться в отсутствии «звезды», наличии терминаторов <code>120 Ом</code> на крайних устройствах и одностороннем заземлении экрана на <code>PE</code> в щите.</li>
+          <li><strong>Тепловизионный контроль:</strong> через 2 часа под нагрузкой проверить температуру верхней DIN-рейки (где стоят контроллер и диммеры) и зазоры вокруг БП.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> надёжный щит автоматизации держится на трёх опорах: защитном разделении <code>Band I / II</code>, грамотном питании (<code>KNX 640 мА</code> с дросселем, <code>24 В DC</code> с запасом <code>+30 %</code> и предохранителями по ветвям) и честном габарите с тепловым расчётом по <code>ГОСТ IEC 61439-1-2024</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> сборку, пусконаладку и ревизию совмещённых щитов (<code>230/400 В AC + SELV/PELV</code>) выполняет квалифицированный персонал при снятом напряжении на всех вводах (включая резервное питание и линии <code>24 В DC</code>). Запрещено заземлять шину <code>KNX SELV</code> и снимать разделительные перегородки.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ Р 50571.4.41-2022</strong> (разд. 414, п. 414.4.2), <strong>ГОСТ EN 50491-3-2017</strong> (безопасность HBES/BACS), <strong>ISO/IEC 14543-3</strong> (KNX), <strong>ГОСТ IEC 61439-1-2024</strong> и <strong>61439-2-2024</strong>, <strong>ГОСТ Р 50571.5.52-2011</strong> (п. 528.1), <strong>ПУЭ-7 п. 2.1.16</strong>, <strong>СП 256.1325800.2016</strong> (Изм. № 9).</li>
+          <li>Ramsauer D. et al. (2022). Human Perception and Building Automation Systems. <em>Energies</em>, 15(5), 1745. DOI: <code>10.3390/en15051745</code></li>
+          <li>Zagan I., Găitan V. G. (2024). BIoT Smart Switch-Embedded System Based on STM32 and Modbus RTU. <em>Buildings</em>, 14(10), 3076. DOI: <code>10.3390/buildings14103076</code></li>
+          <li>Gong Z. et al. (2023). Shielding Grounding Optimization Method for Spaceborne Multi-Cable. <em>Applied Sciences</em>, 13(6), 3389. DOI: <code>10.3390/app13063389</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 56 (фасадное освещение) и Лекция № 50 (тепловой баланс щита) · <strong>Продолжение:</strong> Лекция № 58 (электромагнитная совместимость ЭМС).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { cab:'big', knxI:466, knxL:290, knxLump:false, pLoss:112, tRoom:25, divider:true, isClassic:false };
+
+function fmt(v, d=1){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  st.knxLump = false; st.divider = true; st.isClassic = false;
+  if (id === 'smart_big'){
+    st = { cab:'big', knxI:466, knxL:290, knxLump:false, pLoss:112, tRoom:25, divider:true, isClassic:false };
+  } else if (id === 'smart_small'){
+    st = { cab:'small', knxI:466, knxL:290, knxLump:false, pLoss:112, tRoom:25, divider:true, isClassic:false };
+  } else if (id === 'classic'){
+    st = { cab:'small', knxI:466, knxL:290, knxLump:false, pLoss:50, tRoom:25, divider:true, isClassic:true };
+  } else if (id === 'knx_lump'){
+    st = { cab:'big', knxI:466, knxL:290, knxLump:true, pLoss:112, tRoom:25, divider:true, isClassic:false };
+  } else if (id === 'no_div'){
+    st = { cab:'big', knxI:466, knxL:290, knxLump:false, pLoss:112, tRoom:25, divider:false, isClassic:false };
+  }
+  document.getElementById('rng-knx').value = st.knxI;
+  document.getElementById('rng-knx2').value = st.knxI;
+  document.getElementById('rng-lknx').value = st.knxL;
+  document.getElementById('rng-lknx2').value = st.knxL;
+  document.getElementById('rng-ploss').value = st.pLoss;
+  document.getElementById('rng-ploss2').value = st.pLoss;
+  document.getElementById('rng-troom').value = st.tRoom;
+  document.getElementById('rng-troom2').value = st.tRoom;
+  document.getElementById('btn-c-sm').classList.toggle('active', st.cab === 'small');
+  document.getElementById('btn-c-bg').classList.toggle('active', st.cab === 'big');
+  updateAll();
+}
+
+function setCab(c){
+  st.cab = c;
+  document.getElementById('btn-c-sm').classList.toggle('active', c === 'small');
+  document.getElementById('btn-c-bg').classList.toggle('active', c === 'big');
+  updateAll();
+}
+function syncKnx(v){ document.getElementById('rng-knx').value = v; document.getElementById('rng-knx2').value = v; updateAll(); }
+function syncLknx(v){ document.getElementById('rng-lknx').value = v; document.getElementById('rng-lknx2').value = v; updateAll(); }
+function syncPloss(v){ document.getElementById('rng-ploss').value = v; document.getElementById('rng-ploss2').value = v; updateAll(); }
+function syncTroom(v){ document.getElementById('rng-troom').value = v; document.getElementById('rng-troom2').value = v; updateAll(); }
+
+function updateAll(){
+  st.knxI = Number(document.getElementById('rng-knx').value);
+  st.knxL = Number(document.getElementById('rng-lknx').value);
+  st.pLoss = Number(document.getElementById('rng-ploss').value);
+  st.tRoom = Number(document.getElementById('rng-troom').value);
+
+  document.getElementById('val-knx').textContent = st.knxI + ' мА';
+  document.getElementById('val-knx2').textContent = st.knxI + ' мА';
+  document.getElementById('val-lknx').textContent = st.knxL + ' м';
+  document.getElementById('val-lknx2').textContent = st.knxL + ' м';
+  document.getElementById('val-ploss').textContent = st.pLoss + ' Вт';
+  document.getElementById('val-ploss2').textContent = st.pLoss + ' Вт';
+  document.getElementById('val-troom').textContent = '+' + st.tRoom + ' °C';
+  document.getElementById('val-troom2').textContent = '+' + st.tRoom + ' °C';
+
+  const Ae = st.cab === 'big' ? 3.088 : 1.608;
+  const dT = st.pLoss / (5.5 * Ae);
+  const tAvg = st.tRoom + dT;
+  const tTop = tAvg + 8.5;
+
+  const knxPct = (st.knxI / 640) * 100;
+  const duKnx = (st.knxI / 1000) * 72 * (st.knxL / 1000) * (st.knxLump ? 1.0 : 0.5);
+  const uKnx = 29.0 - duKnx;
+
+  // SVG
+  document.getElementById('svg-divider').style.display = st.divider ? 'inline' : 'none';
+  document.getElementById('svg-cab-hdr').textContent = `${st.cab === 'big' ? '1200×800×250' : '800×600×200'} · ΔT = ${fmt(dT,1)} К`;
+  document.getElementById('svg-cab-hdr').setAttribute('fill', dT > 10 ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-knx-i').textContent = `Ток: ${st.knxI} мА (${fmt(knxPct,1)} % · с +20 %: ${fmt(st.knxI*1.2,1)} мА)`;
+  document.getElementById('svg-knx-i').setAttribute('fill', st.knxI * 1.2 > 640 ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-knx-u').textContent = `U_кон (${st.knxLump ? 'соср.' : 'распр.'} ${st.knxL} м): ${fmt(uKnx,2)} В (норма >= 21 В)`;
+  document.getElementById('svg-knx-u').setAttribute('fill', uKnx < 21 ? '#9B1C1C' : '#1A1D20');
+  document.getElementById('svg-heat-sum').textContent = st.isClassic ? 'Классический: 54 (+25 % → 68 мод.) · 50,0 Вт' : `Умный щит: 134 (+25 % → 168 мод.) · P_loss = ${st.pLoss} Вт`;
+
+  // Метрики
+  document.getElementById('v-knx').textContent = fmt(knxPct, 1) + ' %';
+  document.getElementById('s-knx').textContent = `${st.knxI} мА (U_кон ${fmt(uKnx,2)} В)`;
+  document.getElementById('m-knx').className = 'metric ' + (uKnx < 21 || st.knxI * 1.2 > 640 ? 'danger' : 'ok');
+  document.getElementById('v-dt').textContent = fmt(dT, 1) + ' К';
+  document.getElementById('s-dt').textContent = `T_ср = ${fmt(tAvg,1)} °C (верх ~${fmt(tTop,0)} °C)`;
+  document.getElementById('m-dt').className = 'metric ' + (dT > 10 ? 'danger' : (dT > 8 ? 'warn' : 'ok'));
+  document.getElementById('v-mod').textContent = st.isClassic ? '68 мод.' : '168 мод.';
+  document.getElementById('s-mod').textContent = st.isClassic ? 'база 54 мод.' : '2,48× классического';
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (!st.divider || uKnx < 21 || dT > 10 || st.knxI * 1.2 > 640){
+    pill.className = 'status-pill danger';
+    pill.textContent = !st.divider ? 'НАРУШЕНИЕ ПУЭ п. 2.1.16' : (uKnx < 21 ? `KNX U_кон = ${fmt(uKnx,2)} В < 21 В` : `ПЕРЕГРЕВ ШКАФА: ΔT = ${fmt(dT,1)} К`);
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Критическое нарушение компоновки / расчёта</strong>` +
+      (!st.divider ? 'Отсутствует перегородка Band I / II — нарушение ПУЭ-7 п. 2.1.16 и ГОСТ Р 50571.4.41-2022 п. 414.4.2. ' : '') +
+      (uKnx < 21 ? `Напряжение на дальнем узле KNX упало до <b>${fmt(uKnx,2)} В</b> (&lt; 21 В) — разделите линию или перенесите БП в центр нагрузки. ` : '') +
+      (dT > 10 ? `Средний перегрев <b>${fmt(dT,1)} К</b> (верхняя рейка ~${fmt(tTop,0)} °C) сокращает ресурс БП и диммеров — перейдите на шкаф 1200×800×250 мм.` : '');
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: ΔT = ${fmt(dT,1)} К · KNX ${fmt(knxPct,1)} %`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный проект щита (ГОСТ IEC 61439-1-2024, ГОСТ EN 50491-3-2017)</strong>Перегрев <b>${fmt(dT,1)} К</b> (T_ср = ${fmt(tAvg,1)} °C) безопасен без вентиляторов; KNX (U_кон = ${fmt(uKnx,2)} В) и 24 В DC (71,24 Вт) имеют проектный запас.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: KNX напряжение U(L)
+  {
+    const { ctx, w, h } = setupCanvas('cv-knx');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = l => pad.l + (l / 350) * pw;
+    const yOf = u => pad.t + ph - ((Math.max(16, u) - 16) / 14) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let l = 0; l <= 350; l += 70){
+      const x = xOf(l); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(l + ' м', x, pad.t + ph + 16);
+    }
+    for (let u = 18; u <= 30; u += 3){
+      const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + ' В', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y21 = yOf(21);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y21); ctx.lineTo(pad.l + pw, y21); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог ISO/IEC 14543-3: U_min = 21 В', pad.l + pw - 4, y21 - 4);
+
+    // Распределённая и сосредоточенная
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(29));
+    ctx.lineTo(xOf(350), yOf(29 - (st.knxI/1000)*72*0.35*0.5));
+    ctx.stroke();
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.0; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(29));
+    ctx.lineTo(xOf(350), yOf(29 - (st.knxI/1000)*72*0.35));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const uR = 29 - (st.knxI/1000)*72*(st.knxL/1000)*0.5;
+    const uS = 29 - (st.knxI/1000)*72*(st.knxL/1000);
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xOf(st.knxL), yOf(uR), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(st.knxL), yOf(uS), 5, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Расстояние от БП KNX до дальнего устройства (макс. 350 м)', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-knx').innerHTML =
+      `I = ${st.knxI} мА, L = ${st.knxL} м: распр. U_кон = <b>${fmt(uR,2)} В</b> (зелёный); соср. в конце = <b>${fmt(uS,2)} В</b> (пунктир).`;
+  }
+
+  // График 2: Бюджет 24 В DC
+  {
+    const { ctx, w, h } = setupCanvas('cv-dc');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const lCol = Number(document.getElementById('rng-lcol').value);
+    const sCol = Number(document.getElementById('sel-scol').value);
+    document.getElementById('val-lcol').textContent = lCol + ' м';
+
+    const duCol = ((2 * lCol * 0.0175) / sCol) * 0.50;
+    const duPct = (duCol / 24) * 100;
+    document.getElementById('svg-dc-u').textContent = `Коллектор ${lCol} м (${fmt(sCol,2)} мм²): U = ${fmt(24 - duCol,2)} В (${fmt(duPct,2)} %)`;
+
+    const bars = [
+      { lbl:'WB (12)', v:12.0, c:'#15261F' },
+      { lbl:'Реле (14,4)', v:14.4, c:'#1E3A5F' },
+      { lbl:'Димм+IO (7,2)', v:7.2, c:'#8A6B3B' },
+      { lbl:'Датч+пр (9,2)', v:9.2, c:'#525860' },
+      { lbl:'Серво (12)', v:12.0, c:'#1D5B37' },
+      { lbl:'Итого+30%', v:71.24, c:'#8A530B' }
+    ];
+    const pad = { l:48, r:14, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 100) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 100; v += 20){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' Вт', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y100 = yOf(92);
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y100); ctx.lineTo(pad.l + pw, y100); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('БП HDR-100-24 (92–100 Вт)', pad.l + pw - 4, y100 - 4);
+
+    const bw = pw / bars.length;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 18, y, 36, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1), cx, y - 4);
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-dc').innerHTML =
+      `P_Σ = 54,80 Вт (+30 % → <b>71,24 Вт</b>, потери БП 6,09 Вт). Линия коллектора ${lCol} м (${fmt(sCol,2)} мм², 0,5 А): ΔU = <b>${fmt(duCol,3)} В (${fmt(duPct,2)} %)</b> → U = <b>${fmt(24-duCol,2)} В</b>.`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Перегрев ΔT(P_loss)
+  {
+    const { ctx, w, h } = setupCanvas('cv-therm');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = p => pad.l + ((p - 40) / 120) * pw;
+    const yOf = dt => pad.t + ph - (Math.min(dt, 20) / 20) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let p = 40; p <= 160; p += 20){
+      const x = xOf(p); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(p + ' Вт', x, pad.t + ph + 16);
+    }
+    for (let dt = 0; dt <= 20; dt += 4){
+      const y = yOf(dt); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(dt + ' К', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y10 = yOf(10);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(pad.l + pw, y10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Ориентир ΔT <= 10 К (без вентилятора)', pad.l + pw - 4, y10 - 4);
+
+    // Малый 800×600 (1,608 м²) и большой 1200×800 (3,088 м²)
+    [ { ae:1.608, c:'#9B1C1C', lbl:'800×600×200 (1,608 м²)' }, { ae:3.088, c:'#1D5B37', lbl:'1200×800×250 (3,088 м²)' } ].forEach(cb => {
+      ctx.strokeStyle = cb.c; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(xOf(40), yOf(40 / (5.5 * cb.ae)));
+      ctx.lineTo(xOf(160), yOf(160 / (5.5 * cb.ae)));
+      ctx.stroke();
+      ctx.fillStyle = cb.c; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(cb.lbl, xOf(44), yOf(52 / (5.5 * cb.ae)) - 6);
+    });
+
+    const dtSm = st.pLoss / (5.5 * 1.608), dtBg = st.pLoss / (5.5 * 3.088);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(st.pLoss), yOf(dtSm), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xOf(st.pLoss), yOf(dtBg), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-therm').innerHTML =
+      `P_loss = ${st.pLoss} Вт (T_пом = +${st.tRoom} °C): 800×600 → ΔT = <b>${fmt(dtSm,1)} К</b> (${fmt(st.tRoom+dtSm,1)} °C); 1200×800 → ΔT = <b>${fmt(dtBg,1)} К</b> (${fmt(st.tRoom+dtBg,1)} °C).`;
+  }
+
+  // График 4: Сравнение DIN-модулей и клеммников
+  {
+    const { ctx, w, h } = setupCanvas('cv-din');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const lines = Number(document.getElementById('rng-lines').value);
+    const term = document.getElementById('sel-term').value;
+    document.getElementById('val-lines').textContent = lines + ' лин.';
+
+    const mm1 = lines * 3 * 5.2 + 16.4;
+    const mm3 = lines * 5.2 + 4 * 6.2 + 10 + 22.4;
+    const savePct = ((mm1 - mm3) / mm1) * 100;
+
+    const bars = [
+      { lbl:'Классика (+25%)', v:68, c:'#525860' },
+      { lbl:'Умный 3-ур. (+25%)', v:168, c:'#1D5B37' },
+      { lbl:'Умный 1-ур. (+25%)', v:188, c:'#9B1C1C' }
+    ];
+    const pad = { l:48, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 210) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 200; v += 40){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' м.', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(b.v + ' мод.', cx, y - 5);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-din').innerHTML =
+      `Для ${lines} линий: 1-уровневые = <b>${fmt(mm1,1)} мм</b>; 3-уровневые L/NT/PE = <b>${fmt(mm3,1)} мм</b> (экономия <b>${fmt(savePct,1)} %</b> длины рейки; выбор: ${term === '3lvl' ? '3-уровневые' : '1-уровневые'}).`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

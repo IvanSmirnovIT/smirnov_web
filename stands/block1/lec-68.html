@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 68. Асинхронный двигатель в 0,4 кВ: пуск, просадка и защита — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 68. Асинхронный двигатель в 0,4 кВ: пуск, просадка и защита</h1>
+        <p>Интерактивный стенд (Тип Г): пуск DOL vs Y/Δ, просадка M ∝ U², классы 10A/10/20/30 и обрыв фазы</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60947-4-1-2021</span>
+      <span class="norm-tag">ГОСТ IEC 60034-30-1-2016</span>
+      <span class="norm-tag">ПУЭ-7 гл. 5.3</span>
+      <span class="norm-tag">ГОСТ IEC 60947-2-2021</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема пуска АД (DOL / Y-Δ / обрыв фазы)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Механическая хар-ка M(s) и IE1–IE4</button>
+    <button class="tab-btn" data-tab="2">§ 3. Классы реле 10A–30 и обрыв фазы в Δ</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение пусков, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Схема питания и защиты АД: ТМГ-400 — Кабель 50 м — АЗД (QF) — KM — M 3~</h2>
+          <span class="status-pill st-ok" id="g-status">ПУСК DOL: PASS (ΔU 5,56 %)</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="mot-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#161A1D">СХЕМА ПУСКА И ЗАЩИТЫ АД (ТМГ-400/10/0,4 + ВВГнг(А)-LS 4×16, 50 м, 70 °C)</text>
+            <text id="svg-sub" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#1E3A5F">22 кВт IE3 | DOL | I_пуск = 285,5 А</text>
+
+            <!-- Transformer TMG-400 -->
+            <rect x="24" y="82" width="120" height="148" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="84" y="102" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700">ТМГ-400/10</text>
+            <circle cx="68" cy="148" r="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.6"/>
+            <circle cx="100" cy="148" r="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.6"/>
+            <text x="84" y="186" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">u_к = 4,5 %</text>
+            <text id="txt-tr-du" x="84" y="204" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">ΔU_Т = 2,22 %</text>
+
+            <!-- Cable Impedance -->
+            <line x1="144" y1="148" x2="188" y2="148" stroke="#161A1D" stroke-width="2"/>
+            <rect x="188" y="139" width="38" height="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="207" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R_к (70 °C)</text>
+            <text id="txt-cab-du" x="207" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">ΔU_к = 3,40 %</text>
+            <line x1="226" y1="148" x2="275" y2="148" stroke="#161A1D" stroke-width="2"/>
+
+            <!-- AZD / MPCB (QF1) -->
+            <rect x="275" y="92" width="108" height="128" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="329" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">QF1 (АЗД/MPCB)</text>
+            <g transform="translate(294,134)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="10" y2="14" stroke-width="1.6"/>
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="5" stroke-width="1.8"/>
+              <line x1="32" y1="14" x2="64" y2="14" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 21 L 45 21 L 45 14" stroke-width="1.3"/>
+              <path d="M 50 14 A 5 5 0 0 0 58 14" stroke-width="1.3"/>
+            </g>
+            <text id="txt-qf-i" x="329" y="184" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">I_e = 40,8 А</text>
+            <text id="txt-qf-em" x="329" y="200" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Отсечка 13×I_н</text>
+
+            <!-- Starter KM + Thermal Relay KK -->
+            <line x1="383" y1="148" x2="420" y2="148" stroke="#161A1D" stroke-width="2"/>
+            <rect id="box-km" x="420" y="92" width="144" height="128" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text id="txt-km-h" x="492" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">Пускатель DOL</text>
+            <text id="txt-km-1" x="492" y="136" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">KM1: AC-3 50 А</text>
+            <text id="txt-km-2" x="492" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Реле KK: Класс 10</text>
+            <text id="txt-km-3" x="492" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">Диф. защита: ДА</text>
+            <text id="txt-km-4" x="492" y="198" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#6B7280">Координация Тип 2</text>
+
+            <!-- Line to Motor (with Phase Break indicator) -->
+            <line id="line-mot" x1="564" y1="148" x2="622" y2="148" stroke="#161A1D" stroke-width="2.2"/>
+            <text id="txt-break" x="593" y="136" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C"></text>
+
+            <!-- Motor M 3~ -->
+            <rect id="box-mot" x="622" y="72" width="172" height="190" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.6"/>
+            <circle cx="708" cy="134" r="32" fill="#FFFFFF" stroke="#161A1D" stroke-width="2"/>
+            <text x="708" y="132" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#161A1D">M</text>
+            <text x="708" y="149" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">3~</text>
+            <text id="txt-mot-1" x="708" y="186" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">22 кВт (IE3, Δ)</text>
+            <text id="txt-mot-2" x="708" y="204" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">U_дв = 377,8 В</text>
+            <text id="txt-mot-3" x="708" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">M_пуск = 89,2 %</text>
+            <text id="txt-mot-4" x="708" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Нагрев обм.: 1,00×</text>
+
+            <!-- Bottom Status Banner inside SVG -->
+            <rect id="ban-box" x="24" y="276" width="770" height="44" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+            <text id="ban-txt" x="409" y="302" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">ТОЧНЫЙ РАСЧЁТ: ΔU_пуск = 5,56 % ≤ 15 % | ОСТАТОЧНЫЙ МОМЕНТ M ∝ U² = 89,19 % | ПУСК НАДЁЖЕН</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ 2.722, ГОСТ IEC 60947-4-1-2021):</text>
+            <g transform="translate(36,360)">
+              <circle cx="14" cy="18" r="11" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.3"/>
+              <text x="14" y="21" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="700">M</text>
+              <text x="34" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">M 3~ — асинхронный двигатель с КЗ-ротором</text>
+              <rect x="4" y="27" width="18" height="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="34" y="34" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R_к — сопротивление кабельной линии (70 °C)</text>
+            </g>
+            <g transform="translate(375,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF1 — АЗД (× комм., ⊓ тепл., ⊂ отсечка 12–14×)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">KM / KK — контактор AC-3 / тепловое реле (10A–30)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Пусковой ток I_пуск</div><div class="m-val" id="m1-v">285,5 А</div><div class="m-sub" id="m1-s">I_н = 40,78 А (7,0×)</div></div>
+          <div class="metric"><div class="m-lbl">Просадка ΔU_пуск</div><div class="m-val" id="m2-v">5,56 %</div><div class="m-sub" id="m2-s">U_дв = 377,8 В (≤ 15 %)</div></div>
+          <div class="metric"><div class="m-lbl">Момент M_пуск</div><div class="m-val" id="m3-v">89,2 %</div><div class="m-sub" id="m3-s">закон M ∝ U²</div></div>
+          <div class="metric"><div class="m-lbl">Нагрев обмотки</div><div class="m-val" id="m4-v">1,00×</div><div class="m-sub" id="m4-s">3 фазы в норме</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии пуска и аварий АД</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1"><strong>Задача 1: 22 кВт IE3</strong><span>DOL, 285,5 А, ΔU=5,56 % (PASS)</span></button>
+          <button class="preset-btn" data-preset="t2"><strong>Задача 2: 75 кВт DOL</strong><span>947,5 А, ΔU=17,54 % (&gt; 15 %!)</span></button>
+          <button class="preset-btn" data-preset="yd"><strong>Пуск Y/Δ (правило 1/3)</strong><span>Ток и момент ÷ 3, KM=0,58·I_н</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Обрыв фазы Δ</strong><span>При 60 %: I_л=1,04× (реле спит!)</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-dol">Прямой пуск (DOL)</button>
+          <button class="tgl-btn" id="btn-yd">Звезда–треугольник (Y/Δ)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-3ph">3 фазы (норма)</button>
+          <button class="tgl-btn" id="btn-1ph">Обрыв 1 фазы (Δ)</button>
+        </div>
+
+        <div class="verdict v-ok" id="g-verdict">
+          Двигатель 22 кВт IE3 (I_н = 40,78 А, k_p = 7,0) при прямом пуске на ТМГ-400 + 50 м Cu 16 мм² создаёт просадку 5,56 % ≤ 15 % и сохраняет 89,19 % момента. Выбирается АЗД 37–50 А с отсечкой 12–14× I_н.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры двигателя и сети</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Мощность P_н (кВт) <span id="v-p">22 кВт</span></label><input type="range" id="s-p" min="7.5" max="90" step="2.5" value="22"></div>
+            <div class="ctrl"><label>Кратность пуска k_p (IE1→IE4) <span id="v-kp">7,0×</span></label><input type="range" id="s-kp" min="5.5" max="10.0" step="0.5" value="7.0"></div>
+            <div class="ctrl"><label>Длина кабеля Cu 16 мм² (м) <span id="v-l">50 м</span></label><input type="range" id="s-l" min="10" max="150" step="10" value="50"></div>
+            <div class="ctrl"><label>Загрузка при обрыве фазы (%) <span id="v-ld">60 %</span></label><input type="range" id="s-ld" min="40" max="100" step="2" value="60"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Формула Клосса M(s) и квадратичный обвал момента M ∝ U²</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Просадка напряжения ΔU (%) <span id="v-p1-du">15 %</span></label><input type="range" id="s-p1-du" min="0" max="30" step="1" value="15"></div>
+          <div class="ctrl"><label>Момент сопротивления M_с/M_н <span id="v-p1-mc">0,85</span></label><input type="range" id="s-p1-mc" min="0.20" max="1.40" step="0.05" value="0.85"></div>
+        </div>
+        <canvas class="plot" id="c-kloss"></canvas>
+        <div class="equation" id="eq-kloss">При ΔU = 15 % (0,85 U_н): момент падает до 0,85² = 72,25 % (−27,8 % тяги!) | При Y/Δ: 33,3 %</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Влияние класса КПД IE1 / IE3 / IE4 (22 кВт) на пусковой ток</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Уставка отсечки АВ (× I_н) <span id="v-p2-em">12×</span></label><input type="range" id="s-p2-em" min="8" max="16" step="1" value="12"></div>
+          <div class="ctrl"><label>Мощность ТП S_Т (кВА) <span id="v-p2-st">400 кВА</span></label><input type="range" id="s-p2-st" min="250" max="1000" step="50" value="400"></div>
+        </div>
+        <canvas class="plot" id="c-ie"></canvas>
+        <div class="equation" id="eq-ie">22 кВт: IE1 (273,3 А / 189,4 кВА) → IE3 (285,5 А / 197,8 кВА) → IE4 (337,5 А / 233,8 кВА, +23 % броска!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Классы расцепления 10A / 10 / 20 / 30 (ГОСТ IEC 60947-4-1-2021)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Время разгона t_пуск (с) <span id="v-p3-tp">14 с</span></label><input type="range" id="s-p3-tp" min="2" max="28" step="1" value="14"></div>
+          <div class="ctrl"><label>Кратность пуска I_пуск/I_н <span id="v-p3-kp">7,0×</span></label><input type="range" id="s-p3-kp" min="5.0" max="9.0" step="0.5" value="7.0"></div>
+        </div>
+        <canvas class="plot" id="c-trip"></canvas>
+        <div class="equation" id="eq-trip">Вентилятор 14 с при 7,0×: I²t = 686,0 &gt; 518,4 (Класс 10 выбьет!) → нужен Класс 20 (1036,8, запас 1,51×)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Обрыв фазы: нагрев обмотки в Y (3×) и Δ (4×) и «слепая зона» 60 %</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Загрузка двигателя (%) <span id="v-p4-ld">60 %</span></label><input type="range" id="s-p4-ld" min="30" max="100" step="2" value="60"></div>
+          <div class="ctrl"><label>Порог обычного реле (× I_н) <span id="v-p4-th">1,15×</span></label><input type="range" id="s-p4-th" min="1.05" max="1.25" step="0.05" value="1.15"></div>
+        </div>
+        <canvas class="plot" id="c-sp"></canvas>
+        <div class="equation" id="eq-sp">При 60 % в Δ: I_л = 1,039·I_н (&lt; 1,05 — обычное реле молчит!), но горячая обмотка греется в 1,44× (при 100 % — 4,00×!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение способов пуска АД в сети 0,4 кВ</h2></div>
+        <table class="acad">
+          <thead><tr><th>Способ</th><th>I_пуск</th><th>M_пуск</th><th>Плюсы и ограничения</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Прямой (DOL)</strong></td><td>100 % (5–10×)</td><td>100 %</td><td>Дёшево, полный момент; макс. ΔU и удары момента</td></tr>
+            <tr><td><strong>Звезда–треуг. (Y/Δ)</strong></td><td><strong>33 %</strong></td><td><strong>33 %</strong></td><td>ΔU ÷ 3; нужны 6 выводов (Δ 400 В) и лёгкий пуск; бросок при Y→Δ</td></tr>
+            <tr><td><strong>УПП (Soft Starter)</strong></td><td>2–4×</td><td>∝ (I/I_п)²</td><td>Плавный пуск/стоп (антигидроудар), 3 провода; нужен байпас</td></tr>
+            <tr><td><strong>ПЧ (VFD)</strong></td><td>100–150 %</td><td>150–200 %</td><td>Регулировка скорости, энергосбережение; гармоники, ВДТ типа B</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист выбора защиты АД (ГОСТ IEC 60947-4-1-2021)</h2></div>
+        <ol class="check-list">
+          <li><strong>Шильдик при Y/Δ:</strong> для сети 400 В обязательно `Δ 400 В / Y 690 В`; двигатель `Δ 230 / Y 400 В` в треугольник включать запрещено!</li>
+          <li><strong>Уставка реле внутри Δ:</strong> если реле стоит за разветвлением `KM1/KM2`, ставьте `0,58 × I_н` (для 22 кВт — `23,55 А`).</li>
+          <li><strong>Фактор IE3/IE4:</strong> проверяйте отсечку АЗД (`12–14 × I_н`), иначе апериодический пик будет выбивать автомат при пуске.</li>
+          <li><strong>Критерий ΔU ≤ 15 %:</strong> просадка 15 % оставляет лишь `72,25 %` момента и находится на границе удержания катушек контакторов (`0,85 U_н`).</li>
+          <li><strong>Классы 10A/10/20/30:</strong> при тяжёлом пуске (например, 14 с) берите класс `20`, но сверяйте с допустимым временем заторможенного ротора `t_E`.</li>
+          <li><strong>Обрыв фазы:</strong> только дифференциальное биметаллическое или электронное реле (ловит перегрев обмотки в Δ при 58–60 % загрузке).</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> пуск и защита АД — это баланс четырёх цифр: <strong>I_пуск</strong> (у IE3/IE4 до 8–10×), <strong>ΔU_пуск ≤ 15 %</strong> (из-за `M ∝ U²`), <strong>схема пуска</strong> (`Y/Δ` даёт 1/3 тока и 1/3 момента) и <strong>класс расцепления 10A–30</strong> по ГОСТ IEC 60947-4-1-2021 с защитой от обрыва фазы.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> все работы по подключению, перекоммутации обмоток (`Y/Δ`), проверке уставок АЗД и тепловых реле выполняются только квалифицированным электротехническим персоналом при полностью снятом напряжении по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong>. <strong>Не проверяйте обрыв фазы под нагрузкой отключением одного полюса автомата!</strong>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 60947-4-1-2021</strong> (введ. с 01.03.2022) — Контакторы и пускатели (Табл. 2: классы 10A–30, координация Тип 1/2).</li>
+          <li><strong>ГОСТ IEC 60034-30-1-2016</strong> — Классы КПД IE1–IE4; <strong>ГОСТ IEC 60947-2-2021</strong>; <strong>ПУЭ-7 гл. 5.3</strong> (пп. 5.3.55–5.3.58).</li>
+          <li>Akbaba M. (2021). Elimination of DOL starting transient torque pulsations. <em>JESTECH</em>, 24(1). <a href="https://doi.org/10.1016/j.jestch.2020.06.007" target="_blank" rel="noopener">DOI: 10.1016/j.jestch.2020.06.007</a></li>
+          <li>Kim M.-S. et al. (2022). Rotor Conductor of an IE4 Class Induction Motor. <em>IEEE Trans. Magn.</em>, 58(8). <a href="https://doi.org/10.1109/TMAG.2022.3153335" target="_blank" rel="noopener">DOI: 10.1109/TMAG.2022.3153335</a></li>
+          <li>Dawood A. et al. (2024). Protection Against Single-Phasing Fault for 3-Ph Motor. <em>IEEE Access</em>, 12. <a href="https://doi.org/10.1109/access.2024.3351106" target="_blank" rel="noopener">DOI: 10.1109/access.2024.3351106</a></li>
+          <li>Abdo A. et al. (2024). Practical Test of Induction Motor under Single-Phasing. <em>Appl. Sci.</em>, 14(11). <a href="https://doi.org/10.3390/app14114690" target="_blank" rel="noopener">DOI: 10.3390/app14114690</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 67</em> мы компенсировали реактивную мощность УКРМ; здесь разобрали пуск и защиту АД; в <em>Лекции 69</em> перейдём к частотным преобразователям (ПЧ) и устройствам плавного пуска (УПП).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1',
+    isYD: false,
+    is1Ph: false,
+    P: 22,
+    kp: 7.0,
+    L: 50,
+    loadPct: 60,
+    p1Du: 15,
+    p1Mc: 0.85,
+    p2Em: 12,
+    p2St: 400,
+    p3Tp: 14,
+    p3Kp: 7.0,
+    p4Th: 1.15
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1') {
+      state.P = 22; state.kp = 7.0; state.L = 50; state.isYD = false; state.is1Ph = false;
+    } else if (name === 't2') {
+      state.P = 75; state.kp = 7.0; state.L = 50; state.isYD = false; state.is1Ph = false;
+    } else if (name === 'yd') {
+      state.P = 22; state.kp = 7.0; state.L = 50; state.isYD = true; state.is1Ph = false;
+    } else if (name === 't3') {
+      state.P = 22; state.kp = 7.0; state.L = 50; state.isYD = false; state.is1Ph = true; state.loadPct = 60;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-p').value = state.P;
+    $('s-kp').value = state.kp;
+    $('s-l').value = state.L;
+    $('s-ld').value = state.loadPct;
+    $('s-p4-ld').value = state.loadPct;
+    $('btn-dol').classList.toggle('active', !state.isYD);
+    $('btn-yd').classList.toggle('active', state.isYD);
+    $('btn-3ph').classList.toggle('active', !state.is1Ph);
+    $('btn-1ph').classList.toggle('active', state.is1Ph);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-dol').addEventListener('click', () => { state.isYD = false; syncInputs(); updateAll(); });
+  $('btn-yd').addEventListener('click', () => { state.isYD = true; syncInputs(); updateAll(); });
+  $('btn-3ph').addEventListener('click', () => { state.is1Ph = false; syncInputs(); updateAll(); });
+  $('btn-1ph').addEventListener('click', () => { state.is1Ph = true; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-p', v => state.P = v);
+  bindR('s-kp', v => state.kp = v);
+  bindR('s-l', v => state.L = v);
+  bindR('s-ld', v => { state.loadPct = v; $('s-p4-ld').value = v; });
+  bindR('s-p1-du', v => state.p1Du = v);
+  bindR('s-p1-mc', v => state.p1Mc = v);
+  bindR('s-p2-em', v => state.p2Em = v);
+  bindR('s-p2-st', v => state.p2St = v);
+  bindR('s-p3-tp', v => state.p3Tp = v);
+  bindR('s-p3-kp', v => state.p3Kp = v);
+  bindR('s-p4-ld', v => { state.loadPct = v; $('s-ld').value = v; });
+  bindR('s-p4-th', v => state.p4Th = v);
+
+  function calcMotor() {
+    const eta = state.P >= 50 ? 0.94 : 0.916;
+    const pf = state.P >= 50 ? 0.85 : 0.85;
+    const iNom = (state.P * 1000) / (Math.sqrt(3) * 400 * eta * pf);
+    const iStartDol = state.kp * iNom;
+    const iStart = state.isYD ? iStartDol / 3 : iStartDol;
+
+    const rT = 0.0054, xT = 0.0172;
+    const rK = 0.0217 * (state.L / 16), xK = 0.00008 * state.L;
+    const rS = rT + rK, xS = xT + xK;
+    const pfP = 0.35, sinP = Math.sqrt(1 - pfP * pfP);
+
+    const duT = Math.sqrt(3) * iStart * (rT * pfP + xT * sinP) / 400 * 100;
+    const duK = Math.sqrt(3) * iStart * (rK * pfP + xK * sinP) / 400 * 100;
+
+    const zMot = 400 / (Math.sqrt(3) * iStart);
+    const rMot = zMot * pfP, xMot = zMot * sinP;
+    const uMot = 400 * zMot / Math.hypot(rS + rMot, xS + xMot);
+    const duExact = (1 - uMot / 400) * 100;
+    const mPct = (state.isYD ? (1 / 3) : 1.0) * ((uMot / 400) ** 2) * 100;
+
+    // Single-phasing in Delta
+    const kL = state.loadPct / 100;
+    const iLine1ph = kL * Math.sqrt(3) * iNom;
+    const iHotRatio = 2 * kL; // 2.0 at 100%, 1.2 at 60%
+    const heatHot = state.is1Ph ? (iHotRatio * iHotRatio) : 1.0;
+
+    return { iNom, iStart, duT, duK, uMot, duExact, mPct, iLine1ph, iHotRatio, heatHot };
+  }
+
+  function updateSVG(m) {
+    $('v-p').textContent = fmt(state.P, 1) + ' кВт';
+    $('v-kp').textContent = fmt(state.kp, 1) + '×';
+    $('v-l').textContent = fmt(state.L, 0) + ' м';
+    $('v-ld').textContent = fmt(state.loadPct, 0) + ' %';
+    $('v-p1-du').textContent = fmt(state.p1Du, 0) + ' %';
+    $('v-p1-mc').textContent = fmt(state.p1Mc, 2);
+    $('v-p2-em').textContent = fmt(state.p2Em, 0) + '×';
+    $('v-p2-st').textContent = fmt(state.p2St, 0) + ' кВА';
+    $('v-p3-tp').textContent = fmt(state.p3Tp, 0) + ' с';
+    $('v-p3-kp').textContent = fmt(state.p3Kp, 1) + '×';
+    $('v-p4-ld').textContent = fmt(state.loadPct, 0) + ' %';
+    $('v-p4-th').textContent = fmt(state.p4Th, 2) + '×';
+
+    $('svg-sub').textContent = fmt(state.P,0) + ' кВт | ' + (state.isYD ? 'Y/Δ' : 'DOL') + ' | I_пуск = ' + fmt(m.iStart,1) + ' А';
+    $('txt-tr-du').textContent = 'ΔU_Т = ' + fmt(m.duT, 2) + ' %';
+    $('txt-cab-du').textContent = 'ΔU_к = ' + fmt(m.duK, 2) + ' %';
+    $('txt-qf-i').textContent = 'I_e = ' + fmt(m.iNom, 1) + ' А';
+    $('txt-km-h').textContent = state.isYD ? 'Пускатель Y/Δ (3 KM)' : 'Пускатель DOL';
+    $('txt-km-1').textContent = state.isYD ? ('KM1/2: ' + fmt(m.iNom/Math.sqrt(3),1) + ' А') : ('KM1: ' + fmt(m.iNom,1) + ' А');
+    $('txt-km-2').textContent = state.isYD ? ('Реле в Δ: ' + fmt(m.iNom*0.58,1) + ' А') : 'Реле KK: Класс 10';
+
+    $('line-mot').setAttribute('stroke', state.is1Ph ? '#9B1C1C' : '#161A1D');
+    $('line-mot').setAttribute('stroke-dasharray', state.is1Ph ? '6 4' : 'none');
+    $('txt-break').textContent = state.is1Ph ? 'ОБРЫВ L3!' : '';
+
+    const failDu = m.duExact > 15;
+    const danger = state.is1Ph || failDu;
+    $('box-mot').setAttribute('fill', danger ? '#FCECEC' : state.isYD ? '#FDF3E3' : '#E9F3EC');
+    $('box-mot').setAttribute('stroke', danger ? '#9B1C1C' : state.isYD ? '#8A530B' : '#1D5B37');
+    $('txt-mot-1').textContent = fmt(state.P,0) + ' кВт (' + (state.isYD ? 'Y→Δ' : 'Δ') + ')';
+    $('txt-mot-2').textContent = 'U_дв = ' + fmt(m.uMot, 1) + ' В';
+    $('txt-mot-3').textContent = 'M_пуск = ' + fmt(m.mPct, 1) + ' %';
+    $('txt-mot-3').setAttribute('fill', m.mPct < 40 || failDu ? '#9B1C1C' : '#1D5B37');
+    $('txt-mot-4').textContent = 'Нагрев обм.: ' + fmt(m.heatHot, 2) + '×';
+
+    $('ban-box').setAttribute('fill', danger ? '#FCECEC' : state.isYD ? '#FDF3E3' : '#E9F3EC');
+    $('ban-box').setAttribute('stroke', danger ? '#9B1C1C' : state.isYD ? '#8A530B' : '#1D5B37');
+    $('ban-txt').setAttribute('fill', danger ? '#9B1C1C' : state.isYD ? '#8A530B' : '#1D5B37');
+
+    $('m1-v').textContent = fmt(m.iStart, 1) + ' А';
+    $('m1-s').textContent = 'I_н = ' + fmt(m.iNom, 1) + ' А';
+    $('m2-v').textContent = fmt(m.duExact, 2) + ' %';
+    $('m2-s').textContent = 'U_дв = ' + fmt(m.uMot, 1) + ' В';
+    $('m3-v').textContent = fmt(m.mPct, 1) + ' %';
+    $('m3-s').textContent = state.isYD ? '1/3 · (U/U_н)²' : 'закон M ∝ U²';
+    $('m4-v').textContent = fmt(m.heatHot, 2) + '×';
+    $('m4-s').textContent = state.is1Ph ? ('I_л = ' + fmt(m.iLine1ph/m.iNom, 2) + '·I_н') : '3 фазы в норме';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (state.is1Ph) {
+      const blind = (m.iLine1ph / m.iNom) < 1.05;
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'ОБРЫВ ФАЗЫ: ' + fmt(m.heatHot,2) + '× I²R';
+      $('ban-txt').textContent = 'ОБРЫВ ФАЗЫ В Δ (' + state.loadPct + ' %): I_л = ' + fmt(m.iLine1ph/m.iNom,3) + '·I_н | ГОРЯЧАЯ ОБМОТКА: ' + fmt(m.iHotRatio,2) + '·I_ф.н (' + fmt(m.heatHot,2) + '× ТЕПЛА!)';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Обрыв фазы в треугольнике при загрузке ' + state.loadPct + ' %: линейный ток ' + fmt(m.iLine1ph,1) + ' А (' + fmt(m.iLine1ph/m.iNom,3) + '× I_н). ' + (blind ? 'Это НИЖЕ 1,05× I_н — обычное реле молчит! ' : '') + 'Внутри Δ одна обмотка забирает 2/3 тока и греется в ' + fmt(m.heatHot,2) + '× выше нормы. Необходимо дифференциальное или электронное реле!';
+    } else if (failDu) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'ПРОСАДКА FAIL: ' + fmt(m.duExact,2) + ' %';
+      $('ban-txt').textContent = 'ПРОСАДКА ΔU = ' + fmt(m.duExact,2) + ' % > 15 % | МОМЕНТ РУХНУЛ ДО ' + fmt(m.mPct,1) + ' % | ТРЕБУЕТСЯ Y/Δ ИЛИ УПП!';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Прямой пуск недопустим: просадка напряжения ' + fmt(m.duExact,2) + ' % превышает 15 %, напряжение падает до ' + fmt(m.uMot,1) + ' В, а пусковой момент обваливается до ' + fmt(m.mPct,1) + ' %. Переключите схему на Y/Δ (снизит ΔU в 3 раза) или примените УПП / ПЧ.';
+    } else if (state.isYD) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'ПУСК Y/Δ (M = ' + fmt(m.mPct,1) + ' %)';
+      $('ban-txt').textContent = 'ПУСК Y/Δ: ТОК СНИЖЕН В 3× (' + fmt(m.iStart,1) + ' А, ΔU = ' + fmt(m.duExact,2) + ' %) | МОМЕНТ 33,3 % — ТОЛЬКО ЛЁГКИЙ ПУСК!';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Схема «звезда–треугольник» снизила пусковой ток и просадку в 3 раза (ΔU = ' + fmt(m.duExact,2) + ' %), но момент упал до ' + fmt(m.mPct,1) + ' %. Подходит для вентиляторов и центробежных насосов с закрытой задвижкой; реле внутри Δ ставьте на ' + fmt(m.iNom*0.58,1) + ' А.';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'ПУСК DOL: PASS (' + fmt(m.duExact,2) + ' %)';
+      $('ban-txt').textContent = 'ТОЧНЫЙ РАСЧЁТ: ΔU_пуск = ' + fmt(m.duExact,2) + ' % ≤ 15 % | ОСТАТОЧНЫЙ МОМЕНТ M ∝ U² = ' + fmt(m.mPct,2) + ' % | ПУСК НАДЁЖЕН';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Прямой пуск DOL проходит надёжно: ΔU = ' + fmt(m.duExact,2) + ' % ≤ 15 %, остаётся ' + fmt(m.mPct,2) + ' % пускового момента. Выбирайте АЗД/реле на I_e = ' + fmt(m.iNom,1) + ' А с электромагнитной отсечкой 12–14× I_н и дифференциальной защитой от обрыва фазы.';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawKlossPlot() {
+    const { ctx, w, h } = setupCanvas('c-kloss');
+    const pad = { l: 48, r: 18, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxM = 2.6, sk = 0.16, mmax = 2.3;
+    const kloss = (s, uPu) => {
+      if (s <= 0.002) return 0;
+      return (uPu * uPu) * (2 * mmax) / (s / sk + sk / s);
+    };
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const val = i * 0.5;
+      const y = pad.t + ph - (val / maxM) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(val, 1), pad.l - 6, y + 3);
+    }
+
+    const uPu = 1 - state.p1Du / 100;
+    const drawCurve = (mult, col, dash) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const speed = i / 100; // 0..1 (s = 1 - speed)
+        const s = Math.max(0.003, 1 - speed);
+        const mv = kloss(s, mult);
+        const x = pad.l + speed * pw;
+        const y = pad.t + ph - (Math.min(maxM, mv) / maxM) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+
+    drawCurve(1.0, '#1E3A5F');
+    drawCurve(uPu, '#9B1C1C');
+    drawCurve(1 / Math.sqrt(3), '#8A530B', [5, 4]);
+
+    // Load torque line Mc
+    const yMc = pad.t + ph - (state.p1Mc / maxM) * ph;
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yMc); ctx.lineTo(w - pad.r, yMc); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('M_с = ' + fmt(state.p1Mc,2), w - pad.r - 4, yMc - 4);
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Синий: 100% U   — Красный: ' + Math.round(uPu*100) + '% U   -- Бронз.: Y/Δ (33%)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    ['0 (s=1)', '25%', '50%', '75%', '100% n₁'].forEach((t, i) => ctx.fillText(t, pad.l + (i / 4) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Частота вращения вала n / n₁', pad.l + pw / 2, h - 4);
+
+    const mStartNew = kloss(1.0, uPu);
+    const mPct = (uPu * uPu) * 100;
+    $('eq-kloss').textContent = 'ΔU=' + state.p1Du + ' % → M/M_н=' + fmt(mPct,2) + ' % | Пусковой момент ' + fmt(mStartNew,2) + ' vs M_с=' + fmt(state.p1Mc,2) + (mStartNew <= state.p1Mc ? ' (СРЫВ ПУСКА!)' : ' (разгон ОК)');
+  }
+
+  function drawIePlot() {
+    const { ctx, w, h } = setupCanvas('c-ie');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const ie = [
+      { lbl: 'IE1 (6,5×)', iN: 42.05, iP: 273.3, sP: 189.4, col: '#1D5B37' },
+      { lbl: 'IE3 (7,0×)', iN: 40.78, iP: 285.5, sP: 197.8, col: '#1E3A5F' },
+      { lbl: 'IE4 (8,5×)', iN: 39.70, iP: 337.5, sP: 233.8, col: '#8A530B' },
+      { lbl: 'IE4 пик (1,4×)', iN: 39.70, iP: 472.5, sP: 327.3, col: '#9B1C1C' }
+    ];
+    const maxI = 600;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxI * i / 4) + ' А', pad.l - 6, y + 3);
+    }
+
+    const emTrip = state.p2Em * 40.78;
+    const yEm = pad.t + ph - (Math.min(maxI, emTrip) / maxI) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yEm); ctx.lineTo(w - pad.r, yEm); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Отсечка ' + state.p2Em + '× = ' + fmt(emTrip,0) + ' А', w - pad.r - 4, yEm - 4);
+
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * ie.length) / (ie.length + 1);
+    ie.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.iP / maxI) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col; ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.iP, 1) + ' А', x + bw / 2, y - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-ie').textContent = '22 кВт: отсечка ' + state.p2Em + '×I_н = ' + fmt(emTrip,0) + ' А | Апериодический пик IE4 (~472 А) ' + (emTrip < 473 ? 'ВЫБЬЕТ АВ! Нужен АЗД 12–14×' : 'проходит без ложного отключения');
+  }
+
+  function drawTripPlot() {
+    const { ctx, w, h } = setupCanvas('c-trip');
+    const pad = { l: 48, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxT = 32;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 8) + ' с', pad.l - 6, y + 3);
+    }
+
+    const classes = [
+      { lbl: '10A', tMin: 2, tMax: 10, lim: 518.4, col: '#9B1C1C' },
+      { lbl: '10', tMin: 4, tMax: 10, lim: 518.4, col: '#8A530B' },
+      { lbl: '20', tMin: 6, tMax: 20, lim: 1036.8, col: '#1D5B37' },
+      { lbl: '30', tMin: 9, tMax: 30, lim: 1555.2, col: '#1E3A5F' }
+    ];
+    const bw = Math.min(64, pw / 6);
+    const gap = (pw - bw * classes.length) / (classes.length + 1);
+    classes.forEach((c, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const yTop = pad.t + ph - (c.tMax / maxT) * ph;
+      const yBot = pad.t + ph - (c.tMin / maxT) * ph;
+      ctx.fillStyle = c.col; ctx.globalAlpha = 0.25;
+      ctx.fillRect(x, yTop, bw, yBot - yTop);
+      ctx.globalAlpha = 1.0;
+      ctx.strokeStyle = c.col; ctx.lineWidth = 2;
+      ctx.strokeRect(x, yTop, bw, yBot - yTop);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(c.tMin + '–' + c.tMax + ' с', x + bw / 2, yTop - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText('Класс ' + c.lbl, x + bw / 2, h - 18);
+    });
+
+    // Motor starting time line
+    const yTp = pad.t + ph - (Math.min(maxT, state.p3Tp) / maxT) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yTp); ctx.lineTo(w - pad.r, yTp); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('t_пуск = ' + state.p3Tp + ' с', w - pad.r - 4, yTp - 4);
+
+    const i2t = state.p3Kp * state.p3Kp * state.p3Tp;
+    const rec = i2t <= 518.4 ? 'Класс 10' : i2t <= 1036.8 ? 'Класс 20' : 'Класс 30 (проверить t_E!)';
+    $('eq-trip').textContent = 'Импульс пуска I²t = ' + fmt(state.p3Kp,1) + '²·' + state.p3Tp + ' = ' + fmt(i2t,1) + ' I_н²·с → Рекомендуется: ' + rec;
+  }
+
+  function drawSpPlot() {
+    const { ctx, w, h } = setupCanvas('c-sp');
+    const pad = { l: 48, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxH = 4.2;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / maxH) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(i + '×', pad.l - 6, y + 3);
+    }
+
+    // Blind zone where I_line = k*sqrt(3) < p4Th
+    const kBlindMax = Math.min(100, (state.p4Th / Math.sqrt(3)) * 100);
+    const xB1 = pad.l + ((50 - 30) / 70) * pw;
+    const xB2 = pad.l + ((Math.max(50, kBlindMax) - 30) / 70) * pw;
+    ctx.fillStyle = 'rgba(155,28,28,0.12)';
+    ctx.fillRect(xB1, pad.t, Math.max(0, xB2 - xB1), ph);
+
+    // Curves: Delta hot winding (2*k)^2 and Star (sqrt(3)*k)^2
+    [[4.0, '#9B1C1C', 'Δ (до 4,0×)'], [3.0, '#1E3A5F', 'Y (до 3,0×)']].forEach(([cMax, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let ld = 30; ld <= 100; ld += 2) {
+        const k = ld / 100;
+        const heat = cMax * k * k;
+        const x = pad.l + ((ld - 30) / 70) * pw;
+        const y = pad.t + ph - (heat / maxH) * ph;
+        if (ld === 30) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const kCur = state.loadPct / 100;
+    const xm = pad.l + ((state.loadPct - 30) / 70) * pw;
+    const ym = pad.t + ph - ((4 * kCur * kCur) / maxH) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Красный: Δ (2k)²   — Синий: Y (√3·k)²   Зона: обычное реле спит', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [30, 50, 60, 80, 100].forEach(ld => ctx.fillText(ld + '%', pad.l + ((ld - 30) / 70) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Загрузка двигателя до обрыва фазы (%)', pad.l + pw / 2, h - 4);
+
+    const il = kCur * Math.sqrt(3);
+    const hDel = 4 * kCur * kCur;
+    $('eq-sp').textContent = 'Загрузка ' + state.loadPct + ' %: I_л = ' + fmt(il,3) + '·I_н (' + (il < state.p4Th ? 'РЕЛЕ БЕЗ ДИФ. СПИТ!' : 'реле сработает') + ') | Нагрев горячей обмотки в Δ: ' + fmt(hDel,2) + '×';
+  }
+
+  function drawAllPlots() {
+    drawKlossPlot();
+    drawIePlot();
+    drawTripPlot();
+    drawSpPlot();
+  }
+
+  function updateAll() {
+    const m = calcMotor();
+    updateSVG(m);
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 74. Методика поиска неисправностей в сети 0,4 кВ — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 74. Методика поиска неисправностей в сети 0,4 кВ</h1>
+        <p>Интерактивный стенд (Тип А, схема Э3): LoZ vs HiZ, пересчёт тепловизора ΔT ∝ I², тест плавающего нуля и DAR/PI</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61010-1-2014 (CAT)</span>
+      <span class="norm-tag">ГОСТ Р 50571.16-2019</span>
+      <span class="norm-tag">ГОСТ 32144-2013</span>
+      <span class="norm-tag">ПОТЭЭ (№ 903н)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Многолинейная схема Э3 диагностики</button>
+    <button class="tab-btn" data-tab="1">§ 2. Наводка HiZ/LoZ и пересчёт тепловизора</button>
+    <button class="tab-btn" data-tab="2">§ 3. Тест плавающего N и DAR/PI + CAT I–IV</button>
+    <button class="tab-btn" data-tab="3">§ 4. Дерево 8 симптомов, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Схема Э3 полевой диагностики: RC-наводка, ИК-контроль клеммы и тест плавающего нуля</h2>
+          <span class="status-pill st-ok" id="g-status">РЕЖИМ LoZ: 0,65 В (НАВОДКА)</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="diag-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="21" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">СХЕМА Э3 ИЗМЕРИТЕЛЬНЫХ ЦЕПЕЙ ДИАГНОСТА 0,4 кВ (CAT III / CAT IV 600 В)</text>
+            <text id="svg-sub" x="800" y="36" text-anchor="end" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">Задача 1: ёмкостная наводка 3,0 нФ (LoZ)</text>
+
+            <!-- Zone 1: HiZ / LoZ Phantom Voltage -->
+            <rect id="z1-box" x="24" y="48" width="248" height="270" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text x="148" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">1. ФАНТОМНАЯ НАВОДКА (30 м)</text>
+            <!-- Live wire -->
+            <line x1="40" y1="104" x2="250" y2="104" stroke="#8A6B3B" stroke-width="2.4"/>
+            <text x="44" y="96" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">L живая (230 В)</text>
+            <!-- Coupling capacitor -->
+            <line x1="145" y1="104" x2="145" y2="128" stroke="#1E3A5F" stroke-width="1.5"/>
+            <line x1="131" y1="128" x2="159" y2="128" stroke="#1E3A5F" stroke-width="2"/>
+            <line x1="131" y1="136" x2="159" y2="136" stroke="#1E3A5F" stroke-width="2"/>
+            <line x1="145" y1="136" x2="145" y2="162" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text id="txt-xc" x="165" y="136" font-family="Consolas,monospace" font-size="9" fill="#1E3A5F">C=3,0 нФ</text>
+            <!-- Disconnected wire -->
+            <line x1="92" y1="162" x2="250" y2="162" stroke="#6B7280" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="40" y="156" font-family="Consolas,monospace" font-size="9" fill="#6B7280">QF откл.</text>
+            <!-- Multimeter -->
+            <rect x="64" y="192" width="168" height="72" rx="2" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.4"/>
+            <text id="txt-mm-mode" x="148" y="212" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">Мультиметр LoZ (3 кОм)</text>
+            <text id="txt-mm-v" x="148" y="238" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#1D5B37">0,65 В</text>
+            <text id="txt-mm-st" x="148" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1D5B37">Наводка погашена!</text>
+            <text x="148" y="298" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">X_C = 1,061 МОм (50 Гц)</text>
+
+            <!-- Zone 2: Thermal Camera Trap -->
+            <rect id="z2-box" x="286" y="48" width="248" height="270" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="410" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">2. ТЕПЛОВИЗОР (ΔT ∝ I²)</text>
+            <!-- QF + Terminal -->
+            <g transform="translate(335,95)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="10" y2="14" stroke-width="1.6"/>
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="5" stroke-width="1.8"/>
+              <line x1="32" y1="14" x2="68" y2="14" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 49 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <rect id="ir-dot" x="412" y="100" width="24" height="18" fill="#8A530B" stroke="#161A1D" stroke-width="1.3"/>
+            <text x="410" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D" id="txt-ir-i">Загрузка: 16 / 40 А (40 %)</text>
+            <text x="410" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#8A530B" id="txt-ir-t1">На экране: 37,0 °C (ΔT=12 К)</text>
+            <rect id="ir-res" x="306" y="192" width="208" height="72" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="410" y="214" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">ПЕРЕСЧЁТ НА 100 % (×6,25):</text>
+            <text id="txt-ir-t2" x="410" y="240" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#9B1C1C">100,0 °C!</text>
+            <text x="410" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#9B1C1C">АВАРИЯ (&gt; 70 °C ПВХ)</text>
+            <text x="410" y="298" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">Метка ε = 0,95 (не голая Cu!)</text>
+
+            <!-- Zone 3: Floating Neutral Test -->
+            <rect id="z3-box" x="548" y="48" width="248" height="270" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="672" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">3. ТЕСТ ПЛАВАЮЩЕГО N</text>
+            <!-- Circuit L -> R_load -> R_N -->
+            <line x1="566" y1="104" x2="626" y2="104" stroke="#8A6B3B" stroke-width="2"/>
+            <rect x="626" y="95" width="44" height="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="648" y="89" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5">2,3 кВт</text>
+            <line x1="670" y1="104" x2="710" y2="104" stroke="#1E3A5F" stroke-width="2"/>
+            <rect id="rn-box" x="710" y="95" width="40" height="18" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.4"/>
+            <text id="txt-rn" x="730" y="89" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#9B1C1C">R_N=15 Ом</text>
+            <line x1="750" y1="104" x2="778" y2="104" stroke="#1E3A5F" stroke-width="2"/>
+            <text id="txt-nt-i" x="672" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Ток теста I = 6,05 А</text>
+            <text id="txt-nt-u1" x="672" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#8A530B">U_нагр = 139,2 В (−39,5 %)</text>
+            <rect id="nt-res" x="568" y="192" width="208" height="72" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="672" y="214" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">СМЕЩЕНИЕ U_N–PE:</text>
+            <text id="txt-nt-u2" x="672" y="240" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#9B1C1C">90,8 В!</text>
+            <text id="txt-nt-st" x="672" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#9B1C1C">НОЛЬ ПОДГОРЕЛ (&gt; 10 В)</text>
+            <text x="672" y="298" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">Без нагрузки: 230 В (ловушка!)</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ IEC 61010-1-2014, ГОСТ Р 50571.16-2019):</text>
+            <g transform="translate(36,360)">
+              <rect x="4" y="8" width="18" height="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="28" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R — нагрузка / переходное сопротивление (ГОСТ)</text>
+              <line x1="8" y1="24" x2="8" y2="35" stroke="#1E3A5F" stroke-width="1.5"/>
+              <line x1="14" y1="24" x2="14" y2="35" stroke="#1E3A5F" stroke-width="1.5"/>
+              <text x="28" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">C — распределённая ёмкость связи кабелей (80–120 пФ/м)</text>
+            </g>
+            <g transform="translate(425,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (×, ⊓ тепл., ⊂ эл.-магн.)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">CAT III (600 В) — ЩР | CAT IV (600 В) — ВРУ/ГРЩ</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Показание U_изм</div><div class="m-val" id="m1-v">0,65 В</div><div class="m-sub" id="m1-s">режим LoZ (3 кОм)</div></div>
+          <div class="metric"><div class="m-lbl">Прогноз T_100 %</div><div class="m-val" id="m2-v">100,0 °C</div><div class="m-sub" id="m2-s">37 °C при 40 % (×6,25)</div></div>
+          <div class="metric"><div class="m-lbl">Смещение U_N-PE</div><div class="m-val" id="m3-v">90,8 В</div><div class="m-sub" id="m3-s">U_нагр = 139,2 В</div></div>
+          <div class="metric"><div class="m-lbl">Минимум CAT</div><div class="m-val" id="m4-v">CAT III/IV</div><div class="m-sub" id="m4-s">6–12 кВ импульс</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии полевой диагностики</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1_loz"><strong>Задача 1: Наводка LoZ</strong><span>228,7 В (HiZ) → 0,65 В (LoZ)</span></button>
+          <button class="preset-btn" data-preset="t1_hiz"><strong>Задача 1: Ловушка HiZ</strong><span>10 МОм показывает 228,7 В!</span></button>
+          <button class="preset-btn" data-preset="t2_ir"><strong>Задача 2: ИК при 40 %</strong><span>37 °C → 100,0 °C при 40 А!</span></button>
+          <button class="preset-btn" data-preset="t3_n"><strong>Задача 3: Плавающий N</strong><span>R_N=15 Ом → U_N-PE = 90,8 В</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-loz">Мультиметр LoZ (3 кОм)</button>
+          <button class="tgl-btn" id="btn-hiz">Обычный HiZ (10 МОм)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-load-on">Тестовая нагрузка 2,3 кВт</button>
+          <button class="tgl-btn" id="btn-load-off">Без нагрузки (холостой)</button>
+        </div>
+
+        <div class="verdict v-ok" id="g-verdict">
+          Режим LoZ (3 кОм) шунтирует ёмкостную связь кабеля 30 м (3,0 нФ, X_C = 1,061 МОм) и мгновенно сбивает фантомные 228,7 В до 0,65 В — подтверждено отсутствие живого напряжения.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры измерений на объекте</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Ёмкость связи кабеля C (нФ) <span id="v-c">3,0 нФ</span></label><input type="range" id="s-c" min="0.5" max="10.0" step="0.5" value="3.0"></div>
+            <div class="ctrl"><label>Загрузка при ИК-съёмке I_изм (А из 40 А) <span id="v-iir">16 А</span></label><input type="range" id="s-iir" min="8" max="40" step="2" value="16"></div>
+            <div class="ctrl"><label>Сопротивление подгоревшего N R_N (Ом) <span id="v-rn">15 Ом</span></label><input type="range" id="s-rn" min="0.2" max="30" step="0.5" value="15"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. RC-делитель наводки: HiZ (10 МОм) против LoZ (3 кОм)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Длина паралл. кабеля L (м, 100 пФ/м) <span id="v-p1-l">30 м</span></label><input type="range" id="s-p1-l" min="5" max="100" step="5" value="30"></div>
+          <div class="ctrl"><label>Напряжение соседней жилы U (В) <span id="v-p1-u">230 В</span></label><input type="range" id="s-p1-u" min="210" max="245" step="5" value="230"></div>
+        </div>
+        <canvas class="plot" id="c-loz"></canvas>
+        <div class="equation" id="eq-loz">L=30 м (C=3,0 нФ, X_C=1,061 МОм): HiZ (10 МОм) = 228,7 В vs LoZ (3 кОм) = 0,65 В!</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Пересчёт тепловизора ΔT_ном = ΔT_изм · (I_ном / I_изм)²</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Измеренный перегрев ΔT_изм (К) <span id="v-p2-dt">12,0 К</span></label><input type="range" id="s-p2-dt" min="2" max="25" step="1" value="12"></div>
+          <div class="ctrl"><label>Температура воздуха T_окр (°C) <span id="v-p2-ta">25 °C</span></label><input type="range" id="s-p2-ta" min="15" max="40" step="1" value="25"></div>
+        </div>
+        <canvas class="plot" id="c-ir"></canvas>
+        <div class="equation" id="eq-ir">При 40 % загрузке (16/40 А): множитель 6,25× → ΔT=12 К превращается в 75 К (T_100 = 100,0 °C — АВАРИЯ!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Диагностика плавающего нуля под нагрузкой 2,3 кВт</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Мощность тестовой нагрузки (кВт) <span id="v-p3-p">2,3 кВт</span></label><input type="range" id="s-p3-p" min="0.5" max="3.5" step="0.1" value="2.3"></div>
+          <div class="ctrl"><label>Сопротивление R_N (Ом) <span id="v-p3-rn">15,0 Ом</span></label><input type="range" id="s-p3-rn" min="0" max="30" step="1" value="15"></div>
+        </div>
+        <canvas class="plot" id="c-neut"></canvas>
+        <div class="equation" id="eq-neut">R_N=15 Ом, 2,3 кВт (23 Ом): I=6,05 А | U_нагр = 139,2 В (−39,5 %) | U_N–PE = 90,8 В (норма &lt; 5–10 В!)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Мегаомметр DAR/PI (влажная vs сухая изоляция) и категории CAT I–IV</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Коэф. абсорбции DAR = R₆₀/R₁₅ <span id="v-p4-dar">1,35</span></label><input type="range" id="s-p4-dar" min="1.00" max="2.00" step="0.05" value="1.35"></div>
+          <div class="ctrl"><label>Индекс поляризации PI = R₆₀₀/R₆₀ <span id="v-p4-pi">2,40</span></label><input type="range" id="s-p4-pi" min="1.00" max="4.50" step="0.10" value="2.40"></div>
+        </div>
+        <canvas class="plot" id="c-dar"></canvas>
+        <div class="equation" id="eq-dar">DAR = 1,35 (норма ≥ 1,25) | PI = 2,40 (норма ≥ 2,0) | В ЩР минимум CAT III 600 В (6 кВ), в ВРУ — CAT IV (8 кВ)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Дерево решений для 8 типовых симптомов в 0,4 кВ</h2></div>
+        <table class="acad">
+          <thead><tr><th>Симптом</th><th>Гипотеза</th><th>Прибор и критерий</th></tr></thead>
+          <tbody>
+            <tr><td>1. На откл. линии 180–230 В</td><td>Ёмкостная наводка</td><td><strong>LoZ (3 кОм)</strong> → падение &lt; 5 В</td></tr>
+            <tr><td>2. 265 В / 175 В при чайнике</td><td>Плавающий / подгоревший N</td><td>Нагрузка 2,3 кВт → <strong>U_N-PE &gt; 10 В</strong></td></tr>
+            <tr><td>3. Выбивает УЗО при выкл. 1P</td><td>Утечка N–PE / фон</td><td>Клещи <strong>L+N</strong>, откидывание N</td></tr>
+            <tr><td>4. Запах пластика / клемма</td><td>Плохой контакт / Cu–Al</td><td>Тепловизор + <strong>ΔT_100 &gt; 30–40 К</strong></td></tr>
+            <tr><td>5. Выбивает C10 от 1 кВт LED</td><td>Пусковой бросок Inrush</td><td>Осциллограф (40–80 А, &lt; 1 мс)</td></tr>
+            <tr><td>6. Греется N при равных фазах</td><td>3-я гармоника (150 Гц)</td><td>Клещи <strong>True RMS</strong> + спектр h=3</td></tr>
+            <tr><td>7. Гудит контактор</td><td>Пыль / КЗ-виток / просадка</td><td>Вольтметр на A1–A2 + осмотр</td></tr>
+            <tr><td>8. АВ не успевает на КЗ</td><td>Высокое Z_п / C или D</td><td>Петля фаза-ноль × 1,25</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист безопасной диагностики по ПОТЭЭ и ГОСТ</h2></div>
+        <ol class="check-list">
+          <li><strong>Категория прибора (CAT):</strong> никогда не используйте `CAT II` в щите! Для ЩР — `CAT III 600 В`, для ВРУ/ГРЩ — `CAT IV 600 В`.</li>
+          <li><strong>Правило «живая–проверяемая–живая»:</strong> отсутствие напряжения подтверждается двухполюсным указателем или `LoZ`, не индикаторной отвёрткой.</li>
+          <li><strong>Тепловизор без иллюзий:</strong> клейте чёрную матовую изоленту (`ε = 0,95`) на блестящую медь и всегда фиксируйте ток `I_изм` для пересчёта `ΔT ∝ I²`.</li>
+          <li><strong>Клещи утечки:</strong> охватывайте `L + N` вместе (без `PE`) с разрешением `0,01–0,1 мА` и фильтром `LPF 50 Гц`.</li>
+          <li><strong>Мегаомметр (500 В DC):</strong> отключите УЗИП, LED-драйверы, диммеры и электронные АВДТ; после замера разрядите ёмкость кабеля!</li>
+          <li><strong>Только True RMS:</strong> обычные клещи занижают импульсный ток LED и ПЧ на `20–50 %`.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> «не гадать, а измерять» безопасным прибором (`CAT III/IV`) в правильном режиме: <strong>LoZ</strong> от фантомов, <strong>клещи L+N</strong> от утечек, <strong>ΔT · (I_ном/I_изм)²</strong> для тепловизора, <strong>тестовая нагрузка</strong> для плавающего нуля и <strong>DAR/PI</strong> для влажной изоляции.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> все измерения в действующих электроустановках 0,4 кВ выполняет только квалифицированный персонал по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> с приборами не ниже `CAT III/IV 600 В`. Перед подключением мегаомметра снимите напряжение, заблокируйте аппарат (`LOTO`), проверьте отсутствие напряжения двухполюсным указателем, отключите УЗИП и электронику, а после замера разрядите кабель!
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 61010-1-2014</strong> (`CAT I–IV`); <strong>ГОСТ Р 50571.16-2019</strong> (`IEC 60364-6`, испытания).</li>
+          <li><strong>ГОСТ 30804.4.30-2013</strong> (класс A); <strong>ГОСТ 32144-2013</strong> (Изм. № 1); <strong>ПОТЭЭ (Приказ № 903н)</strong>; <strong>ГОСТ 12.1.019-2017</strong>.</li>
+          <li>Minkina W. (2021). Remote Temperature Measurement of Small Objects. <em>Energies</em>, 14(16). <a href="https://doi.org/10.3390/en14165041" target="_blank" rel="noopener">DOI: 10.3390/en14165041</a></li>
+          <li>Gryś S., Minkina W. (2022). Noninvasive Active Thermography. <em>Energies</em>, 15(13). <a href="https://doi.org/10.3390/en15134865" target="_blank" rel="noopener">DOI: 10.3390/en15134865</a></li>
+          <li>Balakrishnan G.K. et al. (2022). Review of IR Thermography for Condition Monitoring. <em>Energies</em>, 15(16). <a href="https://doi.org/10.3390/en15166000" target="_blank" rel="noopener">DOI: 10.3390/en15166000</a></li>
+          <li>Wang Y. et al. (2023). Voltage-Induced Heating Defect Detection. <em>Energies</em>, 16(24). <a href="https://doi.org/10.3390/en16248043" target="_blank" rel="noopener">DOI: 10.3390/en16248043</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 73</em> мы разобрали 6 скрытых ошибок; здесь освоили системную диагностику приборами; в <em>Лекции 75</em> выйдем на границу балансовой принадлежности 0,4 / 10 кВ (АРБП и ТМГ).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1_loz',
+    isLoZ: true,
+    loadOn: true,
+    cNf: 3.0,
+    iIr: 16,
+    rN: 15,
+    lPar: 30,
+    uLive: 230,
+    dtIr: 12,
+    tAmb: 25,
+    pTest: 2.3,
+    dar: 1.35,
+    pi: 2.40
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1_loz') { state.isLoZ = true; state.cNf = 3.0; }
+    else if (name === 't1_hiz') { state.isLoZ = false; state.cNf = 3.0; }
+    else if (name === 't2_ir') { state.iIr = 16; state.dtIr = 12; state.tAmb = 25; }
+    else if (name === 't3_n') { state.loadOn = true; state.rN = 15; state.pTest = 2.3; }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-c').value = state.cNf; $('s-iir').value = state.iIr; $('s-rn').value = state.rN; $('s-p3-rn').value = state.rN;
+    $('btn-loz').classList.toggle('active', state.isLoZ);
+    $('btn-hiz').classList.toggle('active', !state.isLoZ);
+    $('btn-load-on').classList.toggle('active', state.loadOn);
+    $('btn-load-off').classList.toggle('active', !state.loadOn);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-loz').addEventListener('click', () => { state.isLoZ = true; syncInputs(); updateAll(); });
+  $('btn-hiz').addEventListener('click', () => { state.isLoZ = false; syncInputs(); updateAll(); });
+  $('btn-load-on').addEventListener('click', () => { state.loadOn = true; syncInputs(); updateAll(); });
+  $('btn-load-off').addEventListener('click', () => { state.loadOn = false; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-c', v => state.cNf = v);
+  bindR('s-iir', v => state.iIr = v);
+  bindR('s-rn', v => { state.rN = v; $('s-p3-rn').value = v; });
+  bindR('s-p1-l', v => state.lPar = v);
+  bindR('s-p1-u', v => state.uLive = v);
+  bindR('s-p2-dt', v => state.dtIr = v);
+  bindR('s-p2-ta', v => state.tAmb = v);
+  bindR('s-p3-p', v => state.pTest = v);
+  bindR('s-p3-rn', v => { state.rN = v; $('s-rn').value = v; });
+  bindR('s-p4-dar', v => state.dar = v);
+  bindR('s-p4-pi', v => state.pi = v);
+
+  function updateSVG() {
+    $('v-c').textContent = fmt(state.cNf, 1) + ' нФ';
+    $('v-iir').textContent = fmt(state.iIr, 0) + ' А';
+    $('v-rn').textContent = fmt(state.rN, 1) + ' Ом';
+    $('v-p1-l').textContent = fmt(state.lPar, 0) + ' м';
+    $('v-p1-u').textContent = fmt(state.uLive, 0) + ' В';
+    $('v-p2-dt').textContent = fmt(state.dtIr, 1) + ' К';
+    $('v-p2-ta').textContent = fmt(state.tAmb, 0) + ' °C';
+    $('v-p3-p').textContent = fmt(state.pTest, 1) + ' кВт';
+    $('v-p3-rn').textContent = fmt(state.rN, 1) + ' Ом';
+    $('v-p4-dar').textContent = fmt(state.dar, 2);
+    $('v-p4-pi').textContent = fmt(state.pi, 2);
+
+    // 1. Phantom voltage
+    const xc = 1 / (2 * Math.PI * 50 * state.cNf * 1e-9);
+    const rIn = state.isLoZ ? 3000 : 10e6;
+    const uMeas = 230 * (rIn / Math.hypot(xc, rIn));
+
+    $('txt-xc').textContent = 'C=' + fmt(state.cNf,1) + ' нФ';
+    $('txt-mm-mode').textContent = state.isLoZ ? 'Мультиметр LoZ (3 кОм)' : 'Обычный HiZ (10 МОм)';
+    $('txt-mm-v').textContent = fmt(uMeas, uMeas < 10 ? 2 : 1) + ' В';
+    $('txt-mm-v').setAttribute('fill', state.isLoZ ? '#1D5B37' : '#9B1C1C');
+    $('txt-mm-st').textContent = state.isLoZ ? 'Наводка погашена!' : 'ЛОВУШКА: фантом 230 В!';
+    $('txt-mm-st').setAttribute('fill', state.isLoZ ? '#1D5B37' : '#9B1C1C');
+
+    // 2. IR camera scaling
+    const k2 = (40 / state.iIr) ** 2;
+    const dt100 = state.dtIr * k2;
+    const t100 = state.tAmb + dt100;
+    const irBad = t100 > 70;
+    $('txt-ir-i').textContent = 'Загрузка: ' + state.iIr + ' / 40 А (' + fmt(state.iIr/40*100,0) + ' %)';
+    $('txt-ir-t1').textContent = 'На экране: ' + fmt(state.tAmb + state.dtIr, 1) + ' °C (ΔT=' + fmt(state.dtIr,0) + ' К)';
+    $('txt-ir-t2').textContent = fmt(t100, 1) + ' °C' + (irBad ? '!' : '');
+    $('txt-ir-t2').setAttribute('fill', irBad ? '#9B1C1C' : '#1D5B37');
+    $('ir-res').setAttribute('fill', irBad ? '#FCECEC' : '#E9F3EC');
+    $('ir-res').setAttribute('stroke', irBad ? '#9B1C1C' : '#1D5B37');
+
+    // 3. Floating neutral
+    const rLoad = (230 * 230) / (state.pTest * 1000);
+    const iTest = state.loadOn ? (230 / (rLoad + state.rN)) : 0;
+    const uLoad = state.loadOn ? (iTest * rLoad) : 230;
+    const uNpe = state.loadOn ? (iTest * state.rN) : 0;
+    const nBad = uNpe > 10;
+
+    $('txt-rn').textContent = 'R_N=' + fmt(state.rN,1) + ' Ом';
+    $('txt-nt-i').textContent = state.loadOn ? ('Ток теста I = ' + fmt(iTest,2) + ' А') : 'Без нагрузки (I = 0 А)';
+    $('txt-nt-u1').textContent = 'U_нагр = ' + fmt(uLoad, 1) + ' В (' + fmt((uLoad/230 - 1)*100, 1) + ' %)';
+    $('txt-nt-u2').textContent = fmt(uNpe, 1) + ' В' + (nBad ? '!' : '');
+    $('txt-nt-u2').setAttribute('fill', nBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-nt-st').textContent = !state.loadOn ? 'Включите нагрузку!' : nBad ? 'НОЛЬ ПОДГОРЕЛ (> 10 В)' : 'Нейтраль в норме';
+    $('txt-nt-st').setAttribute('fill', nBad ? '#9B1C1C' : '#1D5B37');
+    $('nt-res').setAttribute('fill', nBad ? '#FCECEC' : '#E9F3EC');
+    $('nt-res').setAttribute('stroke', nBad ? '#9B1C1C' : '#1D5B37');
+
+    // Highlight active zone
+    $('z1-box').setAttribute('fill', state.preset.startsWith('t1') ? '#EBF1F8' : '#FAF9F5');
+    $('z2-box').setAttribute('fill', state.preset === 't2_ir' ? '#FDF3E3' : '#FAF9F5');
+    $('z3-box').setAttribute('fill', state.preset === 't3_n' ? '#FDF3E3' : '#FAF9F5');
+
+    $('m1-v').textContent = fmt(uMeas, uMeas < 10 ? 2 : 1) + ' В';
+    $('m1-s').textContent = state.isLoZ ? 'режим LoZ (3 кОм)' : 'HiZ (10 МОм — фантом!)';
+    $('m2-v').textContent = fmt(t100, 1) + ' °C';
+    $('m2-s').textContent = '×' + fmt(k2, 2) + ' к ΔT=' + fmt(state.dtIr,0) + ' К';
+    $('m3-v').textContent = fmt(uNpe, 1) + ' В';
+    $('m3-s').textContent = 'U_нагр = ' + fmt(uLoad, 1) + ' В';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (state.preset === 't1_hiz' || (!state.isLoZ && state.preset === 't1_loz')) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'HiZ: ФАНТОМ ' + fmt(uMeas,1) + ' В';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Обычный мультиметр HiZ (10 МОм) показывает ' + fmt(uMeas,1) + ' В на отключённом кабеле из-за ёмкости связи ' + fmt(state.cNf,1) + ' нФ. Переключите прибор в режим LoZ (3 кОм) — напряжение упадёт ниже 1 В.';
+      $('svg-sub').textContent = 'Задача 1: ловушка режима HiZ (10 МОм)';
+    } else if (state.preset === 't2_ir') {
+      pill.className = irBad ? 'status-pill st-danger' : 'status-pill st-ok';
+      pill.textContent = 'ПРОГНОЗ 100 %: ' + fmt(t100,1) + ' °C';
+      verd.className = irBad ? 'verdict v-danger' : 'verdict v-ok';
+      verd.textContent = 'На загрузке ' + state.iIr + ' А из 40 А (' + fmt(state.iIr/40*100,0) + ' %) клемма выглядит спокойной (' + fmt(state.tAmb+state.dtIr,1) + ' °C), но квадратичный пересчёт (×' + fmt(k2,2) + ') даёт ' + fmt(t100,1) + ' °C при 100 % — аварийный дефект (> 70 °C ПВХ)!';
+      $('svg-sub').textContent = 'Задача 2: пересчёт тепловизора ΔT ∝ I²';
+    } else if (state.preset === 't3_n') {
+      pill.className = nBad ? 'status-pill st-danger' : 'status-pill st-warn';
+      pill.textContent = state.loadOn ? ('U_N-PE: ' + fmt(uNpe,1) + ' В!') : 'БЕЗ НАГРУЗКИ: 230 В';
+      verd.className = nBad ? 'verdict v-danger' : 'verdict v-warn';
+      verd.textContent = state.loadOn
+        ? ('Под тестовой нагрузкой ' + fmt(state.pTest,1) + ' кВт подгоревший ноль (R_N=' + fmt(state.rN,1) + ' Ом) просадил розетку до ' + fmt(uLoad,1) + ' В и поднял потенциал U_N-PE до ' + fmt(uNpe,1) + ' В! Немедленно проверьте нулевые клеммы от ввода.')
+        : 'Без нагрузки вольтметр показывает идеальные 230 В и скрывает обгоревший ноль! Включите тестовую нагрузку 2,3 кВт и измерьте U_N-PE.';
+      $('svg-sub').textContent = 'Задача 3: диагностика плавающего нуля';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'РЕЖИМ LoZ: ' + fmt(uMeas,2) + ' В';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Режим LoZ (3 кОм) шунтирует ёмкостную связь ' + fmt(state.cNf,1) + ' нФ и сбивает фантомные 228,7 В до ' + fmt(uMeas,2) + ' В — подтверждено отсутствие напряжения (всегда дублируйте двухполюсным указателем по ПОТЭЭ).';
+      $('svg-sub').textContent = 'Задача 1: ёмкостная наводка (режим LoZ)';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawLozPlot() {
+    const { ctx, w, h } = setupCanvas('c-loz');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 50) + ' В', pad.l - 6, y + 3);
+    }
+
+    [[10e6, '#9B1C1C'], [3000, '#1D5B37']].forEach(([rIn, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let l = 5; l <= 100; l += 2) {
+        const xc = 1 / (2 * Math.PI * 50 * l * 100e-12);
+        const u = state.uLive * (rIn / Math.hypot(xc, rIn));
+        const x = pad.l + ((l - 5) / 95) * pw;
+        const y = pad.t + ph - (u / 250) * ph;
+        if (l === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const xcL = 1 / (2 * Math.PI * 50 * state.lPar * 100e-12);
+    const uHi = state.uLive * (10e6 / Math.hypot(xcL, 10e6));
+    const uLo = state.uLive * (3000 / Math.hypot(xcL, 3000));
+    const xm = pad.l + ((state.lPar - 5) / 95) * pw;
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (uHi / 250) * ph, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (uLo / 250) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Красный: HiZ (10 МОм)   — Зелёный: LoZ (3 кОм)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [5, 30, 50, 75, 100].forEach(l => ctx.fillText(l + ' м', pad.l + ((l - 5) / 95) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Длина параллельной прокладки L (м, 100 пФ/м)', pad.l + pw / 2, h - 4);
+
+    $('eq-loz').textContent = 'L=' + state.lPar + ' м (C=' + fmt(state.lPar*0.1,1) + ' нФ): HiZ = ' + fmt(uHi,1) + ' В (фантом!) vs LoZ = ' + fmt(uLo,2) + ' В';
+  }
+
+  function drawIrPlot() {
+    const { ctx, w, h } = setupCanvas('c-ir');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxT = 140;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxT * i / 5) + ' °C', pad.l - 6, y + 3);
+    }
+
+    const y70 = pad.t + ph - (70 / maxT) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y70); ctx.lineTo(w - pad.r, y70); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Предел ПВХ 70 °C', w - pad.r - 4, y70 - 4);
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let pct = 30; pct <= 100; pct += 2) {
+      const t = state.tAmb + state.dtIr * ((100 / pct) ** 2);
+      const x = pad.l + ((pct - 30) / 70) * pw;
+      const y = pad.t + ph - (Math.min(maxT, t) / maxT) * ph;
+      if (pct === 30) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const pctCur = Math.max(30, state.iIr / 40 * 100);
+    const tCur = state.tAmb + state.dtIr * ((100 / pctCur) ** 2);
+    const xm = pad.l + ((pctCur - 30) / 70) * pw;
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (Math.min(maxT, tCur) / maxT) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    [30, 40, 60, 80, 100].forEach(p => ctx.fillText(p + '%', pad.l + ((p - 30) / 70) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Фактическая загрузка линии при съёмке I_изм / I_ном (%)', pad.l + pw / 2, h - 4);
+
+    $('eq-ir').textContent = 'ΔT_изм=' + fmt(state.dtIr,1) + ' К при ' + fmt(pctCur,0) + ' % → прогноз T_100 = ' + fmt(tCur,1) + ' °C (ΔT_100 = ' + fmt(tCur-state.tAmb,1) + ' К)';
+  }
+
+  function drawNeutPlot() {
+    const { ctx, w, h } = setupCanvas('c-neut');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const rL = (230 * 230) / (state.pTest * 1000);
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 50) + ' В', pad.l - 6, y + 3);
+    }
+
+    // U_load & U_N-PE vs R_N (0..30 Ohm)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let r = 0; r <= 30; r += 1) {
+      const u = 230 * rL / (rL + r);
+      const x = pad.l + (r / 30) * pw;
+      const y = pad.t + ph - (u / 250) * ph;
+      if (r === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let r = 0; r <= 30; r += 1) {
+      const u = 230 * r / (rL + r);
+      const x = pad.l + (r / 30) * pw;
+      const y = pad.t + ph - (u / 250) * ph;
+      if (r === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const uN = 230 * state.rN / (rL + state.rN), uLd = 230 - uN;
+    const xm = pad.l + (state.rN / 30) * pw;
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (uN / 250) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Синий: U_нагр в розетке   — Красный: смещение U_N–PE', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [0, 5, 10, 15, 20, 30].forEach(r => ctx.fillText(r + ' Ом', pad.l + (r / 30) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Переходное сопротивление подгоревшего нуля R_N (Ом)', pad.l + pw / 2, h - 4);
+
+    $('eq-neut').textContent = 'P=' + fmt(state.pTest,1) + ' кВт, R_N=' + fmt(state.rN,1) + ' Ом: U_нагр=' + fmt(uLd,1) + ' В | U_N–PE=' + fmt(uN,1) + ' В (' + (uN > 10 ? 'ПЕРЕГРЕВ / ОБРЫВ N!' : 'норма') + ')';
+  }
+
+  function drawDarPlot() {
+    const { ctx, w, h } = setupCanvas('c-dar');
+    const pad = { l: 48, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const bars = [
+      { lbl: 'CAT I (1,5 кВ)', v: 1.5, col: '#9C9486' },
+      { lbl: 'CAT II (2,5 кВ)', v: 2.5, col: '#8A6B3B' },
+      { lbl: 'CAT III (6,0 кВ)', v: 6.0, col: '#1E3A5F' },
+      { lbl: 'CAT IV (8,0 кВ)', v: 8.0, col: '#1D5B37' }
+    ];
+    const maxKv = 10;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 2) + ' кВ', pad.l - 6, y + 3);
+    }
+
+    const bw = Math.min(72, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxKv) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 1) + ' кВ', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '9.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    const darSt = state.dar < 1.1 ? 'ВЛАЖНО/ПЛОХО' : state.dar < 1.25 ? 'сомнительно' : 'НОРМА';
+    const piSt = state.pi < 1.5 ? 'ВЛАЖНО/ПЛОХО' : state.pi < 2.0 ? 'сомнительно' : 'НОРМА';
+    $('eq-dar').textContent = 'DAR=' + fmt(state.dar,2) + ' (' + darSt + ') | PI=' + fmt(state.pi,2) + ' (' + piSt + ') | Импульсная стойкость CAT I–IV (600 В) по ГОСТ IEC 61010-1';
+  }
+
+  function drawAllPlots() {
+    drawLozPlot();
+    drawIrPlot();
+    drawNeutPlot();
+    drawDarPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

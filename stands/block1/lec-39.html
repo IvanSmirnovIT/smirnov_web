@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция № 39 — Переходный процесс КЗ в первые 10 мс | Электроснабжение 0,4 кВ</title>
+<style>
+  :root {
+    --bg: #F6F4EF; --paper: #FFFFFF; --paper-alt: #FAF9F5; --header-bg: #15261F;
+    --ink: #1A1D20; --ink-muted: #525860; --ink-light: #767D87; --accent: #15261F;
+    --brass: #8A6B3B; --brass-soft: #F3EDE0; --rule: #DCD6CA; --rule-strong: #BEB6A6;
+    --navy: #1E3A5F; --ok: #1D5B37; --ok-bg: #EFF6F1; --warn: #8A530B; --warn-bg: #FBF5EA;
+    --danger: #9B1C1C; --danger-bg: #FDF2F2;
+    --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+    --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.55; }
+  .topbar { background: var(--header-bg); color: #F4F1EA; border-bottom: 2px solid var(--brass); padding: 12px 24px; }
+  .topbar-inner { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .back-btn { display: inline-flex; align-items: center; padding: 5px 11px; border: 1px solid rgba(244,241,234,0.35); border-radius: 2px; color: #F4F1EA; text-decoration: none; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.05); }
+  .back-btn:hover { background: rgba(255,255,255,0.14); border-color: #D8C49B; }
+  .brand-kicker { font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase; color: #D8C49B; font-weight: 600; }
+  .brand-title { font-family: var(--font-serif); font-size: 16.5px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
+  .norm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .norm-tag { font-family: var(--font-mono); font-size: 11px; padding: 3px 7px; border: 1px solid rgba(216,196,155,0.4); border-radius: 2px; color: #E9E2D2; background: rgba(255,255,255,0.04); white-space: nowrap; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 24px 44px; }
+  .hero { background: var(--paper); border: 1px solid var(--rule-strong); border-top: 3px solid var(--accent); border-radius: 2px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(26,29,32,0.04); }
+  .hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brass); margin-bottom: 4px; }
+  .hero h1 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .hero-lead { margin: 0; color: var(--ink-muted); max-width: 1040px; }
+  .tabs-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .tab-btn { appearance: none; background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 10px 14px; text-align: left; cursor: pointer; display: flex; align-items: baseline; gap: 8px; color: var(--ink-muted); font-size: 13.5px; font-weight: 600; }
+  .tab-btn .sec-num { font-family: var(--font-serif); font-weight: 700; color: var(--brass); font-size: 14px; }
+  .tab-btn:hover { background: var(--paper-alt); border-color: var(--accent); color: var(--ink); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .tab-btn.active .sec-num { color: #E2CCA0; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-main { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(320px, 0.92fr); gap: 18px; align-items: start; }
+  .grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .card, .fig-frame { background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 2px; box-shadow: 0 1px 3px rgba(26,29,32,0.04); }
+  .card-pad { padding: 16px 18px; }
+  .fig-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; background: var(--paper-alt); border-bottom: 1px solid var(--rule); }
+  .fig-title { font-family: var(--font-serif); font-size: 14px; font-weight: 700; }
+  .fig-sub { font-size: 11.5px; color: var(--ink-light); margin-left: 6px; }
+  .status-pill { display: inline-block; padding: 3px 9px; border-radius: 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid currentColor; }
+  .status-pill.ok { color: var(--ok); background: var(--ok-bg); }
+  .status-pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .status-pill.danger { color: var(--danger); background: var(--danger-bg); }
+  .svg-wrap { background: #FFFFFF; padding: 8px; }
+  .svg-wrap svg { display: block; width: 100%; height: auto; user-select: none; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric-card { background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 10px 12px; }
+  .metric-card.ok { border-top: 2px solid var(--ok); }
+  .metric-card.warn { border-top: 2px solid var(--warn); }
+  .metric-card.danger { border-top: 2px solid var(--danger); }
+  .metric-label { font-size: 11px; color: var(--ink-light); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .metric-val { font-family: var(--font-mono); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .metric-val.ok { color: var(--ok); }
+  .metric-val.warn { color: var(--warn); }
+  .metric-val.danger { color: var(--danger); }
+  .metric-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .sec-head { font-family: var(--font-serif); font-size: 14px; font-weight: 700; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .preset-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .preset-btn { appearance: none; width: 100%; text-align: left; background: var(--paper-alt); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 8px 11px; cursor: pointer; font-size: 12.5px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .preset-btn:hover { border-color: var(--accent); background: #FFFFFF; }
+  .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .preset-btn .p-tag { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
+  .preset-btn.active .p-tag { color: #E2CCA0; }
+  .verdict { border: 1px solid var(--rule-strong); border-left: 4px solid var(--ok); background: var(--ok-bg); border-radius: 2px; padding: 11px 13px; margin-bottom: 14px; font-size: 12.8px; line-height: 1.5; }
+  .verdict.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .verdict.danger { border-left-color: var(--danger); background: var(--danger-bg); }
+  .verdict-title { font-weight: 700; margin-bottom: 4px; }
+  .verdict-norm { margin-top: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+  details.adv-box { border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--paper-alt); }
+  details.adv-box summary { padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--accent); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.adv-box summary::after { content: "+"; font-family: var(--font-mono); font-size: 14px; color: var(--brass); }
+  details.adv-box[open] summary { border-bottom: 1px solid var(--rule); }
+  details.adv-box[open] summary::after { content: "−"; }
+  .adv-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .ctrl { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
+  .ctrl-label { font-weight: 600; }
+  .ctrl-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; padding: 12px; background: var(--paper-alt); border: 1px solid var(--rule); border-radius: 2px; }
+  .plot-wrap { background: #FFFFFF; padding: 10px 12px 8px; }
+  canvas.plot { display: block; width: 100%; height: 310px; }
+  .equation { margin-top: 12px; padding: 11px 14px; background: var(--paper-alt); border: 1px solid var(--rule); border-left: 3px solid var(--navy); border-radius: 2px; }
+  .eq-math { font-family: var(--font-serif); font-size: 14.8px; color: var(--navy); font-weight: 700; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+  .eq-desc { font-size: 12.2px; color: var(--ink-muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .ref-block { background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(26,29,32,0.04); }
+  .ref-block h2 { margin: 0 0 12px; font-family: var(--font-serif); font-size: 16.5px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .ref-block h2 .num { color: var(--brass); margin-right: 6px; }
+  .table-scroll { overflow-x: auto; }
+  table.acad { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; border-top: 2px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+  table.acad thead th { text-align: left; padding: 8px 10px; font-weight: 700; background: var(--paper-alt); border-bottom: 1.5px solid var(--ink); }
+  table.acad tbody td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.acad tbody tr:last-child td { border-bottom: none; }
+  ol.check-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  ol.check-list li { padding-left: 4px; font-size: 13.5px; }
+  ol.check-list li strong { color: var(--accent); }
+  .thesis-box { background: var(--brass-soft); border: 1px solid var(--rule-strong); border-left: 4px solid var(--brass); border-radius: 2px; padding: 13px 16px; font-family: var(--font-serif); font-size: 14.5px; margin-bottom: 14px; }
+  .safety-box { background: var(--danger-bg); border: 1px solid #DFB4B4; border-left: 4px solid var(--danger); border-radius: 2px; padding: 11px 14px; font-size: 13px; }
+  .safety-box strong { color: var(--danger); }
+  .bib-list { margin: 0 0 12px; padding-left: 20px; font-size: 13px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 5px; }
+  .bib-list a { color: var(--navy); text-decoration: none; border-bottom: 1px dotted var(--navy); }
+  .bridge-line { padding-top: 10px; border-top: 1px solid var(--rule); font-size: 12.8px; color: var(--ink-muted); }
+  @media (max-width: 1080px) { .grid-main, .grid-two { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .tabs-bar { grid-template-columns: repeat(2, 1fr); } .ctrl-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="brand-block">
+        <div class="brand-kicker">Лекция № 39 · Курс «Электроснабжение 0,4 кВ»</div>
+        <div class="brand-title">Переходный процесс КЗ в первые 10 миллисекунд</div>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ 28249-93</span>
+      <span class="norm-tag">ГОСТ Р МЭК 60909-0-2016</span>
+      <span class="norm-tag">ГОСТ IEC 60947-2-2020</span>
+      <span class="norm-tag">ПУЭ-7 гл. 1.4</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-kicker">Интерактивный расчётно-графический стенд · Срез норм 2026 г.</div>
+    <h1>Периодическая и апериодическая составляющие тока КЗ, T<sub>a</sub> = L/R и ударный ток</h1>
+    <p class="hero-lead">
+      Из-за индуктивности трансформатора и кабелей ток КЗ не может измениться скачком: в первые 10 мс возникает затухающая апериодическая составляющая i<sub>а</sub>(t), которая при наихудшем угле включения (α − φ = −90°) задирает первый пик тока почти вдвое.
+      Величину ударного пика определяет отношение X/R через постоянную времени T<sub>a</sub> = L/R ≈ 3,183 мс · (X/R).
+    </p>
+  </section>
+
+  <nav class="tabs-bar" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="0"><span class="sec-num">§ 1</span>Схема ЭМ замещения КЗ</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="1"><span class="sec-num">§ 2</span>Осциллограмма i(t) и угол α</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="2"><span class="sec-num">§ 3</span>ГОСТ 28249 vs IEC 60909</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="3"><span class="sec-num">§ 4</span>Справочник и нормы 2026</button>
+  </nav>
+
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0" role="tabpanel">
+    <div class="grid-main">
+      <div>
+        <div class="fig-frame">
+          <div class="fig-header">
+            <div>
+              <span class="fig-title">Рис. 1.1. Однолинейная расчётная схема ЭМ цепи КЗ 0,4 кВ (T1 → QF → Кабель → K1..K3)</span>
+              <span class="fig-sub">ГОСТ 2.702-2011 · ГОСТ 28249-93 · ГОСТ 21.613-2014</span>
+            </div>
+            <span class="status-pill danger" id="statusPill">УДАРНЫЙ ПИК: 20,69 кА</span>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Однолинейная расчётная схема цепи короткого замыкания 0,4 кВ">
+              <rect x="0" y="0" width="920" height="440" fill="#FFFFFF"/>
+              <rect x="8" y="8" width="904" height="424" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+              <!-- Трансформатор T1 (2 пересекающиеся окружности ГОСТ 2.723-68) -->
+              <circle cx="88" cy="130" r="24" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.5"/>
+              <circle cx="120" cy="130" r="24" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+              <text x="80" y="135" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">Δ</text>
+              <text x="116" y="135" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">Yн</text>
+              <text x="104" y="96" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">T1 10/0,4 кВ</text>
+              <line x1="144" y1="130" x2="210" y2="130" stroke="#1A1D20" stroke-width="2"/>
+
+              <!-- Шины РУ-0,4 кВ (точка K1) -->
+              <line x1="210" y1="74" x2="210" y2="210" stroke="#1A1D20" stroke-width="3"/>
+              <text x="210" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">РУ-0,4 кВ</text>
+
+              <!-- Вводной/отходящий автомат QF1 (×, ⊓, ⊂) -->
+              <line x1="210" y1="130" x2="250" y2="130" stroke="#1A1D20" stroke-width="1.9"/>
+              <line x1="246" y1="126" x2="254" y2="134" stroke="#1A1D20" stroke-width="1.4"/>
+              <line x1="254" y1="126" x2="246" y2="134" stroke="#1A1D20" stroke-width="1.4"/>
+              <line x1="250" y1="130" x2="282" y2="130" stroke="#1A1D20" stroke-width="1.7"/>
+              <polyline points="282,130 288,130 288,121 298,121 298,130 304,130" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+              <path d="M 304 130 A 6 6 0 0 1 316 130" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+              <text x="282" y="110" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">QF1</text>
+
+              <!-- Схема замещения RL контура (R прямоугольник + X полуокружности) -->
+              <line x1="316" y1="130" x2="380" y2="130" stroke="#1A1D20" stroke-width="1.9"/>
+              <!-- Засечки 4 жил -->
+              <line x1="342" y1="122" x2="352" y2="138" stroke="#1A1D20" stroke-width="1.3"/>
+              <text x="348" y="118" font-family="Consolas, monospace" font-size="9.5" fill="#525860">4</text>
+
+              <rect x="380" y="121" width="54" height="18" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+              <text id="svgR" x="407" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">R = 2,0 мОм</text>
+              <line x1="434" y1="130" x2="466" y2="130" stroke="#1A1D20" stroke-width="1.9"/>
+              <path d="M 466 130 A 9 9 0 0 1 484 130 A 9 9 0 0 1 502 130 A 9 9 0 0 1 520 130 A 9 9 0 0 1 538 130" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+              <text id="svgX" x="502" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#8A6B3B">X = 12,0 мОм</text>
+              <line x1="538" y1="130" x2="640" y2="130" stroke="#1A1D20" stroke-width="1.9"/>
+
+              <!-- Точка КЗ K -->
+              <circle cx="640" cy="130" r="5" fill="#9B1C1C"/>
+              <polyline points="640,130 640,170 628,170 652,194" fill="none" stroke="#9B1C1C" stroke-width="2.2"/>
+              <polygon points="652,194 642,191 649,184" fill="#9B1C1C"/>
+              <text id="svgPtName" x="656" y="126" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">Точка КЗ: K1</text>
+              <text id="svgPtIk" x="656" y="146" font-family="Consolas, monospace" font-size="11" fill="#1A1D20">I_п0 = 10,00 кА</text>
+              <text id="svgPtIy" x="656" y="164" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9B1C1C">i_уд = 20,69 кА</text>
+              <text id="svgPtTa" x="656" y="182" font-family="Consolas, monospace" font-size="10.5" fill="#1E3A5F">T_a = 12,73 мс (X/R = 4,0)</text>
+
+              <!-- Инфо-блок формулы -->
+              <rect x="40" y="232" width="840" height="44" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+              <text id="svgFormula" x="460" y="259" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-weight="700" fill="#1E3A5F">i(t) = I_m·sin(ωt + α − φ) − I_m·sin(α − φ)·e^(−t/T_a) · T_a = L/R = 12,73 мс</text>
+
+              <!-- Рамка РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+              <rect x="24" y="294" width="872" height="122" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1"/>
+              <line x1="24" y1="316" x2="896" y2="316" stroke="#1A1D20" stroke-width="0.9"/>
+              <text x="36" y="309" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1A1D20">РАСШИФРОВКА УГО ПО ГОСТ РФ</text>
+              <text x="276" y="309" font-family="Consolas, monospace" font-size="10" fill="#525860">ГОСТ 2.702-2011 · 2.723-68 · 2.728-74 · 2.755-87 · 2.756-76</text>
+
+              <circle cx="46" cy="342" r="8" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.2"/>
+              <circle cx="56" cy="342" r="8" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="72" y="346" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20"><tspan font-weight="700">T1</tspan> — трансформатор 10/0,4 кВ Δ/Yн (ГОСТ 2.723-68)</text>
+
+              <line x1="38" y1="376" x2="48" y2="376" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="42" y1="373" x2="48" y2="379" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="48" y1="373" x2="42" y2="379" stroke="#1A1D20" stroke-width="1.2"/>
+              <polyline points="48,376 52,376 52,370 58,370 58,376" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <path d="M 58 376 A 4 4 0 0 1 66 376" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="72" y="380" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20"><tspan font-weight="700">QF1</tspan> — автомат: × выкл., ⊓ тепловой, ⊂ эл.-магн. (проверка Icm ≥ i_уд)</text>
+
+              <rect x="498" y="337" width="22" height="10" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="528" y="346" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20"><tspan font-weight="700">R</tspan> — активное сопротивление контура (ГОСТ 2.728-74)</text>
+
+              <path d="M 498 378 A 5 5 0 0 1 508 378 A 5 5 0 0 1 518 378" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="528" y="380" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20"><tspan font-weight="700">X = ωL</tspan> — индуктивное сопротивление цепи КЗ (ГОСТ 2.723-68)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card ok">
+            <div class="metric-label">Постоянная времени T_a</div>
+            <div class="metric-val" id="mValTa">12,73 мс</div>
+            <div class="metric-sub" id="mSubTa">X/R = 4,00 · φ = 75,96°</div>
+          </div>
+          <div class="metric-card warn">
+            <div class="metric-label">Ударный коэфф. k_у / κ</div>
+            <div class="metric-val" id="mValKy">1,442 / 1,483</div>
+            <div class="metric-sub">ГОСТ 28249 / IEC 60909</div>
+          </div>
+          <div class="metric-card danger">
+            <div class="metric-label">Пик i_уд (точный макс.)</div>
+            <div class="metric-val danger" id="mValIy">20,69 кА</div>
+            <div class="metric-sub" id="mSubIy">t_max = 9,63 мс (I_m = 14,14)</div>
+          </div>
+          <div class="metric-card ok">
+            <div class="metric-label">Ток при t = 10 мс</div>
+            <div class="metric-val" id="mValI10">20,59 кА</div>
+            <div class="metric-sub" id="mSubI10">5 мс: +9,55 · 20 мс: −11,20</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card card-pad">
+        <h2 class="sec-head">Задачи лекции и режимы (в 1 клик)</h2>
+        <div class="preset-list">
+          <button class="preset-btn active" data-preset="task1">
+            <span>Задача 1. КТП 630 (I_п0=10 кА, X/R=4, α=−14°)</span>
+            <span class="p-tag">20,69 кА</span>
+          </button>
+          <button class="preset-btn" data-preset="t2_tp">
+            <span>Задача 2.1. Шины ТП 1000 кВА (2/12 мОм)</span>
+            <span class="p-tag">44,66 / 45,51 кА</span>
+          </button>
+          <button class="preset-btn" data-preset="t2_c95">
+            <span>Задача 2.2. Кабель 4×95, 30 м (8/14,4 мОм)</span>
+            <span class="p-tag">23,99 / 25,09 кА</span>
+          </button>
+          <button class="preset-btn" data-preset="t2_c16">
+            <span>Задача 2.3. Щит 5×16, 40 м (48/16,8 мОм)</span>
+            <span class="p-tag">6,74 / 6,88 кА</span>
+          </button>
+          <button class="preset-btn" data-preset="t3_quiet">
+            <span>Задача 3. «Тихое» КЗ без апериодики (α = φ)</span>
+            <span class="p-tag">i_а(0) = 0 кА</span>
+          </button>
+        </div>
+
+        <div class="verdict danger" id="verdictBox">
+          <div class="verdict-title" id="verdictTitle">Задача 1: Наихудший момент (α − φ = −90°)</div>
+          <div id="verdictText">
+            В момент t = 5 мс периодическая часть равна нулю, но ток держится на +9,55 кА за счёт апериодики. Пик 20,69 кА достигается раньше полупериода — на t_max = 9,63 мс (в 1,46× выше амплитуды I_m = 14,14 кА).
+          </div>
+          <div class="verdict-norm">Норматив: ГОСТ 28249-93 п. 5.1 · ГОСТ Р МЭК 60909-0-2016 · ПУЭ-7 гл. 1.4</div>
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка R, X и угла включения α</summary>
+          <div class="adv-body">
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Активное R контура</span><span class="ctrl-val" id="valR">5,91 мОм</span></div><input type="range" id="rngR" min="1" max="60" step="0.5" value="5.91"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Индуктивное X контура</span><span class="ctrl-val" id="valX">23,64 мОм</span></div><input type="range" id="rngX" min="2" max="40" step="0.5" value="23.64"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Угол включения α</span><span class="ctrl-val" id="valAlpha">−14,0°</span></div><input type="range" id="rngAlpha" min="-90" max="90" step="2" value="-14"></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1" role="tabpanel">
+    <div class="grid-two">
+      <div class="card">
+        <div class="fig-header">
+          <span class="fig-title">Рис. 2.1. Осциллограмма переходного тока i(t) = i<sub>п</sub>(t) + i<sub>а</sub>(t) (0…40 мс)</span>
+          <span class="status-pill danger" id="p21Pill">Пик: 20,69 кА (9,63 мс)</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="cvWave"></canvas></div>
+        <div class="card-pad" style="padding-top:4px;">
+          <div class="ctrl-grid">
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Угол включения α</span><span class="ctrl-val" id="valAlpha2">−14,0°</span></div><input type="range" id="rngAlpha2" min="-90" max="90" step="2" value="-14"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Отношение X/R</span><span class="ctrl-val" id="valXR2">4,00</span></div><input type="range" id="rngXR2" min="0.3" max="8.0" step="0.1" value="4.0"></div>
+          </div>
+          <div class="equation">
+            <div class="eq-math" id="eqWaveMath">t=0: 0,00 · t=5 мс: +9,55 · t=10 мс: +20,59 · t=20 мс: −11,20 кА</div>
+            <div class="eq-desc">Сплошная синяя — полный ток i(t); пунктир — периодическая i_п(t); бордовая — затухающая экспонента i_а(t). При α = φ апериодика исчезает полностью.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="fig-header">
+          <span class="fig-title">Рис. 2.2. Трёхфазная несимметрия в первые 10 мс (i<sub>A</sub> + i<sub>B</sub> + i<sub>C</sub> = 0)</span>
+          <span class="status-pill warn" id="p22Pill">+19,98 / −5,66 / −14,31 кА</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="cv3ph"></canvas></div>
+        <div class="card-pad" style="padding-top:4px;">
+          <div class="ctrl-grid">
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Начальная фаза α_A</span><span class="ctrl-val" id="valAlpha3">0°</span></div><input type="range" id="rngAlpha3" min="-90" max="90" step="5" value="0"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Ток I_п0</span><span class="ctrl-val" id="valIp0">10,0 кА</span></div><input type="range" id="rngIp0" min="5" max="25" step="1" value="10"></div>
+          </div>
+          <div class="equation">
+            <div class="eq-math" id="eq3phMath">При α_A = 0° (t = 10 мс): i_A = +19,98 · i_B = −5,66 · i_C = −14,31 кА</div>
+            <div class="eq-desc">Из-за сдвига фаз на 120° три фазы получают разное апериодическое смещение, но в любой момент времени сумма токов строго равна нулю.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2" role="tabpanel">
+    <div class="grid-two">
+      <div class="card">
+        <div class="fig-header">
+          <span class="fig-title">Рис. 3.1. Ударный коэффициент: ГОСТ 28249-93 (k<sub>у</sub>) vs IEC 60909-0 (κ)</span>
+          <span class="status-pill ok" id="p31Pill">Разница: +1,9%…+4,6%</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="cvKy"></canvas></div>
+        <div class="card-pad" style="padding-top:4px;">
+          <div class="ctrl-grid">
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Отношение X/R</span><span class="ctrl-val" id="valXR3">4,00</span></div><input type="range" id="rngXR3" min="0.2" max="10.0" step="0.1" value="4.0"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Постоянная T_a</span><span class="ctrl-val" id="valTa3">12,73 мс</span></div></div>
+          </div>
+          <div class="equation">
+            <div class="eq-math" id="eqKyMath">k_у (ГОСТ) = 1 + sin φ · e^(−0,01/T_a) · κ (IEC) = 1,02 + 0,98·e^(−3R/X)</div>
+            <div class="eq-desc">Аппроксимация IEC 60909-0 даёт небольшой консервативный запас (+1,90% на шинах ТП X/R=6, +4,55% на кабеле 4×95 X/R=1,8, +2,01% на кабеле 5×16 X/R=0,35).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="fig-header">
+          <span class="fig-title">Рис. 3.2. Влияние угла включения α на ток при t = 10 мс (Задача 3)</span>
+          <span class="status-pill ok" id="p32Pill">0,00…20,59 кА</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="cvAlpha"></canvas></div>
+        <div class="card-pad" style="padding-top:4px;">
+          <div class="ctrl-grid">
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Угол включения α</span><span class="ctrl-val" id="valAlpha4">−14,0°</span></div><input type="range" id="rngAlpha4" min="-90" max="90" step="2" value="-14"></div>
+            <div class="ctrl"><div class="ctrl-top"><span class="ctrl-label">Значение |i(10 мс)| / I_m</span><span class="ctrl-val" id="valRatio4">1,456</span></div></div>
+          </div>
+          <div class="equation">
+            <div class="eq-math" id="eqAlphaMath">α = −14,0° → 20,59 кА · α = 0° → 19,98 кА (−3%) · α = φ → 0,00 кА</div>
+            <div class="eq-desc">Замыкание при переходе напряжения через ноль (α = 0°) даёт 97% от абсолютного максимума — поэтому это удобный ориентир, но точный максимум лежит при α = φ − 90°.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3" role="tabpanel">
+    <article class="ref-block">
+      <h2><span class="num">4.1.</span>Сравнительная таблица стандартов расчёта КЗ и типовых точек сети 0,4 кВ</h2>
+      <div class="table-scroll">
+        <table class="acad">
+          <thead>
+            <tr><th>Стандарт / точка КЗ</th><th>Область применения</th><th>Параметры X/R и T_a</th><th>Ударный ток / ключевая особенность</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>ГОСТ 28249-93</strong></td><td>Сети переменного тока до 1 кВ (0,4 кВ)</td><td>k_у = 1 + sin φ · e^(−0,01/T_a)</td><td>Основной расчётный стандарт РФ для КТП 10/0,4, ВРУ и ГРЩ</td></tr>
+            <tr><td><strong>ГОСТ Р МЭК 60909-0-2016</strong></td><td>Единый стандарт до и выше 1 кВ</td><td>κ = 1,02 + 0,98·e^(−3R/X)</td><td>Запас +1,9…+4,6% к ГОСТ 28249-93; удобен в расчётном ПО</td></tr>
+            <tr><td><strong>ГОСТ Р 52735-2007</strong></td><td>Сети свыше 1 кВ (6–750 кВ)</td><td>Учёт затухания синхронных машин</td><td>Не применяется для прямого расчёта щитов 0,4 кВ</td></tr>
+            <tr><td><strong>Шины ТП 1000 кВА</strong></td><td>R=2 мОм, X=12 мОм (I_k'' = 19,93 кА)</td><td>X/R = 6,00 · T_a = 19,10 мс</td><td>44,66 / 45,51 кА — обязательна проверка Icm и шин!</td></tr>
+            <tr><td><strong>Щит 5×16, 40 м</strong></td><td>R=48 мОм, X=16,8 мОм (I_k'' = 4,77 кА)</td><td>X/R = 0,35 · T_a = 1,11 мс</td><td>6,74 / 6,88 кА — апериодика гаснет до 5 мс (k_у ≈ 1,0)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="ref-block">
+      <h2><span class="num">4.2.</span>Порядок проверки аппаратов и шин по ударному току КЗ</h2>
+      <ol class="check-list">
+        <li><strong>Определить R и X контура до точки КЗ</strong> по паспорту трансформатора (u_к, ΔP_к) и табличным r₀, x₀ кабелей по ГОСТ 28249-93.</li>
+        <li><strong>Вычислить X/R и постоянную времени T_a = 3,183 · (X/R) мс</strong> для оценки длительности апериодического смещения и риска задержки нуля.</li>
+        <li><strong>Проверить включающую способность автомата Icm ≥ i_уд</strong> (не путать с действующей отключающей способностью Icu ≥ I_k''!).</li>
+        <li><strong>Учитывать токоограничение модульных и литых автоматов:</strong> реальный пик тока срезается за 1,5–4 мс, но вводные шины до автомата принимают полный ожидаемый i_уд.</li>
+        <li><strong>Для гибридных сетей с СЭС/ИБП:</strong> помнить, что инвертор ограничивает свой вклад до 1,1–1,5 I_ном, но классический ударный пик со стороны трансформатора 10/0,4 кВ сохраняется полностью.</li>
+      </ol>
+    </article>
+
+    <article class="ref-block">
+      <h2><span class="num">4.3.</span>Главный инженерный тезис и требования безопасности</h2>
+      <div class="thesis-box">
+        В первые 10 мс ток КЗ равен сумме периодической синусоиды и затухающей апериодики: i(t) = I_m·sin(ωt + α − φ) − I_m·sin(α − φ)·e^(−t/T_a). Наихудший удар возникает при α − φ = −90°, а его величину диктует отношение X/R через T_a = L/R.
+      </div>
+      <div class="safety-box">
+        <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ПТЭЭП, № 811):</strong>
+        все работы, осмотры и ревизии в щитах ВРУ/ГРЩ и на сборных шинах с высокими токами КЗ выполняются только квалифицированным персоналом при снятом напряжении с соблюдением организационных и технических мероприятий ПОТЭЭ.
+      </div>
+    </article>
+
+    <article class="ref-block">
+      <h2><span class="num">4.4.</span>Нормативно-научная база (срез 2026 г.)</h2>
+      <ul class="bib-list">
+        <li><strong>ГОСТ 28249-93</strong> (сети до 1 кВ, разд. 5) · <strong>ГОСТ Р МЭК 60909-0-2016</strong> (IEC 60909-0:2016) · <strong>ГОСТ Р 52735-2007</strong> (свыше 1 кВ).</li>
+        <li><strong>ГОСТ IEC 60947-2-2020</strong> · <strong>ГОСТ IEC 60898-1-2020</strong> · <strong>ПУЭ-7</strong> (гл. 1.4).</li>
+        <li><strong>Mohammadi, S. et al. (2022).</strong> Decaying DC Offset Current Mitigation in Phasor Estimation. <em>Energies</em>, 15(14), 5260. DOI: <a href="https://doi.org/10.3390/en15145260" target="_blank" rel="noopener">10.3390/en15145260</a></li>
+        <li><strong>Mahmoud, R. A. et al. (2025).</strong> Smart technique for calculating fault current model parameters. <em>Scientific Reports</em>, 15(1), 29309. DOI: <a href="https://doi.org/10.1038/s41598-025-12475-9" target="_blank" rel="noopener">10.1038/s41598-025-12475-9</a></li>
+      </ul>
+      <div class="bridge-line">
+        <strong>Связь с курсом:</strong> Опора — <strong>Лекция № 38</strong> (заземляющее устройство) · Продолжение — <strong>Лекция № 40</strong> (ударный ток и электродинамика шин и кабельных клиц).
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const W = 2 * Math.PI * 50;
+  const state = {
+    preset: 'task1',
+    name: 'Задача 1 (КТП 630)',
+    R: 5.91, // мОм (даёт I_п0 = 10,0 кА при c=1,05, U=400 В и X/R=4)
+    X: 23.64,
+    alphaDeg: -14.04,
+    alpha3Deg: 0,
+    Ip0_3: 10.0
+  };
+
+  function fmt(v, d) { return Number(v).toFixed(d === undefined ? 2 : d).replace('.', ','); }
+
+  function compute() {
+    const Z = Math.hypot(state.R, state.X);
+    const Ip0 = (1.05 * 400) / (Math.sqrt(3) * Z); // кА
+    const Im = Math.SQRT2 * Ip0;
+    const XR = state.X / Math.max(0.01, state.R);
+    const phi = Math.atan(XR);
+    const phiDeg = (phi * 180) / Math.PI;
+    const Ta = XR / W; // с
+    const kyGost = 1 + Math.sin(phi) * Math.exp(-0.01 / Ta);
+    const kappaIec = 1.02 + 0.98 * Math.exp(-3 / XR);
+    const iyGost = Im * kyGost;
+    const iyIec = Im * kappaIec;
+
+    const aRad = (state.alphaDeg * Math.PI) / 180;
+    const iAt = t => Im * Math.sin(W * t + aRad - phi) - Im * Math.sin(aRad - phi) * Math.exp(-t / Ta);
+
+    // Поиск точного максимума на 0..20 мс
+    let tMax = 0, iMax = 0;
+    for (let ms = 0; ms <= 20; ms += 0.05) {
+      const val = iAt(ms / 1000);
+      if (Math.abs(val) > Math.abs(iMax)) { iMax = val; tMax = ms; }
+    }
+
+    return { Z, Ip0, Im, XR, phi, phiDeg, Ta, kyGost, kappaIec, iyGost, iyIec, iAt, tMax, iMax };
+  }
+
+  function renderSVG(c) {
+    const el = id => document.getElementById(id);
+    el('svgR').textContent = 'R = ' + fmt(state.R, 1) + ' мОм';
+    el('svgX').textContent = 'X = ' + fmt(state.X, 1) + ' мОм';
+    el('svgPtName').textContent = state.name;
+    el('svgPtIk').textContent = 'I_п0 = ' + fmt(c.Ip0, 2) + ' кА';
+    el('svgPtIy').textContent = 'i_уд = ' + fmt(Math.abs(c.iMax), 2) + ' кА';
+    el('svgPtTa').textContent = 'T_a = ' + fmt(c.Ta * 1000, 2) + ' мс (X/R = ' + fmt(c.XR, 2) + ')';
+    el('svgFormula').textContent = 'i(t) = ' + fmt(c.Im, 2) + '·sin(314,16t + α − φ) − ' + fmt(c.Im, 2) + '·sin(α − φ)·e^(−t/' + fmt(c.Ta * 1000, 2) + ' мс)';
+  }
+
+  function renderTelemetry(c) {
+    const el = id => document.getElementById(id);
+    el('statusPill').textContent = 'УДАРНЫЙ ПИК: ' + fmt(Math.abs(c.iMax), 2) + ' кА (T_a = ' + fmt(c.Ta * 1000, 1) + ' мс)';
+    el('statusPill').className = 'status-pill ' + (c.XR > 2 ? 'danger' : (c.XR > 0.8 ? 'warn' : 'ok'));
+
+    el('mValTa').textContent = fmt(c.Ta * 1000, 2) + ' мс';
+    el('mSubTa').textContent = 'X/R = ' + fmt(c.XR, 2) + ' · φ = ' + fmt(c.phiDeg, 2) + '°';
+    el('mValKy').textContent = fmt(c.kyGost, 3) + ' / ' + fmt(c.kappaIec, 3);
+    el('mValIy').textContent = fmt(Math.abs(c.iMax), 2) + ' кА';
+    el('mSubIy').textContent = 't_max = ' + fmt(c.tMax, 2) + ' мс (I_m = ' + fmt(c.Im, 2) + ' кА)';
+    el('mValI10').textContent = fmt(c.iAt(0.010), 2) + ' кА';
+    el('mSubI10').textContent = '5 мс: ' + fmt(c.iAt(0.005), 2) + ' · 20 мс: ' + fmt(c.iAt(0.020), 2);
+
+    const vb = el('verdictBox');
+    vb.className = 'verdict ' + (c.XR > 2 ? 'danger' : (c.XR > 0.8 ? 'warn' : 'ok'));
+    el('verdictTitle').textContent = state.name + ' · I_п0 = ' + fmt(c.Ip0, 2) + ' кА, i_уд(ГОСТ/IEC) = ' + fmt(c.iyGost, 2) + ' / ' + fmt(c.iyIec, 2) + ' кА';
+    el('verdictText').textContent = 'При X/R = ' + fmt(c.XR, 2) + ' постоянная времени T_a = ' + fmt(c.Ta * 1000, 2) + ' мс. Точный максимум при α = ' + fmt(state.alphaDeg, 1) + '° равен ' + fmt(Math.abs(c.iMax), 2) + ' кА в момент t = ' + fmt(c.tMax, 2) + ' мс.';
+  }
+
+  function prepCanvas(canvas) {
+    const r = canvas.getBoundingClientRect();
+    const cw = Math.max(300, Math.round(r.width || 560)), ch = Math.max(240, Math.round(r.height || 310));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+    return { ctx, W: cw, H: ch };
+  }
+
+  function drawWavePlot(c) {
+    const cv = document.getElementById('cvWave');
+    if (!cv || cv.offsetParent === null) return;
+    const { ctx, W: cw, H: ch } = prepCanvas(cv);
+    const pad = { l: 50, r: 20, t: 26, b: 36 }, pw = cw - pad.l - pad.r, ph = ch - pad.t - pad.b;
+    const maxI = Math.max(25, Math.ceil((c.Im * 2) / 5) * 5);
+    const xOf = ms => pad.l + (ms / 40) * pw;
+    const yOf = val => pad.t + ph / 2 - (val / maxI) * (ph / 2);
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let ms = 0; ms <= 40; ms += 5) { ctx.beginPath(); ctx.moveTo(xOf(ms), pad.t); ctx.lineTo(xOf(ms), pad.t + ph); ctx.stroke(); }
+
+    // Ось 0
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+    const aRad = (state.alphaDeg * Math.PI) / 180;
+    // Периодическая i_п (пунктир)
+    ctx.strokeStyle = '#8A6B3B'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let px = 0; px <= pw; px += 2) {
+      const t = (px / pw) * 0.04;
+      const v = c.Im * Math.sin(W * t + aRad - c.phi);
+      if (px === 0) ctx.moveTo(pad.l + px, yOf(v)); else ctx.lineTo(pad.l + px, yOf(v));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Апериодика i_а (бордовая)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let px = 0; px <= pw; px += 2) {
+      const t = (px / pw) * 0.04;
+      const v = -c.Im * Math.sin(aRad - c.phi) * Math.exp(-t / c.Ta);
+      if (px === 0) ctx.moveTo(pad.l + px, yOf(v)); else ctx.lineTo(pad.l + px, yOf(v));
+    }
+    ctx.stroke();
+
+    // Полный ток i(t) (синяя жирная)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let px = 0; px <= pw; px += 2) {
+      const t = (px / pw) * 0.04;
+      const v = c.iAt(t);
+      if (px === 0) ctx.moveTo(pad.l + px, yOf(v)); else ctx.lineTo(pad.l + px, yOf(v));
+    }
+    ctx.stroke();
+
+    // Маркер пика
+    const mx = xOf(c.tMax), my = yOf(c.iMax);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(fmt(c.iMax, 2) + ' кА (' + fmt(c.tMax, 2) + ' мс)', mx + 8, my - 4);
+
+    ctx.fillStyle = '#525860'; ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center'; [0, 10, 20, 30, 40].forEach(ms => ctx.fillText(ms + ' мс', xOf(ms), pad.t + ph + 15));
+    ctx.textAlign = 'right'; [-maxI, 0, maxI].forEach(v => ctx.fillText(fmt(v, 0), pad.l - 6, yOf(v) + 4));
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('i(t), кА', pad.l + 4, pad.t - 8);
+
+    document.getElementById('p21Pill').textContent = 'Пик: ' + fmt(Math.abs(c.iMax), 2) + ' кА (' + fmt(c.tMax, 2) + ' мс)';
+    document.getElementById('eqWaveMath').textContent =
+      't=0: 0,00 · t=5 мс: ' + fmt(c.iAt(0.005), 2) + ' · t=10 мс: ' + fmt(c.iAt(0.010), 2) + ' · t=20 мс: ' + fmt(c.iAt(0.020), 2) + ' кА';
+  }
+
+  function draw3phPlot(c) {
+    const cv = document.getElementById('cv3ph');
+    if (!cv || cv.offsetParent === null) return;
+    const { ctx, W: cw, H: ch } = prepCanvas(cv);
+    const pad = { l: 50, r: 20, t: 26, b: 36 }, pw = cw - pad.l - pad.r, ph = ch - pad.t - pad.b;
+    const Im = Math.SQRT2 * state.Ip0_3;
+    const maxI = Math.ceil((Im * 1.8) / 5) * 5;
+    const xOf = ms => pad.l + (ms / 25) * pw;
+    const yOf = val => pad.t + ph / 2 - (val / maxI) * (ph / 2);
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [5, 10, 15, 20, 25].forEach(ms => { ctx.beginPath(); ctx.moveTo(xOf(ms), pad.t); ctx.lineTo(xOf(ms), pad.t + ph); ctx.stroke(); });
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+    const cols = ['#7C4A21', '#22262A', '#5F6770'];
+    const shifts = [0, -120, 120];
+    const v10 = [];
+    shifts.forEach((sh, idx) => {
+      const a = ((state.alpha3Deg + sh) * Math.PI) / 180;
+      const fn = t => Im * Math.sin(W * t + a - c.phi) - Im * Math.sin(a - c.phi) * Math.exp(-t / c.Ta);
+      v10.push(fn(0.010));
+      ctx.strokeStyle = cols[idx]; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let px = 0; px <= pw; px += 2) {
+        const t = (px / pw) * 0.025;
+        if (px === 0) ctx.moveTo(pad.l + px, yOf(fn(t))); else ctx.lineTo(pad.l + px, yOf(fn(t)));
+      }
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#525860'; ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center'; [0, 5, 10, 15, 20, 25].forEach(ms => ctx.fillText(ms + ' мс', xOf(ms), pad.t + ph + 15));
+    ctx.textAlign = 'right'; [-maxI, 0, maxI].forEach(v => ctx.fillText(fmt(v, 0), pad.l - 6, yOf(v) + 4));
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('i_A, i_B, i_C, кА', pad.l + 4, pad.t - 8);
+
+    document.getElementById('p22Pill').textContent = fmt(v10[0], 2) + ' / ' + fmt(v10[1], 2) + ' / ' + fmt(v10[2], 2) + ' кА';
+    document.getElementById('eq3phMath').textContent =
+      'При α_A = ' + fmt(state.alpha3Deg, 0) + '° (t = 10 мс): i_A = ' + fmt(v10[0], 2) + ' · i_B = ' + fmt(v10[1], 2) + ' · i_C = ' + fmt(v10[2], 2) + ' кА (Σ = 0,00)';
+  }
+
+  function drawKyPlot(c) {
+    const cv = document.getElementById('cvKy');
+    if (!cv || cv.offsetParent === null) return;
+    const { ctx, W: cw, H: ch } = prepCanvas(cv);
+    const pad = { l: 50, r: 22, t: 26, b: 36 }, pw = cw - pad.l - pad.r, ph = ch - pad.t - pad.b;
+    const xOf = xr => pad.l + (Math.min(10, xr) / 10) * pw;
+    const yOf = k => pad.t + ph - ((k - 0.9) / 1.1) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let xr = 0; xr <= 10; xr += 2) { ctx.beginPath(); ctx.moveTo(xOf(xr), pad.t); ctx.lineTo(xOf(xr), pad.t + ph); ctx.stroke(); }
+
+    // ГОСТ 28249-93 (синяя)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (let xr = 0.2; xr <= 10; xr += 0.1) {
+      const ph1 = Math.atan(xr), ta = xr / W;
+      const ky = 1 + Math.sin(ph1) * Math.exp(-0.01 / ta);
+      if (xr <= 0.21) ctx.moveTo(xOf(xr), yOf(ky)); else ctx.lineTo(xOf(xr), yOf(ky));
+    }
+    ctx.stroke();
+
+    // IEC 60909-0 (охра пунктир)
+    ctx.strokeStyle = '#8A6B3B'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    for (let xr = 0.2; xr <= 10; xr += 0.1) {
+      const kap = 1.02 + 0.98 * Math.exp(-3 / xr);
+      if (xr <= 0.21) ctx.moveTo(xOf(xr), yOf(kap)); else ctx.lineTo(xOf(xr), yOf(kap));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const mx = xOf(c.XR), my = yOf(c.kyGost);
+    ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('k_у=' + fmt(c.kyGost, 3) + ' · κ=' + fmt(c.kappaIec, 3), mx + 8, my + 4);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#525860'; ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center'; [0, 2, 4, 6, 8, 10].forEach(xr => ctx.fillText(String(xr), xOf(xr), pad.t + ph + 15));
+    ctx.textAlign = 'right'; [1.0, 1.2, 1.4, 1.6, 1.8, 2.0].forEach(k => ctx.fillText(fmt(k, 1), pad.l - 6, yOf(k) + 4));
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('k_у, κ', pad.l + 4, pad.t - 8);
+
+    const diff = ((c.kappaIec - c.kyGost) / c.kyGost) * 100;
+    document.getElementById('p31Pill').textContent = 'Запас IEC: +' + fmt(diff, 2) + '%';
+    document.getElementById('valTa3').textContent = fmt(c.Ta * 1000, 2) + ' мс';
+  }
+
+  function drawAlphaPlot(c) {
+    const cv = document.getElementById('cvAlpha');
+    if (!cv || cv.offsetParent === null) return;
+    const { ctx, W: cw, H: ch } = prepCanvas(cv);
+    const pad = { l: 50, r: 22, t: 26, b: 36 }, pw = cw - pad.l - pad.r, ph = ch - pad.t - pad.b;
+    const maxI = Math.ceil((c.Im * 1.8) / 5) * 5;
+    const xOf = a => pad.l + ((a + 90) / 180) * pw;
+    const yOf = val => pad.t + ph - (Math.abs(val) / maxI) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [-90, -45, 0, 45, 90].forEach(a => { ctx.beginPath(); ctx.moveTo(xOf(a), pad.t); ctx.lineTo(xOf(a), pad.t + ph); ctx.stroke(); });
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (let a = -90; a <= 90; a += 2) {
+      const ar = (a * Math.PI) / 180;
+      const v = c.Im * Math.sin(Math.PI + ar - c.phi) - c.Im * Math.sin(ar - c.phi) * Math.exp(-0.01 / c.Ta);
+      if (a === -90) ctx.moveTo(xOf(a), yOf(v)); else ctx.lineTo(xOf(a), yOf(v));
+    }
+    ctx.stroke();
+
+    const curV = c.iAt(0.010);
+    const mx = xOf(state.alphaDeg), my = yOf(curV);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#525860'; ctx.font = '10.5px Consolas, monospace';
+    ctx.textAlign = 'center'; [-90, -45, 0, 45, 90].forEach(a => ctx.fillText(a + '°', xOf(a), pad.t + ph + 15));
+    ctx.textAlign = 'right'; [0, maxI / 2, maxI].forEach(v => ctx.fillText(fmt(v, 0), pad.l - 6, yOf(v) + 4));
+    ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('|i(10 мс)|, кА', pad.l + 4, pad.t - 8);
+
+    document.getElementById('valRatio4').textContent = fmt(Math.abs(curV) / c.Im, 3);
+    document.getElementById('p32Pill').textContent = '|i(10 мс)| = ' + fmt(Math.abs(curV), 2) + ' кА';
+  }
+
+  function syncControls(c) {
+    document.getElementById('rngR').value = state.R;
+    document.getElementById('valR').textContent = fmt(state.R, 2) + ' мОм';
+    document.getElementById('rngX').value = state.X;
+    document.getElementById('valX').textContent = fmt(state.X, 2) + ' мОм';
+    document.getElementById('rngAlpha').value = state.alphaDeg;
+    document.getElementById('rngAlpha2').value = state.alphaDeg;
+    document.getElementById('rngAlpha4').value = state.alphaDeg;
+    document.getElementById('valAlpha').textContent = fmt(state.alphaDeg, 1) + '°';
+    document.getElementById('valAlpha2').textContent = fmt(state.alphaDeg, 1) + '°';
+    document.getElementById('valAlpha4').textContent = fmt(state.alphaDeg, 1) + '°';
+    document.getElementById('rngXR2').value = c.XR;
+    document.getElementById('rngXR3').value = c.XR;
+    document.getElementById('valXR2').textContent = fmt(c.XR, 2);
+    document.getElementById('valXR3').textContent = fmt(c.XR, 2);
+    document.getElementById('rngAlpha3').value = state.alpha3Deg;
+    document.getElementById('valAlpha3').textContent = fmt(state.alpha3Deg, 0) + '°';
+    document.getElementById('rngIp0').value = state.Ip0_3;
+    document.getElementById('valIp0').textContent = fmt(state.Ip0_3, 1) + ' кА';
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.preset));
+  }
+
+  function updateAll() {
+    const c = compute();
+    syncControls(c);
+    renderSVG(c);
+    renderTelemetry(c);
+    drawWavePlot(c);
+    draw3phPlot(c);
+    drawKyPlot(c);
+    drawAlphaPlot(c);
+  }
+
+  function applyPreset(name) {
+    state.preset = name;
+    if (name === 'task1') { state.name = 'Задача 1 (КТП 630)'; state.R = 5.91; state.X = 23.64; state.alphaDeg = -14.04; }
+    else if (name === 't2_tp') { state.name = 'Шины ТП 1000 кВА'; state.R = 2.0; state.X = 12.0; state.alphaDeg = -9.46; }
+    else if (name === 't2_c95') { state.name = 'Кабель 4×95, 30 м'; state.R = 8.0; state.X = 14.4; state.alphaDeg = -29.05; }
+    else if (name === 't2_c16') { state.name = 'Щит 5×16, 40 м'; state.R = 48.0; state.X = 16.8; state.alphaDeg = -70.71; }
+    else if (name === 't3_quiet') { state.name = 'Задача 3 (без апериодики)'; state.R = 5.91; state.X = 23.64; state.alphaDeg = 75.96; }
+    updateAll();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === idx);
+        b.setAttribute('aria-selected', b.dataset.tab === idx ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  const bindR = (id, fn) => document.getElementById(id).addEventListener('input', e => { state.preset = ''; state.name = 'Пользовательский режим'; fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('rngR', v => { state.R = v; });
+  bindR('rngX', v => { state.X = v; });
+  bindR('rngAlpha', v => { state.alphaDeg = v; });
+  bindR('rngAlpha2', v => { state.alphaDeg = v; });
+  bindR('rngAlpha4', v => { state.alphaDeg = v; });
+  bindR('rngXR2', v => { state.X = state.R * v; });
+  bindR('rngXR3', v => { state.X = state.R * v; });
+  bindR('rngAlpha3', v => { state.alpha3Deg = v; });
+  bindR('rngIp0', v => { state.Ip0_3 = v; });
+
+  window.addEventListener('resize', updateAll);
+  applyPreset('task1');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 56. Архитектурное освещение фасадов: IP/IK, ePTFE, УЗИП и ВДТ — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 56</div>
+        <h1 class="brand-title">Архитектурное освещение фасадов: IP/IK, клапан ePTFE, УЗИП и ВДТ</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ 14254-2015</span>
+      <span class="norm-tag">ГОСТ IEC 62262-2015</span>
+      <span class="norm-tag">ГОСТ Р 50571.7.714-2014</span>
+      <span class="norm-tag">ГОСТ IEC 61643-11-2013</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 фасадной линии</button>
+    <button class="tab-btn" data-tab="1">§ 2. Радиус 180 м (Задача 1) и вакуум IP66 (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Фоновая утечка ВДТ 30 мА (Задача 3) и DMX512</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник IP/IK/УЗИП, проверки и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: силовой радиус 180 м (ВДТ A-SI + УЗИП 10 кА / 20 кВ) и шина DMX512</h2>
+      <p>Защита фасадного освещения строится на пяти опорах: <code>IP66/67 + IK10</code> с мембраной <code>ePTFE</code>, гелевых муфтах <code>IP68</code>, УЗИП <code>10 кА / 20 кВ</code> на опоре, контроле <code>ΔU</code> и фоновой утечки <code>ВДТ 30 мА</code>, а также терминаторе <code>120 Ом</code> на конце <code>DMX512</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: 230 В (QF, ВДТ A-SI, УЗИП FV, 15×60 Вт) + DMX512 (120 Ом)</span>
+          <span class="status-pill" id="pill-main">НОРМА: ΔU = 2,88 % · I_ут = 3,69 мА</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 архитектурного освещения фасада">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СХЕМА Э3 — ФАСАДНАЯ ЛИНИЯ 180 м (ЯРУС А: 230 В + УЗИП · ЯРУС Б: DMX512 / АСТРОРЕЛЕ)</text>
+            <text id="svg-env-lbl" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">КЛАПАН ePTFE · СУХАЯ ПОГОДА</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: СИЛОВАЯ ЛИНИЯ 230 В -->
+            <rect x="20" y="46" width="780" height="170" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — СИЛОВОЙ РАДИУС 230 В (15 × 60 Вт, ШАГ 12 м, L = 180 м, ВДТ 30 мА ТИП A-SI, УЗИП 10 кА / 20 кВ)</text>
+
+            <!-- L1, N, PE -->
+            <line x1="36" y1="94" x2="86" y2="94" stroke="#7C4A21" stroke-width="2.0"/>
+            <line x1="36" y1="138" x2="152" y2="138" stroke="#1E4E8C" stroke-width="2.0"/>
+            <line x1="36" y1="184" x2="770" y2="184" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="36" y="88" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#7C4A21">L1</text>
+            <text x="36" y="132" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1E4E8C">N</text>
+            <text x="36" y="178" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">PE</text>
+
+            <!-- Автомат QF1 -->
+            <line x1="86" y1="94" x2="108" y2="84" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="82" y1="90" x2="90" y2="98" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="90" y1="90" x2="82" y2="98" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M112,94 h5 v-6 h7 v6 h5" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M129,94 a4.5,4.5 0 0,1 9,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="138" y1="94" x2="165" y2="94" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="110" y="76" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF1 C10</text>
+
+            <!-- ВДТ QD1 (30 мА A-SI) с овалом ТТНП и IΔ без ⊓/⊂ -->
+            <line x1="165" y1="94" x2="185" y2="85" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="161" y1="90" x2="169" y2="98" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="169" y1="90" x2="161" y2="98" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="185" y1="94" x2="290" y2="94" stroke="#7C4A21" stroke-width="2.0"/>
+            <line x1="152" y1="138" x2="290" y2="138" stroke="#1E4E8C" stroke-width="2.0"/>
+            <!-- Овал ТТНП -->
+            <ellipse cx="212" cy="116" rx="9" ry="29" fill="none" stroke="#15261F" stroke-width="1.4"/>
+            <rect x="226" y="106" width="26" height="20" fill="#FFFFFF" stroke="#15261F" stroke-width="1.2"/>
+            <text x="239" y="119" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#15261F">IΔ</text>
+            <text x="208" y="76" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#15261F">QD1 30 мА (A-SI)</text>
+
+            <!-- УЗИП FV1 на опоре (10 кА / 20 кВ, U_p <= 1,5 кВ) -->
+            <line x1="290" y1="94" x2="750" y2="94" stroke="#7C4A21" stroke-width="2.0"/>
+            <line x1="290" y1="138" x2="750" y2="138" stroke="#1E4E8C" stroke-width="2.0"/>
+            <circle cx="315" cy="94" r="2.8" fill="#1A1D20"/>
+            <line x1="315" y1="94" x2="315" y2="112" stroke="#1A1D20" stroke-width="1.4"/>
+            <rect x="299" y="112" width="32" height="44" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="315" y="138" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A6B3B">U</text>
+            <line x1="315" y1="156" x2="315" y2="184" stroke="#1D5B37" stroke-width="1.5"/>
+            <circle cx="315" cy="184" r="2.8" fill="#1D5B37"/>
+            <text x="315" y="76" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#8A6B3B">FV1 УЗИП</text>
+            <text x="356" y="128" font-family="Consolas,monospace" font-size="8.5" fill="#525860">10 кА / 20 кВ</text>
+            <text x="356" y="151" font-family="Consolas,monospace" font-size="8.5" fill="#525860">U_p &lt;= 1,5 кВ</text>
+            <text x="356" y="164" font-family="Consolas,monospace" font-size="8.5" fill="#1D5B37">выводы &lt;= 0,5 м</text>
+
+            <!-- Сопротивление кабеля L = 180 м -->
+            <rect x="445" y="86" width="58" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.2"/>
+            <text id="svg-rcab" x="474" y="97" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1A1D20">2,52 Ом</text>
+            <text id="svg-cab-s" x="474" y="78" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">3×2,5 · 180 м</text>
+
+            <!-- Светильники IP66 + ePTFE -->
+            <rect x="530" y="72" width="250" height="98" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text x="655" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">15 × 60 Вт LED (IP66/67 · IK10)</text>
+            <text id="svg-du-txt" x="655" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ΔU_распр = 2,88 % (+70 °C)</text>
+            <text id="svg-vac-txt" x="655" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Клапан ePTFE: ΔP ≈ 0 кПа (сухо)</text>
+            <text id="svg-leak-txt" x="655" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F">Утечка I_Σ = 3,69 мА (&lt; 10 мА)</text>
+            <text x="655" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Петля каплеотвода + гелевые муфты IP68</text>
+
+            <!-- ЯРУС Б: DMX512 И АСТРОРЕЛЕ -->
+            <rect x="20" y="226" width="780" height="120" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="242" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — АВТОМАТИКА УПРАВЛЕНИЯ (АСТРОРЕЛЕ / DMX512 RS-485: 250 кбит/с, ГИРЛЯНДА &lt;= 300 м, ТЕРМИНАТОР 120 Ом)</text>
+
+            <rect x="36" y="256" width="210" height="74" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+            <text x="141" y="276" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">АСТРОРЕЛЕ + DMX МАСТЕР</text>
+            <text x="141" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1D5B37">Ночной график: 2 190 ч/год</text>
+            <text x="141" y="312" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Экономия −46,3 % к сумерки–рассвет</text>
+
+            <!-- Шина DMX512 -->
+            <line x1="246" y1="282" x2="670" y2="282" stroke="#1E3A5F" stroke-width="1.8"/>
+            <line x1="246" y1="306" x2="670" y2="306" stroke="#8A6B3B" stroke-width="1.8"/>
+            <text x="458" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F">Витая пара STP 24 AWG (Z_0 = 120 Ом, 300 м → задержка 3,03 мкс)</text>
+
+            <!-- Терминатор 120 Ом -->
+            <rect id="svg-term-rect" x="670" y="274" width="22" height="40" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.5"/>
+            <text x="738" y="290" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">R_т = 120 Ом</text>
+            <text id="svg-gamma" x="738" y="306" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Γ = 0 (нет отраж.)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.727-68, 2.728-74, 2.755-87, 2.756-76)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — автомат C10 (x, ⊓, ⊂); QD1 — ВДТ 30 мА типа A-SI (овал ТТНП + орган IΔ, без ⊓/⊂); FV1 — УЗИП 10 кА / 20 кВ (прямоугольник U на PE);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">R_петли, R_т — прямоугольники сопротивлений по ГОСТ 2.728-74; PE — штрихпунктир зелёный.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-du">
+            <div class="metric-lbl">ΔU распр. (+70 °C)</div>
+            <div class="metric-val" id="v-du">2,88 %</div>
+            <div class="metric-sub" id="s-du">20 °C: 2,41 %</div>
+          </div>
+          <div class="metric ok" id="m-vac">
+            <div class="metric-lbl">Вакуум в корпусе</div>
+            <div class="metric-val" id="v-vac">0,00 кПа</div>
+            <div class="metric-sub" id="s-vac">клапан ePTFE</div>
+          </div>
+          <div class="metric ok" id="m-leak">
+            <div class="metric-lbl">Утечка I_Σ (ВДТ 30 мА)</div>
+            <div class="metric-val" id="v-leak">3,69 мА</div>
+            <div class="metric-sub" id="s-leak">лимит 1/3: 10,0 мА</div>
+          </div>
+          <div class="metric" id="m-pue">
+            <div class="metric-lbl">Оценка ПУЭ п. 7.1.83</div>
+            <div class="metric-val" id="v-pue">3,45 мА</div>
+            <div class="metric-sub" id="s-pue">I = 4,12 А, L = 180 м</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и условия среды</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t1_25" onclick="applyPreset('t1_25')">
+              Задача 1А: Радиус 180 м (15×60 Вт) — Cu 3×2,5 мм² + ePTFE
+              <small>ΔU_распр = 2,41 % (20 °C) / 2,88 % (+70 °C) — норма!</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_15" onclick="applyPreset('t1_15')">
+              Задача 1Б: Старый кабель Cu 3×1,5 мм² на 180 м
+              <small>ΔU_распр = 4,80 % (+70 °C), соср. 9,00 % — мал запас по КЗ!</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_vac" onclick="applyPreset('t2_vac')">
+              Задача 2: «Глухой» IP66 без клапана (+60 °C → −20 °C)
+              <small>ΔP = 24,33 кПа (2,48 м воды!), сила 93,0 кгс, всос 0,24 л/л</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_damp" onclick="applyPreset('t3_damp')">
+              Задача 3: Оттепель / сырость коробок (+3,5 мА к утечке)
+              <small>I_Σ = 3,69 + 3,50 = 7,19 мА (&lt; 10 мА) — нужен ВДТ A-SI/G</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Клапан выравнивания давления ePTFE</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-v-on" onclick="setValve(true)">Есть клапан ePTFE</button>
+            <button class="tgl-btn" id="btn-v-off" onclick="setValve(false)">Глухой корпус IP66</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Погодные условия (Задача 3)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-w-dry" onclick="setDamp(false)">Сухо (+0 мА)</button>
+            <button class="tgl-btn" id="btn-w-wet" onclick="setDamp(true)">Сырость (+3,5 мА)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормативный режим наружного освещения (ГОСТ Р 50571.7.714-2014)</strong>
+          Кабель 3×2,5 мм² даёт ΔU = 2,88 % (+70 °C), клапан ePTFE снимает вакуум, а фоновая утечка 3,69 мА вдвое ниже порога 10 мА для ВДТ 30 мА.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка кабеля и числа светильников</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Сечение медного кабеля S</span></div>
+              <select id="sel-s" onchange="updateAll()">
+                <option value="1.5">3 × 1,5 мм²</option>
+                <option value="2.5" selected>3 × 2,5 мм²</option>
+                <option value="4.0">3 × 4,0 мм²</option>
+                <option value="6.0">3 × 6,0 мм²</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длина линии L</span><span class="ctrl-val" id="val-l">180 м</span></div>
+              <input type="range" id="rng-l" min="60" max="300" step="15" value="180" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Число LED-светильников (по 60 Вт)</span><span class="ctrl-val" id="val-n">15 шт.</span></div>
+              <input type="range" id="rng-n" min="5" max="30" step="1" value="15" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Падение напряжения на радиусе 180 м (Задача 1) и вакуум в IP66 (Задача 2)</h2>
+      <p>Эквивалентная длина распределённой линии <code>L_экв = ((n+1)/2) · (L/n) = 96 м</code> и закон Шарля <code>ΔP = P₁(1 − T₂/T₁)</code> при остывании герметичного светильника.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: ΔU% для 1,5 / 2,5 / 4,0 / 6,0 мм² (распр. vs соср.)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-rad"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина фасадного радиуса L</span><span class="ctrl-val" id="val-l2">180 м</span></div>
+            <input type="range" id="rng-l2" min="60" max="300" step="15" value="180" oninput="syncL(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Число светильников (60 Вт)</span><span class="ctrl-val" id="val-n2">15 шт.</span></div>
+            <input type="range" id="rng-n2" min="5" max="30" step="1" value="15" oninput="syncN(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-rad">
+          180 м, 15×60 Вт (I = 4,119 А, L_экв = 96,0 м): 1,5 мм² → 4,80 % (+70 °C) · 2,5 мм² → 2,88 % · 4,0 мм² → 1,80 % · 6,0 мм² → 1,20 %
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Разрежение ΔP и водяной столб в «глухом» IP66</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-vac"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Нагрев корпуса T_1</span><span class="ctrl-val" id="val-t1">+60 °C</span></div>
+            <input type="range" id="rng-t1" min="30" max="75" step="5" value="60" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Охлаждение ночью / ливнем T_2</span><span class="ctrl-val" id="val-t2">−20 °C</span></div>
+            <input type="range" id="rng-t2" min="-35" max="15" step="5" value="-20" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-vac">
+          +60 °C → −20 °C (333,15 К → 253,15 К): ΔP = 24,33 кПа (2,48 м воды!), сила на стекло 250×150 мм = 912,4 Н (93,0 кгс), всос 0,240 л/л.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Фоновая утечка ВДТ 30 мА (Задача 3) и экономика астрореле / терминатор DMX512</h2>
+      <p>Сложение ёмкостных утечек Y-конденсаторов драйверов, кабеля и влажной изоляции против порога <code>1/3 · I_Δn = 10,0 мА</code> (<code>ПУЭ-7 п. 7.1.83</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Структура фоновой утечки линии 180 м (ВДТ 30 мА)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-leak"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Доп. утечка в сырость / оттепель</span><span class="ctrl-val" id="val-wet">3,5 мА</span></div>
+            <input type="range" id="rng-wet" min="0" max="8" step="0.5" value="3.5" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Число LED-драйверов (C_Y = 2,2 нФ)</span><span class="ctrl-val" id="val-n3">15 шт.</span></div>
+            <input type="range" id="rng-n3" min="5" max="30" step="1" value="15" oninput="syncN(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-leak">
+          15 др. (2,38 мА) + кабель 180 м (1,30 мА) = 3,69 мА (сухо); + сырость 3,50 мА = 7,19 мА (&lt; 10,0 мА, но нужен ВДТ A-SI/G!)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Экономика управления (0,9 кВт, 6,50 руб./кВт·ч) и DMX512</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-econ"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Тариф электроэнергии</span><span class="ctrl-val" id="val-tar">6,50 руб.</span></div>
+            <input type="range" id="rng-tar" min="4.0" max="10.0" step="0.5" value="6.5" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Терминация линии DMX512 (300 м)</span></div>
+            <select id="sel-dmx" onchange="drawPanel2()">
+              <option value="120" selected>1 терминатор 120 Ом (Γ = 0 — норма)</option>
+              <option value="none">Без терминатора (Γ = +1,00 — 100 % отражение)</option>
+              <option value="double">2 резистора 120 Ом = 60 Ом (Γ = −0,333)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-econ">
+          Астрореле с ночным отключением (2 190 ч): 12 812 руб./год (−75 % к 24/7, −46,3 % к полному графику). DMX512: Γ = 0 при одном R_т = 120 Ом.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник наружного освещения (IP, IK, УЗИП), проверки и нормы 2026 г.</h2>
+      <p>Классы защиты, герметизация соединений и регламент приёмки фасадных установок.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица степеней защиты и соединений на фасаде</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Параметр / узел</th>
+              <th>Норматив</th>
+              <th>Требование / порог</th>
+              <th>Область применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>IP66 / IP67</strong></td><td>ГОСТ 14254-2015</td><td>Струи 100 л/мин / погружение 1 м</td><td>Открытые фасады (IP66), цоколь и грунт (IP67/68)</td></tr>
+            <tr><td><strong>IK08 / IK10</strong></td><td>ГОСТ IEC 62262-2015</td><td>Удар 5 Дж / 20 Дж</td><td>Верхний ярус (IK08), зона досягаемости (IK10)</td></tr>
+            <tr><td><strong>УЗИП на опоре</strong></td><td>ГОСТ IEC 61643-11-2013</td><td>10 кА / 20 кВ, U_p &lt;= 1,5 кВ</td><td>Лючок опоры или ввод пролёта (выводы &lt;= 0,5 м)</td></tr>
+            <tr><td><strong>Соединения</strong></td><td>IP68 (без скруток!)</td><td>Гелевая муфта или ТУТк + гильзы</td><td>Опоры, фасад, грунт (УФ-стойкий чёрный кабель)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка клапана ePTFE и петли каплеотвода:</strong> убедиться, что мембрана установлена сбоку/снизу корпуса (не сверху), а кабель заходит в гермоввод снизу через U-образную петлю.</li>
+          <li><strong>Ревизия соединений и оболочки кабеля:</strong> исключить скрутки с изолентой и не-УФ-стойкие кабели; проверить гелевые муфты <code>IP68</code> или клеевую термоусадку <code>ТУТк</code> с гильзами.</li>
+          <li><strong>Проверка УЗИП на опорах:</strong> сверить уровень защиты <code>U_p &lt;= 1,5 кВ</code> и длину отводящих проводов (<code>&lt;= 0,5 м</code> — каждый лишний метр добавляет ~1 кВ индуктивного падения).</li>
+          <li><strong>Контроль ВДТ и фоновой утечки:</strong> измерить утечку клещами (предел <code>&lt;= 10 мА</code> для <code>30 мА</code>) и применять помехоустойчивые ВДТ типа <code>A-SI / G</code>.</li>
+          <li><strong>Проверка линии DMX512:</strong> убедиться в топологии «гирлянда» (без скруток-ответвлений) и наличии ровно одного терминатора <code>120 Ом</code> на последнем приборе.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> надёжное фасадное освещение — это <code>IP66/67 + ePTFE</code> и петля каплеотвода, муфты <code>IP68</code>, УЗИП <code>10 кА / 20 кВ</code> на опорах, расчёт <code>ΔU</code> и фоновой утечки ВДТ (тип <code>A-SI/G</code>), астрореле с ночным графиком и один терминатор <code>120 Ом</code> на конце <code>DMX512</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> монтаж, ревизию муфт, УЗИП и заземления металлических опор наружного освещения выполняет квалифицированный персонал при снятом напряжении с соблюдением правил работ на высоте и во влажной среде. Работы в грозу и при мокрых осадках запрещены.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ 14254-2015</strong> (Код IP), <strong>ГОСТ IEC 62262-2015</strong> (Код IK), <strong>ГОСТ Р 50571.7.714-2014</strong> (наружное освещение), <strong>ГОСТ IEC 61643-11-2013</strong> (УЗИП), <strong>ГОСТ IEC 61008-1-2020</strong> (ВДТ), <strong>СП 52.13330.2016</strong>, <strong>ПУЭ-7 п. 7.1.83</strong>, <strong>ANSI E1.11 (DMX512-A)</strong>.</li>
+          <li>Harsanyi G. et al. (2024). Climatically Accelerated Material Processes Determining the Long-Term Reliability of LEDs. <em>Materials</em>, 17(7), 1643. DOI: <code>10.3390/ma17071643</code></li>
+          <li>Sabat W. et al. (2022). Analysis of LED Lamps’ Sensitivity to Surge Impulse. <em>Electronics</em>, 11(7), 1140. DOI: <code>10.3390/electronics11071140</code></li>
+          <li>Kurkowski M. et al. (2022). Effective Control of Road Luminaires—A Case Study. <em>Energies</em>, 15(15), 5378. DOI: <code>10.3390/en15155378</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 55 (низковольтные линии 12/24 В) · <strong>Продолжение:</strong> Лекция № 57 (проектирование щита с автоматизацией KNX / Wiren Board).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { S:2.5, L:180, N:15, valve:true, damp:false };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't1_25'){
+    st = { S:2.5, L:180, N:15, valve:true, damp:false };
+  } else if (id === 't1_15'){
+    st = { S:1.5, L:180, N:15, valve:true, damp:false };
+  } else if (id === 't2_vac'){
+    st = { S:2.5, L:180, N:15, valve:false, damp:false };
+  } else if (id === 't3_damp'){
+    st = { S:2.5, L:180, N:15, valve:true, damp:true };
+  }
+  document.getElementById('sel-s').value = st.S.toFixed(1);
+  document.getElementById('rng-l').value = st.L;
+  document.getElementById('rng-l2').value = st.L;
+  document.getElementById('rng-n').value = st.N;
+  document.getElementById('rng-n2').value = st.N;
+  document.getElementById('rng-n3').value = st.N;
+  document.getElementById('btn-v-on').classList.toggle('active', st.valve);
+  document.getElementById('btn-v-off').classList.toggle('active', !st.valve);
+  document.getElementById('btn-w-dry').classList.toggle('active', !st.damp);
+  document.getElementById('btn-w-wet').classList.toggle('active', st.damp);
+  document.getElementById('rng-wet').value = st.damp ? '3.5' : '0';
+  updateAll();
+}
+
+function setValve(v){
+  st.valve = v;
+  document.getElementById('btn-v-on').classList.toggle('active', v);
+  document.getElementById('btn-v-off').classList.toggle('active', !v);
+  updateAll();
+}
+function setDamp(d){
+  st.damp = d;
+  document.getElementById('btn-w-dry').classList.toggle('active', !d);
+  document.getElementById('btn-w-wet').classList.toggle('active', d);
+  document.getElementById('rng-wet').value = d ? '3.5' : '0';
+  updateAll();
+}
+function syncL(v){ document.getElementById('rng-l').value = v; document.getElementById('rng-l2').value = v; updateAll(); }
+function syncN(v){ document.getElementById('rng-n').value = v; document.getElementById('rng-n2').value = v; document.getElementById('rng-n3').value = v; updateAll(); }
+
+function updateAll(){
+  st.S = Number(document.getElementById('sel-s').value);
+  st.L = Number(document.getElementById('rng-l').value);
+  st.N = Number(document.getElementById('rng-n').value);
+
+  document.getElementById('val-l').textContent = st.L + ' м';
+  document.getElementById('val-l2').textContent = st.L + ' м';
+  document.getElementById('val-n').textContent = st.N + ' шт.';
+  document.getElementById('val-n2').textContent = st.N + ' шт.';
+  document.getElementById('val-n3').textContent = st.N + ' шт.';
+
+  const P = st.N * 60;
+  const I = P / (230 * 0.95);
+  const lEq = ((st.N + 1) / 2) * (st.L / st.N);
+  const rLoop = (2 * 0.0175 * st.L) / st.S;
+  const du20 = (I * (2 * 0.0175 * lEq / st.S) / 230) * 100;
+  const du70 = du20 * (1 + 0.00393 * 50);
+
+  const vacKpa = st.valve ? 0 : 24.33;
+  const iPue = 0.4 * I + 0.01 * st.L;
+  const iDrv = st.N * (2 * Math.PI * 50 * 2.2e-9 * 230 * 1000);
+  const iCab = 2 * Math.PI * 50 * (100e-12 * st.L) * 230 * 1000;
+  const iWet = st.damp ? 3.50 : 0;
+  const iLeak = iDrv + iCab + iWet;
+
+  // SVG
+  document.getElementById('svg-env-lbl').textContent = `${st.valve ? 'КЛАПАН ePTFE' : 'ГЛУХОЙ IP66 (ВАКУУМ!)'} · ${st.damp ? 'СЫРОСТЬ (+3,5 мА)' : 'СУХАЯ ПОГОДА'}`;
+  document.getElementById('svg-env-lbl').setAttribute('fill', !st.valve ? '#9B1C1C' : (st.damp ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-rcab').textContent = fmt(rLoop,2) + ' Ом';
+  document.getElementById('svg-cab-s').textContent = `3×${fmt(st.S,1)} · ${st.L} м`;
+  document.getElementById('svg-du-txt').textContent = `ΔU_распр = ${fmt(du70,2)} % (+70 °C)`;
+  document.getElementById('svg-du-txt').setAttribute('fill', du70 > 5 ? '#9B1C1C' : (du70 > 3 ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-vac-txt').textContent = st.valve ? 'Клапан ePTFE: ΔP ≈ 0 кПа (сухо)' : 'БЕЗ ePTFE: ΔP = 24,33 кПа (2,48 м воды!)';
+  document.getElementById('svg-vac-txt').setAttribute('fill', st.valve ? '#1D5B37' : '#9B1C1C');
+  document.getElementById('svg-leak-txt').textContent = `Утечка I_Σ = ${fmt(iLeak,2)} мА (лимит 10 мА)`;
+  document.getElementById('svg-leak-txt').setAttribute('fill', iLeak > 10 ? '#9B1C1C' : (iLeak > 6.5 ? '#8A530B' : '#1E3A5F'));
+
+  // Метрики
+  document.getElementById('v-du').textContent = fmt(du70, 2) + ' %';
+  document.getElementById('s-du').textContent = `20 °C: ${fmt(du20,2)} %`;
+  document.getElementById('m-du').className = 'metric ' + (du70 > 5 ? 'danger' : (du70 > 3 ? 'warn' : 'ok'));
+
+  document.getElementById('v-vac').textContent = fmt(vacKpa, 2) + ' кПа';
+  document.getElementById('s-vac').textContent = st.valve ? 'клапан ePTFE' : '2,48 м воды / 93 кгс!';
+  document.getElementById('m-vac').className = 'metric ' + (st.valve ? 'ok' : 'danger');
+
+  document.getElementById('v-leak').textContent = fmt(iLeak, 2) + ' мА';
+  document.getElementById('m-leak').className = 'metric ' + (iLeak > 10 ? 'danger' : (iLeak > 6.5 ? 'warn' : 'ok'));
+
+  document.getElementById('v-pue').textContent = fmt(iPue, 2) + ' мА';
+  document.getElementById('s-pue').textContent = `I = ${fmt(I,2)} А, L = ${st.L} м`;
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (!st.valve || iLeak > 10 || du70 > 5){
+    pill.className = 'status-pill danger';
+    pill.textContent = !st.valve ? 'РИСК КОНДЕНСАТА: ΔP = 24,33 кПа' : (iLeak > 10 ? `УТЕЧКА > 10 мА (${fmt(iLeak,2)} мА)` : `ВЫСОКИЕ ПОТЕРИ ΔU = ${fmt(du70,2)} %`);
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Критическое замечание по фасадной линии</strong>` +
+      (!st.valve ? 'Без мембраны ePTFE остывание +60 → −20 °C создаёт вакуум 24,33 кПа (2,48 м воды) и засасывает влагу через уплотнители. ' : '') +
+      (iLeak > 10 ? `Фоновая утечка ${fmt(iLeak,2)} мА превышает 1/3 от 30 мА (10 мА) — разделите трассу на 2 ВДТ A-SI. ` : '') +
+      (du70 > 5 ? `Потери ${fmt(du70,2)} % превышают 5 % — увеличьте сечение до 2,5–4,0 мм².` : '');
+  } else if (du70 > 3 || iLeak > 6.5){
+    pill.className = 'status-pill warn';
+    pill.textContent = `ВНИМАНИЕ: ΔU=${fmt(du70,2)} % · I_ут=${fmt(iLeak,2)} мА`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Граничный режим наружной линии</strong>При утечке ${fmt(iLeak,2)} мА в сырость обычное ВДТ 30 мА склонно к ложным срабатываниям при пуске — обязательно применяйте тип <b>A-SI / G</b>. Для запаса по ΔU и КЗ оптимально сечение 2,5–4,0 мм².`;
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: ΔU = ${fmt(du70,2)} % · I_ут = ${fmt(iLeak,2)} мА`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный режим (ГОСТ Р 50571.7.714-2014, ПУЭ-7 п. 7.1.83)</strong>Кабель 3×${fmt(st.S,1)} мм² держит ΔU = <b>${fmt(du70,2)} %</b> (+70 °C), клапан ePTFE исключает вакуум, а фоновая утечка <b>${fmt(iLeak,2)} мА</b> имеет запас до 10,0 мА.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Задача 1 — ΔU% по сечениям
+  {
+    const { ctx, w, h } = setupCanvas('cv-rad');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const I = (st.N * 60) / (230 * 0.95);
+    const lEq = ((st.N + 1) / 2) * (st.L / st.N);
+    const kHot = 1 + 0.00393 * 50;
+    const secs = [1.5, 2.5, 4.0, 6.0];
+    const dRasp = secs.map(s => (I * (2 * 0.0175 * lEq / s) * kHot / 230) * 100);
+    const dSosr = secs.map(s => (I * (2 * 0.0175 * st.L / s) * kHot / 230) * 100);
+    const maxV = Math.max(10, dSosr[0] * 1.15);
+
+    const pad = { l:48, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 2){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + '%', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Линии 3 % и 5 %
+    [ { v:3, c:'#1D5B37', t:'Целевой запас 3 %' }, { v:5, c:'#9B1C1C', t:'Предел 5 %' } ].forEach(ln => {
+      const y = yOf(ln.v);
+      ctx.strokeStyle = ln.c; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ln.c; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(ln.t, pad.l + pw - 4, y - 4);
+    });
+
+    const bw = pw / 4;
+    secs.forEach((s, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      // Распр.
+      const yr = yOf(dRasp[i]);
+      ctx.fillStyle = '#1E3A5F';
+      ctx.fillRect(cx - 26, yr, 24, pad.t + ph - yr);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(dRasp[i],2), cx - 14, yr - 4);
+      // Соср.
+      const ys = yOf(dSosr[i]);
+      ctx.fillStyle = '#DCD6CA';
+      ctx.fillRect(cx + 2, ys, 24, pad.t + ph - ys);
+      ctx.fillStyle = '#525860'; ctx.font = '10px Consolas,monospace';
+      ctx.fillText(fmt(dSosr[i],2), cx + 14, ys - 4);
+
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace';
+      ctx.fillText(fmt(s,1) + ' мм²', cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-rad').innerHTML =
+      `L = ${st.L} м, ${st.N}×60 Вт (I = ${fmt(I,2)} А, L_экв = ${fmt(lEq,1)} м, +70 °C): синий — распр. (2,5 мм²: <b>${fmt(dRasp[1],2)} %</b>), серый — соср. (<b>${fmt(dSosr[1],2)} %</b>).`;
+  }
+
+  // График 2: Задача 2 — Вакуум в IP66 по закону Шарля
+  {
+    const { ctx, w, h } = setupCanvas('cv-vac');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const t1 = Number(document.getElementById('rng-t1').value);
+    const t2 = Number(document.getElementById('rng-t2').value);
+    document.getElementById('val-t1').textContent = '+' + t1 + ' °C';
+    document.getElementById('val-t2').textContent = (t2 >= 0 ? '+' : '−') + Math.abs(t2) + ' °C';
+
+    const T1 = t1 + 273.15, T2 = t2 + 273.15;
+    const dP = Math.max(0, 101.325 * (1 - T2 / T1));
+    const hWat = (dP * 1000) / (1000 * 9.80665);
+    const Fkg = (dP * 1000 * 0.25 * 0.15) / 9.80665;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + ((t + 35) / 50) * pw;
+    const yOf = p => pad.t + ph - (Math.min(p, 35) / 35) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = -35; t <= 15; t += 10){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + '°', x, pad.t + ph + 16);
+    }
+    for (let p = 0; p <= 35; p += 5){
+      const y = yOf(p); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(p + ' кПа', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Порог прокладки ~10 кПа (1 м воды)
+    const y10 = yOf(10);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(pad.l + pw, y10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('10 кПа (~1 м вод. ст. — риск подсоса)', pad.l + pw - 4, y10 - 4);
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = -35; t <= 15; t += 1){
+      const p = Math.max(0, 101.325 * (1 - (t + 273.15) / T1));
+      if (t === -35) ctx.moveTo(xOf(t), yOf(p)); else ctx.lineTo(xOf(t), yOf(p));
+    }
+    ctx.stroke();
+
+    const mx = xOf(t2), my = yOf(dP);
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillText(`${fmt(dP,2)} кПа`, Math.min(mx + 8, pad.l + pw - 75), my - 6);
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Конечная температура охлаждения T_2, °C (при T_1 = +' + t1 + ' °C)', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-vac').innerHTML =
+      `+${t1} °C → ${t2} °C: ΔP = <b>${fmt(dP,2)} кПа</b> (вод. столб <b>${fmt(hWat,2)} м</b>, сила на стекло 250×150 мм = <b>${fmt(Fkg,1)} кгс</b>, всос ${fmt(dP/101.325,3)} л/л).`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Структура утечки ВДТ 30 мА
+  {
+    const { ctx, w, h } = setupCanvas('cv-leak');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const wet = Number(document.getElementById('rng-wet').value);
+    document.getElementById('val-wet').textContent = fmt(wet, 1) + ' мА';
+
+    const iDrv = st.N * (2 * Math.PI * 50 * 2.2e-9 * 230 * 1000);
+    const iCab = 2 * Math.PI * 50 * (100e-12 * st.L) * 230 * 1000;
+    const iDry = iDrv + iCab;
+    const iTot = iDry + wet;
+
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const maxV = Math.max(14, iTot * 1.2);
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 2){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' мА', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y10 = yOf(10);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(pad.l + pw, y10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Лимит ПУЭ п. 7.1.83: 1/3 · 30 мА = 10,0 мА', pad.l + pw - 4, y10 - 5);
+
+    const bars = [
+      { lbl:`Драйверы (${st.N})`, v:iDrv, c:'#1E3A5F' },
+      { lbl:`Кабель (${st.L} м)`, v:iCab, c:'#8A6B3B' },
+      { lbl:'Сырость', v:wet, c:'#8A530B' },
+      { lbl:'Итого I_Σ', v:iTot, c: iTot > 10 ? '#9B1C1C' : '#1D5B37' }
+    ];
+    const bw = pw / 4;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 24, y, 48, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,2) + ' мА', cx, y - 5);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-leak').innerHTML =
+      `${st.N} др. (${fmt(iDrv,2)} мА) + кабель ${st.L} м (${fmt(iCab,2)} мА) = <b>${fmt(iDry,2)} мА</b> (сухо); + сырость ${fmt(wet,2)} мА = <b>${fmt(iTot,2)} мА</b> (предел 10,0 мА).`;
+  }
+
+  // График 4: Экономика управления + DMX512
+  {
+    const { ctx, w, h } = setupCanvas('cv-econ');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tar = Number(document.getElementById('rng-tar').value);
+    const dmx = document.getElementById('sel-dmx').value;
+    document.getElementById('val-tar').textContent = fmt(tar, 2) + ' руб.';
+
+    const gamma = dmx === '120' ? 'Γ = 0 (нет отраж.)' : (dmx === 'none' ? 'Γ = +1,00 (100 % отраж.!)' : 'Γ = −0,333 (перегруз)');
+    document.getElementById('svg-gamma').textContent = gamma;
+    document.getElementById('svg-term-rect').setAttribute('stroke', dmx === '120' ? '#1D5B37' : '#9B1C1C');
+
+    const hrs = [8760, 5500, 4080, 2190];
+    const lbls = ['Без авт. (24/7)', 'Фотореле (сбои)', 'Астрореле полн.', 'Астро + ночь'];
+    const costs = hrs.map(hr => 0.9 * hr * tar / 1000); // тыс. руб.
+    const maxC = Math.max(60, costs[0] * 1.15);
+
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxC) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxC / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(v,0) + ' т.р.', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const cols = ['#9B1C1C', '#8A530B', '#1E3A5F', '#1D5B37'];
+    const bw = pw / 4;
+    costs.forEach((c, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(c);
+      ctx.fillStyle = cols[i];
+      ctx.fillRect(cx - 24, y, 48, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(c,1) + ' т.р.', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(lbls[i], cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-econ').innerHTML =
+      `0,9 кВт, ${fmt(tar,2)} руб./кВт·ч: Астро + ночь (2 190 ч) = <b>${Math.round(costs[3]*1000)} руб./год</b> (−75 % к 24/7). DMX512 (300 м): <b>${gamma}</b>.`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

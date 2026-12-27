@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 76. Экономика надёжности: CAPEX, OPEX и TCO — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.toggle-row.three{grid-template-columns:repeat(3,1fr);}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 76</div>
+        <h1 class="brand-title">Экономика надёжности 0,4 кВ: TCO = CAPEX + OPEX + E[риск], IEC 60287-3-2 и NPV</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р МЭК 60287-3-2-2011</span>
+      <span class="norm-tag">ГОСТ Р 27.102-2021</span>
+      <span class="norm-tag">ГОСТ IEC 62606-2016</span>
+      <span class="norm-tag">СП 256.1325800.2016</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Архитектура TCO щита 0,4 кВ (CAPEX vs Риск)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Экономическое сечение кабеля (Задача 1) и пожар (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Селективность ACB+ZSI (Задача 3) и DCF-профиль УКРМ</button>
+    <button class="tab-btn" data-tab="3">§ 4. Матрица TCO/NPV, защита ТЭО и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Полная стоимость владения (TCO): дешёвый щит vs инженерный проект 0,4 кВ</h2>
+      <p>Формула <code>TCO = CAPEX + Σ(OPEX + E[риск]) / (1 + r)^t</code> переводит технические решения (УЗДП, ВДТ типа A/S, ДСУП, селективность <code>ACB+ZSI</code>, сечение кабеля по <code>IEC 60287-3-2</code>) на язык финансового директора: <code>NPV</code>, <code>PP</code> и <code>PI</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Схема сравнения архитектур щита 0,4 кВ и потоков TCO за горизонт N лет</span>
+          <span class="status-pill" id="pill-main">ΔNPV = +183 343 ₽ · PP = 3,10 г</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Сравнительная структурная схема щита 0,4 кВ: эконом-сборка против инженерного проекта с УГО ГОСТ РФ">
+            <rect x="0" y="0" width="820" height="440" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="424" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <!-- Левая половина: Эконом-щит -->
+            <rect x="20" y="22" width="380" height="274" fill="#FDF2F2" stroke="#E5B8B8" stroke-width="1.2"/>
+            <text x="32" y="42" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#9B1C1C">ВАРИАНТ А: «ДЕШЁВЫЙ ЩИТ» (МИН. CAPEX)</text>
+
+            <!-- Однолинейная цепь Варианта А -->
+            <line x1="40" y1="92" x2="95" y2="92" stroke="#9B1C1C" stroke-width="2"/>
+            <!-- QF вводной -->
+            <g transform="translate(95,92)">
+              <circle cx="0" cy="0" r="2.2" fill="#9B1C1C"/>
+              <line x1="0" y1="0" x2="24" y2="-12" stroke="#9B1C1C" stroke-width="2"/>
+              <path d="M 20 -14 L 26 -8 M 26 -14 L 20 -8" stroke="#9B1C1C" stroke-width="1.4"/>
+              <path d="M 29 -11 L 29 -18 L 38 -18 L 38 -11" fill="none" stroke="#9B1C1C" stroke-width="1.3"/>
+              <path d="M 42 -18 A 4.5 4.5 0 0 1 42 -10" fill="none" stroke="#9B1C1C" stroke-width="1.3"/>
+              <text x="24" y="-24" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#9B1C1C">QF1 без ZSI</text>
+            </g>
+            <line x1="119" y1="92" x2="178" y2="92" stroke="#9B1C1C" stroke-width="2"/>
+            <!-- ВДТ типа AC (овал ТТНП + IΔ, без ⊓/⊂) -->
+            <g transform="translate(178,92)">
+              <circle cx="0" cy="0" r="2" fill="#9B1C1C"/>
+              <line x1="0" y1="0" x2="20" y2="-10" stroke="#9B1C1C" stroke-width="1.8"/>
+              <ellipse cx="32" cy="0" rx="6" ry="11" fill="none" stroke="#9B1C1C" stroke-width="1.5"/>
+              <text x="26" y="-17" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#9B1C1C">QD тип AC</text>
+              <text x="26" y="21" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#9B1C1C">IΔ 30 мА (нет S)</text>
+            </g>
+            <line x1="216" y1="92" x2="262" y2="92" stroke="#9B1C1C" stroke-width="1.8"/>
+            <!-- Сопротивление кабеля R_каб (прямоугольник по ГОСТ) -->
+            <rect x="262" y="85" width="44" height="14" fill="#FFFFFF" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text x="284" y="79" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#9B1C1C">25 мм² (по I_ддт)</text>
+            <line x1="306" y1="92" x2="365" y2="92" stroke="#9B1C1C" stroke-width="1.8"/>
+            <rect x="330" y="78" width="56" height="28" fill="#FFFFFF" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="358" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#9B1C1C">НАГРУЗКА</text>
+
+            <!-- Столбцы TCO Варианта А -->
+            <rect x="34" y="138" width="352" height="144" fill="#FFFFFF" stroke="#E5B8B8" stroke-width="1"/>
+            <text x="44" y="156" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#9B1C1C">СТРУКТУРА TCO (ДИСКОНТ. / НОМИН.):</text>
+            <text id="svg-a-capex" x="44" y="178" font-family="ui-monospace,monospace" font-size="10.5" fill="#1A1D20">CAPEX:       65 000 ₽</text>
+            <text id="svg-a-opex"  x="44" y="198" font-family="ui-monospace,monospace" font-size="10.5" fill="#525860">OPEX (N л):  18 674 ₽ (2 500 ₽/год)</text>
+            <text id="svg-a-risk"  x="44" y="218" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">E[риск]:    377 207 ₽ (50 500 ₽/год)</text>
+            <line x1="44" y1="230" x2="372" y2="230" stroke="#E5B8B8" stroke-width="1"/>
+            <text id="svg-a-tco"   x="44" y="250" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#9B1C1C">TCO_диск = 460 881 ₽</text>
+            <text id="svg-a-nom"   x="44" y="269" font-family="ui-monospace,monospace" font-size="10" fill="#767D87">Номинально за 20 лет: 1 125 000 ₽</text>
+
+            <!-- Правая половина: Инженерный проект -->
+            <rect x="420" y="22" width="380" height="274" fill="#EFF6F1" stroke="#B7D6C2" stroke-width="1.2"/>
+            <text x="432" y="42" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#1D5B37">ВАРИАНТ Б: ИНЖЕНЕРНЫЙ ПРОЕКТ 0,4 кВ</text>
+
+            <!-- Однолинейная цепь Варианта Б -->
+            <line x1="436" y1="92" x2="478" y2="92" stroke="#1D5B37" stroke-width="2.2"/>
+            <!-- QF ACB+ZSI -->
+            <g transform="translate(478,92)">
+              <circle cx="0" cy="0" r="2.2" fill="#1D5B37"/>
+              <line x1="0" y1="0" x2="24" y2="-12" stroke="#1D5B37" stroke-width="2.2"/>
+              <path d="M 20 -14 L 26 -8 M 26 -14 L 20 -8" stroke="#1D5B37" stroke-width="1.4"/>
+              <path d="M 29 -11 L 29 -18 L 38 -18 L 38 -11" fill="none" stroke="#1D5B37" stroke-width="1.3"/>
+              <path d="M 42 -18 A 4.5 4.5 0 0 1 42 -10" fill="none" stroke="#1D5B37" stroke-width="1.3"/>
+              <text x="24" y="-24" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#1D5B37">QF1 ACB+ZSI</text>
+            </g>
+            <line x1="502" y1="92" x2="554" y2="92" stroke="#1D5B37" stroke-width="2"/>
+            <!-- ВДТ S + УЗДП -->
+            <g transform="translate(554,92)">
+              <circle cx="0" cy="0" r="2" fill="#1D5B37"/>
+              <line x1="0" y1="0" x2="20" y2="-10" stroke="#1D5B37" stroke-width="1.8"/>
+              <ellipse cx="32" cy="0" rx="6" ry="11" fill="none" stroke="#1D5B37" stroke-width="1.5"/>
+              <text x="26" y="-17" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#1D5B37">QD тип A/S</text>
+              <text x="26" y="21" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#1D5B37">+ УЗДП + ДСУП</text>
+            </g>
+            <line x1="592" y1="92" x2="646" y2="92" stroke="#1D5B37" stroke-width="2"/>
+            <!-- Сопротивление кабеля 35 мм² (прямоугольник по ГОСТ) -->
+            <rect x="646" y="85" width="44" height="14" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.5"/>
+            <text x="668" y="79" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#1D5B37">35 мм² (IEC 60287)</text>
+            <line x1="690" y1="92" x2="730" y2="92" stroke="#1D5B37" stroke-width="2"/>
+            <rect x="730" y="78" width="56" height="28" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="758" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#1D5B37">НАГРУЗКА</text>
+
+            <!-- Столбцы TCO Варианта Б -->
+            <rect x="434" y="138" width="352" height="144" fill="#FFFFFF" stroke="#B7D6C2" stroke-width="1"/>
+            <text x="444" y="156" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#1D5B37">СТРУКТУРА TCO (ДИСКОНТ. / НОМИН.):</text>
+            <text id="svg-b-capex" x="444" y="178" font-family="ui-monospace,monospace" font-size="10.5" fill="#1A1D20">CAPEX:      195 000 ₽ (+130 000 ₽)</text>
+            <text id="svg-b-opex"  x="444" y="198" font-family="ui-monospace,monospace" font-size="10.5" fill="#525860">OPEX (N л):  37 347 ₽ (5 000 ₽/год)</text>
+            <text id="svg-b-risk"  x="444" y="218" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">E[риск]:     45 190 ₽ (6 050 ₽/год)</text>
+            <line x1="444" y1="230" x2="772" y2="230" stroke="#B7D6C2" stroke-width="1"/>
+            <text id="svg-b-tco"   x="444" y="250" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#1D5B37">TCO_диск = 277 537 ₽</text>
+            <text id="svg-b-nom"   x="444" y="269" font-family="ui-monospace,monospace" font-size="10" fill="#1D5B37">Экономия ΔNPV = +183 343 ₽</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="310" width="780" height="112" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="32" y="328" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, ГОСТ 2.702-2011, ГОСТ 21.613-2014)</text>
+            <line x1="32" y1="335" x2="788" y2="335" stroke="#DCD6CA" stroke-width="1"/>
+
+            <line x1="34" y1="358" x2="48" y2="350" stroke="#15261F" stroke-width="1.6"/>
+            <path d="M 45 349 L 50 354 M 50 349 L 45 354" stroke="#15261F" stroke-width="1.2"/>
+            <path d="M 52 357 L 52 351 L 58 351 L 58 357" fill="none" stroke="#15261F" stroke-width="1.2"/>
+            <text x="68" y="359" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">QF — Автомат (×, ⊓ тепл., ⊂ эл.-магн., ZSI)</text>
+
+            <ellipse cx="46" cy="386" rx="5" ry="9" fill="none" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="68" y="390" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">QD — ВДТ (овал ТТНП + IΔ, тип A/S, без ⊓/⊂)</text>
+
+            <rect x="424" y="349" width="24" height="10" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text x="456" y="358" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">R_каб — Активное сопротивление кабеля (IEC 60287-3-2)</text>
+
+            <rect x="424" y="378" width="24" height="14" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.3"/>
+            <text x="456" y="389" font-family="ui-monospace,monospace" font-size="9.5" fill="#1D5B37">УЗДП — Защита от дугового пробоя (ГОСТ IEC 62606-2016)</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric danger" id="m-tco-a">
+            <div class="metric-lbl">TCO_диск (Дешёвый)</div>
+            <div class="metric-val" id="v-tco-a">460 881 ₽</div>
+            <div class="metric-sub" id="s-tco-a">Номин: 1 125 000 ₽</div>
+          </div>
+          <div class="metric ok" id="m-tco-b">
+            <div class="metric-lbl">TCO_диск (Проект)</div>
+            <div class="metric-val" id="v-tco-b">277 537 ₽</div>
+            <div class="metric-sub" id="s-tco-b">Номин: 416 000 ₽</div>
+          </div>
+          <div class="metric ok" id="m-npv">
+            <div class="metric-lbl">Экономия ΔNPV</div>
+            <div class="metric-val" id="v-npv">+183 343 ₽</div>
+            <div class="metric-sub" id="s-npv">r = 12 % · N = 20 лет</div>
+          </div>
+          <div class="metric" id="m-pp">
+            <div class="metric-lbl">Окупаемость PP</div>
+            <div class="metric-val" id="v-pp">3,10 года</div>
+            <div class="metric-sub" id="s-pp">ΔCAPEX = 130 000 ₽</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Параметры финансовой модели TCO</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии лекции (Щит и Задачи 1–3)</span></div>
+          <div class="preset-grid" id="preset-grid">
+            <button class="preset-btn active" data-preset="panel20">1. Щит 0,4 кВ — базовый кейс из лекции (N = 20 лет, r = 12 %)<small>CAPEX 65 vs 195 т.₽ · E_риск 50,5 vs 6,05 т.₽/год → ΔNPV +183 т.₽</small></button>
+            <button class="preset-btn" data-preset="panel10">2. Короткий горизонт владения (N = 10 лет, r = 12 %)<small>PVIFA₁₀ = 5,6502 → проверка устойчивости проекта</small></button>
+            <button class="preset-btn" data-preset="highrate">3. Дорогие деньги (ставка дисконтирования r = 18 %)<small>Снижает вес будущих рисков — проверяем запас по ΔNPV</small></button>
+            <button class="preset-btn" data-preset="lowrisk">4. Низкорисковый объект (E_риск_А = 20 т.₽/год)<small>Показывает границу, где расширенный CAPEX окупается дольше</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Ставка дисконтирования, r</span><span class="ctrl-val" id="lbl-r">12,0 %</span></div>
+          <input type="range" id="rng-r" min="6" max="22" step="1" value="12">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Горизонт расчёта, N</span><span class="ctrl-val" id="lbl-n">20 лет</span></div>
+          <input type="range" id="rng-n" min="5" max="25" step="1" value="20">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Ежегодный риск дешёвого щита, E_риск,А</span><span class="ctrl-val" id="lbl-ra">50 500 ₽/год</span></div>
+          <input type="range" id="rng-ra" min="15000" max="90000" step="2500" value="50500">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Дополнительный CAPEX инженерного проекта, ΔCAPEX</span><span class="ctrl-val" id="lbl-dcap">130 000 ₽</span></div>
+          <input type="range" id="rng-dcap" min="60000" max="260000" step="10000" value="130000">
+        </div>
+
+        <details class="adv-box">
+          <summary>OPEX и остаточный риск проекта</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Остаточный риск проекта, E_риск,Б</span><span class="ctrl-val" id="lbl-rb">6 050 ₽/год</span></div>
+              <input type="range" id="rng-rb" min="2000" max="15000" step="500" value="6050">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Разница ежегодного ТО (OPEX_Б − OPEX_А)</span><span class="ctrl-val" id="lbl-dopex">2 500 ₽/год</span></div>
+              <input type="range" id="rng-dopex" min="0" max="10000" step="500" value="2500">
+            </div>
+          </div>
+        </details>
+
+        <div class="verdict" id="verdict-main">
+          <strong>Инженерный щит экономически выгоднее дешёвого на +183 343 ₽ (ΔNPV)</strong>
+          Доплата ΔCAPEX = 130 000 ₽ окупается за 3,10 года за счёт снижения матожидания ущерба на 44 450 ₽/год.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Экономическое сечение кабеля (Задача 1) и математика пожарного риска (Задача 2)</h2>
+      <p>Слева — оптимизация сечения кабеля <code>100 м</code> (<code>55 А</code>, <code>4000 ч/год</code>, <code>8 ₽/кВт·ч</code>) по <code>ГОСТ Р МЭК 60287-3-2-2011</code>. Справа — окупаемость противопожарного пакета <code>95 000 ₽</code> (УЗДП + ВДТ 300 мА S + ДСУП + ИК) при ущербе <code>15 млн ₽</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 1: TCO кабеля 4×25 / 4×35 / 4×50 мм² (IEC 60287-3-2)</span>
+          <span class="status-pill" id="pill-p1">ОПТИМУМ: 4×35 мм² (NPV₂₀ = +6 907 ₽)</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c1"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ток нагрузки кабеля, I</span><span class="ctrl-val" id="lbl-ic">55 А</span></div>
+            <input type="range" id="rng-ic" min="35" max="80" step="5" value="55">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Тариф электроэнергии, c_э</span><span class="ctrl-val" id="lbl-ce">8,0 ₽/кВт·ч</span></div>
+            <input type="range" id="rng-ce" min="4.0" max="14.0" step="0.5" value="8.0">
+          </div>
+        </div>
+        <div class="equation" id="eq-p1">
+          4×25 мм²: ΔP=0,760 кВт (24 322 ₽/год) · 4×35 мм²: +45 т.₽, PP=6,48 г, NPV₂₀ = +6 907 ₽ · 4×50 мм²: NPV₂₀ = −19 162 ₽
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 2: Снижение пожарного риска E = p · C_пож (УЗДП + ВДТ S)</span>
+          <span class="status-pill ok" id="pill-p2">PP = 2,88 года · ΔE₂₀ = 660 000 ₽</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c2"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Стоимость объекта / ущерба C_пож</span><span class="ctrl-val" id="lbl-cfire">15,0 млн ₽</span></div>
+            <input type="range" id="rng-cfire" min="5" max="30" step="1" value="15">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Исходная вероятность пожара p_0</span><span class="ctrl-val" id="lbl-p0">0,25 %/год</span></div>
+            <input type="range" id="rng-p0" min="0.05" max="0.50" step="0.05" value="0.25">
+          </div>
+        </div>
+        <div class="equation" id="eq-p2">
+          p: 0,0025 → 0,0003/год · E: 37 500 → 4 500 ₽/год · ΔE = 33 000 ₽/год · PP = 2,88 года · p_крит,20 = 0,0317 %/год
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Селективность ACB+ZSI против простоя (Задача 3) и DCF-профиль УКРМ 200 квар</h2>
+      <p>Слева — анализ чувствительности <code>NPV₁₀</code> селективного ВРУ (<code>ΔCAPEX = 420 000 ₽</code>, простой <code>50 000 ₽/ч</code>) по частоте аварий <code>λ</code>. Справа — накопленный дисконтированный денежный поток <code>УКРМ 200 квар p = 7 %</code> (<code>CAPEX = 680 000 ₽</code>, <code>PP = 2,21 г</code>, <code>DPP = 2,73 г</code>, <code>PI = 2,56</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 3: Чувствительность NPV₁₀ (ACB+ZSI) к частоте аварий λ</span>
+          <span class="status-pill" id="pill-p3">λ = 1,0/год → NPV₁₀ = +272 152 ₽</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c3"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Цена часа простоя объекта, C_час</span><span class="ctrl-val" id="lbl-cdown">50 000 ₽/ч</span></div>
+            <input type="range" id="rng-cdown" min="15000" max="120000" step="5000" value="50000">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Частота КЗ на объекте, λ</span><span class="ctrl-val" id="lbl-lam">1,00 ав/год</span></div>
+            <input type="range" id="rng-lam" min="0.2" max="2.0" step="0.1" value="1.0">
+          </div>
+        </div>
+        <div class="equation" id="eq-p3">
+          Неселект.: 2,5 ч = 125 000 ₽/ав vs Селект.: 0,25 ч × 20 % = 2 500 ₽/ав · ΔC_ав = 122 500 ₽ · n_ок = 3,43 аварии
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title">
+          <span>DCF-профиль УКРМ 200 квар (p = 7 %): PP vs DPP и индекс PI</span>
+          <span class="status-pill ok" id="pill-p4">NPV₁₀ = +1 057 424 ₽ · PI = 2,56</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c4"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Годовая экономия от УКРМ (реакт. + потери)</span><span class="ctrl-val" id="lbl-ukrm">307 500 ₽/год</span></div>
+            <input type="range" id="rng-ukrm" min="150000" max="450000" step="15000" value="307500">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ставка дисконтирования DCF, r</span><span class="ctrl-val" id="lbl-rdcf">12,0 %</span></div>
+            <input type="range" id="rng-rdcf" min="6" max="22" step="1" value="12">
+          </div>
+        </div>
+        <div class="equation" id="eq-p4">
+          CAPEX = 680 000 ₽ · PP = 2,21 года · DPP = 2,73 года · NPV₁₀ = +1 057 424 ₽ · PI = 2,56
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Сводная матрица ТЭО, чек-лист защиты бюджета и нормативная база 2026 г.</h2>
+      <p>Как обосновать инженерное решение перед заказчиком и финансовым директором цифрами <code>TCO</code>, <code>NPV</code>, <code>PP/DPP</code> и <code>PI</code>.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>Сводка расчётных кейсов лекции 76 (r = 12 %, PVIFA₁₀ = 5,6502, PVIFA₂₀ = 7,4694)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Инженерное решение</th>
+              <th>ΔCAPEX</th>
+              <th>Годовой эффект (ΔOPEX + ΔE)</th>
+              <th>Окупаемость PP</th>
+              <th>Дисконтированный NPV</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Инженерный щит 0,4 кВ</strong> (против эконом-сборки)</td>
+              <td class="num">+130 000 ₽</td>
+              <td class="num">+41 950 ₽/год</td>
+              <td class="num">3,10 года</td>
+              <td class="num"><strong>+183 343 ₽</strong> (20 лет)</td>
+            </tr>
+            <tr>
+              <td><strong>Кабель 4×35 мм² вместо 4×25 мм²</strong> (Задача 1, 100 м, 55 А)</td>
+              <td class="num">+45 000 ₽</td>
+              <td class="num">+6 949 ₽/год</td>
+              <td class="num">6,48 года</td>
+              <td class="num"><strong>+6 907 ₽</strong> (20 лет)</td>
+            </tr>
+            <tr>
+              <td><strong>Пожарная защита: УЗДП + ВДТ 300 мА S + ДСУП</strong> (Задача 2)</td>
+              <td class="num">+95 000 ₽</td>
+              <td class="num">+33 000 ₽/год</td>
+              <td class="num">2,88 года</td>
+              <td class="num"><strong>+151 490 ₽</strong> (20 лет)</td>
+            </tr>
+            <tr>
+              <td><strong>Селективность ACB + ZSI</strong> (Задача 3, простой 50 т.₽/ч, λ=1,0)</td>
+              <td class="num">+420 000 ₽</td>
+              <td class="num">+122 500 ₽/год</td>
+              <td class="num">3,43 года</td>
+              <td class="num"><strong>+272 152 ₽</strong> (10 лет)</td>
+            </tr>
+            <tr>
+              <td><strong>УКРМ 200 квар p = 7 %</strong> (DCF-пример)</td>
+              <td class="num">+680 000 ₽</td>
+              <td class="num">+307 500 ₽/год</td>
+              <td class="num">2,21 г (DPP 2,73)</td>
+              <td class="num"><strong>+1 057 424 ₽</strong> (PI = 2,56)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Чек-лист инженера при защите бюджета проекта 0,4 кВ</span></div>
+        <ol class="check-list">
+          <li><strong>Переводить технические риски в рубли через <code>E[риск] = Σ p_i · C_i</code>:</strong> никогда не аргументировать УЗДП, ВДТ типа A/S и ZSI абстрактным словом «надёжнее» — показывать цену часа простоя <code>C_час</code> и ущерба <code>C_пож</code>.</li>
+          <li><strong>Считать дисконтированный TCO через аннуитетный фактор <code>PVIFA</code>:</strong> при ставке <code>r = 12 %</code> каждый рубль ежегодной экономии стоит <code>5,65 ₽</code> на горизонте 10 лет и <code>7,47 ₽</code> на горизонте 20 лет.</li>
+          <li><strong>Проверять кабель на экономическое сечение по <code>ГОСТ Р МЭК 60287-3-2-2011</code>:</strong> увеличение на 1 ступень (<code>25 → 35 мм²</code>) при загрузке <code>4000 ч/год</code> даёт положительный <code>NPV₂₀</code>, а чрезмерный перезапас (<code>50 мм²</code>) уводит <code>NPV₂₀</code> в минус (<code>−19 162 ₽</code>).</li>
+          <li><strong>Строить таблицу чувствительности по <code>λ</code> и <code>r</code>:</strong> показывать заказчику точку безубыточности (например, для <code>ACB+ZSI</code> — <code>n_ок = 3,43</code> аварии или <code>λ_крит = 0,61/год</code> при 10 годах).</li>
+          <li><strong>Отделять обязательные требования безопасности от опций оптимизации:</strong> жизнь и электробезопасность (<code>ВДТ 30 мА</code>, <code>ДСУП</code>, <code>TN-C-S</code>) не подлежат «экономическому удешевлению» даже при высокой ставке <code>r</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="thesis-box">
+          <strong>Главный инженерный тезис лекции 76:</strong> «Дешёвый» щит 0,4 кВ — это кредит под скрытый процент, который заказчик выплачивает через джоулевы потери в кабелях, неселективные простои производства и пожарный риск. Экономика надёжности превращает инженера из статьи расхода в защитника капитала.
+        </div>
+
+        <div class="safety-box">
+          <strong>Охрана труда и электробезопасность (ПОТЭЭ, Приказ Минтруда РФ № 903н от 15.12.2020):</strong> Экономическая оптимизация <code>CAPEX/OPEX</code> никогда не может применяться в ущерб обязательным мерам защиты от поражения электрическим током и электропожара. Запрещено исключать из сметы ВДТ 30 мА на розеточные и влажные линии, ДСУП, заземление, маркировку и приёмо-сдаточные испытания с протоколами электролаборатории, а также нарушать регламент планового ТО и тепловизионного контроля под напряжением.
+        </div>
+
+        <div class="card-title" style="margin-top:14px;"><span>Нормативная и научная база 2026 г.</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ Р МЭК 60287-3-2-2011</strong> (<code>IEC 60287-3-2:2012</code>) — Кабели электрические. Экономическая оптимизация сечения силовых кабелей.</li>
+          <li><strong>ГОСТ Р 27.102-2021</strong> — Надёжность в технике. Надёжность объекта; <strong>ГОСТ IEC 62606-2016</strong> (УЗДП); <strong>ГОСТ IEC 61008-1-2020</strong>; <strong>ГОСТ IEC 61009-1-2020</strong>.</li>
+          <li><strong>ГОСТ Р 50571.5.52-2011</strong>, <strong>ГОСТ Р 50571.4.44-2019</strong>, <strong>СП 256.1325800.2016 (Изм. № 9)</strong>, <strong>ПУЭ-7</strong>.</li>
+          <li>Albrechtowicz P. et al. (2025), <em>Sustainability</em> 17(23):10533 — <code>DOI: 10.3390/su172310533</code> (оптимизация жизненного цикла кабельных систем).</li>
+          <li>Radwan-Pragłowska N. et al. (2024), <em>Energies</em> 17(16):4170 — <code>DOI: 10.3390/en17164170</code>; Czapp S., Ratkowski F. (2021), <em>Energies</em> 14(5):1452 — <code>DOI: 10.3390/en14051452</code>.</li>
+          <li>Chhlonh C. et al. (2026), <em>Electricity</em> 7(2):32 — <code>DOI: 10.3390/electricity7020032</code> (оценка TCO и надёжности распределительных сетей).</li>
+        </ol>
+
+        <div class="bridge">
+          <strong>Мостик к Лекции 77:</strong> Вооружённые полным комплексом расчётов — от физики КЗ и селективности до <code>TCO/NPV</code> — мы переходим к финальному сквозному разбору реального проекта электроснабжения 0,4 кВ в Лекции 77.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const pvifa = (rPct, N) => {
+    const r = rPct / 100;
+    return r <= 0 ? N : (1 - Math.pow(1 + r, -N)) / r;
+  };
+
+  const state = {
+    r: 12,
+    N: 20,
+    riskA: 50500,
+    dCapex: 130000,
+    riskB: 6050,
+    dOpex: 2500,
+    // Task 1
+    I_cab: 55,
+    c_el: 8.0,
+    // Task 2
+    C_fire: 15,
+    p0: 0.25,
+    // Task 3
+    C_down: 50000,
+    lam: 1.0,
+    // UKRM DCF
+    ukrmSave: 307500,
+    rDcf: 12
+  };
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      drawAllPlots();
+    });
+  });
+
+  // Presets
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const presets = {
+    panel20:  { r:12, N:20, riskA:50500, dCapex:130000, riskB:6050, dOpex:2500 },
+    panel10:  { r:12, N:10, riskA:50500, dCapex:130000, riskB:6050, dOpex:2500 },
+    highrate: { r:18, N:20, riskA:50500, dCapex:130000, riskB:6050, dOpex:2500 },
+    lowrisk:  { r:12, N:20, riskA:20000, dCapex:130000, riskB:6050, dOpex:2500 }
+  };
+  presetBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      presetBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      Object.assign(state, presets[b.dataset.preset]);
+      syncControls();
+      updateAll();
+    });
+  });
+
+  function clearPreset(){ presetBtns.forEach(x => x.classList.remove('active')); }
+
+  const bindRange = (id, key, isMain) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[key] = Number(el.value);
+      if (isMain) clearPreset();
+      syncControls();
+      updateAll();
+    });
+  };
+  bindRange('rng-r',     'r',       true);
+  bindRange('rng-n',     'N',       true);
+  bindRange('rng-ra',    'riskA',   true);
+  bindRange('rng-dcap',  'dCapex',  true);
+  bindRange('rng-rb',    'riskB',   true);
+  bindRange('rng-dopex', 'dOpex',   true);
+  bindRange('rng-ic',    'I_cab',   false);
+  bindRange('rng-ce',    'c_el',    false);
+  bindRange('rng-cfire', 'C_fire',  false);
+  bindRange('rng-p0',    'p0',      false);
+  bindRange('rng-cdown', 'C_down',  false);
+  bindRange('rng-lam',   'lam',     false);
+  bindRange('rng-ukrm',  'ukrmSave',false);
+  bindRange('rng-rdcf',  'rDcf',    false);
+
+  function syncControls(){
+    document.getElementById('rng-r').value = state.r;
+    document.getElementById('rng-n').value = state.N;
+    document.getElementById('rng-ra').value = state.riskA;
+    document.getElementById('rng-dcap').value = state.dCapex;
+    document.getElementById('rng-rb').value = state.riskB;
+    document.getElementById('rng-dopex').value = state.dOpex;
+
+    document.getElementById('lbl-r').textContent = `${fmt(state.r, 1)} %`;
+    document.getElementById('lbl-n').textContent = `${state.N} лет`;
+    document.getElementById('lbl-ra').textContent = `${fmtInt(state.riskA)} ₽/год`;
+    document.getElementById('lbl-dcap').textContent = `${fmtInt(state.dCapex)} ₽`;
+    document.getElementById('lbl-rb').textContent = `${fmtInt(state.riskB)} ₽/год`;
+    document.getElementById('lbl-dopex').textContent = `${fmtInt(state.dOpex)} ₽/год`;
+
+    document.getElementById('lbl-ic').textContent = `${state.I_cab} А`;
+    document.getElementById('lbl-ce').textContent = `${fmt(state.c_el, 1)} ₽/кВт·ч`;
+    document.getElementById('lbl-cfire').textContent = `${fmt(state.C_fire, 1)} млн ₽`;
+    document.getElementById('lbl-p0').textContent = `${fmt(state.p0, 2)} %/год`;
+    document.getElementById('lbl-cdown').textContent = `${fmtInt(state.C_down)} ₽/ч`;
+    document.getElementById('lbl-lam').textContent = `${fmt(state.lam, 2)} ав/год`;
+    document.getElementById('lbl-ukrm').textContent = `${fmtInt(state.ukrmSave)} ₽/год`;
+    document.getElementById('lbl-rdcf').textContent = `${fmt(state.rDcf, 1)} %`;
+  }
+
+  function updateAll(){
+    const capA = 65000;
+    const opexA = 2500;
+    const capB = capA + state.dCapex;
+    const opexB = opexA + state.dOpex;
+    const pv = pvifa(state.r, state.N);
+
+    const tcoA_disc = capA + (opexA + state.riskA) * pv;
+    const tcoB_disc = capB + (opexB + state.riskB) * pv;
+    const tcoA_nom  = capA + (opexA + state.riskA) * state.N;
+    const tcoB_nom  = capB + (opexB + state.riskB) * state.N;
+
+    const dNpv = tcoA_disc - tcoB_disc;
+    const netAnn = (state.riskA - state.riskB) - state.dOpex;
+    const pp = netAnn > 0 ? state.dCapex / netAnn : Infinity;
+
+    // Update SVG
+    document.getElementById('svg-a-capex').textContent = `CAPEX:      ${fmtInt(capA)} ₽`;
+    document.getElementById('svg-a-opex').textContent  = `OPEX (${state.N} л): ${fmtInt(opexA * pv)} ₽ (${fmtInt(opexA)} ₽/год)`;
+    document.getElementById('svg-a-risk').textContent  = `E[риск]:    ${fmtInt(state.riskA * pv)} ₽ (${fmtInt(state.riskA)} ₽/год)`;
+    document.getElementById('svg-a-tco').textContent   = `TCO_диск = ${fmtInt(tcoA_disc)} ₽`;
+    document.getElementById('svg-a-nom').textContent   = `Номинально за ${state.N} лет: ${fmtInt(tcoA_nom)} ₽`;
+
+    document.getElementById('svg-b-capex').textContent = `CAPEX:      ${fmtInt(capB)} ₽ (+${fmtInt(state.dCapex)} ₽)`;
+    document.getElementById('svg-b-opex').textContent  = `OPEX (${state.N} л): ${fmtInt(opexB * pv)} ₽ (${fmtInt(opexB)} ₽/год)`;
+    document.getElementById('svg-b-risk').textContent  = `E[риск]:    ${fmtInt(state.riskB * pv)} ₽ (${fmtInt(state.riskB)} ₽/год)`;
+    document.getElementById('svg-b-tco').textContent   = `TCO_диск = ${fmtInt(tcoB_disc)} ₽`;
+    document.getElementById('svg-b-nom').textContent   = `ΔNPV = ${dNpv >= 0 ? '+' : '−'}${fmtInt(Math.abs(dNpv))} ₽`;
+
+    // Metrics
+    document.getElementById('v-tco-a').textContent = `${fmtInt(tcoA_disc)} ₽`;
+    document.getElementById('s-tco-a').textContent = `Номин: ${fmtInt(tcoA_nom)} ₽`;
+    document.getElementById('v-tco-b').textContent = `${fmtInt(tcoB_disc)} ₽`;
+    document.getElementById('s-tco-b').textContent = `Номин: ${fmtInt(tcoB_nom)} ₽`;
+    document.getElementById('v-npv').textContent   = `${dNpv >= 0 ? '+' : '−'}${fmtInt(Math.abs(dNpv))} ₽`;
+    document.getElementById('s-npv').textContent   = `r = ${state.r} % · N = ${state.N} лет`;
+    document.getElementById('v-pp').textContent    = isFinite(pp) ? `${fmt(pp, 2)} года` : 'Не окупается';
+    document.getElementById('s-pp').textContent    = `ΔCAPEX = ${fmtInt(state.dCapex)} ₽`;
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-main');
+    const mNpv = document.getElementById('m-npv');
+    mNpv.className = 'metric';
+
+    if (dNpv > 0) {
+      pill.className = 'status-pill';
+      pill.textContent = `ΔNPV = +${fmtInt(dNpv)} ₽ · PP = ${fmt(pp, 2)} г`;
+      mNpv.classList.add('ok');
+      verd.className = 'verdict';
+      verd.innerHTML = `<strong>Инженерный проект выгоднее дешёвого щита на +${fmtInt(dNpv)} ₽ (ΔNPV)</strong>Чистая ежегодная экономия ${fmtInt(netAnn)} ₽/год окупает доплату ΔCAPEX = ${fmtInt(state.dCapex)} ₽ за ${fmt(pp, 2)} года (PVIFA = ${fmt(pv, 4)}).`;
+    } else {
+      pill.className = 'status-pill warn';
+      pill.textContent = `ΔNPV = −${fmtInt(Math.abs(dNpv))} ₽ (НЕТ ЗАПАСА)`;
+      mNpv.classList.add('warn');
+      verd.className = 'verdict warn';
+      verd.innerHTML = `<strong>При заданных r = ${state.r} % и низком риске ΔNPV отрицателен (−${fmtInt(Math.abs(dNpv))} ₽)</strong>Пересмотрите состав опций надёжности (оставив обязательную защиту безопасности: ВДТ 30 мА, ДСУП, TN-C-S) или проверьте реальную стоимость простоя и ущерба.`;
+    }
+
+    drawAllPlots();
+  }
+
+  function setupCanvas(id){
+    const c = document.getElementById(id);
+    if (!c) return null;
+    const rect = c.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return null;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(rect.width * dpr);
+    c.height = Math.round(rect.height * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  function drawAllPlots(){
+    drawPlot1();
+    drawPlot2();
+    drawPlot3();
+    drawPlot4();
+  }
+
+  // Plot 1: Cable TCO (4x25, 4x35, 4x50 mm2)
+  function drawPlot1(){
+    const g = setupCanvas('c1');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 62, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const rho70 = 0.02094; // Ohm*mm2/m
+    const L = 100;
+    const T_h = 4000;
+    const pv20 = pvifa(12, 20); // 7.4694
+    const cables = [
+      { name: '4×25 мм²', S: 25, capex: 115000 },
+      { name: '4×35 мм²', S: 35, capex: 160000 },
+      { name: '4×50 мм²', S: 50, capex: 225000 }
+    ].map(c => {
+      const R70 = rho70 * L / c.S;
+      const dP = 3 * state.I_cab * state.I_cab * R70 / 1000; // kW
+      const annRub = dP * T_h * state.c_el;
+      const lossDisc = annRub * pv20;
+      return { ...c, R70, dP, annRub, lossDisc, tco: c.capex + lossDisc };
+    });
+
+    const maxTco = Math.max(...cables.map(c => c.tco)) * 1.18;
+
+    ctx.strokeStyle = '#ECE8DF'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph * (i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${fmtInt(maxTco * (1 - i / 4) / 1000)} т.`, pad.l - 6, y + 4);
+    }
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bestIdx = cables.reduce((bi, c, i, arr) => c.tco < arr[bi].tco ? i : bi, 0);
+    const barW = Math.min(82, pw / 5.2);
+
+    cables.forEach((c, i) => {
+      const cx = pad.l + pw * ((i + 0.5) / cables.length);
+      const hCap = (c.capex / maxTco) * ph;
+      const hLos = (c.lossDisc / maxTco) * ph;
+
+      // CAPEX bar
+      ctx.fillStyle = i === bestIdx ? '#1D5B37' : '#1E3A5F';
+      ctx.fillRect(cx - barW / 2, pad.t + ph - hCap, barW, hCap);
+      // Loss bar stacked on top
+      ctx.fillStyle = i === bestIdx ? '#8A6B3B' : '#B9894C';
+      ctx.fillRect(cx - barW / 2, pad.t + ph - hCap - hLos, barW, hLos);
+
+      // Total label
+      ctx.fillStyle = i === bestIdx ? '#1D5B37' : '#1A1D20';
+      ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${fmtInt(c.tco)} ₽`, cx, pad.t + ph - hCap - hLos - 6);
+
+      ctx.fillStyle = '#1A1D20'; ctx.font = '11.5px sans-serif';
+      ctx.fillText(c.name, cx, h - 22);
+      ctx.fillStyle = '#525860'; ctx.font = '10px ui-monospace,monospace';
+      ctx.fillText(`${fmt(c.dP, 2)} кВт`, cx, h - 8);
+    });
+
+    // Legend
+    ctx.fillStyle = '#1E3A5F'; ctx.fillRect(pad.l + 8, pad.t + 4, 10, 10);
+    ctx.fillStyle = '#1A1D20'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('CAPEX кабеля', pad.l + 22, pad.t + 13);
+    ctx.fillStyle = '#B9894C'; ctx.fillRect(pad.l + 115, pad.t + 4, 10, 10);
+    ctx.fillStyle = '#1A1D20';
+    ctx.fillText('Дисконт. потери (20 лет, 12 %)', pad.l + 129, pad.t + 13);
+
+    const npv35 = cables[0].tco - cables[1].tco;
+    const npv50 = cables[0].tco - cables[2].tco;
+    const pp35 = (cables[1].capex - cables[0].capex) / (cables[0].annRub - cables[1].annRub);
+    document.getElementById('pill-p1').textContent = `ОПТИМУМ: ${cables[bestIdx].name} (TCO ${fmtInt(cables[bestIdx].tco)} ₽)`;
+    document.getElementById('eq-p1').textContent =
+      `35 мм² vs 25 мм²: PP = ${fmt(pp35, 2)} г, NPV₂₀ = ${npv35 >= 0 ? '+' : '−'}${fmtInt(Math.abs(npv35))} ₽ · 50 мм² vs 25 мм²: NPV₂₀ = ${npv50 >= 0 ? '+' : '−'}${fmtInt(Math.abs(npv50))} ₽`;
+  }
+
+  // Plot 2: Fire risk E = p * C_fire & payback
+  function drawPlot2(){
+    const g = setupCanvas('c2');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 58, r: 20, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const capProt = 95000;
+    const cFireRub = state.C_fire * 1e6;
+    const pProt = 0.0003; // 0.03%/yr
+    const maxY = 1200000; // 1.2 mln rub over 20 years
+
+    ctx.strokeStyle = '#ECE8DF'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph * (i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${fmtInt(maxY * (1 - i / 4) / 1000)} т.`, pad.l - 6, y + 4);
+    }
+    for (let yr = 0; yr <= 20; yr += 5) {
+      const x = pad.l + (yr / 20) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.textAlign = 'center';
+      ctx.fillText(String(yr), x, h - 18);
+    }
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Горизонт эксплуатации (лет)', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Накопленные затраты + E[пожар] (₽)', 0, 0); ctx.restore();
+
+    const e0 = (state.p0 / 100) * cFireRub;
+    const e1 = pProt * cFireRub;
+
+    // Unprotected line: y = e0 * t
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph * (1 - Math.min(maxY, e0 * 20) / maxY));
+    ctx.stroke();
+
+    // Protected line: y = capProt + e1 * t
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph * (1 - capProt / maxY));
+    ctx.lineTo(pad.l + pw, pad.t + ph * (1 - Math.min(maxY, capProt + e1 * 20) / maxY));
+    ctx.stroke();
+
+    const dE = e0 - e1;
+    const pp = dE > 0 ? capProt / dE : Infinity;
+    if (isFinite(pp) && pp <= 20) {
+      const xp = pad.l + (pp / 20) * pw;
+      const yp = pad.t + ph * (1 - Math.min(maxY, e0 * pp) / maxY);
+      ctx.fillStyle = '#8A6B3B';
+      ctx.beginPath(); ctx.arc(xp, yp, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`PP = ${fmt(pp, 2)} года`, xp + 7, yp - 6);
+    }
+
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'left'; ctx.font = '10.5px ui-monospace,monospace';
+    ctx.fillText(`— Без защиты (${fmtInt(e0)} ₽/год)`, pad.l + 8, pad.t + 14);
+    ctx.fillStyle = '#1D5B37';
+    ctx.fillText(`— УЗДП+ВДТ S (${fmtInt(capProt)} ₽ + ${fmtInt(e1)} ₽/год)`, pad.l + 8, pad.t + 28);
+
+    const pCrit20 = (capProt / (20 * cFireRub)) * 100;
+    document.getElementById('pill-p2').textContent = isFinite(pp) ? `PP = ${fmt(pp, 2)} года · ΔE₂₀ = ${fmtInt(dE * 20)} ₽` : 'НЕ ОКУПАЕТСЯ';
+    document.getElementById('eq-p2').textContent =
+      `E: ${fmtInt(e0)} → ${fmtInt(e1)} ₽/год · ΔE = ${fmtInt(dE)} ₽/год · PP = ${isFinite(pp) ? fmt(pp, 2) + ' г' : '∞'} · p_крит,20 = ${fmt(pCrit20, 4)} %/год`;
+  }
+
+  // Plot 3: Sensitivity NPV_10(lambda) for ACB+ZSI
+  function drawPlot3(){
+    const g = setupCanvas('c3');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 60, r: 20, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const dCap = 420000;
+    const pv10 = pvifa(12, 10); // 5.6502
+    const dC_ev = state.C_down * (2.5 - 0.25 * 0.20); // 2.45 * C_down
+    const minNpv = -450000, maxNpv = 1200000;
+    const mapY = (v) => pad.t + ph * (1 - (Math.max(minNpv, Math.min(maxNpv, v)) - minNpv) / (maxNpv - minNpv));
+
+    ctx.strokeStyle = '#ECE8DF'; ctx.lineWidth = 1;
+    [-400000, 0, 400000, 800000, 1200000].forEach(v => {
+      const y = mapY(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${fmtInt(v / 1000)} т.`, pad.l - 6, y + 4);
+    });
+    for (let l = 0; l <= 2.01; l += 0.4) {
+      const x = pad.l + (l / 2.0) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(l, 1), x, h - 18);
+    }
+
+    // Zero line
+    const y0 = mapY(0);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Частота коротких замыканий на объекте λ (аварий/год)', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('NPV₁₀ селективности ACB+ZSI (₽)', 0, 0); ctx.restore();
+
+    // Line NPV(lambda)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, mapY(-dCap));
+    ctx.lineTo(pad.l + pw, mapY(2.0 * dC_ev * pv10 - dCap));
+    ctx.stroke();
+
+    // Current point
+    const npvCur = state.lam * dC_ev * pv10 - dCap;
+    const xc = pad.l + (state.lam / 2.0) * pw;
+    const yc = mapY(npvCur);
+    ctx.fillStyle = npvCur >= 0 ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xc, yc, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = state.lam > 1.3 ? 'right' : 'left';
+    ctx.fillText(`${npvCur >= 0 ? '+' : '−'}${fmtInt(Math.abs(npvCur))} ₽`, xc + (state.lam > 1.3 ? -8 : 8), yc - 6);
+
+    const nOk = dCap / dC_ev;
+    const lamCrit = dCap / (dC_ev * pv10);
+    const p3 = document.getElementById('pill-p3');
+    p3.textContent = `λ = ${fmt(state.lam, 2)} → NPV₁₀ = ${npvCur >= 0 ? '+' : '−'}${fmtInt(Math.abs(npvCur))} ₽`;
+    p3.className = npvCur >= 0 ? 'status-pill' : 'status-pill danger';
+    document.getElementById('eq-p3').textContent =
+      `ΔC_ав = ${fmtInt(dC_ev)} ₽/ав · n_ок = ${fmt(nOk, 2)} аварии · Порог λ_крит (10 л, 12 %) = ${fmt(lamCrit, 2)} ав/год`;
+  }
+
+  // Plot 4: UKRM 200 kvar cumulative DCF
+  function drawPlot4(){
+    const g = setupCanvas('c4');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 60, r: 20, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const cap = 680000;
+    const cf = state.ukrmSave;
+    const r = state.rDcf / 100;
+    const nomArr = [-cap];
+    const dcfArr = [-cap];
+    for (let t = 1; t <= 10; t++) {
+      nomArr.push(nomArr[t - 1] + cf);
+      dcfArr.push(dcfArr[t - 1] + cf / Math.pow(1 + r, t));
+    }
+
+    const minV = -800000, maxV = Math.max(1400000, nomArr[10] * 1.1);
+    const mapY = (v) => pad.t + ph * (1 - (v - minV) / (maxV - minV));
+
+    ctx.strokeStyle = '#ECE8DF'; ctx.lineWidth = 1;
+    const step = 600000;
+    for (let v = -600000; v <= maxV; v += step) {
+      const y = mapY(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`${fmtInt(v / 1000)} т.`, pad.l - 6, y + 4);
+    }
+    for (let t = 0; t <= 10; t += 2) {
+      const x = pad.l + (t / 10) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.textAlign = 'center';
+      ctx.fillText(String(t), x, h - 18);
+    }
+
+    const y0 = mapY(0);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Год эксплуатации УКРМ 200 квар (N = 10 лет)', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Накопленный денежный поток (₽)', 0, 0); ctx.restore();
+
+    // Nominal curve
+    ctx.strokeStyle = '#8A6B3B'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    nomArr.forEach((v, t) => {
+      const x = pad.l + (t / 10) * pw, y = mapY(v);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Discounted curve
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    dcfArr.forEach((v, t) => {
+      const x = pad.l + (t / 10) * pw, y = mapY(v);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const pp = cap / cf;
+    let dpp = Infinity;
+    for (let t = 1; t <= 10; t++) {
+      if (dcfArr[t] >= 0 && dcfArr[t - 1] < 0) {
+        dpp = (t - 1) + (-dcfArr[t - 1]) / (dcfArr[t] - dcfArr[t - 1]);
+        break;
+      }
+    }
+    const npv10 = dcfArr[10];
+    const pi = (npv10 + cap) / cap;
+
+    ctx.fillStyle = '#1D5B37'; ctx.textAlign = 'left'; ctx.font = '10.5px ui-monospace,monospace';
+    ctx.fillText(`— Дисконтированный DCF (DPP = ${isFinite(dpp) ? fmt(dpp, 2) + ' г' : '>10 г'})`, pad.l + 8, pad.t + 14);
+    ctx.fillStyle = '#8A6B3B';
+    ctx.fillText(`-- Номинальный поток (PP = ${fmt(pp, 2)} г)`, pad.l + 8, pad.t + 28);
+
+    const p4 = document.getElementById('pill-p4');
+    p4.textContent = `NPV₁₀ = ${npv10 >= 0 ? '+' : '−'}${fmtInt(Math.abs(npv10))} ₽ · PI = ${fmt(pi, 2)}`;
+    p4.className = npv10 >= 0 ? 'status-pill ok' : 'status-pill danger';
+    document.getElementById('eq-p4').textContent =
+      `CAPEX = 680 000 ₽ · PP = ${fmt(pp, 2)} г · DPP = ${isFinite(dpp) ? fmt(dpp, 2) + ' г' : '>10 г'} · NPV₁₀ = ${npv10 >= 0 ? '+' : '−'}${fmtInt(Math.abs(npv10))} ₽ · PI = ${fmt(pi, 2)}`;
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  syncControls();
+  updateAll();
+})();
+</script>
+</body>
+</html>

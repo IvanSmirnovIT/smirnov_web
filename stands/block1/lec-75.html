@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 75. Граница балансовой принадлежности 0,4 / 10 кВ — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.toggle-row.three{grid-template-columns:repeat(3,1fr);}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 75</div>
+        <h1 class="brand-title">Граница балансовой принадлежности 0,4 / 10 кВ: АРБП, ТМГ-630 и согласование защит</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ПП РФ № 861</span>
+      <span class="norm-tag">ГОСТ Р 52719-2007</span>
+      <span class="norm-tag">ГОСТ 28249-93</span>
+      <span class="norm-tag">ГОСТ IEC 60947-2-2021</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема ТП 10/0,4 кВ и ГБП (АРБП)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Токи КЗ 0,4 кВ и отражение на 10 кВ (Задачи 1–2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Карта ПКТ-10 vs ACB 1000 А и потери ТМГ (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Матрица ГБП/ЭО, безопасность и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Граница балансовой принадлежности (ГБП) и физика трансформатора ТМГ-630/10/0,4</h2>
+      <p>Юридическая линия АРБП (ПП РФ № 861, п. 2) делит ответственность между сетевой организацией и потребителем, но электромагнитная связь через <code>k_т = 25</code> и схему <code>D/Yn-11</code> остаётся единой: ток КЗ и бросок намагничивания проходят через границу мгновенно.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Однолинейная схема ТП 10/0,4 кВ с наложением ГБП и режимов КЗ</span>
+          <span class="status-pill" id="pill-main">НОРМА: D/Yn-11 · I_к3 = 15,38 кА</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Однолинейная схема ТП 10/0,4 кВ с границей балансовой принадлежности по ГОСТ РФ">
+            <rect x="0" y="0" width="820" height="440" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="424" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <!-- Зона 10 кВ -->
+            <rect x="20" y="22" width="335" height="270" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="40" font-family="Georgia,serif" font-size="12" font-weight="700" fill="#1E3A5F">РУ-10 кВ (СЕТЕВАЯ ОРГАНИЗАЦИЯ / ТП)</text>
+
+            <!-- Зона 0,4 кВ -->
+            <rect x="375" y="22" width="425" height="270" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="385" y="40" font-family="Georgia,serif" font-size="12" font-weight="700" fill="#15261F">РУ-0,4 кВ — ВРУ ПОТРЕБИТЕЛЯ (TN-C-S)</text>
+
+            <!-- Линия ГБП (перемещается динамически) -->
+            <g id="svg-gbp-line">
+              <line x1="365" y1="18" x2="365" y2="296" stroke="#9B1C1C" stroke-width="2.2" stroke-dasharray="7,4"/>
+              <rect x="292" y="274" width="146" height="20" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.1"/>
+              <text id="svg-gbp-txt" x="365" y="288" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">ГБП: ШИНЫ 0,4 кВ ТП</text>
+            </g>
+
+            <!-- Шины 10 кВ -->
+            <line x1="36" y1="68" x2="36" y2="236" stroke="#1E3A5F" stroke-width="3.2"/>
+            <text x="44" y="64" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">СШ-10 кВ</text>
+            <text id="svg-skz10" x="44" y="78" font-family="ui-monospace,monospace" font-size="9.5" fill="#525860">S_кз = 150 МВА</text>
+
+            <!-- Линия от шин 10 кВ до ВН + ПКТ-10 -->
+            <line x1="36" y1="145" x2="88" y2="145" stroke="#1E3A5F" stroke-width="2"/>
+            <!-- Выключатель нагрузки QS/QVN -->
+            <circle cx="88" cy="145" r="2.5" fill="#1E3A5F"/>
+            <line x1="88" y1="145" x2="112" y2="132" stroke="#1E3A5F" stroke-width="2"/>
+            <line x1="114" y1="138" x2="114" y2="152" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text x="100" y="124" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">ВНА-10</text>
+            <line x1="114" y1="145" x2="140" y2="145" stroke="#1E3A5F" stroke-width="2"/>
+
+            <!-- Предохранитель ПКТ-10 (прямоугольник с проходящей линией по ГОСТ) -->
+            <rect x="140" y="137" width="38" height="16" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.8"/>
+            <line x1="140" y1="145" x2="178" y2="145" stroke="#1E3A5F" stroke-width="1.8"/>
+            <text id="svg-pkt-lbl" x="159" y="129" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#8A530B">FU ПКТ 80 А</text>
+            <text id="svg-i10-lbl" x="159" y="168" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">I_10 = 615 А</text>
+
+            <!-- Линия к трансформатору -->
+            <line x1="178" y1="145" x2="225" y2="145" stroke="#1E3A5F" stroke-width="2"/>
+
+            <!-- Трансформатор ТМГ-630/10/0,4 (две пересекающиеся окружности по ГОСТ) -->
+            <circle cx="250" cy="145" r="25" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+            <circle cx="282" cy="145" r="25" fill="#FFFFFF" stroke="#15261F" stroke-width="2"/>
+            <!-- Обозначение схемы обмоток -->
+            <text id="svg-wg-hv" x="242" y="149" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#1E3A5F">Δ</text>
+            <text id="svg-wg-lv" x="290" y="149" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#15261F">Y0</text>
+            <text x="266" y="110" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">Т1 ТМГ-630/10/0,4</text>
+            <text id="svg-wg-txt" x="218" y="186" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#525860">D/Yn-11 · u_к = 5,5 %</text>
+            <!-- Глухозаземленная нейтраль -->
+            <line x1="282" y1="170" x2="282" y2="218" stroke="#1D5B37" stroke-width="1.6"/>
+            <line x1="270" y1="218" x2="294" y2="218" stroke="#1D5B37" stroke-width="2"/>
+            <line x1="274" y1="223" x2="290" y2="223" stroke="#1D5B37" stroke-width="1.6"/>
+            <line x1="278" y1="228" x2="286" y2="228" stroke="#1D5B37" stroke-width="1.3"/>
+            <text x="282" y="242" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#1D5B37">R_з ≤ 4 Ом (ПУЭ 1.7.101)</text>
+
+            <!-- Выход 0,4 кВ через границу к вводному ACB -->
+            <line x1="307" y1="145" x2="412" y2="145" stroke="#15261F" stroke-width="2.2"/>
+            <!-- Вводной автоматический выключатель QF1 (ACB 1000 А с УГО ×, ⊓, ⊂) -->
+            <g transform="translate(412,145)">
+              <circle cx="0" cy="0" r="2.5" fill="#15261F"/>
+              <line x1="0" y1="0" x2="26" y2="-13" stroke="#15261F" stroke-width="2.2"/>
+              <path d="M 22 -15 L 28 -9 M 28 -15 L 22 -9" stroke="#15261F" stroke-width="1.5"/>
+              <!-- Расцепители: тепловой ⊓ и электромагнитный ⊂ -->
+              <path d="M 32 -12 L 32 -20 L 42 -20 L 42 -12" fill="none" stroke="#15261F" stroke-width="1.4"/>
+              <path d="M 46 -20 A 5 5 0 0 1 46 -11" fill="none" stroke="#15261F" stroke-width="1.4"/>
+              <line x1="26" y1="0" x2="56" y2="0" stroke="#15261F" stroke-width="2.2"/>
+              <text x="26" y="-28" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#15261F">QF1 ACB 1000 А</text>
+              <text x="26" y="18" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#525860">LSIG · I_r = 900 А</text>
+            </g>
+
+            <!-- Шины 0,4 кВ -->
+            <line x1="468" y1="145" x2="510" y2="145" stroke="#15261F" stroke-width="2.2"/>
+            <line x1="510" y1="68" x2="510" y2="242" stroke="#15261F" stroke-width="3.6"/>
+            <text x="518" y="64" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#15261F">СШ-0,4 кВ</text>
+            <text id="svg-i04-lbl" x="518" y="78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">I_к = 15,38 кА</text>
+
+            <!-- Отходящий фидер 1 (кабель до ВРУ) -->
+            <line x1="510" y1="145" x2="555" y2="145" stroke="#15261F" stroke-width="2"/>
+            <!-- Автомат фидера QF2 -->
+            <g transform="translate(555,145)">
+              <circle cx="0" cy="0" r="2.2" fill="#15261F"/>
+              <line x1="0" y1="0" x2="22" y2="-11" stroke="#15261F" stroke-width="2"/>
+              <path d="M 19 -13 L 24 -8 M 24 -13 L 19 -8" stroke="#15261F" stroke-width="1.3"/>
+              <path d="M 26 -10 L 26 -17 L 34 -17 L 34 -10" fill="none" stroke="#15261F" stroke-width="1.3"/>
+              <path d="M 38 -17 A 4 4 0 0 1 38 -10" fill="none" stroke="#15261F" stroke-width="1.3"/>
+              <text x="20" y="-23" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#15261F">QF2 400 А</text>
+            </g>
+            <!-- Сопротивление кабеля R_каб (прямоугольник по ГОСТ, не зигзаг) -->
+            <line x1="577" y1="145" x2="618" y2="145" stroke="#15261F" stroke-width="1.8"/>
+            <rect x="618" y="138" width="44" height="14" fill="#FFFFFF" stroke="#15261F" stroke-width="1.6"/>
+            <text id="svg-zloop-lbl" x="640" y="132" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#525860">Z_каб = 0 мОм</text>
+            <line x1="662" y1="145" x2="725" y2="145" stroke="#15261F" stroke-width="1.8"/>
+
+            <!-- ВДТ QD на отходящей линии (овал ТТНП + IΔ, без теплового и эл.-магн.) -->
+            <line x1="510" y1="212" x2="565" y2="212" stroke="#15261F" stroke-width="1.6"/>
+            <g transform="translate(565,212)">
+              <circle cx="0" cy="0" r="2" fill="#15261F"/>
+              <line x1="0" y1="0" x2="20" y2="-10" stroke="#15261F" stroke-width="1.8"/>
+              <ellipse cx="32" cy="0" rx="6" ry="11" fill="none" stroke="#1D5B37" stroke-width="1.5"/>
+              <text x="32" y="-15" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">QD IΔ 300 мА</text>
+              <line x1="20" y1="0" x2="75" y2="0" stroke="#15261F" stroke-width="1.6"/>
+              <rect x="75" y="-8" width="52" height="16" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.3"/>
+              <text x="101" y="3" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#1D5B37">ЩР собств.</text>
+            </g>
+
+            <!-- Точка КЗ (динамически подсвечивается) -->
+            <g id="svg-fault-node" transform="translate(725,145)">
+              <rect x="0" y="-14" width="60" height="28" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.6"/>
+              <text id="svg-fault-type" x="30" y="-1" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">К(3) ШИНЫ</text>
+              <text id="svg-fault-cur" x="30" y="10" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" fill="#9B1C1C">15,38 кА</text>
+            </g>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="114" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="32" y="326" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, ГОСТ 2.702-2011, ГОСТ 21.613-2014)</text>
+            <line x1="32" y1="333" x2="788" y2="333" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Элемент 1: ПКТ-10 -->
+            <rect x="34" y="346" width="24" height="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+            <line x1="34" y1="351" x2="58" y2="351" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text x="66" y="355" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">FU — ПКТ-10 (предохранитель 10 кВ)</text>
+
+            <!-- Элемент 2: Трансформатор -->
+            <circle cx="40" cy="378" r="8" fill="none" stroke="#1E3A5F" stroke-width="1.4"/>
+            <circle cx="51" cy="378" r="8" fill="none" stroke="#15261F" stroke-width="1.4"/>
+            <text x="66" y="382" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">Т1 — Силовой трансформатор 10/0,4 кВ</text>
+
+            <!-- Элемент 3: QF -->
+            <line x1="32" y1="405" x2="46" y2="397" stroke="#15261F" stroke-width="1.6"/>
+            <path d="M 43 396 L 48 401 M 48 396 L 43 401" stroke="#15261F" stroke-width="1.2"/>
+            <path d="M 50 404 L 50 398 L 56 398 L 56 404" fill="none" stroke="#15261F" stroke-width="1.2"/>
+            <text x="66" y="407" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">QF — Автомат (×, ⊓ тепл., ⊂ эл.-магн.)</text>
+
+            <!-- Правая колонка легенды -->
+            <ellipse cx="426" cy="351" rx="5" ry="9" fill="none" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="440" y="355" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">QD — ВДТ (овал ТТНП + IΔ, без ⊓/⊂)</text>
+
+            <rect x="415" y="373" width="22" height="10" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text x="440" y="382" font-family="ui-monospace,monospace" font-size="9.5" fill="#1A1D20">Z_каб — Импеданс кабельной линии 0,4 кВ</text>
+
+            <line x1="414" y1="404" x2="436" y2="404" stroke="#9B1C1C" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="440" y="407" font-family="ui-monospace,monospace" font-size="9.5" fill="#9B1C1C">ГБП — Граница балансовой принадлежности</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric" id="m-ik04">
+            <div class="metric-lbl">Ток КЗ на 0,4 кВ</div>
+            <div class="metric-val" id="v-ik04">15,38 кА</div>
+            <div class="metric-sub" id="s-ik04">Ударн./уст. СКЗ</div>
+          </div>
+          <div class="metric" id="m-ik10">
+            <div class="metric-lbl">Отражение на 10 кВ</div>
+            <div class="metric-val" id="v-ik10">615,2 А</div>
+            <div class="metric-sub" id="s-ik10">Макс. фаза ВН</div>
+          </div>
+          <div class="metric" id="m-pkt">
+            <div class="metric-lbl">Кратность к ПКТ-10</div>
+            <div class="metric-val" id="v-pkt">7,69×</div>
+            <div class="metric-sub" id="s-pkt">ПКТ 80 А (I_н=36,4 А)</div>
+          </div>
+          <div class="metric" id="m-loss">
+            <div class="metric-lbl">КПД ТМГ / P_хх·год</div>
+            <div class="metric-val" id="v-loss">98,97 %</div>
+            <div class="metric-sub" id="s-loss">10 074 кВт·ч/год</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Управление режимом ТП и ГБП</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии лекции (Задачи 1–3)</span></div>
+          <div class="preset-grid" id="preset-grid">
+            <button class="preset-btn active" data-preset="city3">1. К(3) на шинах 0,4 кВ — городская сеть 150 МВА<small>D/Yn-11, Z_каб = 0 мОм → I_к3 = 15,38 кА (ВН: 615 А)</small></button>
+            <button class="preset-btn" data-preset="ideal3">2. Идеальная сеть (∞ МВА) — Задача 1 из конспекта<small>Z_т = 13,97 мОм → I_к3 = 16,53 кА (ВН: 661,3 А)</small></button>
+            <button class="preset-btn" data-preset="far1">3. Дальнее К(1) за 30 мОм кабеля — «слепая зона» ПКТ<small>I_к1 = 5,25 кА → на 10 кВ всего 121,3 А (1,52× ПКТ 80 А)</small></button>
+            <button class="preset-btn" data-preset="yyn1">4. Старый ТМ с Y/Yn-0 — К(1) на шинах 0,4 кВ<small>Z_т/3 = 42 мОм → I_к1 = 5,50 кА (в 3,01 раза ниже D/Yn-11)</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Схема соединения обмоток Т1</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" data-wg="dyn">D/Yn-11 (Δ/Y0)</button>
+            <button class="tgl-btn" data-wg="yyn">Y/Yn-0 (Y/Y0)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Вид короткого замыкания на 0,4 кВ</span></div>
+          <div class="toggle-row three">
+            <button class="tgl-btn active" data-ft="k3">К(3) 3-фазн.</button>
+            <button class="tgl-btn" data-ft="k2">К(2) 2-фазн.</button>
+            <button class="tgl-btn" data-ft="k1">К(1) 1-фазн.</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Положение ГБП по АРБП (ПП РФ № 861)</span></div>
+          <div class="toggle-row three">
+            <button class="tgl-btn" data-gbp="hv">Ввод 10 кВ (ТП своя)</button>
+            <button class="tgl-btn active" data-gbp="bus">Шины 0,4 кВ ТП</button>
+            <button class="tgl-btn" data-gbp="vru">Ввод ВРУ здания</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Мощность КЗ сети 10 кВ, S_кз,10</span><span class="ctrl-val" id="lbl-skz">150 МВА</span></div>
+          <input type="range" id="rng-skz" min="30" max="500" step="10" value="150">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сопротивление кабеля 0,4 кВ до точки КЗ, Z_каб</span><span class="ctrl-val" id="lbl-zcab">0 мОм</span></div>
+          <input type="range" id="rng-zcab" min="0" max="50" step="2" value="0">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Номинал предохранителя ПКТ-10</span><span class="ctrl-val" id="lbl-pkt">80 А</span></div>
+          <input type="range" id="rng-pkt" min="50" max="160" step="10" value="80">
+        </div>
+
+        <details class="adv-box">
+          <summary>Инженерные параметры ТМГ-630/10/0,4 и тарифа</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент загрузки трансформатора, β</span><span class="ctrl-val" id="lbl-beta">0,39</span></div>
+              <input type="range" id="rng-beta" min="0.10" max="1.00" step="0.01" value="0.39">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Тариф электроэнергии для расчёта P_хх</span><span class="ctrl-val" id="lbl-tar">7,50 ₽/кВт·ч</span></div>
+              <input type="range" id="rng-tar" min="4.0" max="12.0" step="0.5" value="7.5">
+            </div>
+          </div>
+        </details>
+
+        <div class="verdict" id="verdict-main">
+          <strong>Режим согласован: ACB 1000 А отключает КЗ быстрее ПКТ-10</strong>
+          При К(3) на шинах 0,4 кВ ток 15,38 кА отключается вводным ACB за 0,04–0,10 с до начала плавления ПКТ 80 А.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Токи КЗ за ТМГ-630 и трансформация на сторону 10 кВ (Задачи 1 и 2)</h2>
+      <p>Зависимость тока КЗ от жёсткости внешней сети <code>S_кз,10</code> (от сельской <code>30 МВА</code> до идеальной <code>∞</code>) и ослабление однофазного тока КЗ при отражении на сторону <code>10 кВ</code> через схему <code>D/Yn-11</code> в <code>√3</code> раз (<code>k_w = 43,30</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 1: Влияние жёсткости сети 10 кВ (S_кз,10) на ток КЗ 0,4 кВ</span>
+          <span class="status-pill" id="pill-p1">−7,0 % при 150 МВА</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c1"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Напряжение КЗ трансформатора, u_к</span><span class="ctrl-val" id="lbl-uk">5,5 %</span></div>
+            <input type="range" id="rng-uk" min="4.0" max="7.5" step="0.5" value="5.5">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Номинальная мощность Т1, S_ном</span><span class="ctrl-val" id="lbl-snom">630 кВА</span></div>
+            <input type="range" id="rng-snom" min="250" max="1600" step="50" value="630">
+          </div>
+        </div>
+        <div class="equation" id="eq-p1">
+          Z_т,0,4 = (u_к/100)·U_н²/S_ном = 13,968 мОм · X_с = U_н²/S_кз,10 = 1,067 мОм → I_к3 = 15,38 кА
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 2: Однофазное КЗ (D/Yn-11 vs Y/Yn-0) и отражение на 10 кВ</span>
+          <span class="status-pill warn" id="pill-p2">D/Yn-11: k_w = 43,30</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c2"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Точка К(1): доп. импеданс кабеля Z_каб</span><span class="ctrl-val" id="lbl-zc2">30 мОм</span></div>
+            <input type="range" id="rng-zc2" min="0" max="60" step="2" value="30">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Уровень уставки I_sd вводного ACB</span><span class="ctrl-val" id="lbl-isd">4,5 кА</span></div>
+            <input type="range" id="rng-isd" min="2.0" max="8.0" step="0.5" value="4.5">
+          </div>
+        </div>
+        <div class="equation" id="eq-p2">
+          Шины: D/Yn-11 I_к1 = 16,53 кА (ВН: 381,8 А) vs Y/Yn-0 I_к1 = 5,50 кА (в 3,01× ниже). За 30 мОм: 5,25 кА → ВН: 121,3 А!
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Карта селективности ПКТ-10 vs ACB 1000 А и оптимальная загрузка ТМГ-630 (Задача 3)</h2>
+      <p>Сопоставление ВТХ предохранителя <code>ПКТ-10</code> (80/100 А) с электронным расцепителем <code>LSIG</code> вводного автомата <code>ACB 1000 А</code> (приведён к <code>10 кВ</code> через <code>k_т = 25</code>) и расчёт минимума потерь трансформатора при <code>β_opt = √(P_хх / P_кз) = 0,389</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-title">
+          <span>Задача 3: Карта ВТХ на стороне 10 кВ (log–log: ПКТ-10, ACB, бросок)</span>
+          <span class="status-pill" id="pill-p3">СЕЛЕКТИВНО ПРИ К(3)</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c3"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Кратность броска намагничивания (0,1 с)</span><span class="ctrl-val" id="lbl-inr">10× I_ном</span></div>
+            <input type="range" id="rng-inr" min="6" max="14" step="1" value="10">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Задержка S-ступени ACB, t_sd</span><span class="ctrl-val" id="lbl-tsd">0,20 с</span></div>
+            <input type="range" id="rng-tsd" min="0.05" max="0.50" step="0.05" value="0.20">
+          </div>
+        </div>
+        <div class="equation" id="eq-p3">
+          I_ном,10 = 36,37 А · Бросок (0,1 с) = 363,7 А · Дальнее К(1) = 121,3 А (1,52× ПКТ 80 А — слепая зона!)
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title">
+          <span>КПД и годовые потери ТМГ-630: цена владения трансформатором по АРБП</span>
+          <span class="status-pill ok" id="pill-p4">β_opt = 0,389 · η = 98,97 %</span>
+        </div>
+        <div class="plot-wrap"><canvas class="plot" id="c4"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Потери холостого хода P_хх (ТМГ-630)</span><span class="ctrl-val" id="lbl-pxx">1,15 кВт</span></div>
+            <input type="range" id="rng-pxx" min="0.60" max="1.80" step="0.05" value="1.15">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Потери короткого замыкания P_кз</span><span class="ctrl-val" id="lbl-pkz">7,60 кВт</span></div>
+            <input type="range" id="rng-pkz" min="5.0" max="10.0" step="0.2" value="7.6">
+          </div>
+        </div>
+        <div class="equation" id="eq-p4">
+          β_opt = √(P_хх / P_кз) = 0,389 (245,1 кВА) · Годовые потери P_хх = 1,15 × 8760 = 10 074 кВт·ч/год (~75 555 ₽/год)
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Матрица разграничения ГБП/ЭО, алгоритм инженера и нормативная база 2026 г.</h2>
+      <p>Юридические и технические последствия расположения границы балансовой принадлежности (ГБП) и эксплуатационной ответственности (ЭО) для проекта 0,4 кВ.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>Сводная матрица вариантов расположения ГБП (ПП РФ № 861, ГОСТ Р 52719-2007)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Вариант ГБП по АРБП</th>
+              <th>Кто оплачивает P_хх и P_кз ТМГ-630</th>
+              <th>Кто обслуживает РУ-10 кВ и ПКТ-10</th>
+              <th>Технический риск для инженера 0,4 кВ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. На вводе 10 кВ (собственная ТП потребителя)</strong></td>
+              <td class="num">Потребитель (10 074 кВт·ч/год P_хх ≈ 75,6 т.₽/год)</td>
+              <td>Потребитель (группа IV/V свыше 1000 В, РЗА, испытания масла)</td>
+              <td>Полный контроль выбора <code>D/Yn-11</code> и уставок, но высокий OPEX и ответственность за 10 кВ.</td>
+            </tr>
+            <tr>
+              <td><strong>2. На шинах / клеммах 0,4 кВ ТП сетевой</strong></td>
+              <td class="num">Сетевая организация (включено в тариф)</td>
+              <td>Сетевая организация (допуск только по согласованию)</td>
+              <td>Потребитель отвечает за кабель 0,4 кВ от ТП до ВРУ; при КЗ в кабеле возможен пережог ПКТ-10.</td>
+            </tr>
+            <tr>
+              <td><strong>3. На вводных клеммах ВРУ здания</strong></td>
+              <td class="num">Сетевая организация (вкл. потери кабеля ТП–ВРУ)</td>
+              <td>Сетевая организация (ТП + кабельная трасса 0,4 кВ)</td>
+              <td>Минимальный OPEX потребителя, но нужно запросить в ТУ фактический <code>I_к3</code>, схему <code>D/Yn-11</code> и уставки ТП.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Обязательный чек-лист инженера на границе 0,4 / 10 кВ</span></div>
+        <ol class="check-list">
+          <li><strong>Запросить исходные данные у сетевой организации до расчёта ВРУ:</strong> мощность и тип ТП (<code>ТМГ-630</code>), <code>u_к</code>, схему соединения обмоток (<code>D/Yn-11</code> или старый <code>Y/Yn-0</code>), мощность КЗ на шинах 10 кВ <code>S_кз,10</code> и номинал <code>ПКТ-10</code>.</li>
+          <li><strong>Учитывать жёсткость сети 10 кВ при расчёте <code>I_cu / I_cs</code> и селективности:</strong> городская сеть <code>150 МВА</code> снижает <code>I_к3</code> на <code>7 %</code> (<code>15,38 кА</code>), сельская <code>30 МВА</code> — на <code>27 %</code> (<code>12,02 кА</code>).</li>
+          <li><strong>Проверять дальнее однофазное КЗ на «слепую зону» ПКТ-10:</strong> при <code>D/Yn-11</code> ток К(1) ослабляется на 10 кВ в <code>√3</code> раз (<code>k_w = 43,30</code>) — за кабелем <code>30 мОм</code> ток <code>5,25 кА</code> даёт всего <code>121,3 А</code> на 10 кВ (<code>1,52×</code> к ПКТ 80 А), поэтому защита от К(1) целиком лежит на <code>ACB 0,4 кВ</code> (функция <code>G</code> или <code>S</code>).</li>
+          <li><strong>Сверять уставку вводного ACB с ВТХ ПКТ-10 и броском намагничивания:</strong> <code>ПКТ-10</code> выбирается по <code>(1,5–2,5)·I_ном,10</code> с отстройкой от броска <code>8–12·I_ном,10</code> за <code>0,1 с</code>, а <code>ACB</code> должен опережать кривую плавления ПКТ во всём диапазоне КЗ 0,4 кВ.</li>
+          <li><strong>Закрепить границы ГБП и ЭО в АРБП с точностью до болтового соединения:</strong> фиксировать точку коммерческого учёта, потери холостого хода <code>P_хх = 1,15 кВт</code> и порядок оперативных переключений.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="thesis-box">
+          <strong>Главный инженерный тезис лекции 75:</strong> Граница балансовой принадлежности делит собственность и оплату потерь, но не останавливает электромагнитную волну КЗ. Инженер 0,4 кВ обязан видеть по ту сторону трансформатора — от жёсткости сети 10 кВ и группы <code>D/Yn-11</code> до «слепой зоны» предохранителя <code>ПКТ-10</code> при однофазном КЗ.
+        </div>
+
+        <div class="safety-box">
+          <strong>Охрана труда и электробезопасность (ПОТЭЭ, Приказ Минтруда РФ № 903н от 15.12.2020):</strong> Работы в зоне границы 0,4 / 10 кВ и в РУ-10 кВ относятся к работам в электроустановках выше 1000 В. Требуются наряд-допуск, согласованные оперативные переключения с диспетчером сетевой организации, проверка отсутствия напряжения указателем УВН-10, установка переносных заземлений (ПЗ) и группа по электробезопасности не ниже IV у производителя работ и V у выдающего наряд. Запрещено самостоятельно заменять плавкие вставки ПКТ-10 без снятия напряжения и видимого разрыва.
+        </div>
+
+        <div class="card-title" style="margin-top:14px;"><span>Нормативная и научная база 2026 г.</span></div>
+        <ol class="bib-list">
+          <li><strong>ПП РФ от 27.12.2004 № 861</strong> (п. 2) — Правила недискриминационного доступа к услугам по передаче электроэнергии; определения ГБП и ЭО.</li>
+          <li><strong>ГОСТ Р 52719-2007</strong> (и <strong>ГОСТ 11677-85</strong>) — Трансформаторы силовые. Общие технические условия (параметры <code>ТМГ-630/10/0,4</code>, <code>u_к</code>, <code>P_хх</code>, <code>P_кз</code>).</li>
+          <li><strong>ГОСТ 28249-93</strong>, <strong>ГОСТ Р 52735-2007</strong> — Короткие замыкания в электроустановках до и выше 1 кВ; <strong>ГОСТ 2213-79</strong> (<code>ПКТ-10</code>); <strong>ГОСТ IEC 60947-2-2021</strong> (<code>ACB</code>); <strong>ГОСТ 29322-2014</strong>; <strong>ПУЭ-7</strong> (п. 1.7.101, гл. 3.2, 4.2).</li>
+          <li>Sălceanu C.E. et al. (2022), <em>Energies</em> 15(19):7171 — <code>DOI: 10.3390/en15197171</code> (анализ селективности и токов КЗ в ТП СН/НН).</li>
+          <li>Shahnia F. et al. (2023), <em>Energies</em> 16(16):6009 — <code>DOI: 10.3390/en16166009</code> (трансформация несимметричных КЗ через Δ/Yn).</li>
+          <li>Gui Y. et al. (2024), <em>Energies</em> 17(3):606 — <code>DOI: 10.3390/en17030606</code>; Torres-Bermeo A. et al. (2025), <em>Energies</em> 18(14):3755 — <code>DOI: 10.3390/en18143755</code>.</li>
+        </ol>
+
+        <div class="bridge">
+          <strong>Мостик к Лекции 76:</strong> Понимание границ ответственности и стоимости годовых потерь <code>P_хх</code> и <code>P_кз</code> подводит к финансовой оценке любых проектных решений в системе 0,4 кВ — анализу полной стоимости владения <code>TCO = CAPEX + OPEX + E[риск]</code>.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+  const state = {
+    wg: 'dyn',
+    ft: 'k3',
+    gbp: 'bus',
+    skz10: 150,
+    zcab: 0,
+    pkt: 80,
+    beta: 0.39,
+    tariff: 7.5,
+    uk: 5.5,
+    snom: 630,
+    zc2: 30,
+    isd: 4.5,
+    inr: 10,
+    tsd: 0.20,
+    pxx: 1.15,
+    pkz: 7.60
+  };
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      drawAllPlots();
+    });
+  });
+
+  // Presets
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const presets = {
+    city3:  { wg:'dyn', ft:'k3', gbp:'bus', skz10:150, zcab:0,  pkt:80 },
+    ideal3: { wg:'dyn', ft:'k3', gbp:'bus', skz10:500, zcab:0,  pkt:80 },
+    far1:   { wg:'dyn', ft:'k1', gbp:'vru', skz10:150, zcab:30, pkt:80 },
+    yyn1:   { wg:'yyn', ft:'k1', gbp:'bus', skz10:150, zcab:0,  pkt:80 }
+  };
+  presetBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      presetBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      Object.assign(state, presets[b.dataset.preset]);
+      syncControls();
+      updateAll();
+    });
+  });
+
+  // Toggles
+  document.querySelectorAll('[data-wg]').forEach(b => b.addEventListener('click', () => {
+    state.wg = b.dataset.wg;
+    clearPreset();
+    syncControls();
+    updateAll();
+  }));
+  document.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => {
+    state.ft = b.dataset.ft;
+    clearPreset();
+    syncControls();
+    updateAll();
+  }));
+  document.querySelectorAll('[data-gbp]').forEach(b => b.addEventListener('click', () => {
+    state.gbp = b.dataset.gbp;
+    syncControls();
+    updateAll();
+  }));
+
+  function clearPreset(){ presetBtns.forEach(x => x.classList.remove('active')); }
+
+  // Sliders
+  const bindRange = (id, key, parseFn) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[key] = parseFn(el.value);
+      if (['skz10','zcab','pkt'].includes(key)) clearPreset();
+      syncControls();
+      updateAll();
+    });
+  };
+  bindRange('rng-skz',  'skz10', Number);
+  bindRange('rng-zcab', 'zcab',  Number);
+  bindRange('rng-pkt',  'pkt',   Number);
+  bindRange('rng-beta', 'beta',  Number);
+  bindRange('rng-tar',  'tariff',Number);
+  bindRange('rng-uk',   'uk',    Number);
+  bindRange('rng-snom', 'snom',  Number);
+  bindRange('rng-zc2',  'zc2',   Number);
+  bindRange('rng-isd',  'isd',   Number);
+  bindRange('rng-inr',  'inr',   Number);
+  bindRange('rng-tsd',  'tsd',   Number);
+  bindRange('rng-pxx',  'pxx',   Number);
+  bindRange('rng-pkz',  'pkz',   Number);
+
+  function syncControls(){
+    document.querySelectorAll('[data-wg]').forEach(b => b.classList.toggle('active', b.dataset.wg === state.wg));
+    document.querySelectorAll('[data-ft]').forEach(b => b.classList.toggle('active', b.dataset.ft === state.ft));
+    document.querySelectorAll('[data-gbp]').forEach(b => b.classList.toggle('active', b.dataset.gbp === state.gbp));
+
+    document.getElementById('rng-skz').value = state.skz10;
+    document.getElementById('rng-zcab').value = state.zcab;
+    document.getElementById('rng-pkt').value = state.pkt;
+    document.getElementById('rng-beta').value = state.beta;
+    document.getElementById('rng-tar').value = state.tariff;
+
+    document.getElementById('lbl-skz').textContent = state.skz10 >= 500 ? '∞ (идеал.)' : `${state.skz10} МВА`;
+    document.getElementById('lbl-zcab').textContent = `${state.zcab} мОм`;
+    document.getElementById('lbl-pkt').textContent = `${state.pkt} А`;
+    document.getElementById('lbl-beta').textContent = fmt(state.beta, 2);
+    document.getElementById('lbl-tar').textContent = `${fmt(state.tariff, 2)} ₽/кВт·ч`;
+
+    document.getElementById('lbl-uk').textContent = `${fmt(state.uk, 1)} %`;
+    document.getElementById('lbl-snom').textContent = `${state.snom} кВА`;
+    document.getElementById('lbl-zc2').textContent = `${state.zc2} мОм`;
+    document.getElementById('lbl-isd').textContent = `${fmt(state.isd, 1)} кА`;
+    document.getElementById('lbl-inr').textContent = `${state.inr}× I_ном`;
+    document.getElementById('lbl-tsd').textContent = `${fmt(state.tsd, 2)} с`;
+    document.getElementById('lbl-pxx').textContent = `${fmt(state.pxx, 2)} кВт`;
+    document.getElementById('lbl-pkz').textContent = `${fmt(state.pkz, 2)} кВт`;
+  }
+
+  function calcTransformer(snom, uk, pxx, pkz, skz10){
+    const U_lv = 400; // V
+    const U_hv = 10000; // V
+    const kt = U_hv / U_lv; // 25
+    const I_nom_hv = (snom * 1000) / (Math.sqrt(3) * U_hv);
+    const I_nom_lv = (snom * 1000) / (Math.sqrt(3) * U_lv);
+    const Z_t_lv = (uk / 100) * (U_lv * U_lv) / (snom * 1000) * 1000; // mOhm
+    const R_t_lv = (pkz * 1000) * (U_lv * U_lv) / ((snom * 1000) * (snom * 1000)) * 1000; // mOhm
+    const X_t_lv = Math.sqrt(Math.max(0.01, Z_t_lv * Z_t_lv - R_t_lv * R_t_lv));
+    const X_s_lv = skz10 >= 500 ? 0 : (U_lv * U_lv) / (skz10 * 1e6) * 1000; // mOhm
+    return { kt, I_nom_hv, I_nom_lv, Z_t_lv, R_t_lv, X_t_lv, X_s_lv };
+  }
+
+  function calcFault(t, wg, ft, zcab){
+    const U_ph = 400 / Math.sqrt(3); // 230.94 V
+    const R_tot = t.R_t_lv + zcab * 0.85;
+    const X_tot = t.X_t_lv + t.X_s_lv + zcab * 0.52;
+    const Z_pos = Math.hypot(R_tot, X_tot); // mOhm
+
+    let I_lv = 0; // kA
+    let I_hv = 0; // A (max phase on 10 kV)
+
+    if (ft === 'k3') {
+      I_lv = U_ph / Z_pos; // kA
+      I_hv = (I_lv * 1000) / t.kt;
+    } else if (ft === 'k2') {
+      I_lv = (Math.sqrt(3) / 2) * (U_ph / Z_pos);
+      // For D/Yn-11, max phase on 10 kV at 2-ph LV fault equals 3-ph LV fault / kt (1.155 * I_k2 / kt)
+      I_hv = wg === 'dyn' ? (I_lv * 1000 * (2 / Math.sqrt(3))) / t.kt : (I_lv * 1000) / t.kt;
+    } else {
+      // 1-phase SC
+      const Z_t_loop3 = wg === 'dyn' ? t.Z_t_lv : t.Z_t_lv * 3.007; // 42 mOhm for Y/Yn-0 vs 13.97 mOhm for D/Yn-11
+      const Z_1ph = Z_t_loop3 + t.X_s_lv + zcab;
+      I_lv = U_ph / Z_1ph;
+      // Reflection to 10 kV: D/Yn-11 divides by sqrt(3)*kt = 43.30
+      I_hv = wg === 'dyn' ? (I_lv * 1000) / (Math.sqrt(3) * t.kt) : (I_lv * 1000) / (1.5 * t.kt);
+    }
+    return { I_lv, I_hv };
+  }
+
+  function updateAll(){
+    const t = calcTransformer(630, 5.5, state.pxx, state.pkz, state.skz10);
+    const f = calcFault(t, state.wg, state.ft, state.zcab);
+    const multPkt = f.I_hv / state.pkt;
+
+    // Efficiency & annual no-load losses
+    const b = state.beta;
+    const P_out = b * 630 * 0.92; // cos phi = 0.92
+    const P_loss = state.pxx + b * b * state.pkz;
+    const eta = (P_out / (P_out + P_loss)) * 100;
+    const W_xx = state.pxx * 8760;
+
+    // Update SVG
+    document.getElementById('svg-skz10').textContent = state.skz10 >= 500 ? 'S_кз = ∞ МВА' : `S_кз = ${state.skz10} МВА`;
+    document.getElementById('svg-pkt-lbl').textContent = `FU ПКТ ${state.pkt} А`;
+    document.getElementById('svg-i10-lbl').textContent = `I_10 = ${fmt(f.I_hv, 1)} А`;
+    document.getElementById('svg-wg-hv').textContent = state.wg === 'dyn' ? 'Δ' : 'Y';
+    document.getElementById('svg-wg-lv').textContent = 'Y0';
+    document.getElementById('svg-wg-txt').textContent = `${state.wg === 'dyn' ? 'D/Yn-11' : 'Y/Yn-0'} · u_к = 5,5 %`;
+    document.getElementById('svg-i04-lbl').textContent = `I_к = ${fmt(f.I_lv, 2)} кА`;
+    document.getElementById('svg-zloop-lbl').textContent = `Z_каб = ${state.zcab} мОм`;
+
+    const ftMap = { k3:'К(3)', k2:'К(2)', k1:'К(1)' };
+    document.getElementById('svg-fault-type').textContent = `${ftMap[state.ft]} ${state.zcab > 0 ? 'КАБЕЛЬ' : 'ШИНЫ'}`;
+    document.getElementById('svg-fault-cur').textContent = `${fmt(f.I_lv, 2)} кА`;
+
+    // Move GBP line
+    const gbpPos = { hv: 72, bus: 365, vru: 688 };
+    const gbpLbl = { hv: 'ГБП: ВВОД 10 кВ (ТП СВОЯ)', bus: 'ГБП: ШИНЫ 0,4 кВ ТП', vru: 'ГБП: ВВОД ВРУ 0,4 кВ' };
+    const gx = gbpPos[state.gbp];
+    const gNode = document.getElementById('svg-gbp-line');
+    gNode.querySelector('line').setAttribute('x1', gx);
+    gNode.querySelector('line').setAttribute('x2', gx);
+    const rx = Math.max(22, Math.min(620, gx - 85));
+    gNode.querySelector('rect').setAttribute('x', rx);
+    gNode.querySelector('rect').setAttribute('width', 170);
+    gNode.querySelector('text').setAttribute('x', rx + 85);
+    gNode.querySelector('text').textContent = gbpLbl[state.gbp];
+
+    // Metrics
+    document.getElementById('v-ik04').textContent = `${fmt(f.I_lv, 2)} кА`;
+    document.getElementById('s-ik04').textContent = `${ftMap[state.ft]} · ${state.wg === 'dyn' ? 'D/Yn-11' : 'Y/Yn-0'}`;
+    document.getElementById('v-ik10').textContent = `${fmt(f.I_hv, 1)} А`;
+    document.getElementById('s-ik10').textContent = state.ft === 'k1' && state.wg === 'dyn' ? 'k_w = 43,30 (1/√3)' : 'k_т = 25,0';
+    document.getElementById('v-pkt').textContent = `${fmt(multPkt, 2)}×`;
+    document.getElementById('s-pkt').textContent = `ПКТ ${state.pkt} А (I_н=36,4 А)`;
+    document.getElementById('v-loss').textContent = `${fmt(eta, 2)} %`;
+    document.getElementById('s-loss').textContent = `${fmtInt(W_xx)} кВт·ч/год`;
+
+    // Status & verdict
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-main');
+    const mPkt = document.getElementById('m-pkt');
+    mPkt.className = 'metric';
+
+    if (multPkt < 2.2) {
+      pill.className = 'status-pill danger';
+      pill.textContent = `СЛЕПАЯ ЗОНА ПКТ: ${fmt(multPkt, 2)}× (${fmt(f.I_hv, 1)} А)`;
+      mPkt.classList.add('danger');
+      verd.className = 'verdict danger';
+      verd.innerHTML = `<strong>Опасность: ПКТ-${state.pkt} А не чувствует это КЗ (${fmt(f.I_hv, 1)} А = ${fmt(multPkt, 2)}× I_ном)</strong>На стороне 10 кВ ток ниже минимального тока плавления ПКТ. Отключение обязано гарантироваться вводным ACB 1000 А (ступени S/G) на стороне 0,4 кВ — резервирования со стороны 10 кВ нет.`;
+    } else if (state.wg === 'yyn' && state.ft === 'k1') {
+      pill.className = 'status-pill warn';
+      pill.textContent = `Y/Yn-0: ТОК К(1) СНИЖЕН В 3× (${fmt(f.I_lv, 2)} кА)`;
+      mPkt.classList.add('warn');
+      verd.className = 'verdict warn';
+      verd.innerHTML = `<strong>Высокое сопротивление нулевой последовательности Y/Yn-0</strong>Ток однофазного КЗ падает до ${fmt(f.I_lv, 2)} кА (против 16,53 кА у D/Yn-11). Проверьте чувствительность электромагнитного расцепителя вводного и отходящих автоматов 0,4 кВ.`;
+    } else {
+      pill.className = 'status-pill';
+      pill.textContent = `НОРМА: ${state.wg === 'dyn' ? 'D/Yn-11' : 'Y/Yn-0'} · I_к = ${fmt(f.I_lv, 2)} кА`;
+      mPkt.classList.add('ok');
+      verd.className = 'verdict';
+      verd.innerHTML = `<strong>Согласованный режим: ACB 1000 А отключает КЗ с опережением ПКТ-${state.pkt} А</strong>Ток ${fmt(f.I_lv, 2)} кА (отражение на 10 кВ: ${fmt(f.I_hv, 1)} А, ${fmt(multPkt, 2)}×) отключается вводным ACB за ${fmt(state.tsd, 2)} с без пережога плавких вставок 10 кВ.`;
+    }
+
+    drawAllPlots();
+  }
+
+  function setupCanvas(id){
+    const c = document.getElementById(id);
+    if (!c) return null;
+    const rect = c.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return null;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(rect.width * dpr);
+    c.height = Math.round(rect.height * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  function drawAllPlots(){
+    drawPlot1();
+    drawPlot2();
+    drawPlot3();
+    drawPlot4();
+  }
+
+  // Plot 1: I_k3(S_kz10)
+  function drawPlot1(){
+    const g = setupCanvas('c1');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 54, r: 20, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const tInf = calcTransformer(state.snom, state.uk, state.pxx, state.pkz, 500);
+    const iMax = Math.ceil((230.94 / tInf.Z_t_lv) / 2) * 2 + 2;
+
+    // Grid
+    ctx.strokeStyle = '#ECE8DF';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph * (i / 5);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860';
+      ctx.font = '11px ui-monospace,monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(iMax * (1 - i / 5), 1), pad.l - 6, y + 4);
+    }
+    const xTicks = [30, 100, 150, 250, 350, 500];
+    xTicks.forEach(s => {
+      const x = pad.l + ((s - 20) / 480) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860';
+      ctx.textAlign = 'center';
+      ctx.fillText(s === 500 ? '∞' : String(s), x, h - 18);
+    });
+
+    // Axes
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Мощность КЗ сети 10 кВ, S_кз,10 (МВА)', pad.l + pw / 2, h - 4);
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('I_к3 на шинах 0,4 кВ (кА)', 0, 0);
+    ctx.restore();
+
+    // Asymptote (ideal)
+    const iIdeal = 230.94 / tInf.Z_t_lv;
+    const yInf = pad.t + ph * (1 - iIdeal / iMax);
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#8A6B3B';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, yInf); ctx.lineTo(pad.l + pw, yInf); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A6B3B';
+    ctx.textAlign = 'right';
+    ctx.font = '10.5px ui-monospace,monospace';
+    ctx.fillText(`Идеал. сеть: ${fmt(iIdeal, 2)} кА`, pad.l + pw - 4, yInf - 5);
+
+    // Curve I_k3(S_kz10)
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let s = 20; s <= 500; s += 5) {
+      const tt = calcTransformer(state.snom, state.uk, state.pxx, state.pkz, s);
+      const ik = 230.94 / Math.hypot(tt.R_t_lv, tt.X_t_lv + tt.X_s_lv);
+      const x = pad.l + ((s - 20) / 480) * pw;
+      const y = pad.t + ph * (1 - ik / iMax);
+      if (s === 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Highlight rural (30), city (150), current
+    const pts = [
+      { s: 30, col: '#9B1C1C', lbl: 'Село 30 МВА' },
+      { s: 150, col: '#1D5B37', lbl: 'Город 150 МВА' }
+    ];
+    pts.forEach(p => {
+      const tt = calcTransformer(state.snom, state.uk, state.pxx, state.pkz, p.s);
+      const ik = 230.94 / Math.hypot(tt.R_t_lv, tt.X_t_lv + tt.X_s_lv);
+      const x = pad.l + ((p.s - 20) / 480) * pw;
+      const y = pad.t + ph * (1 - ik / iMax);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '10.5px ui-monospace,monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${p.lbl}: ${fmt(ik, 2)} кА`, x + 7, y + 4);
+    });
+
+    const tCur = calcTransformer(state.snom, state.uk, state.pxx, state.pkz, state.skz10);
+    const ikCur = 230.94 / Math.hypot(tCur.R_t_lv, tCur.X_t_lv + tCur.X_s_lv);
+    const dropPct = ((ikCur - iIdeal) / iIdeal) * 100;
+    document.getElementById('pill-p1').textContent = `${fmt(dropPct, 1)} % при ${state.skz10 >= 500 ? '∞' : state.skz10 + ' МВА'}`;
+    document.getElementById('eq-p1').textContent =
+      `Z_т,0,4 = ${fmt(tCur.Z_t_lv, 2)} мОм · X_с = ${fmt(tCur.X_s_lv, 2)} мОм → I_к3 = ${fmt(ikCur, 2)} кА (идеал: ${fmt(iIdeal, 2)} кА, ${fmt(dropPct, 1)} %)`;
+  }
+
+  // Plot 2: 1-ph SC D/Yn-11 vs Y/Yn-0 + reflection to 10 kV
+  function drawPlot2(){
+    const g = setupCanvas('c2');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 54, r: 54, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const t = calcTransformer(630, 5.5, 1.15, 7.60, 500);
+    const yMax = 18; // kA
+
+    ctx.strokeStyle = '#ECE8DF';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const y = pad.t + ph * (i / 6);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860';
+      ctx.font = '11px ui-monospace,monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(Math.round(yMax * (1 - i / 6))), pad.l - 6, y + 4);
+      // Right axis: 10 kV reflected current (A) for D/Yn-11 (I_lv*1000 / 43.30)
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8A530B';
+      ctx.fillText(String(Math.round((yMax * (1 - i / 6) * 1000) / 43.30)), pad.l + pw + 6, y + 4);
+    }
+
+    for (let z = 0; z <= 60; z += 10) {
+      const x = pad.l + (z / 60) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(z), x, h - 18);
+    }
+
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Сопротивление кабеля 0,4 кВ, Z_каб (мОм)', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('I_к1 на 0,4 кВ (кА)', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(w - 12, pad.t + ph / 2); ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = '#8A530B';
+    ctx.fillText('I_к1 на 10 кВ, D/Yn-11 (А)', 0, 0); ctx.restore();
+
+    // Curve D/Yn-11
+    ctx.strokeStyle = '#1D5B37';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let z = 0; z <= 60; z += 1) {
+      const ik = 230.94 / (t.Z_t_lv + z);
+      const x = pad.l + (z / 60) * pw;
+      const y = pad.t + ph * (1 - ik / yMax);
+      if (z === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Curve Y/Yn-0
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let z = 0; z <= 60; z += 1) {
+      const ik = 230.94 / (42.0 + z);
+      const x = pad.l + (z / 60) * pw;
+      const y = pad.t + ph * (1 - ik / yMax);
+      if (z === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ACB I_sd threshold line
+    const yIsd = pad.t + ph * (1 - state.isd / yMax);
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yIsd); ctx.lineTo(pad.l + pw, yIsd); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1E3A5F';
+    ctx.font = '10px ui-monospace,monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`I_sd ACB = ${fmt(state.isd, 1)} кА`, pad.l + pw - 4, yIsd - 4);
+
+    // Marker at state.zc2
+    const ikDyn = 230.94 / (t.Z_t_lv + state.zc2);
+    const ikYyn = 230.94 / (42.0 + state.zc2);
+    const i10Dyn = (ikDyn * 1000) / 43.30;
+    const xm = pad.l + (state.zc2 / 60) * pw;
+    const ym = pad.t + ph * (1 - ikDyn / yMax);
+    ctx.fillStyle = '#1D5B37';
+    ctx.beginPath(); ctx.arc(xm, ym, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '10.5px ui-monospace,monospace';
+    ctx.textAlign = state.zc2 > 36 ? 'right' : 'left';
+    ctx.fillText(`${fmt(ikDyn, 2)} кА → ${fmt(i10Dyn, 1)} А (10 кВ)`, xm + (state.zc2 > 36 ? -8 : 8), ym - 6);
+
+    // Legend
+    ctx.fillStyle = '#1D5B37'; ctx.textAlign = 'left';
+    ctx.fillText('— D/Yn-11 (Z_0 = Z_т)', pad.l + 8, pad.t + 14);
+    ctx.fillStyle = '#9B1C1C';
+    ctx.fillText('-- Y/Yn-0 (Z_0 ≈ 3·Z_т)', pad.l + 8, pad.t + 28);
+
+    const p2 = document.getElementById('pill-p2');
+    p2.textContent = `Z_каб = ${state.zc2} мОм → ${fmt(i10Dyn, 1)} А на 10 кВ`;
+    p2.className = i10Dyn < state.pkt * 2.2 ? 'status-pill danger' : 'status-pill';
+    document.getElementById('eq-p2').textContent =
+      `При Z_каб = ${state.zc2} мОм: D/Yn-11 I_к1 = ${fmt(ikDyn, 2)} кА (ВН: ${fmt(i10Dyn, 1)} А) vs Y/Yn-0 = ${fmt(ikYyn, 2)} кА.`;
+  }
+
+  // Plot 3: Log-Log TCC (ПКТ-10 vs ACB 1000 A reflected to 10 kV)
+  function drawPlot3(){
+    const g = setupCanvas('c3');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 54, r: 20, t: 22, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const minI = 20, maxI = 2000; // A on 10 kV
+    const minT = 0.01, maxT = 100; // s
+    const mapX = (I) => pad.l + ((Math.log10(I) - Math.log10(minI)) / (Math.log10(maxI) - Math.log10(minI))) * pw;
+    const mapY = (T) => pad.t + ph * (1 - (Math.log10(T) - Math.log10(minT)) / (Math.log10(maxT) - Math.log10(minT)));
+
+    // Grid
+    ctx.strokeStyle = '#ECE8DF';
+    ctx.lineWidth = 1;
+    [30, 50, 100, 200, 500, 1000, 2000].forEach(I => {
+      const x = mapX(I);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(I), x, h - 18);
+    });
+    [0.01, 0.1, 1, 10, 100].forEach(T => {
+      const y = mapY(T);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.textAlign = 'right';
+      ctx.fillText(String(T).replace('.', ','), pad.l - 6, y + 4);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ток, приведённый к стороне 10 кВ (А, логарифмич. шкала)', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Время отключения t (с)', 0, 0); ctx.restore();
+
+    // ACB 1000 A (I_r = 900 A -> 36 A on 10 kV; I_sd = state.isd*1000/25; I_i = 10 kA -> 400 A)
+    const Ir10 = 900 / 25; // 36 A
+    const Isd10 = (state.isd * 1000) / 25;
+    const Ii10 = 10000 / 25; // 400 A
+    ctx.strokeStyle = '#1D5B37';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let I = Ir10 * 1.15; I <= Isd10; I *= 1.08) {
+      const tL = Math.min(95, 16 / Math.pow(I / Ir10, 2));
+      const x = mapX(I), y = mapY(Math.max(state.tsd, tL));
+      if (I === Ir10 * 1.15) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(mapX(Isd10), mapY(state.tsd));
+    ctx.lineTo(mapX(Ii10), mapY(state.tsd));
+    ctx.lineTo(mapX(Ii10), mapY(0.025));
+    ctx.lineTo(mapX(1400), mapY(0.025));
+    ctx.stroke();
+
+    // PKT-10 melting curve (approx: t = (3.8 * I_pkt / I)^4.2 for I > 2.2*I_pkt)
+    const pktI = state.pkt;
+    ctx.strokeStyle = '#8A530B';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    for (let I = pktI * 2.1; I <= 1800; I *= 1.06) {
+      const tMelt = 35 / Math.pow(I / (pktI * 2.3), 4.1);
+      if (tMelt < 0.012 || tMelt > 95) continue;
+      const x = mapX(I), y = mapY(tMelt);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Inrush point (0.1 s, state.inr * 36.37 A)
+    const I_inr = state.inr * 36.37;
+    const xInr = mapX(Math.min(1800, I_inr)), yInr = mapY(0.1);
+    ctx.fillStyle = '#1E3A5F';
+    ctx.beginPath(); ctx.arc(xInr, yInr, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '10px ui-monospace,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Бросок ${fmt(I_inr, 0)} А (0,1 с)`, xInr + 7, yInr + 3);
+
+    // Far 1-ph SC point (121.3 A)
+    const xFar = mapX(121.3), yFar = mapY(0.6);
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xFar, yFar, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText('К(1) 121 А (слепая зона ПКТ)', xFar + 7, yFar + 3);
+
+    // Legend
+    ctx.fillStyle = '#1D5B37'; ctx.fillText('— ACB 1000 А (LSIG, привед. к 10 кВ)', pad.l + 8, pad.t + 14);
+    ctx.fillStyle = '#8A530B'; ctx.fillText(`— ПКТ-${pktI} А (10 кВ)`, pad.l + 8, pad.t + 28);
+
+    const tPktAtInr = 35 / Math.pow(I_inr / (pktI * 2.3), 4.1);
+    const okInr = tPktAtInr > 0.1;
+    const p3 = document.getElementById('pill-p3');
+    p3.textContent = okInr ? `ОТСТРОЕН ОТ БРОСКА (${fmt(I_inr, 0)} А)` : `РИСК ПЕРЕЖОГА ПКТ ПРИ ВКЛЮЧЕНИИ`;
+    p3.className = okInr ? 'status-pill' : 'status-pill danger';
+    document.getElementById('eq-p3').textContent =
+      `I_ном,10 = 36,37 А · Бросок (${state.inr}×) = ${fmt(I_inr, 1)} А (0,1 с) · Дальнее К(1) = 121,3 А (${fmt(121.3 / pktI, 2)}× ПКТ ${pktI} А)`;
+  }
+
+  // Plot 4: Transformer efficiency & losses vs beta
+  function drawPlot4(){
+    const g = setupCanvas('c4');
+    if (!g) return;
+    const { ctx, w, h } = g;
+    const pad = { l: 54, r: 54, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    const etaMin = 96.0, etaMax = 99.5;
+    const lossMax = 10.0; // kW
+
+    ctx.strokeStyle = '#ECE8DF'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph * (i / 5);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#1D5B37'; ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(etaMax - (etaMax - etaMin) * (i / 5), 1), pad.l - 6, y + 4);
+      ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'left';
+      ctx.fillText(fmt(lossMax * (1 - i / 5), 1), pad.l + pw + 6, y + 4);
+    }
+    for (let b = 0.1; b <= 1.01; b += 0.1) {
+      const x = pad.l + ((b - 0.1) / 0.9) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#525860'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b, 1), x, h - 18);
+    }
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Коэффициент загрузки трансформатора β = S / S_ном', pad.l + pw / 2, h - 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#1D5B37'; ctx.fillText('КПД η (%)', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(w - 12, pad.t + ph / 2); ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = '#9B1C1C'; ctx.fillText('Суммарные потери ΔP (кВт)', 0, 0); ctx.restore();
+
+    // Efficiency curve
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let b = 0.10; b <= 1.001; b += 0.01) {
+      const pOut = b * 630 * 0.92;
+      const pLoss = state.pxx + b * b * state.pkz;
+      const eta = (pOut / (pOut + pLoss)) * 100;
+      const x = pad.l + ((b - 0.1) / 0.9) * pw;
+      const y = pad.t + ph * (1 - (Math.max(etaMin, eta) - etaMin) / (etaMax - etaMin));
+      if (b === 0.10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Loss curve
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let b = 0.10; b <= 1.001; b += 0.01) {
+      const pLoss = state.pxx + b * b * state.pkz;
+      const x = pad.l + ((b - 0.1) / 0.9) * pw;
+      const y = pad.t + ph * (1 - Math.min(lossMax, pLoss) / lossMax);
+      if (b === 0.10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Optimal beta point
+    const bOpt = Math.sqrt(state.pxx / state.pkz);
+    const pOutOpt = bOpt * 630 * 0.92;
+    const pLossOpt = state.pxx + bOpt * bOpt * state.pkz;
+    const etaOpt = (pOutOpt / (pOutOpt + pLossOpt)) * 100;
+    const xOpt = pad.l + ((Math.min(1, Math.max(0.1, bOpt)) - 0.1) / 0.9) * pw;
+    const yOpt = pad.t + ph * (1 - (etaOpt - etaMin) / (etaMax - etaMin));
+
+    ctx.fillStyle = '#8A6B3B';
+    ctx.beginPath(); ctx.arc(xOpt, yOpt, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '10.5px ui-monospace,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`β_opt = ${fmt(bOpt, 3)} (${fmt(etaOpt, 2)} %)`, xOpt + 7, yOpt - 6);
+
+    const wYear = state.pxx * 8760;
+    const rubYear = wYear * state.tariff;
+    document.getElementById('pill-p4').textContent = `β_opt = ${fmt(bOpt, 3)} · η = ${fmt(etaOpt, 2)} %`;
+    document.getElementById('eq-p4').textContent =
+      `β_opt = √(${fmt(state.pxx, 2)} / ${fmt(state.pkz, 2)}) = ${fmt(bOpt, 3)} (${fmt(bOpt * 630, 1)} кВА) · P_хх·год = ${fmtInt(wYear)} кВт·ч (${fmtInt(rubYear)} ₽/год)`;
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  syncControls();
+  updateAll();
+})();
+</script>
+</body>
+</html>

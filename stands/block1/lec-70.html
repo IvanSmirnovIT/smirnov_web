@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 70. Поверхностный эффект и эффект близости — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 70. Поверхностный эффект и эффект близости в кабелях и шинах</h1>
+        <p>Интерактивный стенд (Тип Б): скин-слой δ, IEC 60287-1-1 (y_s, y_p), пакеты шин ПУЭ-7 и симметрирование фаз</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р МЭК 60287-1-1-2022</span>
+      <span class="norm-tag">ПУЭ-7 табл. 1.3.31</span>
+      <span class="norm-tag">ГОСТ 22483-2021</span>
+      <span class="norm-tag">ГОСТ IEC 61439-1-2024</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Разрез жилы (скин-слой δ) и раскладка</button>
+    <button class="tab-btn" data-tab="1">§ 2. Скин-глубина δ(f) и 1×630 vs 2×240</button>
+    <button class="tab-btn" data-tab="2">§ 3. Пакет шин 100×10 и симметрирование фаз</button>
+    <button class="tab-btn" data-tab="3">§ 4. Методы снижения, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Поперечный разрез жилы (вытеснение тока к поверхности) и пакет шин / кабелей</h2>
+          <span class="status-pill st-warn" id="g-status">R_AC / R_DC = +15,4 %</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="skin-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="21" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">ФИЗИКА ВЫТЕСНЕНИЯ ТОКА: СКИН-ЭФФЕКТ J(x) = J₀·e^(−x/δ) И ЭФФЕКТ БЛИЗОСТИ</text>
+            <text id="svg-sub" x="800" y="36" text-anchor="end" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">Cu (+90 °C) | f = 50 Гц | δ = 10,55 мм</text>
+
+            <!-- Left Panel: Circular Conductor Cross-Section -->
+            <rect x="24" y="48" width="320" height="270" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.3"/>
+            <text x="184" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">РАЗРЕЗ ЖИЛЫ (1×630 мм², r = 14,9 мм)</text>
+            <!-- Outer skin ring (hot copper / active current) -->
+            <circle cx="184" cy="176" r="82" fill="#9B1C1C" stroke="#161A1D" stroke-width="2"/>
+            <!-- Mid transition -->
+            <circle id="skin-mid" cx="184" cy="176" r="56" fill="#C97A4B" opacity="0.85"/>
+            <!-- Inner low-current core -->
+            <circle id="skin-core" cx="184" cy="176" r="34" fill="#F5EFE3" stroke="#8A6B3B" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <!-- Dimension arrow for delta -->
+            <line x1="184" y1="94" x2="184" y2="142" stroke="#FFFFFF" stroke-width="2"/>
+            <text id="txt-delta-in" x="184" y="178" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">δ = 10,55 мм</text>
+            <text x="184" y="194" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">слабый ток в центре</text>
+            <text id="txt-mat-lbl" x="184" y="286" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">y_s = +6,0 % | y_p = +9,4 %</text>
+            <text id="txt-rac-lbl" x="184" y="304" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9B1C1C">R_AC / R_DC = 1,154 (+15,4 %)</text>
+
+            <!-- Right Panel: Busbar Pack / Parallel Cables Symmetry -->
+            <rect x="364" y="48" width="430" height="270" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.3"/>
+            <text id="txt-rt-h" x="579" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">РАСКЛАДКА 2×(L1-L2-L3): ТРЕУГОЛЬНИКИ vs ПАЧКИ</text>
+
+            <!-- Mode A: Two Trefoils -->
+            <g id="grp-trefoil">
+              <circle cx="485" cy="142" r="22" fill="#F5EFE3" stroke="#8A6B3B" stroke-width="2.2"/><text x="485" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L1a</text>
+              <circle cx="460" cy="184" r="22" fill="#E9F3EC" stroke="#1D5B37" stroke-width="2.2"/><text x="460" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L2a</text>
+              <circle cx="510" cy="184" r="22" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="2.2"/><text x="510" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L3a</text>
+
+              <circle cx="665" cy="142" r="22" fill="#F5EFE3" stroke="#8A6B3B" stroke-width="2.2"/><text x="665" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L1b</text>
+              <circle cx="640" cy="184" r="22" fill="#E9F3EC" stroke="#1D5B37" stroke-width="2.2"/><text x="640" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L2b</text>
+              <circle cx="690" cy="184" r="22" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="2.2"/><text x="690" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700">L3b</text>
+
+              <text x="579" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">СИММЕТРИЯ: X = 0,1087 мОм/м у всех 6 жил</text>
+              <text x="579" y="262" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Токи при 700 А: 350,0 А / 350,0 А (перекос 0 %)</text>
+              <text x="579" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Внешнее магнитное поле минимально!</text>
+            </g>
+
+            <!-- Mode B: Flat Grouped L1-L1-L2-L2-L3-L3 -->
+            <g id="grp-flat" style="display:none">
+              <circle cx="424" cy="164" r="20" fill="#F5EFE3" stroke="#8A6B3B" stroke-width="2"/><text x="424" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700">L1a</text>
+              <circle cx="486" cy="164" r="20" fill="#FCECEC" stroke="#9B1C1C" stroke-width="2.6"/><text x="486" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">L1b</text>
+              <circle cx="548" cy="164" r="20" fill="#E9F3EC" stroke="#1D5B37" stroke-width="2"/><text x="548" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700">L2a</text>
+              <circle cx="610" cy="164" r="20" fill="#E9F3EC" stroke="#1D5B37" stroke-width="2"/><text x="610" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700">L2b</text>
+              <circle cx="672" cy="164" r="20" fill="#FCECEC" stroke="#9B1C1C" stroke-width="2.6"/><text x="672" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">L3a</text>
+              <circle cx="734" cy="164" r="20" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="2"/><text x="734" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700">L3b</text>
+
+              <text x="424" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">334 А</text>
+              <text x="486" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#9B1C1C">366 А!</text>
+              <text x="548" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">350 А</text>
+              <text x="610" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">350 А</text>
+              <text x="672" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#9B1C1C">366 А!</text>
+              <text x="734" y="202" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#3E454D">334 А</text>
+
+              <text x="579" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">ПЕРЕКОС: |ΔV_L| на L1a выше на +16,1 %!</text>
+              <text x="579" y="262" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9B1C1C">Внутренние L1b и L3a перегружены (+9,6 % на 240 мм²)</text>
+              <text x="579" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">На 500 мм² перекос достигает 25–40 %!</text>
+            </g>
+
+            <!-- Mode C: Busbar Pack 3x100x10 -->
+            <g id="grp-bus" style="display:none">
+              <rect x="490" y="96" width="26" height="118" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.6"/>
+              <rect x="566" y="96" width="26" height="118" fill="#FDF3E3" stroke="#8A530B" stroke-width="1.6"/>
+              <rect x="642" y="96" width="26" height="118" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.6"/>
+              <text x="503" y="158" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#FFFFFF">41%</text>
+              <text x="579" y="158" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A530B">18%</text>
+              <text x="655" y="158" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#FFFFFF">41%</text>
+              <text x="579" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">ПАКЕТ 3×(100×10 мм) Cu: СРЕДНЯЯ ШИНА ВПОЛСИЛЫ!</text>
+              <text x="579" y="262" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">На ребро 25 °C: 4650 А → Плашмя (−8 %) и +40 °C (×0,81): 3465 А</text>
+              <text x="579" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Дефицит для ГРЩ 4000 А: −13,4 %!</text>
+            </g>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ Р МЭК 60287-1-1-2022, ПУЭ-7 гл. 1.3):</text>
+            <g transform="translate(36,360)">
+              <circle cx="12" cy="14" r="8" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.2"/>
+              <circle cx="12" cy="14" r="4" fill="#F5EFE3"/>
+              <text x="28" y="17" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Скин-слой δ — зона максимальной плотности тока</text>
+              <rect x="4" y="26" width="16" height="8" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="28" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Шина 100×10 мм (крайние несут по ~41 % тока)</text>
+            </g>
+            <g transform="translate(410,360)">
+              <text x="0" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">y_s — поправка поверхностного эффекта (x_s ≤ 2,8)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">y_p — поправка эффекта близости ∝ (d_c / s)²</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Скин-слой δ</div><div class="m-val" id="m1-v">10,55 мм</div><div class="m-sub" id="m1-s">Cu 90 °C, 50 Гц</div></div>
+          <div class="metric"><div class="m-lbl">Рост R_AC / R_DC</div><div class="m-val" id="m2-v">+15,4 %</div><div class="m-sub" id="m2-s">y_s 6,0 % + y_p 9,4 %</div></div>
+          <div class="metric"><div class="m-lbl">Потери (800 А)</div><div class="m-val" id="m3-v">26,6 кВт/км</div><div class="m-sub" id="m3-s">2×240: 31,4 кВт/км</div></div>
+          <div class="metric"><div class="m-lbl">Перекос раскладки</div><div class="m-val" id="m4-v">0,0 %</div><div class="m-sub" id="m4-s">2 треугольника</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии и управление геометрией</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t2_630"><strong>Задача 2: 1×630 мм²</strong><span>+15,4 % R_AC, δ=10,55 мм</span></button>
+          <button class="preset-btn" data-preset="t1_fe"><strong>Задача 1: Сталь / 10 кГц</strong><span>Fe: δ=1,01 мм | Cu 10 кГц: 0,66 мм</span></button>
+          <button class="preset-btn" data-preset="t3_flat"><strong>Задача 3: Пачки L1-L1</strong><span>Перекос токов +9,6 % (366 vs 334 А)</span></button>
+          <button class="preset-btn" data-preset="bus3"><strong>Шины 3×(100×10) ГРЩ</strong><span>Плашмя −8 % и +40 °C → 3465 А</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-m-cu">Медь (Cu)</button>
+          <button class="tgl-btn" id="btn-m-al">Алюминий (Al)</button>
+          <button class="tgl-btn" id="btn-m-fe">Сталь (Fe, μ=500)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-lay-tri">Треугольники</button>
+          <button class="tgl-btn" id="btn-lay-flat">Пачки L1-L1</button>
+          <button class="tgl-btn" id="btn-lay-bus">Пакет шин 3×</button>
+        </div>
+
+        <div class="verdict v-warn" id="g-verdict">
+          В кабеле 1×630 мм² Cu на 50 Гц скин-эффект (+6,0 %) и эффект близости (+9,4 %) добавляют +15,4 % к R_DC (против всего +2,1 % у 2×240 мм²). Переход на 2×240 в двух треугольниках упрощает монтаж и обнуляет магнитный перекос.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Физические параметры расчёта</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Частота тока f (Гц: 50 / 150 / 250 / ВЧ) <span id="v-f">50 Гц</span></label><input type="range" id="s-f" min="50" max="1000" step="50" value="50"></div>
+            <div class="ctrl"><label>Шаг между осями кабелей s (мм) <span id="v-s">46 мм</span></label><input type="range" id="s-s" min="32" max="120" step="2" value="46"></div>
+            <div class="ctrl"><label>Разница длин паралл. кабелей (%) <span id="v-dl">0 %</span></label><input type="range" id="s-dl" min="0" max="20" step="2" value="0"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Глубина скин-слоя δ(f) для Cu, Al и Fe (50 Гц – 10 кГц)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Температура меди (°C) <span id="v-p1-t">20 °C</span></label><input type="range" id="s-p1-t" min="20" max="90" step="10" value="20"></div>
+          <div class="ctrl"><label>Проницаемость стали μ_r <span id="v-p1-mu">500</span></label><input type="range" id="s-p1-mu" min="100" max="1000" step="100" value="500"></div>
+        </div>
+        <canvas class="plot" id="c-delta"></canvas>
+        <div class="equation" id="eq-delta">50 Гц: Cu 9,35 мм (90 °C: 10,55 мм), Al 11,95 мм, Fe 1,01 мм | 150 Гц Cu: 5,40 мм | 10 кГц Cu: 0,66 мм</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. IEC 60287-1-1: 1×630 мм² vs 2×240 мм² при 800 А</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Рабочий ток фазы I (А) <span id="v-p2-i">800 А</span></label><input type="range" id="s-p2-i" min="400" max="1200" step="50" value="800"></div>
+          <div class="ctrl"><label>Конструктивный коэф. k_s (1,0 / 0,435 Милликен) <span id="v-p2-ks">1,00</span></label><input type="range" id="s-p2-ks" min="0.44" max="1.00" step="0.08" value="1.00"></div>
+        </div>
+        <canvas class="plot" id="c-iec"></canvas>
+        <div class="equation" id="eq-iec">1×630: +15,4 % R_AC (26,6 кВт/км) vs 2×240: +2,1 % R_AC (31,4 кВт/км) — экономия потерь лишь 15,2 % при +23,8 % меди!</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Пакеты медных шин 100×10 мм (ПУЭ-7 табл. 1.3.31): AC vs DC и +40 °C</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Коэф. ориентации (1,0 ребро / 0,92 плашмя) <span id="v-p3-or">0,92</span></label><input type="range" id="s-p3-or" min="0.92" max="1.00" step="0.08" value="0.92"></div>
+          <div class="ctrl"><label>Температурный коэф. табл. 1.3.3 (0,81 при +40 °C) <span id="v-p3-kt">0,81</span></label><input type="range" id="s-p3-kt" min="0.70" max="1.00" step="0.01" value="0.81"></div>
+        </div>
+        <canvas class="plot" id="c-bus"></canvas>
+        <div class="equation" id="eq-bus">3×(100×10): AC ребро 25 °C = 4650 А → плашмя (−8 %) и +40 °C (×0,81) = 3465 А (&lt; 4000 А, дефицит −13,4 %!)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Неравные длины (40/44 м → +21 % нагрева) и раскладка фаз</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Длина короткой ветви L₁ (м) <span id="v-p4-l1">40 м</span></label><input type="range" id="s-p4-l1" min="20" max="80" step="2" value="40"></div>
+          <div class="ctrl"><label>Длина длинной ветви L₂ (м) <span id="v-p4-l2">44 м</span></label><input type="range" id="s-p4-l2" min="20" max="90" step="2" value="44"></div>
+        </div>
+        <canvas class="plot" id="c-par"></canvas>
+        <div class="equation" id="eq-par">40 м vs 44 м (+10 % длины) при 700 А: 366,7 А vs 333,3 А → удельный нагрев I²r₀ короткого кабеля выше на +21,0 %!</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Методы снижения потерь от скин-эффекта и близости</h2></div>
+        <table class="acad">
+          <thead><tr><th>Метод</th><th>Физика</th><th>Область применения</th></tr></thead>
+          <tbody>
+            <tr><td><strong>2–3 паралл. кабеля (2×240)</strong></td><td>Меньше диаметр → y_s падает с +6 % до +0,9 %</td><td>Вводы 0,4 кВ на 400–2500 А, ГРЩ</td></tr>
+            <tr><td><strong>Раскладка «треугольником»</strong></td><td>Равные взаимные индуктивности фаз</td><td>Все трассы одножильных 120–630 мм²</td></tr>
+            <tr><td><strong>Жилы Милликена</strong></td><td>Транспозиция секторов (k_s=0,435, k_p=0,37)</td><td>Магистрали 1000–2500 мм²</td></tr>
+            <tr><td><strong>Чередование фаз шин</strong></td><td>L1-L2-L3-L1-L2-L3 гасит внешнее поле</td><td>Шинопроводы 1600–6300 А, ГРЩ</td></tr>
+            <tr><td><strong>Полые / коробчатые шины</strong></td><td>Убран неработающий металл в центре</td><td>Вводы 3200–6300 А, ВЧ-установки</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист прокладки кабелей больших сечений и шин</h2></div>
+        <ol class="check-list">
+          <li><strong>Три правила параллели:</strong> строго одинаковый материал, сечение и длина (разница 10 % длины даёт +21 % нагрева!).</li>
+          <li><strong>Симметрирование фаз:</strong> только отдельные треугольники `(L1-L2-L3)` или зеркально `L1-L2-L3-L3-L2-L1`, никогда не `L1-L1-L2-L2-L3-L3`.</li>
+          <li><strong>Стальные вводы в шкаф:</strong> никогда не протягивайте одну фазу через отдельное стальное отверстие — общий вырез или немагнитная плита (Al/текстолит).</li>
+          <li><strong>Поправки ПУЭ для шин:</strong> плашмя (`> 60 мм` → `−8 %`, `≤ 60 мм` → `−5 %`, п. 1.3.23) и температура в шкафу (`+40 °C` → `×0,81`, табл. 1.3.3).</li>
+          <li><strong>Гармоники и ШИМ:</strong> на 10 кГц скин-слой меди `0,66 мм` — для экранов и шин ВЧ применяйте широкие медные плетёнки.</li>
+          <li><strong>Граница IEC 60287:</strong> полиномиальная формула `y_s` точна при `x_s ≤ 2,8`; на гармониках переходите к кусочной аппроксимации.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> на переменном токе работают <strong>внешний слой</strong> и <strong>симметрия</strong>. Учитывайте `R_AC = R_DC(1 + y_s + y_p)` по <strong>ГОСТ Р МЭК 60287-1-1-2022</strong>, прокладывайте параллельные кабели равной длины «треугольниками» и применяйте поправки ПУЭ-7 (`−8 %`, `×0,81`) к пакетам шин.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> все работы с силовыми шинами ГРЩ, вводными кабелями и немагнитными кабельными плитами выполняются только квалифицированным персоналом при полностью снятом напряжении по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong>. Запрещено устранять перегрев стальных вводов или контактных узлов под напряжением!
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ Р МЭК 60287-1-1-2022</strong> (`IEC 60287-1-1:2023`, пп. 2.1.2–2.1.3 — `y_s`, `y_p`).</li>
+          <li><strong>ПУЭ-7 гл. 1.3</strong> (п. 1.3.23, 1.3.24, табл. 1.3.3, табл. 1.3.31); <strong>ГОСТ 22483-2021</strong>; <strong>ГОСТ IEC 61439-1/-2-2024</strong>.</li>
+          <li>Jabłoński P. et al. (2024). Skin & Proximity Effects in Flat and Trefoil Systems. <em>Energies</em>, 17(7). <a href="https://doi.org/10.3390/en17071713" target="_blank" rel="noopener">DOI: 10.3390/en17071713</a></li>
+          <li>Tabei B. et al. (2024). Skin & Proximity in Rectangular Conductors (PGD). <em>Energies</em>, 17(12). <a href="https://doi.org/10.3390/en17122828" target="_blank" rel="noopener">DOI: 10.3390/en17122828</a></li>
+          <li>Ahmadi S. et al. (2025). Impact of Twisting in Segmented Underground Cables. <em>Appl. Sci.</em>, 15(5). <a href="https://doi.org/10.3390/app15052814" target="_blank" rel="noopener">DOI: 10.3390/app15052814</a></li>
+          <li>Radwan-Pragłowska N. et al. (2024). Harmonic Impact on Power Cable Losses. <em>Energies</em>, 17(16). <a href="https://doi.org/10.3390/en17164170" target="_blank" rel="noopener">DOI: 10.3390/en17164170</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 69</em> мы разобрали ПЧ и УПП; здесь оценили скин- и проксимити-потери в мощных линиях и шинах; в <em>Лекции 71</em> переходим к резервному питанию — системам с ИБП и ограничению тока КЗ.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't2_630',
+    mat: 'Cu', // Cu, Al, Fe
+    lay: 'tri', // tri, flat, bus
+    f: 50,
+    sMm: 46,
+    dLenPct: 0,
+    tCu: 20,
+    muFe: 500,
+    iLoad: 800,
+    ks: 1.0,
+    kOrient: 0.92,
+    kTemp: 0.81,
+    l1: 40,
+    l2: 44
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't2_630') {
+      state.mat = 'Cu'; state.lay = 'tri'; state.f = 50; state.sMm = 46; state.dLenPct = 0;
+    } else if (name === 't1_fe') {
+      state.mat = 'Fe'; state.lay = 'tri'; state.f = 50; state.sMm = 46;
+    } else if (name === 't3_flat') {
+      state.mat = 'Cu'; state.lay = 'flat'; state.f = 50; state.sMm = 40;
+    } else if (name === 'bus3') {
+      state.mat = 'Cu'; state.lay = 'bus'; state.f = 50;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-f').value = state.f;
+    $('s-s').value = state.sMm;
+    $('s-dl').value = state.dLenPct;
+    $('btn-m-cu').classList.toggle('active', state.mat === 'Cu');
+    $('btn-m-al').classList.toggle('active', state.mat === 'Al');
+    $('btn-m-fe').classList.toggle('active', state.mat === 'Fe');
+    $('btn-lay-tri').classList.toggle('active', state.lay === 'tri');
+    $('btn-lay-flat').classList.toggle('active', state.lay === 'flat');
+    $('btn-lay-bus').classList.toggle('active', state.lay === 'bus');
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-m-cu').addEventListener('click', () => { state.mat = 'Cu'; syncInputs(); updateAll(); });
+  $('btn-m-al').addEventListener('click', () => { state.mat = 'Al'; syncInputs(); updateAll(); });
+  $('btn-m-fe').addEventListener('click', () => { state.mat = 'Fe'; syncInputs(); updateAll(); });
+  $('btn-lay-tri').addEventListener('click', () => { state.lay = 'tri'; syncInputs(); updateAll(); });
+  $('btn-lay-flat').addEventListener('click', () => { state.lay = 'flat'; syncInputs(); updateAll(); });
+  $('btn-lay-bus').addEventListener('click', () => { state.lay = 'bus'; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-f', v => state.f = v);
+  bindR('s-s', v => state.sMm = v);
+  bindR('s-dl', v => state.dLenPct = v);
+  bindR('s-p1-t', v => state.tCu = v);
+  bindR('s-p1-mu', v => state.muFe = v);
+  bindR('s-p2-i', v => state.iLoad = v);
+  bindR('s-p2-ks', v => state.ks = v);
+  bindR('s-p3-or', v => state.kOrient = v);
+  bindR('s-p3-kt', v => state.kTemp = v);
+  bindR('s-p4-l1', v => state.l1 = v);
+  bindR('s-p4-l2', v => state.l2 = v);
+
+  function calcDelta(mat, f, tC, muFe) {
+    const mu0 = 4 * Math.PI * 1e-7;
+    let rho = 1.724e-8 * (1 + 0.00393 * (tC - 20)), muR = 1;
+    if (mat === 'Al') rho = 2.82e-8 * (1 + 0.00403 * (tC - 20));
+    if (mat === 'Fe') { rho = 1.0e-7; muR = muFe; }
+    return Math.sqrt(rho / (Math.PI * f * mu0 * muR)) * 1000; // mm
+  }
+
+  function calcIec(r20, dc, sMm, f, ks) {
+    const rDc = r20 * 1e-3 * (1 + 0.00393 * 70); // Ohm/m at 90 C
+    const xs2 = (8 * Math.PI * f * 1e-7 / rDc) * ks;
+    const xs = Math.sqrt(xs2);
+    let ys;
+    if (xs <= 2.8) ys = (xs2 * xs2) / (192 + 0.8 * xs2 * xs2);
+    else if (xs <= 3.8) ys = -0.136 - 0.0177 * xs + 0.0563 * xs * xs;
+    else ys = 0.354 * xs - 0.733;
+    const fp = ys;
+    const r = Math.min(0.95, dc / sMm);
+    const yp = fp * r * r * (0.312 * r * r + 1.18 / (fp + 0.27));
+    return { rDc, xs, ys, yp, mult: 1 + ys + yp };
+  }
+
+  function updateSVG() {
+    $('v-f').textContent = fmt(state.f, 0) + ' Гц';
+    $('v-s').textContent = fmt(state.sMm, 0) + ' мм';
+    $('v-dl').textContent = fmt(state.dLenPct, 0) + ' %';
+    $('v-p1-t').textContent = fmt(state.tCu, 0) + ' °C';
+    $('v-p1-mu').textContent = fmt(state.muFe, 0);
+    $('v-p2-i').textContent = fmt(state.iLoad, 0) + ' А';
+    $('v-p2-ks').textContent = fmt(state.ks, 2);
+    $('v-p3-or').textContent = fmt(state.kOrient, 2);
+    $('v-p3-kt').textContent = fmt(state.kTemp, 2);
+    $('v-p4-l1').textContent = fmt(state.l1, 0) + ' м';
+    $('v-p4-l2').textContent = fmt(state.l2, 0) + ' м';
+
+    const dMm = calcDelta(state.mat, state.f, 90, state.muFe);
+    const iec630 = calcIec(0.0283, 29.8, state.sMm, state.f, state.ks);
+    const rOuter = 82;
+    const frac = Math.min(1, dMm / 14.9);
+    const rCore = Math.max(8, rOuter * (1 - frac * 0.85));
+    const rMid = (rOuter + rCore) / 2;
+
+    $('skin-core').setAttribute('r', rCore.toFixed(1));
+    $('skin-mid').setAttribute('r', rMid.toFixed(1));
+    $('txt-delta-in').textContent = 'δ = ' + fmt(dMm, 2) + ' мм';
+    $('svg-sub').textContent = state.mat + ' | f = ' + state.f + ' Гц | δ = ' + fmt(dMm, 2) + ' мм';
+    $('txt-mat-lbl').textContent = 'y_s = +' + fmt(iec630.ys * 100, 1) + ' % | y_p = +' + fmt(iec630.yp * 100, 1) + ' %';
+    $('txt-rac-lbl').textContent = 'R_AC / R_DC = ' + fmt(iec630.mult, 3) + ' (+' + fmt((iec630.mult - 1) * 100, 1) + ' %)';
+
+    $('grp-trefoil').style.display = state.lay === 'tri' ? 'block' : 'none';
+    $('grp-flat').style.display = state.lay === 'flat' ? 'block' : 'none';
+    $('grp-bus').style.display = state.lay === 'bus' ? 'block' : 'none';
+    $('txt-rt-h').textContent = state.lay === 'tri' ? 'РАСКЛАДКА 2×(L1-L2-L3): ДВА ТРЕУГОЛЬНИКА' : state.lay === 'flat' ? 'ОШИБКА: ПАЧКИ L1-L1-L2-L2-L3-L3' : 'ПАКЕТ МЕДНЫХ ШИН 3×(100×10 мм)';
+
+    const p630 = (state.iLoad ** 2) * iec630.rDc * iec630.mult; // W/km (since rDc is Ohm/m * 1000 = Ohm/km? wait rDc is Ohm/m, *1000 for km)
+    const p630Kw = p630; // Wait: 800^2 * 0.0000416 Ohm/m * 1000 m = 26624 W = 26.6 kW/km!
+    $('m1-v').textContent = fmt(dMm, 2) + ' мм';
+    $('m1-s').textContent = state.mat + ', ' + state.f + ' Гц';
+    $('m2-v').textContent = '+' + fmt((iec630.mult - 1) * 100, 1) + ' %';
+    $('m2-s').textContent = 'x_s = ' + fmt(iec630.xs, 2);
+    $('m3-v').textContent = fmt(p630Kw, 1) + ' кВт/км';
+    $('m3-s').textContent = '1×630 при ' + state.iLoad + ' А';
+    const skew = state.lay === 'flat' ? 9.6 : state.dLenPct;
+    $('m4-v').textContent = fmt(skew, 1) + ' %';
+    $('m4-s').textContent = state.lay === 'flat' ? 'L1b/L3a перегр.' : state.lay === 'bus' ? '3465 А < 4000 А' : 'симметрия ОК';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (state.lay === 'flat' || state.mat === 'Fe') {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = state.mat === 'Fe' ? 'СТАЛЬ: δ = ' + fmt(dMm,2) + ' мм!' : 'ПЕРЕКОС ФАЗ: +9,6 %!';
+      verd.className = 'verdict v-danger';
+      verd.textContent = state.mat === 'Fe'
+        ? ('В стали из-за μ_r=' + state.muFe + ' скин-слой всего ' + fmt(dMm,2) + ' мм! Замкнутое стальное кольцо вокруг одиночной фазы раскалится за минуты — применяйте общий вырез или немагнитную кабельную плиту.')
+        : 'Укладка пачками L1-L1-L2-L2-L3-L3 даёт перекос индуктивного падения +16,1 % и токов +9,6 % (366 vs 334 А на 240 мм²; на 500 мм² до 25–40 %). Переложите кабели в два треугольника (L1-L2-L3)!';
+    } else if (state.lay === 'bus') {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'ШИНЫ 3×: 3465 А';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'В пакете 3×(100×10 мм) средняя полоса несёт лишь ~18 % тока. С учётом монтажа плашмя (−8 % по п. 1.3.23) и +40 °C в шкафу (×0,81 по табл. 1.3.3) допустимый ток падает с 4650 до 3465 А — дефицит −13,4 % для ГРЩ 4000 А.';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'R_AC/R_DC: +' + fmt((iec630.mult - 1) * 100, 1) + ' %';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Симметричная раскладка «треугольниками» исключает магнитный перекос фаз. При шаге s=' + state.sMm + ' мм и f=' + state.f + ' Гц добавка 1×630 мм² составляет +' + fmt((iec630.mult - 1) * 100, 1) + ' % (y_s=' + fmt(iec630.ys*100,1) + ' %, y_p=' + fmt(iec630.yp*100,1) + ' %).';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawDeltaPlot() {
+    const { ctx, w, h } = setupCanvas('c-delta');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const freqs = [50, 150, 250, 10000];
+    const lbls = ['50 Гц', '150 Гц (h3)', '250 Гц (h5)', '10 кГц (ШИМ)'];
+    const maxD = 13;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxD * i / 4, 1) + ' мм', pad.l - 6, y + 3);
+    }
+
+    const grpW = pw / freqs.length;
+    freqs.forEach((f, i) => {
+      const dCu = calcDelta('Cu', f, state.tCu, state.muFe);
+      const dAl = calcDelta('Al', f, 20, state.muFe);
+      const dFe = calcDelta('Fe', f, 20, state.muFe);
+      const cx = pad.l + i * grpW + grpW / 2;
+      const bw = Math.min(20, grpW / 4);
+      [[dCu, '#8A6B3B', -bw - 2], [dAl, '#1E3A5F', 0], [dFe, '#9B1C1C', bw + 2]].forEach(([val, col, dx]) => {
+        const bh = Math.max(2, (val / maxD) * ph);
+        ctx.fillStyle = col;
+        ctx.fillRect(cx + dx - bw / 2, pad.t + ph - bh, bw, bh);
+      });
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(dCu, 2), cx - bw - 2, pad.t + ph - (dCu / maxD) * ph - 4);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(lbls[i], cx, h - 18);
+    });
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Бронз.: Cu (' + state.tCu + ' °C)   Синий: Al   Красный: Fe (μ=' + state.muFe + ')', pad.l + 4, pad.t - 6);
+    $('eq-delta').textContent = '50 Гц: Cu (' + state.tCu + ' °C) = ' + fmt(calcDelta('Cu',50,state.tCu,state.muFe),2) + ' мм | Al = 11,95 мм | Fe = ' + fmt(calcDelta('Fe',50,20,state.muFe),2) + ' мм | 10 кГц Cu = ' + fmt(calcDelta('Cu',10000,state.tCu,state.muFe),2) + ' мм';
+  }
+
+  function drawIecPlot() {
+    const { ctx, w, h } = setupCanvas('c-iec');
+    const pad = { l: 54, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const c630 = calcIec(0.0283, 29.8, 46, state.f, state.ks);
+    const c240 = calcIec(0.0754, 18.2, 32, state.f, state.ks);
+    const p630Dc = (state.iLoad ** 2) * c630.rDc;
+    const p630Ac = p630Dc * c630.mult;
+    const p240Dc = 2 * ((state.iLoad / 2) ** 2) * c240.rDc;
+    const p240Ac = p240Dc * c240.mult;
+    const maxP = Math.max(40, p630Ac, p240Ac) * 1.15;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxP * i / 4, 0) + ' кВт', pad.l - 6, y + 3);
+    }
+
+    const bars = [
+      { lbl: '1×630 (DC)', v: p630Dc, col: '#8A6B3B' },
+      { lbl: '1×630 (AC)', v: p630Ac, col: '#9B1C1C' },
+      { lbl: '2×240 (DC)', v: p240Dc, col: '#1D5B37' },
+      { lbl: '2×240 (AC)', v: p240Ac, col: '#1E3A5F' }
+    ];
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxP) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 1), x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    const savePct = (1 - p630Ac / p240Ac) * 100;
+    $('eq-iec').textContent = 'f=' + state.f + ' Гц, ' + state.iLoad + ' А: 1×630 (+' + fmt((c630.mult-1)*100,1) + ' %) = ' + fmt(p630Ac,1) + ' кВт/км vs 2×240 (+' + fmt((c240.mult-1)*100,1) + ' %) = ' + fmt(p240Ac,1) + ' кВт/км (разница ' + fmt(savePct,1) + ' %)';
+  }
+
+  function drawBusPlot() {
+    const { ctx, w, h } = setupCanvas('c-bus');
+    const pad = { l: 54, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const ac = [2310, 3610, 4650, 5300];
+    const dc = [2470, 4325, 5385, 6060];
+    const maxA = 6500;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxA * i / 5) + ' А', pad.l - 6, y + 3);
+    }
+
+    const y4k = pad.t + ph - (4000 / maxA) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y4k); ctx.lineTo(w - pad.r, y4k); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('ГРЩ 4000 А', w - pad.r - 4, y4k - 4);
+
+    const grpW = pw / 4;
+    for (let i = 0; i < 4; i++) {
+      const cx = pad.l + i * grpW + grpW / 2;
+      const bw = Math.min(20, grpW / 4);
+      const realA = ac[i] * state.kOrient * state.kTemp;
+      [[dc[i], '#9C9486', -bw - 2], [ac[i], '#1E3A5F', 0], [realA, realA < 4000 && i === 2 ? '#9B1C1C' : '#1D5B37', bw + 2]].forEach(([v, col, dx]) => {
+        const bh = (v / maxA) * ph;
+        ctx.fillStyle = col; ctx.fillRect(cx + dx - bw / 2, pad.t + ph - bh, bw, bh);
+      });
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Math.round(realA), cx + bw + 2, pad.t + ph - (realA / maxA) * ph - 4);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText((i + 1) + ' полос' + (i === 0 ? 'а' : 'ы'), cx, h - 18);
+    }
+
+    const a3Real = Math.round(4650 * state.kOrient * state.kTemp);
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Серый: DC   Синий: AC 25 °C ребро   Зелён./красн.: с поправками', pad.l + 4, pad.t - 6);
+    $('eq-bus').textContent = '3×(100×10): 4650 × ' + fmt(state.kOrient,2) + ' × ' + fmt(state.kTemp,2) + ' = ' + a3Real + ' А (' + (a3Real < 4000 ? ('дефицит ' + fmt((a3Real/4000 - 1)*100,1) + ' % для 4000 А!') : 'PASS для 4000 А') + ')';
+  }
+
+  function drawParPlot() {
+    const { ctx, w, h } = setupCanvas('c-par');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const iTot = 700;
+    const i1 = iTot * (state.l2 / (state.l1 + state.l2));
+    const i2 = iTot * (state.l1 / (state.l1 + state.l2));
+    const heatRat = (i1 / i2) ** 2;
+
+    const bars = [
+      { lbl: 'Ветвь 1 (' + state.l1 + ' м)', v: i1, col: i1 > 355 ? '#9B1C1C' : '#1D5B37' },
+      { lbl: 'Ветвь 2 (' + state.l2 + ' м)', v: i2, col: '#1E3A5F' },
+      { lbl: 'L1b (пачки)', v: 366, col: '#9B1C1C' },
+      { lbl: 'L1a (пачки)', v: 334, col: '#8A6B3B' }
+    ];
+    const maxI = 450;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxI * i / 4) + ' А', pad.l - 6, y + 3);
+    }
+
+    const y350 = pad.t + ph - (350 / maxI) * ph;
+    ctx.strokeStyle = '#1D5B37'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y350); ctx.lineTo(w - pad.r, y350); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxI) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 1) + ' А', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-par').textContent = 'L₁=' + state.l1 + ' м vs L₂=' + state.l2 + ' м: I₁=' + fmt(i1,1) + ' А vs I₂=' + fmt(i2,1) + ' А → удельный нагрев I²r₀ короткой ветви: ' + fmt(heatRat,2) + '× (' + (heatRat >= 1 ? '+' : '') + fmt((heatRat-1)*100,1) + ' %)';
+  }
+
+  function drawAllPlots() {
+    drawDeltaPlot();
+    drawIecPlot();
+    drawBusPlot();
+    drawParPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

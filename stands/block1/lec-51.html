@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 51. Компоновка ВРУ и ГРЩ: шины, секционирование и обслуживание — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.toggle-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 51</div>
+        <h1 class="brand-title">Компоновка ВРУ и ГРЩ: секционирование, сборные шины и обслуживание</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61439-1-2024</span>
+      <span class="norm-tag">ГОСТ IEC 61439-2-2024</span>
+      <span class="norm-tag">ГОСТ 32396-2021</span>
+      <span class="norm-tag">ПУЭ-7 табл. 1.3.31, п. 4.1.23</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Компоновка СБ ГРЩ и секционирование</button>
+    <button class="tab-btn" data-tab="1">§ 2. Шины 1000/1600 А и ориентация (Задачи 1–2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Проходы ПУЭ и координация изоляции (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник ГРЩ, LOTO и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Сборочный чертёж СБ ГРЩ: секционирование Form 1–4b и токоведущая система</h2>
+      <p>Разделение отсека сборных шин, функциональных блоков и кабельных выводов по <code>ГОСТ IEC 61439-2-2024</code> (табл. 104), выбор сечения и ориентации медных шин с учётом температуры внутри шкафа <code>+40 °C</code> (<code>k_t = 0,81</code>).</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Компоновка СБ панели ГРЩ и поперечный разрез шинного пакета</span>
+          <span class="status-pill" id="pill-main">НОРМА: ЗАПАС ПО ТОКУ</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Сборочный чертёж СБ панели ГРЩ с формами секционирования и шинным пакетом">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <!-- Заголовок чертежа -->
+            <text x="20" y="28" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#15261F">СБ ПАНЕЛИ ГРЩ 0,4 кВ — СЕКЦИОНИРОВАНИЕ ПО ГОСТ IEC 61439-2-2024</text>
+            <text id="svg-form-lbl" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#8A6B3B">ФОРМА 3b · IP31</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- Левая часть: Корпус ГРЩ (3 зоны) -->
+            <rect x="24" y="50" width="490" height="296" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.8"/>
+
+            <!-- Зона 1: Отсек сборных шин (верх) -->
+            <rect x="30" y="56" width="478" height="72" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="0.8"/>
+            <text x="38" y="70" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#525860">ЗОНА 1: ОТСЕК СБОРНЫХ ШИН (L1, L2, L3, N, PE)</text>
+            <!-- Шины -->
+            <line x1="42" y1="82" x2="496" y2="82" stroke="#7C4A21" stroke-width="2.8"/>
+            <text x="34" y="85" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#7C4A21">L1</text>
+            <line x1="42" y1="93" x2="496" y2="93" stroke="#22262A" stroke-width="2.8"/>
+            <text x="34" y="96" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#22262A">L2</text>
+            <line x1="42" y1="104" x2="496" y2="104" stroke="#5F6770" stroke-width="2.8"/>
+            <text x="34" y="107" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#5F6770">L3</text>
+            <line x1="42" y1="115" x2="496" y2="115" stroke="#1E4E8C" stroke-width="2.2"/>
+            <text x="35" y="118" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1E4E8C">N</text>
+            <line x1="42" y1="124" x2="496" y2="124" stroke="#1D5B37" stroke-width="2.2" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="33" y="127" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">PE</text>
+
+            <!-- Перегородка: Шины / Функциональные блоки (Form 2, 3, 4) -->
+            <g id="barrier-bus">
+              <line x1="26" y1="132" x2="512" y2="132" stroke="#15261F" stroke-width="3.2"/>
+              <rect x="332" y="124" width="166" height="14" fill="#EFF6F1" stroke="#1D5B37" stroke-width="0.9"/>
+              <text x="415" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">ПЕРЕГОРОДКА ШИН (IP2X)</text>
+            </g>
+
+            <!-- Зона 2: Функциональные блоки (слева) -->
+            <rect x="30" y="138" width="290" height="202" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="0.8"/>
+            <text x="38" y="152" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#525860">ЗОНА 2: ФУНКЦИОНАЛЬНЫЕ БЛОКИ (QF)</text>
+
+            <!-- Блок 1: Вводной QF1 -->
+            <rect x="40" y="160" width="270" height="52" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="48" y="175" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">QF1 ВВОДНОЙ (ВЫКАТНОЙ)</text>
+            <!-- УГО автомата QF -->
+            <line x1="65" y1="184" x2="65" y2="196" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="65" y1="196" x2="73" y2="206" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="61" y1="192" x2="69" y2="200" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="69" y1="192" x2="61" y2="200" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M84,186 h8 v8 h-8" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M84,198 a4,4 0 0,1 0,8" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text id="svg-qf1-lbl" x="108" y="198" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">I_p = 1000 А · U_imp = 8 кВ</text>
+
+            <!-- Перегородка между блоками (Form 3, 4) -->
+            <g id="barrier-units">
+              <line x1="34" y1="218" x2="318" y2="218" stroke="#15261F" stroke-width="2.6"/>
+              <line x1="34" y1="278" x2="318" y2="278" stroke="#15261F" stroke-width="2.6"/>
+            </g>
+
+            <!-- Блок 2: Фидер QF2 -->
+            <rect x="40" y="224" width="270" height="48" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+            <text x="48" y="239" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">QF2 ФИДЕР 1 (ПРОМ. ЛИНИЯ 400 А)</text>
+            <text x="48" y="256" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Блокировка LOTO: замок + бирка ПОТЭЭ</text>
+
+            <!-- Блок 3: Фидер QF3 -->
+            <rect x="40" y="284" width="270" height="48" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+            <text x="48" y="299" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">QF3 ФИДЕР 2 (ОСВЕЩЕНИЕ / КРОСС-МОДУЛЬ)</text>
+            <text x="48" y="316" font-family="Consolas,monospace" font-size="9.5" fill="#525860">U_imp = 6 кВ · d_возд >= 5,5 мм</text>
+
+            <!-- Вертикальная перегородка: Блоки / Выводы кабелей (Form 2b, 3b, 4b) -->
+            <g id="barrier-term-vert">
+              <line x1="324" y1="134" x2="324" y2="344" stroke="#15261F" stroke-width="3.0"/>
+            </g>
+
+            <!-- Зона 3: Кабельный отсек (выводы) -->
+            <rect x="330" y="138" width="178" height="202" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="0.8"/>
+            <text x="338" y="152" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#525860">ЗОНА 3: ВЫВОДЫ КАБЕЛЕЙ</text>
+            <!-- Выводы 1..3 -->
+            <rect x="342" y="164" width="154" height="44" fill="#FAF9F5" stroke="#7C4A21" stroke-width="1.1"/>
+            <text x="350" y="182" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">КЛЕММЫ ВВОДА QF1</text>
+            <text x="350" y="198" font-family="Consolas,monospace" font-size="9" fill="#525860">H_отс = 700–808 мм (R_изг)</text>
+
+            <!-- Межклеммные перегородки (только Form 4b) -->
+            <g id="barrier-term-horiz">
+              <line x1="332" y1="218" x2="506" y2="218" stroke="#15261F" stroke-width="2.6"/>
+              <line x1="332" y1="278" x2="506" y2="278" stroke="#15261F" stroke-width="2.6"/>
+            </g>
+
+            <rect x="342" y="226" width="154" height="44" fill="#FAF9F5" stroke="#1E3A5F" stroke-width="1.1"/>
+            <text x="350" y="244" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">ВЫВОДЫ ФИДЕРА QF2</text>
+            <text x="350" y="260" font-family="Consolas,monospace" font-size="9" fill="#525860">Обслуживание без снятия шин</text>
+
+            <rect x="342" y="286" width="154" height="44" fill="#FAF9F5" stroke="#1E3A5F" stroke-width="1.1"/>
+            <text x="350" y="304" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">ВЫВОДЫ ФИДЕРА QF3</text>
+            <text x="350" y="320" font-family="Consolas,monospace" font-size="9" fill="#525860">Кабель вниз · PE на ГЗШ</text>
+
+            <!-- Правая часть: Разрез шинного пакета и конвекция -->
+            <rect x="528" y="50" width="272" height="296" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="664" y="68" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">СЕЧЕНИЕ ШИННОГО ПАКЕТА (Cu)</text>
+            <text id="svg-bus-title" x="664" y="84" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#8A6B3B">1 x 60x8 мм · НА РЕБРО</text>
+
+            <!-- Область отрисовки сечения шины -->
+            <g id="svg-bus-geom"></g>
+
+            <!-- Телеметрия внутри правого блока -->
+            <line x1="540" y1="242" x2="788" y2="242" stroke="#DCD6CA" stroke-width="1"/>
+            <text id="svg-bus-info1" x="544" y="260" font-family="Consolas,monospace" font-size="10.5" fill="#1A1D20">I_табл (+25 °C): 1320 А</text>
+            <text id="svg-bus-info2" x="544" y="278" font-family="Consolas,monospace" font-size="10.5" fill="#1A1D20">k_ор = 1,00 · k_t = 0,81</text>
+            <text id="svg-bus-info3" x="544" y="296" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">I_доп (+40 °C) = 1069,2 А</text>
+            <text id="svg-bus-info4" x="544" y="314" font-family="Consolas,monospace" font-size="10" fill="#525860">Загрузка: 93,5 % (I_p = 1000 А)</text>
+            <text id="svg-bus-info5" x="544" y="332" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">Скин-слой δ_50 = 10,22 мм (70 °C)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, 2.756-76, 33542-2015, IEC 61439-2-2024)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF — автоматический выключатель (x — контакт, ⊓ — тепловой расцепитель, ⊂ — электромагнитный расцепитель); L1/L2/L3 — кор./чёрн./сер.;</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">N — синий; PE — штрихпунктир зелёный; жирная линия — металлическая/изоляционная перегородка секционирования Form 2b/3b/4b.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-idop">
+            <div class="metric-lbl">Допустимый ток I_доп</div>
+            <div class="metric-val" id="v-idop">1069,2 А</div>
+            <div class="metric-sub" id="s-idop">при +40 °C, на ребро</div>
+          </div>
+          <div class="metric" id="m-load">
+            <div class="metric-lbl">Загрузка шины</div>
+            <div class="metric-val" id="v-load">93,5 %</div>
+            <div class="metric-sub" id="s-load">I_p = 1000 А</div>
+          </div>
+          <div class="metric" id="m-skin">
+            <div class="metric-lbl">Скин-слой δ (70 °C)</div>
+            <div class="metric-val" id="v-skin">10,22 мм</div>
+            <div class="metric-sub" id="s-skin">150 Гц: 5,90 мм</div>
+          </div>
+          <div class="metric" id="m-iso">
+            <div class="metric-lbl">Зазор / утечка (ввод)</div>
+            <div class="metric-val" id="v-iso">8,0 / 8,0 мм</div>
+            <div class="metric-sub" id="s-iso">U_imp = 8 кВ, п. 8.3.3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель управления -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и параметры</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t1_1000_ok" onclick="applyPreset('t1_1000_ok')">
+              Задача 1А: Ввод 1000 А — Cu 1×60×8 (на ребро, +40 °C)
+              <small>I_доп = 1069,2 А — проходит с запасом 6,9 %</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_1000_bad" onclick="applyPreset('t1_1000_bad')">
+              Задача 1Б: Ввод 1000 А — ошибка Cu 1×60×6 (+40 °C)
+              <small>I_табл = 1125 А, но при +40 °C лишь 911,3 А — перегрузка!</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_1600_ok" onclick="applyPreset('t1_1600_ok')">
+              Задача 1В: Ввод 1600 А — пакет Cu 2×60×8 (k_2/1 = 1,636)
+              <small>I_доп = 1749,6 А (против 1409,4 А у 2×60×6)</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_flat" onclick="applyPreset('t2_flat')">
+              Задача 2: Ошибка монтажа — Cu 1×80×8 ПЛАШМЯ (1300 А)
+              <small>Снижение −8 % (п. 1.3.23 ПУЭ): 1368,9 → 1259,4 А (−109,5 А)</small>
+            </button>
+            <button class="preset-btn" data-preset="form4b" onclick="applyPreset('form4b')">
+              ЦОД / больница: Форма 4b + Cu 1×100×10 (1600 А)
+              <small>Полная изоляция шин, блоков и клемм каждого фидера</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Форма секционирования (ГОСТ IEC 61439-2-2024)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" data-form="1" onclick="setForm('1')">Form 1</button>
+            <button class="tgl-btn" data-form="2b" onclick="setForm('2b')">Form 2b</button>
+            <button class="tgl-btn active" data-form="3b" onclick="setForm('3b')">Form 3b</button>
+            <button class="tgl-btn" data-form="4b" onclick="setForm('4b')">Form 4b</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Ориентация шин (п. 1.3.23 ПУЭ-7)</span></div>
+          <div class="toggle-row-2">
+            <button class="tgl-btn active" id="btn-edge" onclick="setOrient('edge')">На ребро (k_ор = 1,00)</button>
+            <button class="tgl-btn" id="btn-flat" onclick="setOrient('flat')">Плашмя (−5% / −8%)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормативный режим (ГОСТ IEC 61439-2-2024, ПУЭ-7 табл. 1.3.31)</strong>
+          Шина Cu 1×60×8 на ребро при +40 °C выдерживает 1069,2 А, что превышает расчётный ток ввода 1000 А. Секционирование Form 3b защищает сборные шины при обслуживании фидеров.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка параметров шины и шкафа</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Конфигурация медной шины (ПУЭ-7 табл. 1.3.31)</span></div>
+              <select id="sel-bus" onchange="updateAll()">
+                <option value="1x60x6">1 × 60×6 мм (360 мм², I_табл = 1125 А)</option>
+                <option value="1x60x8" selected>1 × 60×8 мм (480 мм², I_табл = 1320 А)</option>
+                <option value="1x80x8">1 × 80×8 мм (640 мм², I_табл = 1690 А)</option>
+                <option value="2x60x6">2 × 60×6 мм (720 мм², I_табл = 1740 А)</option>
+                <option value="2x60x8">2 × 60×8 мм (960 мм², I_табл = 2160 А)</option>
+                <option value="1x100x10">1 × 100×10 мм (1000 мм², I_табл = 2310 А)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Расчётный ток ввода I_р</span><span class="ctrl-val" id="val-ip">1000 А</span></div>
+              <input type="range" id="rng-ip" min="400" max="2000" step="20" value="1000" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Температура внутри шкафа T_окр</span><span class="ctrl-val" id="val-temp">+40 °C</span></div>
+              <input type="range" id="rng-temp" min="25" max="55" step="1" value="40" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Допустимый ток сборных шин при +40 °C, эффект близости и ориентация (Задачи 1 и 2)</h2>
+      <p>Почему вторая параллельная полоса на 50 Гц добавляет лишь 54,7–63,6 % тока, а разворот широкой шины <code>80×8 мм</code> плашмя отнимает <code>109,5 А</code> допустимой нагрузки.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: I_доп медных шин (AC) от температуры в шкафу</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-bus"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Температура воздуха в шкафу T_окр</span><span class="ctrl-val" id="val-t2">+40 °C</span></div>
+            <input type="range" id="rng-t2" min="25" max="55" step="1" value="40" oninput="syncTemp(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Расчётный ток ввода I_р</span><span class="ctrl-val" id="val-ip2">1000 А</span></div>
+            <input type="range" id="rng-ip2" min="400" max="2000" step="20" value="1000" oninput="syncIp(this.value)">
+          </div>
+        </div>
+        <div class="equation" id="eq-t1">
+          I_доп(T_окр) = I_табл · k_ор · k_t;  при +40 °C: k_t = 0,81 (ПУЭ-7 табл. 1.3.3)<br>
+          Эффект близости: k_2/1(60×6) = 1740 / 1125 = 1,547×;  k_2/1(60×8) = 2160 / 1320 = 1,636×
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: На ребро против плашмя и глубина скин-слоя δ(f)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-orient"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Частота гармоники f</span><span class="ctrl-val" id="val-freq">50 Гц</span></div>
+            <input type="range" id="rng-freq" min="50" max="350" step="50" value="50" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Температура шины θ_ш</span><span class="ctrl-val" id="val-tbus">+70 °C</span></div>
+            <input type="range" id="rng-tbus" min="20" max="90" step="5" value="70" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-t2">
+          δ = √(ρ / (π·f·μ_0·μ_r)) = 10,22 мм (50 Гц, 70 °C) · 5,90 мм (150 Гц, 70 °C)<br>
+          Cu 80×8 (+40 °C): на ребро 1368,9 А → плашмя 1259,4 А (ΔI = −109,5 А; тепловая нагрузка +18,1 %)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Проходы обслуживания (Задача 3) и координация изоляции (ГОСТ IEC 61439-1-2024)</h2>
+      <p>Проверка ширины электрощитовой по <code>ПУЭ-7 п. 4.1.23</code> с учётом открытых створок дверей и правило <code>п. 8.3.3</code> для воздушных зазоров и путей утечки.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: План прохода обслуживания электрощитовой</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-aisle"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина ряда ГРЩ L</span><span class="ctrl-val" id="val-len">8,4 м</span></div>
+            <input type="range" id="rng-len" min="3.0" max="12.0" step="0.2" value="8.4" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Схема установки и ширина двери W_дв</span><span class="ctrl-val" id="val-door">0,60 м</span></div>
+            <select id="sel-aisle" onchange="drawPanel2()">
+              <option value="closed">Закрытые панели (IP20/31) — B_мин = 0,8 м</option>
+              <option value="single" selected>Одностороннее открытое (&lt; 660 В) — 1,0 / 1,2 м</option>
+              <option value="double">Двухстороннее открытое (2 ряда) — 1,5 м (рек. 1,8 м)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-t3">
+          L = 8,4 м (&gt; 7 м), D_шк = 0,80 м, W_дв = 0,60 м: B_прох >= 1,20 м → B_пом = 2,00 м; B_ост (1 дв.) = 0,60 м.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Координация изоляции: d_возд vs L_ут (п. 8.3.3 ГОСТ IEC 61439-1-2024)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-iso"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Номинальное напряжение изоляции U_i</span></div>
+            <select id="sel-ui" onchange="drawPanel2()">
+              <option value="400" selected>400 В (сети 230/400 В, степень загр. 3)</option>
+              <option value="630">630 / 690 В (пром. установки, степень загр. 3)</option>
+              <option value="800">800 В (тяжёлые НКУ, степень загр. 3)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Импульсное напряжение U_imp</span></div>
+            <select id="sel-uimp" onchange="drawPanel2()">
+              <option value="6">6 кВ (кат. III — отходящие линии, d >= 5,5 мм)</option>
+              <option value="8" selected>8 кВ (кат. IV — ввод ГРЩ/ВРУ, d >= 8,0 мм)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-iso">
+          Правило п. 8.3.3: L_ут,факт = max(L_ут,табл; d_возд). Для ввода 400 В, U_imp = 8 кВ: L_ут,факт = 8,0 мм для всех групп I–IIIa.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Инженерный справочник ВРУ/ГРЩ, регламент проверки и нормы 2026 г.</h2>
+      <p>Сравнение форм внутреннего секционирования, чек-лист приёмки щита на объекте и актуальные стандарты на декабрь 2026 г.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица форм разделения (табл. 104 ГОСТ IEC 61439-2-2024)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Форма</th>
+              <th>Отделение шин от блоков</th>
+              <th>Блоки друг от друга</th>
+              <th>Выводы внешних кабелей</th>
+              <th>Типовая область применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num"><strong>Form 1</strong></td><td>Нет</td><td>Нет</td><td>Нет</td><td>Малые ВРУ, щиты освещения, полное снятие напряжения при ремонте</td></tr>
+            <tr><td class="num"><strong>Form 2b</strong></td><td>Да</td><td>Нет</td><td>Отделены от сборных шин</td><td>Стандартные ВРУ и ГРЩ жилых и общественных зданий до 1600 А</td></tr>
+            <tr><td class="num"><strong>Form 3b</strong></td><td>Да</td><td>Да</td><td>Отделены от шин (общий каб. отсек)</td><td>Промышленные ГРЩ, ТЦ, объекты с частичным обслуживанием</td></tr>
+            <tr><td class="num"><strong>Form 4a</strong></td><td>Да</td><td>Да</td><td>Отделены от других блоков (в отсеке блока)</td><td>Выкатные и съёмные блоки непрерывного цикла</td></tr>
+            <tr><td class="num"><strong>Form 4b</strong></td><td>Да</td><td>Да</td><td>Полностью отделены от шин, блоков и друг от друга</td><td>ЦОД, больницы, критичные промлинии (ремонт фидера под нагрузкой шин)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки проектирования/монтажа и регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка сечения шин на температуру шкафа:</strong> убедиться, что расчёт по <code>ПУЭ-7 табл. 1.3.31</code> скорректирован на реальную температуру внутри шкафа (<code>k_t = 0,81</code> при <code>+40 °C</code>) и ориентацию (<code>0,95</code> / <code>0,92</code> плашмя).</li>
+          <li><strong>Контроль воздушных зазоров и путей утечки:</strong> штангенциркулем/щупом проверить зазор между крайними кромками гаек и болтов (не по осям!): <code>≥ 8,0 мм</code> на вводе (<code>U_imp = 8 кВ</code>) и <code>≥ 5,5 мм</code> на отходящих линиях (<code>6 кВ</code>).</li>
+          <li><strong>Проверка высоты кабельной зоны:</strong> сверить высоту от пола/цоколя до нижних клемм ввода по формуле <code>H_отс = k_R · D + l_н</code> (для <code>АВБШвнг(А)-LS 4×240</code> требуется <code>700–808 мм</code>, чтобы не заломить изоляцию).</li>
+          <li><strong>Контроль проходов и дверей щитовой:</strong> рулеткой проверить проход по <code>ПУЭ-7 п. 4.1.23</code> (<code>1,2 м</code> при <code>L &gt; 7 м</code>; <code>1,5 м</code> — двухсторонний, рекомендуется <code>≥ 1,8 м</code>) и открывание дверей самой щитовой наружу.</li>
+          <li><strong>Проверка протяжки и LOTO:</strong> динамометрическим ключом проверить момент затяжки шинных болтов, нанести контрольные метки, убедиться в наличии проушин под личные замки LOTO на вводном и секционном автоматах.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> надёжный ВРУ/ГРЩ определяется тремя конструктивными решениями: 1) формой разделения по <code>ГОСТ IEC 61439-2-2024</code> (<code>2b / 3b / 4b</code>) под режим обслуживания; 2) расчётом шин на реальную температуру шкафа (<code>+40 °C</code>), ориентацию, эффект близости и зазоры (<code>8,0 / 5,5 мм</code>); 3) пространством для изгиба кабеля, проходами по <code>ПУЭ-7 п. 4.1.23</code> и системой блокировок <code>LOTO</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> все работы внутри ВРУ и ГРЩ (протяжка шин, подключение фидеров, замена аппаратов) выполняются только квалифицированным персоналом с выполнением организационных и технических мероприятий <code>ПОТЭЭ</code> и механических блокировок <code>LOTO</code> (видимый разрыв, личный замок, бирка, проверка отсутствия напряжения, переносное заземление). Перегородки <code>Form 2b/3b/4b</code> ограничивают дугу, но не заменяют снятие напряжения и СИЗ.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ IEC 61439-1-2024</strong> и <strong>ГОСТ IEC 61439-2-2024</strong> (введены с 01.04.2026) — координация изоляции (табл. 1–2, п. 8.3.3) и формы внутреннего разделения (табл. 104).</li>
+          <li><strong>ГОСТ 32396-2021</strong> (ВРУ жилых и общественных зданий), <strong>ГОСТ 14254-2015</strong> (Код IP), <strong>ПУЭ-7</strong> (п. 1.3.23, табл. 1.3.3, табл. 1.3.31, п. 4.1.23), <strong>ГОСТ 12.1.019-2017</strong>.</li>
+          <li>Szulborski M., Łapczyński S., Kolimas Ł. (2021). Thermal Analysis of Heat Distribution in Busbars during Rated Current Flow in Low-Voltage Industrial Switchgear. <em>Energies</em>, 14(9), 2427. DOI: <code>10.3390/en14092427</code></li>
+          <li>Łapczyński S. et al. (2024). Electrodynamic Forces in Main Three-Phase Busbar System of Low-Voltage Switchgear—FEA Simulation. <em>Energies</em>, 17(8), 1891. DOI: <code>10.3390/en17081891</code></li>
+          <li>Tabei B., Gole A. M., Kordi B. (2024). Skin and Proximity Effect Calculation of a System of Rectangular Conductors. <em>Energies</em>, 17(12), 2828. DOI: <code>10.3390/en17122828</code></li>
+          <li>Berhausen S., Burzynski R. (2025). Controlling the Effects of an Internal Arc Fault and Benefits of Active Arc Protection in LV Switchgear. <em>IEEE Access</em>, 13, 46887–46896. DOI: <code>10.1109/access.2025.3550847</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 50 (тепловой баланс шкафа по IEC TR 60890) · <strong>Продолжение:</strong> Лекция № 52 (светодиодное освещение и LED-драйверы) и Лекция № 70 (поверхностный эффект и эффект близости).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const BUS_DB = {
+  '1x60x6':   { label:'1 × 60×6 мм',  n:1, w:60,  t:6,  S:360,  iAc:1125, iDc:1145, flatK:0.95 },
+  '1x60x8':   { label:'1 × 60×8 мм',  n:1, w:60,  t:8,  S:480,  iAc:1320, iDc:1345, flatK:0.95 },
+  '1x80x8':   { label:'1 × 80×8 мм',  n:1, w:80,  t:8,  S:640,  iAc:1690, iDc:1735, flatK:0.92 },
+  '2x60x6':   { label:'2 × 60×6 мм',  n:2, w:60,  t:6,  S:720,  iAc:1740, iDc:1990, flatK:0.95 },
+  '2x60x8':   { label:'2 × 60×8 мм',  n:2, w:60,  t:8,  S:960,  iAc:2160, iDc:2485, flatK:0.95 },
+  '1x100x10': { label:'1 × 100×10 мм',n:1, w:100, t:10, S:1000, iAc:2310, iDc:2470, flatK:0.92 }
+};
+
+let state = { form:'3b', orient:'edge', bus:'1x60x8', ip:1000, temp:40 };
+
+function fmt(v, d=1){ return Number(v).toFixed(d).replace('.', ','); }
+
+function calcKt(t){
+  if (Math.abs(t - 40) < 0.01) return 0.81;
+  if (Math.abs(t - 25) < 0.01) return 1.00;
+  return Math.sqrt(Math.max(5, 70 - t) / 45);
+}
+
+function skinDepthMm(f, tBus){
+  const rho = 1.724e-8 * (1 + 0.00393 * (tBus - 20));
+  const mu0 = 4 * Math.PI * 1e-7;
+  return Math.sqrt(rho / (Math.PI * f * mu0)) * 1000;
+}
+
+function setForm(f){
+  state.form = f;
+  document.querySelectorAll('[data-form]').forEach(b => b.classList.toggle('active', b.dataset.form === f));
+  updateAll();
+}
+
+function setOrient(o){
+  state.orient = o;
+  document.getElementById('btn-edge').classList.toggle('active', o === 'edge');
+  document.getElementById('btn-flat').classList.toggle('active', o === 'flat');
+  updateAll();
+}
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't1_1000_ok'){
+    state = { form:'3b', orient:'edge', bus:'1x60x8', ip:1000, temp:40 };
+  } else if (id === 't1_1000_bad'){
+    state = { form:'2b', orient:'edge', bus:'1x60x6', ip:1000, temp:40 };
+  } else if (id === 't1_1600_ok'){
+    state = { form:'3b', orient:'edge', bus:'2x60x8', ip:1600, temp:40 };
+  } else if (id === 't2_flat'){
+    state = { form:'2b', orient:'flat', bus:'1x80x8', ip:1300, temp:40 };
+  } else if (id === 'form4b'){
+    state = { form:'4b', orient:'edge', bus:'1x100x10', ip:1600, temp:40 };
+  }
+  document.getElementById('sel-bus').value = state.bus;
+  document.getElementById('rng-ip').value = state.ip;
+  document.getElementById('rng-temp').value = state.temp;
+  document.getElementById('rng-t2').value = state.temp;
+  document.getElementById('rng-ip2').value = state.ip;
+  document.querySelectorAll('[data-form]').forEach(b => b.classList.toggle('active', b.dataset.form === state.form));
+  document.getElementById('btn-edge').classList.toggle('active', state.orient === 'edge');
+  document.getElementById('btn-flat').classList.toggle('active', state.orient === 'flat');
+  updateAll();
+}
+
+function syncTemp(val){
+  state.temp = Number(val);
+  document.getElementById('rng-temp').value = val;
+  document.getElementById('rng-t2').value = val;
+  updateAll();
+}
+
+function syncIp(val){
+  state.ip = Number(val);
+  document.getElementById('rng-ip').value = val;
+  document.getElementById('rng-ip2').value = val;
+  updateAll();
+}
+
+function drawBusSvg(b, orient){
+  const g = document.getElementById('svg-bus-geom');
+  const cx = 664, cy = 160;
+  let html = '';
+  const scale = 1.15;
+  if (orient === 'edge'){
+    const h = b.w * scale;
+    const w = b.t * scale * 1.4;
+    const gap = w + 10;
+    const xs = b.n === 1 ? [cx - w/2] : [cx - w - gap/2, cx + gap/2];
+    xs.forEach(x => {
+      html += `<rect x="${x.toFixed(1)}" y="${(cy - h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#C68642" stroke="#1A1D20" stroke-width="1.3"/>`;
+    });
+    // Стрелки свободной конвекции вверх
+    html += `<line x1="${cx - 48}" y1="210" x2="${cx - 48}" y2="112" stroke="#1D5B37" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    html += `<polygon points="${cx-48},106 ${cx-52},116 ${cx-44},116" fill="#1D5B37"/>`;
+    html += `<line x1="${cx + 48}" y1="210" x2="${cx + 48}" y2="112" stroke="#1D5B37" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    html += `<polygon points="${cx+48},106 ${cx+44},116 ${cx+52},116" fill="#1D5B37"/>`;
+    html += `<text x="${cx}" y="228" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Свободная конвекция вдоль широких граней</text>`;
+  } else {
+    const w = b.w * scale * 1.25;
+    const h = b.t * scale * 1.4;
+    const gap = h + 10;
+    const ys = b.n === 1 ? [cy - h/2] : [cy - h - gap/2, cy + gap/2];
+    ys.forEach(y => {
+      html += `<rect x="${(cx - w/2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#C68642" stroke="#1A1D20" stroke-width="1.3"/>`;
+    });
+    // Тепловая подушка снизу
+    html += `<rect x="${(cx - w/2).toFixed(1)}" y="${(cy + h/2 + (b.n===2?gap/2+6:4)).toFixed(1)}" width="${w.toFixed(1)}" height="16" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1" stroke-dasharray="3 2"/>`;
+    html += `<text x="${cx}" y="${(cy + h/2 + (b.n===2?gap/2+17:15)).toFixed(1)}" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#9B1C1C">ЗАСТОЙ ТЁПЛОГО ВОЗДУХА</text>`;
+    html += `<text x="${cx}" y="228" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Снижение I_доп на ${b.w > 60 ? '8 %' : '5 %'} (п. 1.3.23 ПУЭ-7)</text>`;
+  }
+  g.innerHTML = html;
+}
+
+function updateAll(){
+  state.bus = document.getElementById('sel-bus').value;
+  state.ip = Number(document.getElementById('rng-ip').value);
+  state.temp = Number(document.getElementById('rng-temp').value);
+
+  document.getElementById('val-ip').textContent = state.ip + ' А';
+  document.getElementById('val-temp').textContent = '+' + state.temp + ' °C';
+  document.getElementById('val-t2').textContent = '+' + state.temp + ' °C';
+  document.getElementById('val-ip2').textContent = state.ip + ' А';
+
+  const b = BUS_DB[state.bus];
+  const kt = calcKt(state.temp);
+  const kor = state.orient === 'edge' ? 1.00 : b.flatK;
+  const iDop = b.iAc * kor * kt;
+  const loadPct = (state.ip / iDop) * 100;
+
+  // Перегородки SVG
+  document.getElementById('barrier-bus').style.display = state.form === '1' ? 'none' : 'inline';
+  document.getElementById('barrier-units').style.display = (state.form === '3b' || state.form === '4b') ? 'inline' : 'none';
+  document.getElementById('barrier-term-vert').style.display = state.form === '1' ? 'none' : 'inline';
+  document.getElementById('barrier-term-horiz').style.display = state.form === '4b' ? 'inline' : 'none';
+  document.getElementById('svg-form-lbl').textContent = `ФОРМА ${state.form} · ГОСТ IEC 61439-2-2024`;
+  document.getElementById('svg-qf1-lbl').textContent = `I_р = ${state.ip} А · U_imp = 8 кВ`;
+  document.getElementById('svg-bus-title').textContent = `${b.label} · ${state.orient === 'edge' ? 'НА РЕБРО' : 'ПЛАШМЯ'}`;
+
+  drawBusSvg(b, state.orient);
+
+  document.getElementById('svg-bus-info1').textContent = `I_табл (+25 °C): ${b.iAc} А (S = ${b.S} мм²)`;
+  document.getElementById('svg-bus-info2').textContent = `k_ор = ${fmt(kor,2)} · k_t = ${fmt(kt,2)}`;
+  const info3 = document.getElementById('svg-bus-info3');
+  info3.textContent = `I_доп (+${state.temp} °C) = ${fmt(iDop,1)} А`;
+  info3.setAttribute('fill', loadPct > 100 ? '#9B1C1C' : (loadPct > 92 ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-bus-info4').textContent = `Загрузка: ${fmt(loadPct,1)} % (I_р = ${state.ip} А)`;
+
+  // Карточки метрик
+  document.getElementById('v-idop').textContent = fmt(iDop,1) + ' А';
+  document.getElementById('s-idop').textContent = `при +${state.temp} °C, ${state.orient === 'edge' ? 'на ребро' : 'плашмя'}`;
+  document.getElementById('v-load').textContent = fmt(loadPct,1) + ' %';
+  document.getElementById('s-load').textContent = `I_р = ${state.ip} А`;
+
+  const mIdop = document.getElementById('m-idop');
+  const mLoad = document.getElementById('m-load');
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+
+  if (loadPct > 100){
+    mIdop.className = 'metric danger'; mLoad.className = 'metric danger';
+    pill.className = 'status-pill danger';
+    pill.textContent = `ПЕРЕГРУЗКА ШИНЫ (${fmt(loadPct,1)} %)`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Нарушение ПУЭ-7 табл. 1.3.31 / п. 1.3.23</strong>Шина Cu ${b.label} (${state.orient === 'edge' ? 'на ребро' : 'плашмя'}) при +${state.temp} °C допускает лишь <b>${fmt(iDop,1)} А</b> при нагрузке ${state.ip} А (перегрузка +${fmt(loadPct - 100,1)} %). Требуется увеличить сечение, развернуть шину на ребро или снизить температуру шкафа.`;
+  } else if (loadPct > 92){
+    mIdop.className = 'metric warn'; mLoad.className = 'metric warn';
+    pill.className = 'status-pill warn';
+    pill.textContent = `ГРАНИЧНЫЙ РЕЖИМ (${fmt(loadPct,1)} %)`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Граничная загрузка шины (запас ${fmt(100 - loadPct,1)} %)</strong>Шина Cu ${b.label} проходит по току (${fmt(iDop,1)} А ≥ ${state.ip} А), но запас минимален. При наличии 3-й гармоники (δ_150 = 5,90 мм) или повышении температуры выше +${state.temp} °C возникнет перегрев.`;
+  } else {
+    mIdop.className = 'metric ok'; mLoad.className = 'metric ok';
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: ЗАПАС ${fmt(100 - loadPct,1)} %`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный режим (ГОСТ IEC 61439-2-2024, ПУЭ-7 табл. 1.3.31)</strong>Шина Cu ${b.label} при +${state.temp} °C выдерживает <b>${fmt(iDop,1)} А</b> при нагрузке ${state.ip} А. Секционирование <b>Form ${state.form}</b> соответствует требованиям эксплуатации.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: I_доп от температуры для 5 конфигураций
+  {
+    const { ctx, w, h } = setupCanvas('cv-bus');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:56, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const xOf = t => pad.l + ((t - 25) / 30) * pw;
+    const yOf = i => pad.t + ph - ((i - 600) / 1900) * ph;
+
+    // Сетка
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 25; t <= 55; t += 5){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+' + t + '°', x, pad.t + ph + 16);
+    }
+    for (let i = 800; i <= 2400; i += 400){
+      const y = yOf(i); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(i), pad.l - 6, y + 4);
+    }
+    // Оси
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Температура воздуха внутри шкафа T_окр, °C', pad.l + pw/2, h - 6);
+    ctx.save(); ctx.translate(14, pad.t + ph/2); ctx.rotate(-Math.PI/2); ctx.fillText('I_доп (AC, на ребро), А', 0, 0); ctx.restore();
+
+    // Горизонтальная линия текущего I_p
+    const yIp = yOf(state.ip);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yIp); ctx.lineTo(pad.l + pw, yIp); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`I_р = ${state.ip} А`, pad.l + pw - 4, yIp - 5);
+
+    // Кривые конфигураций
+    const list = [
+      { k:'1x60x6',   c:'#9B1C1C', lbl:'1×60×6' },
+      { k:'1x60x8',   c:'#1D5B37', lbl:'1×60×8' },
+      { k:'2x60x6',   c:'#8A530B', lbl:'2×60×6' },
+      { k:'2x60x8',   c:'#1E3A5F', lbl:'2×60×8' },
+      { k:'1x100x10', c:'#525860', lbl:'1×100×10' }
+    ];
+    list.forEach(item => {
+      const b = BUS_DB[item.k];
+      ctx.strokeStyle = item.c; ctx.lineWidth = state.bus === item.k ? 2.6 : 1.5;
+      ctx.beginPath();
+      for (let t = 25; t <= 55; t += 1){
+        const x = xOf(t), y = yOf(b.iAc * calcKt(t));
+        if (t === 25) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      const yEnd = yOf(b.iAc * calcKt(25));
+      ctx.fillStyle = item.c; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(item.lbl, pad.l + 4, yEnd - 3);
+    });
+
+    // Живая точка текущего режима
+    const curB = BUS_DB[state.bus];
+    const curI = curB.iAc * calcKt(state.temp);
+    const mx = xOf(state.temp), my = yOf(curI);
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#15261F'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`${fmt(curI,1)} А`, Math.min(mx + 8, pad.l + pw - 68), my - 6);
+  }
+
+  // График 2: На ребро vs плашмя + скин-слой
+  {
+    const { ctx, w, h } = setupCanvas('cv-orient');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const freq = Number(document.getElementById('rng-freq').value);
+    const tBus = Number(document.getElementById('rng-tbus').value);
+    document.getElementById('val-freq').textContent = freq + ' Гц';
+    document.getElementById('val-tbus').textContent = '+' + tBus + ' °C';
+    const delta = skinDepthMm(freq, tBus);
+    document.getElementById('v-skin').textContent = fmt(delta, 2) + ' мм';
+    document.getElementById('s-skin').textContent = `${freq} Гц, +${tBus} °C`;
+    document.getElementById('svg-bus-info5').textContent = `Скин-слой δ_${freq} = ${fmt(delta,2)} мм (+${tBus} °C)`;
+
+    const pad = { l:56, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = f => pad.l + ((f - 50) / 300) * pw;
+    const yOf = d => pad.t + ph - (d / 14) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let f = 50; f <= 350; f += 50){
+      const x = xOf(f); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(f), x, pad.t + ph + 16);
+    }
+    for (let d = 0; d <= 14; d += 2){
+      const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(d), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Частота тока f, Гц (50 Гц — основная, 150 Гц — 3-я гармоника)', pad.l + pw/2, h - 6);
+    ctx.save(); ctx.translate(14, pad.t + ph/2); ctx.rotate(-Math.PI/2); ctx.fillText('Глубина скин-слоя δ, мм', 0, 0); ctx.restore();
+
+    // Линия толщины шины 10 мм и 8 мм
+    const y10 = yOf(10);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(pad.l + pw, y10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Толщина шины 10 мм (предел при 50 Гц)', pad.l + pw - 4, y10 - 5);
+
+    // Кривая δ(f)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let f = 50; f <= 350; f += 5){
+      const x = xOf(f), y = yOf(skinDepthMm(f, tBus));
+      if (f === 50) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Точка
+    const mx = xOf(freq), my = yOf(delta);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`δ = ${fmt(delta,2)} мм`, Math.min(mx + 8, pad.l + pw - 85), my - 6);
+
+    document.getElementById('eq-t2').innerHTML =
+      `δ(${freq} Гц, +${tBus} °C) = <b>${fmt(delta,2)} мм</b> (эталон 50 Гц/70 °C: 10,22 мм; 150 Гц: 5,90 мм)<br>` +
+      `Задача 2 (Cu 80×8, +40 °C): на ребро 1368,9 А → плашмя 1259,4 А (ΔI = −109,5 А; при 1300 А перегрузка +3,2 %)`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: План прохода (Задача 3)
+  {
+    const { ctx, w, h } = setupCanvas('cv-aisle');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const L = Number(document.getElementById('rng-len').value);
+    const mode = document.getElementById('sel-aisle').value;
+    document.getElementById('val-len').textContent = fmt(L, 1) + ' м';
+
+    const D = 0.80, Wd = 0.60;
+    let Bmin = 0.80, rows = 1, Bost = 0, Brec = 0.80, desc = '';
+    if (mode === 'closed'){
+      Bmin = 0.80; rows = 1; Bost = Bmin - Wd; Brec = 1.20;
+      desc = 'Закрытые панели (IP20/31): B_мин = 0,80 м';
+    } else if (mode === 'single'){
+      Bmin = L > 7.0 ? 1.20 : 1.00; rows = 1; Bost = Bmin - Wd; Brec = 1.40;
+      desc = L > 7.0 ? 'Односторонний открытый (L > 7 м): B_прох >= 1,20 м' : 'Односторонний открытый (L <= 7 м): B_прох >= 1,00 м';
+    } else {
+      Bmin = 1.50; rows = 2; Bost = Bmin - 2 * Wd; Brec = 1.80;
+      desc = 'Двухсторонний открытый: B_прох >= 1,50 м (при 2 дв. остаётся 0,30 м!)';
+    }
+    const Bpom = rows === 1 ? (D + Bmin) : (2 * D + Bmin);
+
+    // Рисуем разрез электрощитовой в масштабе
+    const scale = Math.min((w - 80) / (Bpom + 0.6), 140);
+    const startX = (w - Bpom * scale) / 2;
+    const topY = 54, cabH = 150;
+
+    // Стены помещения
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 2;
+    ctx.strokeRect(startX, topY - 10, Bpom * scale, cabH + 20);
+
+    // Шкаф слева
+    ctx.fillStyle = '#EAE6DC'; ctx.strokeStyle = '#15261F'; ctx.lineWidth = 1.5;
+    ctx.fillRect(startX, topY, D * scale, cabH);
+    ctx.strokeRect(startX, topY, D * scale, cabH);
+    ctx.fillStyle = '#15261F'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+    ctx.fillText('ГРЩ 1', startX + D*scale/2, topY + cabH/2 - 4);
+    ctx.font = '10px Consolas,monospace';
+    ctx.fillText('0,80 м', startX + D*scale/2, topY + cabH/2 + 12);
+
+    // Открытая дверь 1
+    ctx.strokeStyle = '#8A6B3B'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(startX + D*scale, topY + 20); ctx.lineTo(startX + (D + Wd)*scale, topY + 20); ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.arc(startX + D*scale, topY + 20, Wd*scale, 0, Math.PI/2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Шкаф справа (если 2 ряда)
+    if (rows === 2){
+      const rx = startX + (D + Bmin)*scale;
+      ctx.fillStyle = '#EAE6DC'; ctx.strokeStyle = '#15261F'; ctx.lineWidth = 1.5;
+      ctx.fillRect(rx, topY, D * scale, cabH);
+      ctx.strokeRect(rx, topY, D * scale, cabH);
+      ctx.fillStyle = '#15261F'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('ГРЩ 2', rx + D*scale/2, topY + cabH/2 - 4);
+      ctx.font = '10px Consolas,monospace';
+      ctx.fillText('0,80 м', rx + D*scale/2, topY + cabH/2 + 12);
+      // Открытая дверь 2
+      ctx.strokeStyle = '#8A6B3B'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(rx, topY + 20); ctx.lineTo(rx - Wd*scale, topY + 20); ctx.stroke();
+    }
+
+    // Размерная линия прохода Bmin
+    const ax1 = startX + D*scale, ax2 = startX + (D + Bmin)*scale, ay = topY + cabH + 34;
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke();
+    ctx.fillStyle = '#1E3A5F'; ctx.font = 'bold 11.5px Consolas,monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`B_прох = ${fmt(Bmin,2)} м (B_пом = ${fmt(Bpom,2)} м)`, (ax1 + ax2)/2, ay + 16);
+
+    // Остаточный проход при открытой двери
+    const ostColor = Bost < 0.60 ? '#9B1C1C' : '#1D5B37';
+    ctx.fillStyle = ostColor; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Остаток при открытой двери: ${fmt(Bost,2)} м ${Bost < 0.60 ? '(< 0,60 м — стеснено!)' : '(норма >= 0,60 м)'}`, w/2, 26);
+
+    document.getElementById('eq-t3').innerHTML =
+      `${desc}. Ширина помещения B_пом = <b>${fmt(Bpom,2)} м</b>; остаток при открытых дверях (W_дв = 0,60 м): <b>${fmt(Bost,2)} м</b> (рек. проход для 2 рядов >= 1,80 м).`;
+  }
+
+  // График 4: Зазоры и пути утечки
+  {
+    const { ctx, w, h } = setupCanvas('cv-iso');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const ui = document.getElementById('sel-ui').value;
+    const uimp = Number(document.getElementById('sel-uimp').value);
+
+    const dClear = uimp === 8 ? 8.0 : 5.5;
+    const creepMap = {
+      '400': [5.0, 5.6, 6.3],
+      '630': [8.0, 9.0, 10.0],
+      '800': [10.0, 11.0, 12.5]
+    };
+    const raw = creepMap[ui];
+    const eff = raw.map(v => Math.max(v, dClear));
+    const labels = ['Гр. I (СИТ>600)', 'Гр. II (400–600)', 'Гр. IIIa (175–400)'];
+
+    document.getElementById('v-iso').textContent = `${fmt(dClear,1)} / ${fmt(eff[0],1)} мм`;
+    document.getElementById('s-iso').textContent = `U_i=${ui} В, U_imp=${uimp} кВ`;
+
+    const pad = { l:52, r:20, t:26, b:46 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 14) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 14; v += 2){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(v), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Столбцы
+    const bw = pw / 3;
+    labels.forEach((lbl, idx) => {
+      const cx = pad.l + bw * (idx + 0.5);
+      // Табличный путь утечки
+      const yRaw = yOf(raw[idx]);
+      ctx.fillStyle = '#DCD6CA';
+      ctx.fillRect(cx - 34, yRaw, 30, pad.t + ph - yRaw);
+      ctx.fillStyle = '#525860'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(raw[idx],1), cx - 19, yRaw - 4);
+
+      // Итоговый путь утечки по п. 8.3.3
+      const yEff = yOf(eff[idx]);
+      ctx.fillStyle = eff[idx] > raw[idx] ? '#8A6B3B' : '#1E3A5F';
+      ctx.fillRect(cx + 4, yEff, 30, pad.t + ph - yEff);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas,monospace';
+      ctx.fillText(fmt(eff[idx],1), cx + 19, yEff - 4);
+
+      ctx.fillStyle = '#1A1D20'; ctx.font = '10.5px sans-serif';
+      ctx.fillText(lbl, cx, pad.t + ph + 16);
+    });
+
+    // Линия воздушного зазора d_возд
+    const yClr = yOf(dClear);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yClr); ctx.lineTo(pad.l + pw, yClr); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`d_возд = ${fmt(dClear,1)} мм (U_imp = ${uimp} кВ)`, pad.l + pw - 4, yClr - 6);
+
+    ctx.fillStyle = '#525860'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Серый — L_ут,табл (табл. 2); цветной — итоговый L_ут,факт = max(L_ут,табл; d_возд)', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-iso').innerHTML =
+      `U_i = ${ui} В, U_imp = ${uimp} кВ (степень загр. 3): d_возд = <b>${fmt(dClear,1)} мм</b>; итоговый L_ут,факт: Гр. I = <b>${fmt(eff[0],1)} мм</b>, Гр. II = <b>${fmt(eff[1],1)} мм</b>, Гр. IIIa = <b>${fmt(eff[2],1)} мм</b>.`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

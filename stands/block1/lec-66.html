@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 66. Перегрузка нулевого проводника 3-й гармоникой — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 66. Перегрузка нулевого проводника 3-й гармоникой (150 Гц)</h1>
+        <p>Интерактивный стенд (Тип Б): сложение I_N = 3·I₃, граница √3 (173 %) vs 300 %, табл. E.52.1 и защита 4P</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.5.52-2011 (E.52.1)</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.43-2012 (п. 431.2.3)</span>
+      <span class="norm-tag">ПУЭ-7 п. 1.3.2</span>
+      <span class="norm-tag">ГОСТ 32144-2013</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Четырёхпроводная схема и перегрев N</button>
+    <button class="tab-btn" data-tab="1">§ 2. Волны 150 Гц и кривая I_N / I_ф (√3 → 300 %)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Табл. E.52.1 (30 кВт) и ошибка клещей</button>
+    <button class="tab-btn" data-tab="3">§ 4. 5 решений, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Схема 3L+N (Э3): суммирование 3-й гармоники в нейтрали и работа 3P vs 4P</h2>
+          <span class="status-pill st-danger" id="g-status">ПЕРЕГРУЗКА N: 154,3 %</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="neut-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="22" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">СХЕМА Э3 ОФИСНОГО ФИДЕРА 3×400/230 В (СИММЕТРИЧНАЯ НАГРУЗКА + 3-Я ГАРМОНИКА 150 Гц)</text>
+            <text id="svg-sub" x="800" y="38" text-anchor="end" font-family="Consolas,monospace" font-size="10.2" fill="#1E3A5F">h₃ = 60 % | I_ф = 53,16 А | I_N = 82,04 А</text>
+
+            <!-- Transformer Dyn11 block -->
+            <rect x="24" y="64" width="110" height="236" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.4"/>
+            <text x="79" y="84" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">ТП Δ/Yн</text>
+            <circle cx="62" cy="145" r="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.5"/>
+            <circle cx="92" cy="145" r="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.5"/>
+            <text x="58" y="149" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5">Δ</text>
+            <text x="96" y="149" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5">Yн</text>
+            <text x="79" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#9B1C1C">I₃ замыкается</text>
+            <text x="79" y="201" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#9B1C1C">в обмотке Δ</text>
+            <text id="txt-tr-n" x="79" y="276" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">Нейтраль N</text>
+
+            <!-- 4 Conductors L1, L2, L3, N -->
+            <line x1="134" y1="95" x2="625" y2="95" stroke="#8A6B3B" stroke-width="2.2"/>
+            <line x1="134" y1="145" x2="625" y2="145" stroke="#1D5B37" stroke-width="2.2"/>
+            <line x1="134" y1="195" x2="625" y2="195" stroke="#3E454D" stroke-width="2.2"/>
+            <line id="line-n" x1="134" y1="258" x2="625" y2="258" stroke="#9B1C1C" stroke-width="4.2"/>
+            <text x="145" y="88" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A6B3B" id="lbl-l1">L1: 53,16 А</text>
+            <text x="145" y="138" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37" id="lbl-l2">L2: 53,16 А</text>
+            <text x="145" y="188" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#3E454D" id="lbl-l3">L3: 53,16 А</text>
+            <text x="145" y="248" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#9B1C1C" id="lbl-ln">N: 82,04 А (154,3 % от I_ф!)</text>
+
+            <!-- QF Breaker Box (3P vs 4P) -->
+            <rect id="qf-box" x="265" y="68" width="108" height="222" rx="2" fill="#FDF3E3" stroke="#8A530B" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text id="txt-qf-h" x="319" y="83" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#8A530B">QF 3P (50 А)</text>
+            <!-- 3 phase poles -->
+            <g transform="translate(285,81)" stroke="#161A1D" fill="none">
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(285,131)" stroke="#161A1D" fill="none">
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(285,181)" stroke="#161A1D" fill="none">
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <!-- 4th pole (N) visibility toggled -->
+            <g id="pole-n" transform="translate(285,244)" stroke="#1D5B37" fill="none" opacity="0.2">
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <text id="txt-qf-st" x="319" y="282" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">N НЕ КОНТРОЛИРУЕТСЯ!</text>
+
+            <!-- Cable & Thermal Box -->
+            <rect id="cab-box" x="405" y="218" width="190" height="72" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text id="txt-cab-1" x="500" y="236" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">ВВГнг(А)-LS 5×10 мм²</text>
+            <text id="txt-cab-2" x="500" y="254" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">Нагрев N: P_N / P_ф = 2,38×</text>
+            <text id="txt-cab-3" x="500" y="272" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Табл. E.52.1: нужно 5×25 мм²</text>
+
+            <!-- Office Nonlinear Load -->
+            <rect x="625" y="64" width="170" height="236" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text x="710" y="84" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">Офис (ПК + LED)</text>
+            <rect x="642" y="96" width="136" height="32" fill="#FFFFFF" stroke="#8A6B3B" stroke-width="1.2"/>
+            <text x="710" y="116" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L1–N: БП + LED (I₃)</text>
+            <rect x="642" y="138" width="136" height="32" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.2"/>
+            <text x="710" y="158" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L2–N: БП + LED (I₃)</text>
+            <rect x="642" y="180" width="136" height="32" fill="#FFFFFF" stroke="#3E454D" stroke-width="1.2"/>
+            <text x="710" y="200" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L3–N: БП + LED (I₃)</text>
+            <text x="710" y="238" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">Синфазно в N:</text>
+            <text id="txt-sum-n" x="710" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">I_N = 3 · I₃ = 82,0 А</text>
+            <text id="txt-flt-st" x="710" y="280" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Фильтр 150 Гц: нет</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ Р 50571.5.52-2011, ГОСТ Р 50571.4.43-2012):</text>
+            <g transform="translate(36,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (× комм., ⊓ тепл., ⊂ эл.-магн.)</text>
+              <circle cx="12" cy="30" r="6" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.1"/>
+              <circle cx="22" cy="30" r="6" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">ТП Δ/Yн — силовой трансформатор 10/0,4 кВ</text>
+            </g>
+            <g transform="translate(385,360)">
+              <line x1="0" y1="12" x2="26" y2="12" stroke="#9B1C1C" stroke-width="3.2"/>
+              <text x="34" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">N — нулевой рабочий (I_N = 3·I₃, 150 Гц)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">4P (п. 431.2.3) — защита N с отключением фаз</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Ток нейтрали I_N</div><div class="m-val" id="m1-v">82,04 А</div><div class="m-sub" id="m1-s">154,3 % от фазы</div></div>
+          <div class="metric"><div class="m-lbl">Нагрев N (P_N/P_ф)</div><div class="m-val" id="m2-v">2,38×</div><div class="m-sub" id="m2-s">при S_N = S_ф</div></div>
+          <div class="metric"><div class="m-lbl">Табл. E.52.1 (k_гарм)</div><div class="m-val" id="m3-v">1,00 (по I_N)</div><div class="m-sub" id="m3-s">I_дд ≥ 82,04 А</div></div>
+          <div class="metric"><div class="m-lbl">Сечение (способ C)</div><div class="m-val" id="m4-v">5×25 мм²</div><div class="m-sub" id="m4-s">ВВГнг(А)-LS (93 А)</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии перегрузки нейтрали</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="eq"><strong>Задача 1: Точка I_N = I_ф</strong><span>h₃=35,36 %, I₁=50 А → 53,03 А</span></button>
+          <button class="preset-btn" data-preset="sqrt3"><strong>Задача 1: Предел √3</strong><span>h₃=70,71 % → I_N = 173,2 %</span></button>
+          <button class="preset-btn active" data-preset="t2"><strong>Задача 2: Фидер 30 кВт</strong><span>h₃=60 %, I_N=82,0 А → 5×25 мм²</span></button>
+          <button class="preset-btn" data-preset="flt"><strong>Стояк 80 А + фильтр</strong><span>Подавление 85 % → I_N 19,8 А</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-3p">Автомат 3P (слепой к N)</button>
+          <button class="tgl-btn" id="btn-4p">Автомат 4P (п. 431.2.3)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-sn1">S_N = 1,0·S_ф</button>
+          <button class="tgl-btn" id="btn-sn05">Зауженный 0,5·S_ф</button>
+          <button class="tgl-btn" id="btn-sn2">Двойной 2·S_ф</button>
+        </div>
+
+        <div class="verdict v-danger" id="g-verdict">
+          Опасная перегрузка нулевого проводника! При h₃ = 60 % ток в нейтрали достигает 82,04 А (154,3 % от фазного 53,16 А). Обычный 3P-автомат 50 А не срабатывает, а кабель 5×10 мм² (I_дд = 52 А) перегревается на +58 %. По ГОСТ Р 50571.5.52-2011 табл. E.52.1 требуется 5×25 мм² и защита 4P.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры офисного фидера</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Основной ток фазы I₁ (А) <span id="v-i1">45,6 А</span></label><input type="range" id="s-i1" min="15" max="100" step="0.5" value="45.6"></div>
+            <div class="ctrl"><label>Доля 3-й гармоники h₃ = I₃/I₁ (%) <span id="v-h3">60 %</span></label><input type="range" id="s-h3" min="0" max="100" step="1" value="60"></div>
+            <div class="ctrl"><label>Подавление фильтром 150 Гц (%) <span id="v-flt">0 %</span></label><input type="range" id="s-flt" min="0" max="90" step="5" value="0"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Синфазное сложение 3-й гармоники (150 Гц) в нулевом проводе</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Доля h₃ (%) <span id="v-p1-h3">60 %</span></label><input type="range" id="s-p1-h3" min="0" max="100" step="2" value="60"></div>
+          <div class="ctrl"><label>Несимметрия 50 Гц I_N,50 (А) <span id="v-p1-n50">0 А</span></label><input type="range" id="s-p1-n50" min="0" max="30" step="1" value="0"></div>
+        </div>
+        <canvas class="plot" id="c-waves"></canvas>
+        <div class="equation" id="eq-waves">i_N(t) = i_A + i_B + i_C = 3·I_m3·sin(3ωt) | 50 Гц гасится, 150 Гц утраивается!</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Отношение I_N / I_ф = 3h₃ / √(1+h₃²): от √3 (173 %) до 300 %</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Диапазон h₃ на графике (%) <span id="v-p2-max">120 %</span></label><input type="range" id="s-p2-max" min="100" max="300" step="20" value="120"></div>
+          <div class="ctrl"><label>Ток I₁ (А) <span id="v-p2-i1">50 А</span></label><input type="range" id="s-p2-i1" min="20" max="100" step="5" value="50"></div>
+        </div>
+        <canvas class="plot" id="c-ratio"></canvas>
+        <div class="equation" id="eq-ratio">h₃=35,36 % → I_N=I_ф (100 %) | h₃=70,71 % → √3 (173,2 %, импульсы) | h₃→∞ → предел 300 %</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Подбор фидера 30 кВт по табл. E.52.1 (ГОСТ Р 50571.5.52)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Мощность этажа P (кВт) <span id="v-p3-p">30 кВт</span></label><input type="range" id="s-p3-p" min="15" max="60" step="5" value="30"></div>
+          <div class="ctrl"><label>cos φ₁ нагрузки <span id="v-p3-pf">0,95</span></label><input type="range" id="s-p3-pf" min="0.80" max="1.00" step="0.01" value="0.95"></div>
+        </div>
+        <canvas class="plot" id="c-e521"></canvas>
+        <div class="equation" id="eq-e521">30 кВт (I₁=45,58 А): 10 %→5×10 (45,8 А) | 25 %→5×16 (54,6 А) | 40 %→5×16 (63,6 А) | 60 %→5×25 (82,0 А)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Ошибка обычных клещей (Average-sensing vs True-RMS)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Ширина импульса δ (град.) <span id="v-p4-d">30°</span></label><input type="range" id="s-p4-d" min="15" max="90" step="5" value="30"></div>
+          <div class="ctrl"><label>Амплитуда импульса I_m (А) <span id="v-p4-im">60 А</span></label><input type="range" id="s-p4-im" min="20" max="100" step="5" value="60"></div>
+        </div>
+        <canvas class="plot" id="c-clamp"></canvas>
+        <div class="equation" id="eq-clamp">При δ=30°: True-RMS = 30,00 А vs обычные клещи = 21,21 А (−29,3 % по току → занижение нагрева в 2,00×!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение 5 инженерных решений защиты нейтрали</h2></div>
+        <table class="acad">
+          <thead><tr><th>Решение</th><th>Снижение I_N</th><th>Медь (стояк 80 А)</th><th>Особенности</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Увеличение всего кабеля (5×S)</strong></td><td>не снижает</td><td>5×50/70 (250–350 мм²)</td><td>Просто, но перерасход меди, не спасает ТП</td></tr>
+            <tr><td><strong>2. Двойной N (3L+2N+PE)</strong></td><td>делит на 2</td><td>141 мм² (−43,6…−59,7 %)</td><td>Обе жилы N строго равной длины</td></tr>
+            <tr><td><strong>3. Блокирующий фильтр 150 Гц</strong></td><td><strong>70–90 %</strong></td><td>5×25 (125 мм²) + фильтр</td><td>Пассивный, разгружает N и Δ-обмотку ТП</td></tr>
+            <tr><td><strong>4. Трансформатор zig-zag</strong></td><td><strong>75–90 %</strong></td><td>Локальное замыкание I₃</td><td>Ставится ближе к нагрузке при реконструкции</td></tr>
+            <tr><td><strong>5. Активный фильтр (APF/SHAPF)</strong></td><td><strong>85–95 %</strong></td><td>Чистит весь спектр</td><td>Макс. CAPEX, корректирует cos φ и перекос</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист аудита офисного щита 0,4 кВ</h2></div>
+        <ol class="check-list">
+          <li><strong>Только True-RMS:</strong> замерьте L1, L2, L3, N при пиковой дневной нагрузке; признак 3-й гармоники — `I_N > 0,8·I_ф` при равных фазах.</li>
+          <li><strong>Не путайте N и PE:</strong> п. 1.7.126 и табл. 1.7.5 ПУЭ-7 относятся только к защитному `PE`; рабочий `N` в офисе заужать запрещено!</li>
+          <li><strong>Пороги табл. E.52.1:</strong> `0–15 %` (k=1 по I_ф), `15–33 %` (k=0,86 по I_ф), `33–45 %` (k=0,86 по I_N), `> 45 %` (k=1 по I_N).</li>
+          <li><strong>Защита 4P (п. 431.2.3):</strong> при `h₃ > 33 %` контролируйте перегрузку N с одновременным отключением фаз (N размыкается позже / замыкается раньше).</li>
+          <li><strong>Скин-эффект 150 Гц:</strong> глубина скин-слоя в меди падает с `9,42 мм` (50 Гц) до `5,44 мм` (150 Гц) и `3,14 мм` (450 Гц).</li>
+          <li><strong>Правило Аррениуса:</strong> при `I_N = 1,6·I_ф` нагрев N в `2,56×` выше фазы (`5,12×` при зауженном N), старение ПВХ ускоряется в десятки раз.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> сбалансированные фазы в офисе не означают пустой ноль. Токи 3-й, 9-й и 15-й гармоник синфазно складываются в N (`I_N = 3·I₃`). Граница `√3 ≈ 173 %` работает для неперекрывающихся импульсов, а теоретический предел чистой 3-й гармоники — `300 %`. Считайте кабель по <strong>ГОСТ Р 50571.5.52-2011 (табл. E.52.1)</strong> и защищайте N <strong>4P-автоматом</strong>.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> диагностику нулевых шин, замеры True-RMS и тепловизионный контроль действующих щитов 0,4 кВ выполняет только квалифицированный персонал по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> с применением СИЗ. Протяжка клемм, замена кабеля, установка 4P-автомата и фильтров выполняются только при снятом напряжении. <strong>Никогда не размыкайте нулевой рабочий проводник N под нагрузкой!</strong>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ Р 50571.5.52-2011</strong> (п. 524.2, Прил. E табл. E.52.1, табл. B.52.2 / B.52.4).</li>
+          <li><strong>ГОСТ Р 50571.4.43-2012</strong> (п. 431.2, п. 431.2.3, п. 431.3 — защита нейтрального проводника).</li>
+          <li><strong>ПУЭ-7</strong> (п. 1.3.2 — N; п. 1.7.126 — только PE); <strong>СП 256.1325800.2016</strong> (Изм. № 9); <strong>ГОСТ 31996-2012</strong>.</li>
+          <li>Lazar T. et al. (2026). Impact of Triplen Harmonics on Neutral Overheating. <em>Energies</em>, 19(7). <a href="https://doi.org/10.3390/en19071743" target="_blank" rel="noopener">DOI: 10.3390/en19071743</a></li>
+          <li>Freitas S. et al. (2023). Hybrid 3-Phase 4-Wire Shunt Active Power Filter. <em>Energies</em>, 16(3). <a href="https://doi.org/10.3390/en16031384" target="_blank" rel="noopener">DOI: 10.3390/en16031384</a></li>
+          <li>Bhat V.V., Pius P. (2022). Third harmonic blocking transformer. <em>IJEECS</em>, 25(2). <a href="https://doi.org/10.11591/ijeecs.v25.i2.pp697-709" target="_blank" rel="noopener">DOI: 10.11591/ijeecs.v25.i2.pp697-709</a></li>
+          <li>Khanin Yu.I. et al. (2026). Electromagnetic compensator of 3rd harmonic in neutral. <em>Vestnik IGEU</em>, (3). <a href="https://doi.org/10.17588/2072-2672.2026.3.052-058" target="_blank" rel="noopener">DOI: 10.17588/2072-2672.2026.3.052-058</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 65</em> мы разобрали спектр гармоник и K-фактор; здесь защитили нулевой проводник от 150 Гц; в <em>Лекции 67</em> разберём, как гармоники взаимодействуют с конденсаторными батареями (УКМ) и вызывают резонанс.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't2',
+    i1: 45.58,
+    h3: 60,
+    fltPct: 0,
+    is4P: false,
+    snRatio: 1.0,
+    n50: 0,
+    maxH3Plot: 120,
+    p2I1: 50,
+    p3P: 30,
+    p3Pf: 0.95,
+    p4Deg: 30,
+    p4Im: 60
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 'eq') {
+      state.i1 = 50; state.h3 = 35.4; state.fltPct = 0; state.is4P = false; state.snRatio = 1.0;
+    } else if (name === 'sqrt3') {
+      state.i1 = 50; state.h3 = 70.7; state.fltPct = 0; state.is4P = false; state.snRatio = 1.0;
+    } else if (name === 't2') {
+      state.i1 = 45.58; state.h3 = 60; state.fltPct = 0; state.is4P = false; state.snRatio = 1.0;
+    } else if (name === 'flt') {
+      state.i1 = 80; state.h3 = 55; state.fltPct = 85; state.is4P = true; state.snRatio = 1.0;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-i1').value = state.i1;
+    $('s-h3').value = Math.round(state.h3);
+    $('s-flt').value = state.fltPct;
+    $('s-p1-h3').value = Math.round(state.h3);
+    $('btn-3p').classList.toggle('active', !state.is4P);
+    $('btn-4p').classList.toggle('active', state.is4P);
+    $('btn-sn1').classList.toggle('active', state.snRatio === 1.0);
+    $('btn-sn05').classList.toggle('active', state.snRatio === 0.5);
+    $('btn-sn2').classList.toggle('active', state.snRatio === 2.0);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-3p').addEventListener('click', () => { state.is4P = false; syncInputs(); updateAll(); });
+  $('btn-4p').addEventListener('click', () => { state.is4P = true; syncInputs(); updateAll(); });
+  $('btn-sn1').addEventListener('click', () => { state.snRatio = 1.0; syncInputs(); updateAll(); });
+  $('btn-sn05').addEventListener('click', () => { state.snRatio = 0.5; syncInputs(); updateAll(); });
+  $('btn-sn2').addEventListener('click', () => { state.snRatio = 2.0; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-i1', v => state.i1 = v);
+  bindR('s-h3', v => { state.h3 = v; $('s-p1-h3').value = v; });
+  bindR('s-flt', v => state.fltPct = v);
+  bindR('s-p1-h3', v => { state.h3 = v; $('s-h3').value = v; });
+  bindR('s-p1-n50', v => state.n50 = v);
+  bindR('s-p2-max', v => state.maxH3Plot = v);
+  bindR('s-p2-i1', v => state.p2I1 = v);
+  bindR('s-p3-p', v => state.p3P = v);
+  bindR('s-p3-pf', v => state.p3Pf = v);
+  bindR('s-p4-d', v => state.p4Deg = v);
+  bindR('s-p4-im', v => state.p4Im = v);
+
+  function pickCable(iReq) {
+    const tbl = [[4,32],[6,41],[10,52],[16,69],[25,93],[35,115],[50,140],[70,175],[95,215]];
+    for (const [s, idd] of tbl) if (idd >= iReq) return { s, idd };
+    return { s: 120, idd: 250 };
+  }
+
+  function calcE521(i1, h3Pct) {
+    const h3 = h3Pct / 100;
+    const i3 = i1 * h3;
+    const iPh = Math.hypot(i1, i3);
+    const iN = 3 * i3;
+    let k = 1.0, base = iPh, baseLbl = 'по I_ф';
+    if (h3Pct > 45) { k = 1.0; base = iN; baseLbl = 'по I_N'; }
+    else if (h3Pct > 33) { k = 0.86; base = Math.max(iPh, iN); baseLbl = 'по I_N'; }
+    else if (h3Pct > 15) { k = 0.86; base = iPh; baseLbl = 'по I_ф'; }
+    const iReq = base / k;
+    return { i3, iPh, iN, k, baseLbl, iReq, cab: pickCable(iReq) };
+  }
+
+  function updateSVG() {
+    const h3Eff = state.h3 * (1 - state.fltPct / 100);
+    const r = calcE521(state.i1, h3Eff);
+    const iNSum = Math.hypot(r.iN, state.n50);
+    const ratioPct = (iNSum / r.iPh) * 100;
+    const heatMult = ((iNSum / r.iPh) ** 2) * (1 / state.snRatio);
+
+    $('v-i1').textContent = fmt(state.i1, 1) + ' А';
+    $('v-h3').textContent = fmt(state.h3, 1) + ' %';
+    $('v-flt').textContent = fmt(state.fltPct, 0) + ' %';
+    $('v-p1-h3').textContent = fmt(state.h3, 0) + ' %';
+    $('v-p1-n50').textContent = fmt(state.n50, 0) + ' А';
+    $('v-p2-max').textContent = fmt(state.maxH3Plot, 0) + ' %';
+    $('v-p2-i1').textContent = fmt(state.p2I1, 0) + ' А';
+    $('v-p3-p').textContent = fmt(state.p3P, 0) + ' кВт';
+    $('v-p3-pf').textContent = fmt(state.p3Pf, 2);
+    $('v-p4-d').textContent = fmt(state.p4Deg, 0) + '°';
+    $('v-p4-im').textContent = fmt(state.p4Im, 0) + ' А';
+
+    $('svg-sub').textContent = 'h₃(эфф) = ' + fmt(h3Eff,1) + ' % | I_ф = ' + fmt(r.iPh,2) + ' А | I_N = ' + fmt(iNSum,2) + ' А';
+    $('lbl-l1').textContent = 'L1: ' + fmt(r.iPh, 2) + ' А';
+    $('lbl-l2').textContent = 'L2: ' + fmt(r.iPh, 2) + ' А';
+    $('lbl-l3').textContent = 'L3: ' + fmt(r.iPh, 2) + ' А';
+    $('lbl-ln').textContent = 'N: ' + fmt(iNSum, 2) + ' А (' + fmt(ratioPct, 1) + ' % от I_ф)';
+
+    const nHot = ratioPct > 100 || heatMult > 1.2;
+    $('line-n').setAttribute('stroke', nHot ? '#9B1C1C' : '#1E3A5F');
+    $('line-n').setAttribute('stroke-width', nHot ? '4.5' : '2.6');
+    $('lbl-ln').setAttribute('fill', nHot ? '#9B1C1C' : '#1E3A5F');
+
+    $('pole-n').setAttribute('opacity', state.is4P ? '1' : '0.18');
+    $('qf-box').setAttribute('fill', state.is4P ? '#E9F3EC' : '#FDF3E3');
+    $('qf-box').setAttribute('stroke', state.is4P ? '#1D5B37' : '#8A530B');
+    $('txt-qf-h').setAttribute('fill', state.is4P ? '#1D5B37' : '#8A530B');
+    $('txt-qf-h').textContent = state.is4P ? 'QF 4P (защита N)' : 'QF 3P (без N)';
+    $('txt-qf-st').setAttribute('fill', state.is4P ? '#1D5B37' : '#9B1C1C');
+    $('txt-qf-st').textContent = state.is4P ? 'N ЗАЩИЩЁН (431.2.3)' : 'N НЕ КОНТРОЛИРУЕТСЯ!';
+
+    $('cab-box').setAttribute('fill', nHot ? '#FCECEC' : '#E9F3EC');
+    $('cab-box').setAttribute('stroke', nHot ? '#9B1C1C' : '#1D5B37');
+    $('txt-cab-1').textContent = 'Сечение N: ' + (state.snRatio === 1 ? '1,0·S_ф' : state.snRatio === 0.5 ? '0,5·S_ф (ОПАСНО!)' : '2,0·S_ф (двойной N)');
+    $('txt-cab-2').setAttribute('fill', nHot ? '#9B1C1C' : '#1D5B37');
+    $('txt-cab-2').textContent = 'Нагрев N: P_N / P_ф = ' + fmt(heatMult, 2) + '×';
+    $('txt-cab-3').textContent = 'Табл. E.52.1: 5×' + r.cab.s + ' мм² (' + r.cab.idd + ' А)';
+
+    $('txt-sum-n').textContent = 'I_N = 3·I₃ = ' + fmt(iNSum, 1) + ' А';
+    $('txt-flt-st').textContent = state.fltPct > 0 ? ('Фильтр 150 Гц: −' + state.fltPct + ' %') : 'Фильтр 150 Гц: нет';
+
+    $('m1-v').textContent = fmt(iNSum, 2) + ' А';
+    $('m1-s').textContent = fmt(ratioPct, 1) + ' % от I_ф';
+    $('m2-v').textContent = fmt(heatMult, 2) + '×';
+    $('m2-s').textContent = 'S_N = ' + fmt(state.snRatio, 1) + '·S_ф';
+    $('m3-v').textContent = fmt(r.k, 2) + ' (' + r.baseLbl + ')';
+    $('m3-s').textContent = 'I_дд ≥ ' + fmt(r.iReq, 1) + ' А';
+    $('m4-v').textContent = '5×' + r.cab.s + ' мм²';
+    $('m4-s').textContent = 'I_дд = ' + r.cab.idd + ' А (способ C)';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (nHot && !state.is4P) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'ПЕРЕГРУЗКА N: ' + fmt(ratioPct,1) + ' %';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Опасный режим: I_N = ' + fmt(iNSum,2) + ' А (' + fmt(ratioPct,1) + ' % от фазы), тепловыделение в N в ' + fmt(heatMult,2) + '× выше фазного. Автомат 3P не видит перегрузку N! По ГОСТ Р 50571.5.52-2011 табл. E.52.1 требуется кабель 5×' + r.cab.s + ' мм² и защита 4P (п. 431.2.3) или фильтр 150 Гц.';
+    } else if (nHot && state.is4P) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = '4P АКТИВЕН (I_N ' + fmt(ratioPct,0) + ' %)';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Ток в нейтрали ' + fmt(iNSum,2) + ' А превышает фазный, но защита 4P (ГОСТ Р 50571.4.43-2012 п. 431.2.3) контролирует N и отключит фазы при перегрузке. Рекомендуется кабель 5×' + r.cab.s + ' мм², двойной N или блокирующий фильтр 150 Гц.';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'РЕЖИМ В НОРМЕ';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Нейтральный проводник в допустимом тепловом режиме: I_N = ' + fmt(iNSum,2) + ' А (' + fmt(ratioPct,1) + ' % от I_ф), нагрев P_N/P_ф = ' + fmt(heatMult,2) + '×. Расчётное сечение по табл. E.52.1 — 5×' + r.cab.s + ' мм².';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawWavesPlot() {
+    const { ctx, w, h } = setupCanvas('c-waves');
+    const pad = { l: 44, r: 16, t: 22, b: 30 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const midY = pad.t + ph / 2;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(w - pad.r, midY); ctx.stroke();
+
+    const h3 = (state.h3 * (1 - state.fltPct / 100)) / 100;
+    const maxA = Math.max(2.0, 3 * h3 + 0.5);
+    const pts = 240;
+
+    // 3 phase 3rd harmonic waves (identical!)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const th = (i / pts) * Math.PI * 2;
+      const v = h3 * Math.sin(3 * th);
+      const x = pad.l + (i / pts) * pw;
+      const y = midY - (v / maxA) * (ph / 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Resulting neutral current 3*I3
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const th = (i / pts) * Math.PI * 2;
+      const v = 3 * h3 * Math.sin(3 * th) + (state.n50 / Math.max(1, state.i1)) * Math.sin(th);
+      const x = pad.l + (i / pts) * pw;
+      const y = midY - (v / maxA) * (ph / 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— i_N(t) = 3·i₃ (150 Гц)   -- i₃ в каждой фазе (совпадают по фазе!)', pad.l + 4, pad.t - 4);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    ['0 мс', '5 мс', '10 мс', '15 мс', '20 мс'].forEach((t, i) => ctx.fillText(t, pad.l + (i / 4) * pw, h - 8));
+
+    const i3 = state.i1 * h3;
+    const iNS = Math.hypot(3 * i3, state.n50);
+    $('eq-waves').textContent = 'I₃ = ' + fmt(i3,2) + ' А → 3·I₃ = ' + fmt(3*i3,2) + ' А | С несимметрией I_N,50=' + fmt(state.n50,0) + ' А: I_N,Σ = ' + fmt(iNS,2) + ' А';
+  }
+
+  function drawRatioPlot() {
+    const { ctx, w, h } = setupCanvas('c-ratio');
+    const pad = { l: 50, r: 20, t: 22, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const val = i * 50;
+      const y = pad.t + ph - (val / 300) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(val + '%', pad.l - 6, y + 3);
+    }
+
+    // Reference lines: 100%, 173.2%, 300%
+    [[100, '#8A530B', '100 % (h₃=35,4%)'], [173.2, '#9B1C1C', '√3 = 173,2 % (h₃=70,7%)']].forEach(([val, col, txt]) => {
+      const y = pad.t + ph - (val / 300) * ph;
+      ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(txt, w - pad.r - 4, y - 3);
+    });
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let p = 0; p <= state.maxH3Plot; p += 2) {
+      const r = p / 100;
+      const ratio = (3 * r / Math.sqrt(1 + r * r)) * 100;
+      const x = pad.l + (p / state.maxH3Plot) * pw;
+      const y = pad.t + ph - (ratio / 300) * ph;
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curH = Math.min(state.maxH3Plot, state.h3);
+    const curR = (3 * (curH / 100) / Math.sqrt(1 + (curH / 100) ** 2)) * 100;
+    const xm = pad.l + (curH / state.maxH3Plot) * pw;
+    const ym = pad.t + ph - (curR / 300) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    for (let i = 0; i <= 4; i++) {
+      const v = Math.round(state.maxH3Plot * i / 4);
+      ctx.fillText(v + '%', pad.l + (i / 4) * pw, h - 18);
+    }
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Доля 3-й гармоники h₃ = I₃ / I₁ (%)', pad.l + pw / 2, h - 4);
+
+    const i3p = state.p2I1 * (state.h3 / 100);
+    const iPhp = Math.hypot(state.p2I1, i3p);
+    $('eq-ratio').textContent = 'При I₁=' + state.p2I1 + ' А, h₃=' + fmt(state.h3,1) + ' %: I_ф=' + fmt(iPhp,2) + ' А, I_N=' + fmt(3*i3p,2) + ' А (' + fmt(curR,1) + ' %) | Предел чистой 3-й гармоники: 300 %';
+  }
+
+  function drawE521Plot() {
+    const { ctx, w, h } = setupCanvas('c-e521');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const i1 = (state.p3P * 1000) / (Math.sqrt(3) * 400 * state.p3Pf);
+    const pts = [10, 25, 40, 60].map(p => ({ p, ...calcE521(i1, p) }));
+    const maxI = Math.max(100, pts[3].iReq * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxI * i / 4, 0) + ' А', pad.l - 6, y + 3);
+    }
+
+    // Cable thresholds 52A (10mm2), 69A (16mm2), 93A (25mm2)
+    [[52, '5×10 (52А)'], [69, '5×16 (69А)'], [93, '5×25 (93А)']].forEach(([val, lbl]) => {
+      if (val > maxI) return;
+      const y = pad.t + ph - (val / maxI) * ph;
+      ctx.strokeStyle = '#8A6B3B'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#8A6B3B'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(lbl, w - pad.r - 4, y - 3);
+    });
+
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * pts.length) / (pts.length + 1);
+    pts.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.iReq / maxI) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.p <= 15 ? '#1D5B37' : b.p <= 33 ? '#1E3A5F' : b.p <= 45 ? '#8A530B' : '#9B1C1C';
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.iReq, 1) + ' А', x + bw / 2, y - 5);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '9.5px Consolas,monospace';
+      if (bh > 22) ctx.fillText('5×' + b.cab.s, x + bw / 2, y + 15);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText('h₃=' + b.p + '%', x + bw / 2, h - 18);
+    });
+
+    $('eq-e521').textContent = state.p3P + ' кВт (I₁=' + fmt(i1,2) + ' А): 10%→5×' + pts[0].cab.s + ' | 25%→5×' + pts[1].cab.s + ' | 40%→5×' + pts[2].cab.s + ' | 60%→5×' + pts[3].cab.s + ' мм²';
+  }
+
+  function drawClampPlot() {
+    const { ctx, w, h } = setupCanvas('c-clamp');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const degs = [15, 30, 45, 60, 90];
+    // For non-overlapping half-sine pulses of width d <= 60 deg (6 pulses per 360 deg):
+    // I_RMS = Im * sqrt(3*d / 360) = Im * sqrt(d/120), I_AVG = Im * (6*2/pi) * (d/360) = Im * d / (30*pi)
+    const calcPulse = (d, im) => {
+      if (d <= 60) {
+        const rms = im * Math.sqrt(d / 120);
+        const avg = im * (d / (30 * Math.PI));
+        const meter = (Math.PI / (2 * Math.SQRT2)) * avg;
+        return { rms, meter, err: (meter / rms - 1) * 100 };
+      }
+      // 90 deg reference scaled from lecture (45.95 / 46.59 at Im=60)
+      const k = im / 60;
+      return { rms: 45.95 * k, meter: 46.59 * k, err: 1.4 };
+    };
+
+    const maxV = state.p4Im * 0.9;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxV * i / 4, 0) + ' А', pad.l - 6, y + 3);
+    }
+
+    const grpW = pw / degs.length;
+    degs.forEach((d, i) => {
+      const res = calcPulse(d, state.p4Im);
+      const cx = pad.l + i * grpW + grpW / 2;
+      const bw = Math.min(24, grpW / 3);
+      const h1 = (res.rms / maxV) * ph;
+      const h2 = (res.meter / maxV) * ph;
+      ctx.fillStyle = '#1E3A5F'; ctx.fillRect(cx - bw - 1, pad.t + ph - h1, bw, h1);
+      ctx.fillStyle = res.err < -5 ? '#9B1C1C' : '#1D5B37'; ctx.fillRect(cx + 1, pad.t + ph - h2, bw, h2);
+
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText((res.err > 0 ? '+' : '') + fmt(res.err, 1) + '%', cx, pad.t + ph - Math.max(h1, h2) - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Consolas,monospace';
+      ctx.fillText('δ=' + d + '°', cx, h - 18);
+    });
+
+    const cur = calcPulse(state.p4Deg, state.p4Im);
+    const heatUnder = (cur.rms / Math.max(0.1, cur.meter)) ** 2;
+    $('eq-clamp').textContent = 'δ=' + state.p4Deg + '° (I_m=' + state.p4Im + ' А): True-RMS=' + fmt(cur.rms,2) + ' А vs обычн.=' + fmt(cur.meter,2) + ' А (' + fmt(cur.err,1) + ' % | занижение I²R в ' + fmt(heatUnder,2) + '×)';
+  }
+
+  function drawAllPlots() {
+    drawWavesPlot();
+    drawRatioPlot();
+    drawE521Plot();
+    drawClampPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

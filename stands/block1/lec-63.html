@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 63. Revit MEP для электрика: семейства, цепи и параметры — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600;transition:background .15s}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;letter-spacing:.2px;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer;transition:border-color .15s,background .15s}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 63. Revit MEP для электрика: семейства, цепи и параметры</h1>
+        <p>Интерактивный BIM-стенд (Тип Е): граф данных ФОП (GUID) → Electrical Connector → Circuits → Panel Schedule</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">СП 333.1325800.2020</span>
+      <span class="norm-tag">СП 328.1325800.2020</span>
+      <span class="norm-tag">ГОСТ Р 10.0.02-2019</span>
+      <span class="norm-tag">СП 256.1325800.2016 (Изм. 9)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. BIM-граф параметров и цепей</button>
+    <button class="tab-btn" data-tab="1">§ 2. Манхэттенский путь и баланс фаз</button>
+    <button class="tab-btn" data-tab="2">§ 3. Demand Factor и цена ошибок ФОП</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>2D BIM-граф связей ЭОМ (ФОП → Коннектор → Цепь → Щит → ВОМ)</h2>
+          <span class="status-pill st-ok" id="g-status">МОДЕЛЬ КОРРЕКТНА</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="bim-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#161A1D">СВЯЗАННАЯ БАЗА ДАННЫХ REVIT MEP (ЭОМ 0,4 кВ, ГОСТ 29322-2014)</text>
+            <text id="svg-mode-lbl" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#1E3A5F">Режим: Эталонный шаблон (ЩР-2)</text>
+
+            <!-- Connectors / arrows between BIM pillars -->
+            <g id="svg-edges" stroke-width="2" fill="none">
+              <path id="edge-fop-conn" d="M 195 105 L 245 105" stroke="#1D5B37"/>
+              <polygon id="arr-1" points="245,105 237,100 237,110" fill="#1D5B37"/>
+              <path id="edge-conn-circ" d="M 435 105 L 485 105" stroke="#1D5B37"/>
+              <polygon id="arr-2" points="485,105 477,100 477,110" fill="#1D5B37"/>
+              <path id="edge-circ-pan" d="M 595 162 L 595 198" stroke="#1D5B37"/>
+              <polygon id="arr-3" points="595,198 590,190 600,190" fill="#1D5B37"/>
+              <path id="edge-fop-bom" d="M 110 162 L 110 198" stroke="#1D5B37"/>
+              <polygon id="arr-4" points="110,198 105,190 115,190" fill="#1D5B37"/>
+              <path id="edge-pan-bom" d="M 485 258 L 435 258" stroke="#1D5B37"/>
+              <polygon id="arr-5" points="435,258 443,253 443,263" fill="#1D5B37"/>
+              <path id="edge-bom-tag" d="M 245 258 L 195 258" stroke="#1D5B37"/>
+              <polygon id="arr-6" points="195,258 203,253 203,263" fill="#1D5B37"/>
+            </g>
+
+            <!-- Node 1: ФОП / Shared Parameters -->
+            <g id="node-fop">
+              <rect id="box-fop" x="24" y="52" width="171" height="110" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.6"/>
+              <text x="34" y="72" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">1. ФОП (Shared.txt)</text>
+              <text id="txt-fop-1" x="34" y="90" font-family="Consolas,monospace" font-size="10" fill="#3E454D">GUID: e4b2c710-...8b20</text>
+              <text id="txt-fop-2" x="34" y="106" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Type: Артикул, P_н, IP</text>
+              <text id="txt-fop-3" x="34" y="122" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Inst: Mark, Цепь, Помещ.</text>
+              <text id="txt-fop-st" x="34" y="148" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">СТАТУС: ЕДИНЫЙ GUID</text>
+            </g>
+
+            <!-- Node 2: Electrical Connector -->
+            <g id="node-conn">
+              <rect id="box-conn" x="245" y="52" width="190" height="110" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+              <text x="255" y="72" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">2. Electrical Connector</text>
+              <text id="txt-conn-1" x="255" y="90" font-family="Consolas,monospace" font-size="10" fill="#3E454D">U = 230/400 В, 1P/3P</text>
+              <text id="txt-conn-2" x="255" y="106" font-family="Consolas,monospace" font-size="10" fill="#3E454D">S = P / cos φ (В·А)</text>
+              <text id="txt-conn-3" x="255" y="122" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Load Class → K_c (СП 256)</text>
+              <text id="txt-conn-st" x="255" y="148" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">S_уст = 50,63 кВ·А</text>
+            </g>
+
+            <!-- Node 3: Electrical Circuit -->
+            <g id="node-circ">
+              <rect id="box-circ" x="485" y="52" width="310" height="110" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.6"/>
+              <text x="495" y="72" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">3. Electrical Circuit (Манхэттенский путь)</text>
+              <!-- Mini orthogonal route diagram -->
+              <rect x="500" y="84" width="18" height="22" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.2"/>
+              <text x="509" y="98" text-anchor="middle" font-family="Consolas,monospace" font-size="8" fill="#1E3A5F">ЩО</text>
+              <path d="M 518 95 L 615 95 L 615 128" fill="none" stroke="#1E3A5F" stroke-width="1.8"/>
+              <line x1="518" y1="95" x2="615" y2="128" stroke="#9B1C1C" stroke-width="1.1" stroke-dasharray="4 3"/>
+              <circle cx="615" cy="128" r="5" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.4"/>
+              <text x="630" y="96" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F" id="txt-circ-1">L_факт = 43,25 м</text>
+              <text x="630" y="112" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C" id="txt-circ-2">L_евкл = 27,33 м</text>
+              <text x="630" y="128" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D" id="txt-circ-3">ΔU = 2,63 % (230 В)</text>
+              <text id="txt-circ-st" x="495" y="150" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">Path Mode: All / Farthest + Запас</text>
+            </g>
+
+            <!-- Node 4: Panel Schedule + GOST QF -->
+            <g id="node-pan">
+              <rect id="box-pan" x="485" y="198" width="310" height="122" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.6"/>
+              <text x="495" y="218" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">4. Panel Schedule (ЩР / ВРУ, 3×400/230 В)</text>
+              <!-- GOST QF symbol inside Panel -->
+              <g transform="translate(502,228)">
+                <line x1="12" y1="0" x2="12" y2="14" stroke="#161A1D" stroke-width="1.5"/>
+                <line x1="8" y1="10" x2="16" y2="18" stroke="#161A1D" stroke-width="1.4"/>
+                <line x1="16" y1="10" x2="8" y2="18" stroke="#161A1D" stroke-width="1.4"/>
+                <line x1="12" y1="14" x2="4" y2="34" stroke="#161A1D" stroke-width="1.6"/>
+                <line x1="12" y1="34" x2="12" y2="56" stroke="#161A1D" stroke-width="1.5"/>
+                <path d="M 12 39 L 17 39 L 17 44 L 12 44" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+                <path d="M 12 47 A 4 4 0 0 1 12 54" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+                <text x="24" y="28" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D" id="txt-qf-nom">QF 63 А</text>
+                <text x="24" y="42" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D" id="txt-pan-i">I_p = 48,37 А</text>
+              </g>
+              <!-- Phase bars L1, L2, L3 -->
+              <text x="612" y="240" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L1</text>
+              <rect x="630" y="232" width="120" height="10" fill="#ECEAE4"/>
+              <rect id="bar-l1" x="630" y="232" width="76" height="10" fill="#8A6B3B"/>
+              <text id="lbl-l1" x="755" y="240" font-family="Consolas,monospace" font-size="9" fill="#161A1D">9,6</text>
+
+              <text x="612" y="258" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L2</text>
+              <rect x="630" y="250" width="120" height="10" fill="#ECEAE4"/>
+              <rect id="bar-l2" x="630" y="250" width="74" height="10" fill="#1D5B37"/>
+              <text id="lbl-l2" x="755" y="258" font-family="Consolas,monospace" font-size="9" fill="#161A1D">9,4</text>
+
+              <text x="612" y="276" font-family="Consolas,monospace" font-size="9.5" fill="#161A1D">L3</text>
+              <rect x="630" y="268" width="120" height="10" fill="#ECEAE4"/>
+              <rect id="bar-l3" x="630" y="268" width="70" height="10" fill="#1E3A5F"/>
+              <text id="lbl-l3" x="755" y="276" font-family="Consolas,monospace" font-size="9" fill="#161A1D">8,8</text>
+
+              <text id="txt-pan-st" x="495" y="308" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">I_N = 3,1 А | K_неб = 8,3 %</text>
+            </g>
+
+            <!-- Node 5: ВОМ / Спецификация -->
+            <g id="node-bom">
+              <rect id="box-bom" x="245" y="198" width="190" height="122" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.6"/>
+              <text x="255" y="218" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">5. Спецификация (ВОМ)</text>
+              <text id="txt-bom-1" x="255" y="238" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Позиций в модели: 250</text>
+              <text id="txt-bom-2" x="255" y="255" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Попало в ВОМ: 250 (100 %)</text>
+              <text id="txt-bom-3" x="255" y="272" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Недоучёт: 0 ₽</text>
+              <text id="txt-bom-st" x="255" y="308" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ПОЛНОТА ВОМ: 100,0 %</text>
+            </g>
+
+            <!-- Node 6: Умные марки (Tags) -->
+            <g id="node-tag">
+              <rect id="box-tag" x="24" y="198" width="171" height="122" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.6"/>
+              <text x="34" y="218" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">6. Марки (Tags)</text>
+              <text id="txt-tag-1" x="34" y="238" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Читают GUID из ФОП</text>
+              <text id="txt-tag-2" x="34" y="255" font-family="Consolas,monospace" font-size="10" fill="#3E454D">Автообновление при</text>
+              <text id="txt-tag-3" x="34" y="270" font-family="Consolas,monospace" font-size="10" fill="#3E454D">переносе щита: 16 мин</text>
+              <text id="txt-tag-st" x="34" y="308" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">КОСТЫЛЕЙ ТЕКСТОМ: 0</text>
+            </g>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ 2.702, СП 333.1325800.2020):</text>
+            <!-- Mini QF symbol -->
+            <g transform="translate(36,360)">
+              <line x1="8" y1="0" x2="8" y2="9" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="6" x2="11" y2="12" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="6" x2="5" y2="12" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="9" x2="3" y2="21" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="8" y1="21" x2="8" y2="36" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 8 24 L 12 24 L 12 28 L 8 28" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 8 30 A 3 3 0 0 1 8 35" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="20" y="14" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (× комм., ⊓ тепл., ⊂ эл.-магн.)</text>
+              <text x="20" y="30" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">ЩО / ЩР — щит распределительный (Panel)</text>
+            </g>
+            <g transform="translate(345,360)">
+              <line x1="0" y1="10" x2="26" y2="10" stroke="#1E3A5F" stroke-width="1.8"/>
+              <text x="34" y="14" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Ортогональный (манхэттенский) путь цепи</text>
+              <line x1="0" y1="26" x2="26" y2="26" stroke="#9B1C1C" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="34" y="30" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Прямая (евклидова) оценка — занижает L</text>
+            </g>
+            <g transform="translate(628,360)">
+              <rect x="0" y="4" width="14" height="10" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="20" y="13" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Узел ОК (единый GUID)</text>
+              <rect x="0" y="20" width="14" height="10" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.2"/>
+              <text x="20" y="29" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Разрыв данных / сбой</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl" id="m1-l">Расчётная S_p</div><div class="m-val" id="m1-v">33,51 кВ·А</div><div class="m-sub" id="m1-s">S_уст = 50,63 кВ·А</div></div>
+          <div class="metric"><div class="m-lbl" id="m2-l">Длина L_факт</div><div class="m-val" id="m2-v">43,25 м</div><div class="m-sub" id="m2-s">+58,3 % к прямой</div></div>
+          <div class="metric"><div class="m-lbl" id="m3-l">Ток нейтрали I_N</div><div class="m-val" id="m3-v">3,1 А</div><div class="m-sub" id="m3-s">K_неб,max = 8,3 %</div></div>
+          <div class="metric"><div class="m-lbl" id="m4-l">Потери в ВОМ</div><div class="m-val" id="m4-v">0 ₽</div><div class="m-sub" id="m4-s">250 из 250 шт.</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии и управление BIM-моделью</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="ideal"><strong>Эталон: ЩР-2 (СП 256)</strong><span>Единый ФОП, K_c, S_p = 33,51 кВА</span></button>
+          <button class="preset-btn" data-preset="t1"><strong>Задача 1: Манхэттен</strong><span>L_факт 43,25 м vs 27,33 м (+58,3 %)</span></button>
+          <button class="preset-btn" data-preset="t2"><strong>Задача 2: Небаланс ЩР-3</strong><span>L1=12,4 кВА → I_N = 22,0 А</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Потеря 18 %</strong><span>45 чужих семейств = −218 250 ₽</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-fop-ok">Единый ФОП (GUID)</button>
+          <button class="tgl-btn" id="btn-fop-bad">Чужие семейства (18 %)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-bal-ok">ЩР-3 сбалансирован</button>
+          <button class="tgl-btn" id="btn-bal-bad">ЩР-3 до балансировки</button>
+        </div>
+
+        <div class="verdict v-ok" id="g-verdict">
+          Все три опоры Revit MEP (ФОП с единым GUID, Electrical Connector с полной мощностью S и Load Classification, Electrical Circuits с балансом фаз) согласованы. Перенос щита занимает 16 мин вместо 190 мин в 2D CAD (ускорение 11,88×).
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Инженерные параметры модели</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>ΔX трассы (м) <span id="v-dx">24,0 м</span></label><input type="range" id="s-dx" min="4" max="50" step="1" value="24"></div>
+            <div class="ctrl"><label>ΔY трассы (м) <span id="v-dy">13,0 м</span></label><input type="range" id="s-dy" min="2" max="35" step="1" value="13"></div>
+            <div class="ctrl"><label>Отметка лотка Z_лот (м) <span id="v-zlot">3,2 м</span></label><input type="range" id="s-zlot" min="2.4" max="6.0" step="0.2" value="3.2"></div>
+            <div class="ctrl"><label>Доля семейств без ФОП (%) <span id="v-lost">0 %</span></label><input type="range" id="s-lost" min="0" max="40" step="2" value="0"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Манхэттенский путь vs прямая оценка и ΔU%</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Ток группы I (А) <span id="v-p1-i">10,0 А</span></label><input type="range" id="s-p1-i" min="4" max="16" step="0.5" value="10"></div>
+          <div class="ctrl"><label>Запас на разделку (м) <span id="v-p1-z">1,75 м</span></label><input type="range" id="s-p1-z" min="0" max="4" step="0.25" value="1.75"></div>
+        </div>
+        <canvas class="plot" id="c-route"></canvas>
+        <div class="equation" id="eq-route">L_факт = 43,25 м | L_евкл,3D = 27,33 м (+58,3 %) | ΔU: 1,66 % → 2,63 % (ВВГнг 3×2,5)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Балансировка фаз ЩР-3 и ток в нейтрали I_N</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Перенос с L1 на L2 (кВ·А) <span id="v-p2-mv">2,8 кВ·А</span></label><input type="range" id="s-p2-mv" min="0" max="4.0" step="0.2" value="2.8"></div>
+          <div class="ctrl"><label>Напряжение фазное U_ф (В) <span id="v-p2-u">230 В</span></label><input type="range" id="s-p2-u" min="220" max="240" step="5" value="230"></div>
+        </div>
+        <canvas class="plot" id="c-balance"></canvas>
+        <div class="equation" id="eq-balance">L1=9,6 | L2=9,4 | L3=8,8 кВ·А → K_неб,max = 8,3 % | I_N = 3,1 А (−85,8 %)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Apparent vs Demand Load (ЩР-2) и ошибка cos φ в коннекторе</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>cos φ нагрузки <span id="v-p3-pf">0,85</span></label><input type="range" id="s-p3-pf" min="0.65" max="1.0" step="0.01" value="0.85"></div>
+          <div class="ctrl"><label>Коэффициент спроса K_c <span id="v-p3-kc">0,66</span></label><input type="range" id="s-p3-kc" min="0.40" max="1.0" step="0.02" value="0.66"></div>
+        </div>
+        <canvas class="plot" id="c-demand"></canvas>
+        <div class="equation" id="eq-demand">ЩР-2: S_уст = 50,63 кВ·А (73,07 А, QF 80 А) → S_p = 33,51 кВ·А (48,37 А, QF 63 А)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Недоучёт ВОМ из-за ФОП и экономия времени на ревизиях</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Число светильников N <span id="v-p4-n">250 шт.</span></label><input type="range" id="s-p4-n" min="50" max="500" step="10" value="250"></div>
+          <div class="ctrl"><label>Цена 1 светильника (₽) <span id="v-p4-c">4 850 ₽</span></label><input type="range" id="s-p4-c" min="2000" max="9000" step="50" value="4850"></div>
+        </div>
+        <canvas class="plot" id="c-bom"></canvas>
+        <div class="equation" id="eq-bom">При 18 % чужих семейств: выпало 45 шт. | ΔC = 218 250 ₽ | ΔP = 1,80 кВт | CAD/BIM: 190 vs 16 мин</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Соответствие LOD и этапов СП 333.1325800.2020</h2></div>
+        <table class="acad">
+          <thead><tr><th>LOD</th><th>Этап СП 333</th><th>Геометрия ЭОМ</th><th>Атрибуты (данные)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>LOD 200</strong></td><td>Ранняя <strong>B</strong></td><td>Габаритные боксы щитов, оси магистральных лотков</td><td>Удельные нагрузки (Вт/м²), назначение зон, U_ном</td></tr>
+            <tr><td><strong>LOD 300</strong></td><td>Стадия П (<strong>B</strong>)</td><td>Точные габариты щитов с зонами обслуживания, трассы, приборы</td><td>Electrical Connectors, Load Classifications, Panel Schedules, ФОП</td></tr>
+            <tr><td><strong>LOD 400</strong></td><td>Стадия Р (<strong>C1</strong>)</td><td>Реальные изделия, фасонные части, подвесы, гильзы</td><td>Артикулы, коды, длины с запасом, баланс фаз, ВОМ и КЖ</td></tr>
+            <tr><td><strong>LOD 500</strong></td><td><strong>C2 / D</strong></td><td>Исполнительная модель «как построено»</td><td>Серийные номера, паспорта, протоколы замеров петли и R_из</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист приемки BIM-модели ЭОМ перед выпуском</h2></div>
+        <ol class="check-list">
+          <li><strong>Единый ФОП (GUID):</strong> контрольная спецификация без фильтров показывает `0` элементов с пустым `ADSK_Наименование`.</li>
+          <li><strong>Electrical Connector:</strong> заданы `230 / 400 В` по ГОСТ 29322-2014, правильное число полюсов, полная мощность `S = P / cos φ` и `Load Classification`.</li>
+          <li><strong>System Browser:</strong> раздел `Unassigned` пуст — 100 % приборов и цепей привязаны к щитам с назначенной `Distribution System`.</li>
+          <li><strong>Трассировка и длины:</strong> для шлейфов выбран `All Devices`, для проверки `ΔU` — `Farthest Device`, добавлены спуски и запас на разделку.</li>
+          <li><strong>Баланс фаз в Panel Schedule:</strong> разброс `K_неб,max ≤ 15 %`, проверен ток `I_N` (для нелинейных нагрузок — с учётом 3-й гармоники).</li>
+          <li><strong>Гигиена модели:</strong> нет «взорванных» DWG (`Explode`), текстовых марок вместо `Tag` и дублей `Mark`.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и инженерная верификация</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> рабочий Revit MEP для электрика стоит на трёх китах — <strong>единый ФОП (GUID)</strong>, корректный <strong>Electrical Connector</strong> (`S`, `cos φ`, `Load Classification`) и честные <strong>Electrical Circuits</strong> с `L_факт` и балансом фаз. Всё остальное (марки, ВОМ, ведомости) вытекает автоматически без ручных текстовых костылей.
+        </div>
+        <div class="safety-box">
+          <strong>Верификация и безопасность:</strong> автоматические таблицы `Panel Schedule` и выгрузки Revit — расчётный инструмент проектировщика, а не замена проверке инженера. Перед выдачей РД в монтаж сечения, автоматы, токи КЗ и `ΔU` подлежат обязательной верификации по <strong>ПУЭ-7</strong> и <strong>СП 256.1325800.2016</strong>. Монтаж, сборку и переподключение щитов выполняет только квалифицированный персонал при снятом напряжении по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong>.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>СП 333.1325800.2020</strong> — Правила формирования информационной модели (этапы A, B, C1, C2, D, G).</li>
+          <li><strong>СП 328.1325800.2020</strong> — Правила описания компонентов информационной модели.</li>
+          <li><strong>ГОСТ Р 57563-2017</strong>, <strong>ГОСТ Р 57310-2016</strong>, <strong>ГОСТ Р 10.0.02-2019 (IFC)</strong>.</li>
+          <li><strong>СП 256.1325800.2016</strong> (с Изм. № 9 от 25.12.2025, с 26.01.2026); <strong>ГОСТ 29322-2014</strong>; <strong>ПУЭ-7</strong>.</li>
+          <li>Pogorelskiy S. et al. (2025). BIM-Based Approach for LV Line Design. <em>Applied Sciences</em>, 15(17). <a href="https://doi.org/10.3390/app15179296" target="_blank" rel="noopener">DOI: 10.3390/app15179296</a></li>
+          <li>Yan Y. et al. (2025). System for Electrical Engineering BIM Detailed Design. <em>Buildings</em>, 15(16). <a href="https://doi.org/10.3390/buildings15162960" target="_blank" rel="noopener">DOI: 10.3390/buildings15162960</a></li>
+          <li>Pan Z. et al. (2023). Recovering BIM from 2D MEP drawings. <em>Automation in Construction</em>, 152. <a href="https://doi.org/10.1016/j.autcon.2023.104914" target="_blank" rel="noopener">DOI: 10.1016/j.autcon.2023.104914</a></li>
+          <li>Isaac S., Shimanovich M. (2021). Automated scheduling of MEP works with BIM. <em>Autom. Constr.</em>, 124. <a href="https://doi.org/10.1016/j.autcon.2021.103600" target="_blank" rel="noopener">DOI: 10.1016/j.autcon.2021.103600</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 62</em> мы собрали состав проекта ЭОМ по ГОСТ Р 21.101-2026; здесь перевели его в базу данных Revit MEP; в <em>Лекции 64</em> поставим автоматическую проверку проекта (IDS 1.0, Pass Rate, DCI и сверку длин).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 'ideal',
+    dx: 24, dy: 13, zlot: 3.2, lostPct: 0,
+    balanced: true,
+    p1I: 10, p1Zap: 1.75,
+    p2Move: 2.8, p2U: 230,
+    p3Pf: 0.85, p3Kc: 0.66,
+    p4N: 250, p4Cost: 4850
+  };
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 'ideal') {
+      state.dx = 24; state.dy = 13; state.zlot = 3.2; state.lostPct = 0; state.balanced = true; state.p2Move = 2.8;
+    } else if (name === 't1') {
+      state.dx = 24; state.dy = 13; state.zlot = 3.2; state.lostPct = 0; state.balanced = true; state.p2Move = 2.8;
+    } else if (name === 't2') {
+      state.dx = 24; state.dy = 13; state.zlot = 3.2; state.lostPct = 0; state.balanced = false; state.p2Move = 0;
+    } else if (name === 't3') {
+      state.dx = 24; state.dy = 13; state.zlot = 3.2; state.lostPct = 18; state.balanced = true; state.p2Move = 2.8;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-dx').value = state.dx;
+    $('s-dy').value = state.dy;
+    $('s-zlot').value = state.zlot;
+    $('s-lost').value = state.lostPct;
+    $('s-p2-mv').value = state.p2Move;
+    $('btn-fop-ok').classList.toggle('active', state.lostPct === 0);
+    $('btn-fop-bad').classList.toggle('active', state.lostPct > 0);
+    $('btn-bal-ok').classList.toggle('active', state.balanced);
+    $('btn-bal-bad').classList.toggle('active', !state.balanced);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-fop-ok').addEventListener('click', () => { state.lostPct = 0; syncInputs(); updateAll(); });
+  $('btn-fop-bad').addEventListener('click', () => { state.lostPct = 18; syncInputs(); updateAll(); });
+  $('btn-bal-ok').addEventListener('click', () => { state.balanced = true; state.p2Move = 2.8; syncInputs(); updateAll(); });
+  $('btn-bal-bad').addEventListener('click', () => { state.balanced = false; state.p2Move = 0; syncInputs(); updateAll(); });
+
+  const bindRange = (id, key, onChange) => {
+    $(id).addEventListener('input', (e) => {
+      state[key] = parseFloat(e.target.value);
+      if (onChange) onChange();
+      updateAll();
+    });
+  };
+  bindRange('s-dx', 'dx');
+  bindRange('s-dy', 'dy');
+  bindRange('s-zlot', 'zlot');
+  bindRange('s-lost', 'lostPct', () => {
+    $('btn-fop-ok').classList.toggle('active', state.lostPct === 0);
+    $('btn-fop-bad').classList.toggle('active', state.lostPct > 0);
+  });
+  bindRange('s-p1-i', 'p1I');
+  bindRange('s-p1-z', 'p1Zap');
+  bindRange('s-p2-mv', 'p2Move', () => {
+    state.balanced = state.p2Move >= 2.0;
+    $('btn-bal-ok').classList.toggle('active', state.balanced);
+    $('btn-bal-bad').classList.toggle('active', !state.balanced);
+  });
+  bindRange('s-p2-u', 'p2U');
+  bindRange('s-p3-pf', 'p3Pf');
+  bindRange('s-p3-kc', 'p3Kc');
+  bindRange('s-p4-n', 'p4N');
+  bindRange('s-p4-c', 'p4Cost');
+
+  function calcMetrics() {
+    const zPanel = 1.6, zSocket = 0.3;
+    const lEucPlan = Math.hypot(state.dx, state.dy);
+    const lEuc3d = Math.hypot(state.dx, state.dy, zSocket - zPanel);
+    const dzUp = Math.max(0, state.zlot - zPanel);
+    const dzDn = Math.max(0, state.zlot - zSocket);
+    const lFact = state.dx + state.dy + dzUp + dzDn + state.p1Zap;
+    const errPct = (lFact / lEuc3d - 1) * 100;
+    const duEuc = (2 * 0.0175 * lEuc3d / 2.5) * state.p1I / 230 * 100;
+    const duFact = (2 * 0.0175 * lFact / 2.5) * state.p1I / 230 * 100;
+
+    const l1 = 12.4 - state.p2Move;
+    const l2 = 6.6 + state.p2Move;
+    const l3 = 8.8;
+    const sMax = Math.max(l1, l2, l3), sMin = Math.min(l1, l2, l3), sAvg = (l1 + l2 + l3) / 3;
+    const kNebMax = (sMax - sMin) / sMax * 100;
+    const kNebAvg = (sMax - sAvg) / sAvg * 100;
+    const i1 = l1 * 1000 / state.p2U, i2 = l2 * 1000 / state.p2U, i3 = l3 * 1000 / state.p2U;
+    const iN = Math.sqrt(Math.max(0, i1*i1 + i2*i2 + i3*i3 - i1*i2 - i2*i3 - i3*i1));
+
+    const nLost = Math.round(state.p4N * state.lostPct / 100);
+    const nBom = state.p4N - nLost;
+    const dCost = nLost * state.p4Cost;
+    const dP = nLost * 0.04;
+
+    return { lEucPlan, lEuc3d, lFact, errPct, duEuc, duFact, l1, l2, l3, kNebMax, kNebAvg, i1, i2, i3, iN, nLost, nBom, dCost, dP };
+  }
+
+  function updateSVG(m) {
+    $('v-dx').textContent = fmt(state.dx, 1) + ' м';
+    $('v-dy').textContent = fmt(state.dy, 1) + ' м';
+    $('v-zlot').textContent = fmt(state.zlot, 1) + ' м';
+    $('v-lost').textContent = fmt(state.lostPct, 0) + ' %';
+    $('v-p1-i').textContent = fmt(state.p1I, 1) + ' А';
+    $('v-p1-z').textContent = fmt(state.p1Zap, 2) + ' м';
+    $('v-p2-mv').textContent = fmt(state.p2Move, 1) + ' кВ·А';
+    $('v-p2-u').textContent = fmt(state.p2U, 0) + ' В';
+    $('v-p3-pf').textContent = fmt(state.p3Pf, 2);
+    $('v-p3-kc').textContent = fmt(state.p3Kc, 2);
+    $('v-p4-n').textContent = fmt(state.p4N, 0) + ' шт.';
+    $('v-p4-c').textContent = fmtInt(state.p4Cost) + ' ₽';
+
+    const fopBad = state.lostPct > 0;
+    const balBad = m.kNebMax > 15;
+    const duWarn = m.duFact > 4.0;
+
+    $('box-fop').setAttribute('fill', fopBad ? '#FCECEC' : '#E9F3EC');
+    $('box-fop').setAttribute('stroke', fopBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-fop-st').setAttribute('fill', fopBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-fop-st').textContent = fopBad ? ('СБОЙ GUID: ' + fmt(state.lostPct,0) + ' % ЛОКАЛЬНЫХ') : 'СТАТУС: ЕДИНЫЙ GUID';
+
+    $('box-bom').setAttribute('fill', fopBad ? '#FCECEC' : '#E9F3EC');
+    $('box-bom').setAttribute('stroke', fopBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-bom-1').textContent = 'Позиций в модели: ' + state.p4N;
+    $('txt-bom-2').textContent = 'Попало в ВОМ: ' + m.nBom + ' (' + fmt(100 - state.lostPct, 1) + ' %)';
+    $('txt-bom-3').textContent = 'Недоучёт: ' + fmtInt(m.dCost) + ' ₽';
+    $('txt-bom-st').setAttribute('fill', fopBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-bom-st').textContent = fopBad ? ('ВЫПАЛО: ' + m.nLost + ' ШТ. (−' + fmt(m.dP,2) + ' кВт)') : 'ПОЛНОТА ВОМ: 100,0 %';
+
+    $('edge-fop-bom').setAttribute('stroke', fopBad ? '#9B1C1C' : '#1D5B37');
+    $('arr-4').setAttribute('fill', fopBad ? '#9B1C1C' : '#1D5B37');
+
+    $('txt-circ-1').textContent = 'L_факт = ' + fmt(m.lFact, 2) + ' м';
+    $('txt-circ-2').textContent = 'L_евкл = ' + fmt(m.lEuc3d, 2) + ' м';
+    $('txt-circ-3').textContent = 'ΔU = ' + fmt(m.duFact, 2) + ' % (прям. ' + fmt(m.duEuc, 2) + ' %)';
+    $('box-circ').setAttribute('stroke', duWarn ? '#8A530B' : '#161A1D');
+
+    const maxScale = 14.0;
+    $('bar-l1').setAttribute('width', Math.min(120, m.l1 / maxScale * 120).toFixed(1));
+    $('bar-l2').setAttribute('width', Math.min(120, m.l2 / maxScale * 120).toFixed(1));
+    $('bar-l3').setAttribute('width', Math.min(120, m.l3 / maxScale * 120).toFixed(1));
+    $('bar-l1').setAttribute('fill', balBad ? '#9B1C1C' : '#8A6B3B');
+    $('lbl-l1').textContent = fmt(m.l1, 1);
+    $('lbl-l2').textContent = fmt(m.l2, 1);
+    $('lbl-l3').textContent = fmt(m.l3, 1);
+    $('box-pan').setAttribute('fill', balBad ? '#FDF3E3' : '#FAF9F5');
+    $('box-pan').setAttribute('stroke', balBad ? '#8A530B' : '#161A1D');
+    $('txt-pan-st').setAttribute('fill', balBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-pan-st').textContent = 'I_N = ' + fmt(m.iN, 1) + ' А | K_неб = ' + fmt(m.kNebMax, 1) + ' %';
+    const maxI = Math.max(m.i1, m.i2, m.i3);
+    $('txt-qf-nom').textContent = maxI > 50 ? 'QF 63 А' : 'QF 50 А';
+    $('txt-pan-i').textContent = 'I_max = ' + fmt(maxI, 1) + ' А';
+
+    // Metrics cards
+    $('m1-v').textContent = '33,51 кВ·А';
+    $('m1-s').textContent = 'ЩР-2: S_уст 50,63 кВ·А';
+    $('m2-v').textContent = fmt(m.lFact, 2) + ' м';
+    $('m2-s').textContent = '+' + fmt(m.errPct, 1) + ' % к 3D-прямой';
+    $('m3-v').textContent = fmt(m.iN, 1) + ' А';
+    $('m3-s').textContent = 'K_неб,max = ' + fmt(m.kNebMax, 1) + ' %';
+    $('m4-v').textContent = fmtInt(m.dCost) + ' ₽';
+    $('m4-s').textContent = m.nBom + ' из ' + state.p4N + ' шт. в ВОМ';
+
+    // Status pill & verdict
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (fopBad) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'СБОЙ ФОП: −' + fmt(state.lostPct,0) + ' % ВОМ';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Критическая потеря данных: ' + m.nLost + ' из ' + state.p4N + ' светильников используют локальный параметр вместо общего GUID из ФОП. Фильтр спецификации молча отсекает их, создавая недоучёт ' + fmtInt(m.dCost) + ' ₽ и ' + fmt(m.dP,2) + ' кВт. Решение: контрольная спецификация без фильтров и замена через ФОП.';
+      $('svg-mode-lbl').textContent = 'Режим: Задача 3 — разрыв ФОП (GUID)';
+    } else if (balBad) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'ПЕРЕКОС ФАЗ: ' + fmt(m.kNebMax,1) + ' %';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Небаланс в Panel Schedule ЩР-3: фаза L1 несёт ' + fmt(m.l1,1) + ' кВ·А (' + fmt(m.i1,1) + ' А, требуется вводной автомат 63 А), а ток в нуле I_N = ' + fmt(m.iN,1) + ' А. Перенесите группу 2,8 кВ·А с L1 на L2 — ток I_N упадёт до 3,1 А (−85,8 %).';
+      $('svg-mode-lbl').textContent = 'Режим: Задача 2 — небаланс ЩР-3';
+    } else if (state.preset === 't1') {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'МАНХЭТТЕН: ' + fmt(m.lFact,2) + ' м';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Ортогональный маршрут Revit с подъёмом к лотку Z=' + fmt(state.zlot,1) + ' м и запасом ' + fmt(state.p1Zap,2) + ' м даёт L_факт = ' + fmt(m.lFact,2) + ' м против прямой ' + fmt(m.lEuc3d,2) + ' м (занижение по линейке на ' + fmt(m.errPct,1) + ' %). Реальная потеря напряжения ' + fmt(m.duFact,2) + ' % вместо ' + fmt(m.duEuc,2) + ' %.';
+      $('svg-mode-lbl').textContent = 'Режим: Задача 1 — манхэттенский путь';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'МОДЕЛЬ КОРРЕКТНА';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Все три опоры Revit MEP (единый ФОП/GUID, Electrical Connector с полной мощностью S и Load Classification, Electrical Circuits с балансом фаз) согласованы. Перенос щита занимает 16 мин вместо 190 мин в 2D CAD (ускорение 11,88×).';
+      $('svg-mode-lbl').textContent = 'Режим: Эталонный шаблон (ЩР-2)';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawRoutePlot(m) {
+    const { ctx, w, h } = setupCanvas('c-route');
+    const pad = { l: 54, r: 22, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const bars = [
+      { lbl: 'Прямая 2D', val: m.lEucPlan, du: (2*0.0175*m.lEucPlan/2.5)*state.p1I/230*100, col: '#9B1C1C' },
+      { lbl: 'Прямая 3D', val: m.lEuc3d, du: m.duEuc, col: '#B85C5C' },
+      { lbl: 'Манх. план', val: state.dx + state.dy, du: (2*0.0175*(state.dx+state.dy)/2.5)*state.p1I/230*100, col: '#8A6B3B' },
+      { lbl: 'L_факт (BIM)', val: m.lFact, du: m.duFact, col: '#1E3A5F' }
+    ];
+    const maxV = Math.max(55, m.lFact * 1.2);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxV * i / 5, 0) + ' м', pad.l - 6, y + 3);
+    }
+
+    const bw = Math.min(72, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.val / maxV) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 2) + ' м', x + bw / 2, y - 6);
+      ctx.fillStyle = '#3E454D'; ctx.font = '10px Consolas,monospace';
+      ctx.fillText('ΔU=' + fmt(b.du, 2) + '%', x + bw / 2, y + 14 > pad.t + ph - 4 ? y - 19 : y + 14);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-route').textContent = 'L_факт = ' + fmt(m.lFact,2) + ' м | L_евкл,3D = ' + fmt(m.lEuc3d,2) + ' м (+' + fmt(m.errPct,1) + ' %) | ΔU: ' + fmt(m.duEuc,2) + ' % → ' + fmt(m.duFact,2) + ' % (3×2,5, I=' + fmt(state.p1I,1) + ' А)';
+  }
+
+  function drawBalancePlot(m) {
+    const { ctx, w, h } = setupCanvas('c-balance');
+    const pad = { l: 50, r: 24, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxY = 14.0;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxY * i / 4, 1), pad.l - 6, y + 3);
+    }
+    // Ideal average line 9.27 kVA
+    const yAvg = pad.t + ph - (9.27 / maxY) * ph;
+    ctx.strokeStyle = '#1D5B37'; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yAvg); ctx.lineTo(w - pad.r, yAvg); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('S_ср = 9,27 кВ·А', w - pad.r - 4, yAvg - 5);
+
+    const items = [
+      { lbl: 'Фаза L1', val: m.l1, cur: m.i1, col: m.l1 > 10.5 ? '#9B1C1C' : '#8A6B3B' },
+      { lbl: 'Фаза L2', val: m.l2, cur: m.i2, col: '#1D5B37' },
+      { lbl: 'Фаза L3', val: m.l3, cur: m.i3, col: '#1E3A5F' },
+      { lbl: 'Нейтраль N', val: m.iN * state.p2U / 1000, cur: m.iN, col: m.iN > 10 ? '#9B1C1C' : '#6B7280' }
+    ];
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * items.length) / (items.length + 1);
+    items.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = Math.min(ph, (b.val / maxY) * ph);
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.cur, 1) + ' А', x + bw / 2, y - 6);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-balance').textContent = 'L1=' + fmt(m.l1,1) + ' | L2=' + fmt(m.l2,1) + ' | L3=' + fmt(m.l3,1) + ' кВ·А → K_неб,max = ' + fmt(m.kNebMax,1) + ' % | K_неб,ср = ' + fmt(m.kNebAvg,1) + ' % | I_N = ' + fmt(m.iN,1) + ' А';
+  }
+
+  function drawDemandPlot() {
+    const { ctx, w, h } = setupCanvas('c-demand');
+    const pad = { l: 54, r: 22, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const pUst = 43.035;
+    const sUst = pUst / state.p3Pf;
+    const sDem = sUst * state.p3Kc;
+    const sWrong = pUst * state.p3Kc; // mistake: P instead of S
+    const maxV = Math.max(70, sUst * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxV * i / 4, 0) + ' кВА', pad.l - 6, y + 3);
+    }
+
+    const bars = [
+      { lbl: 'Apparent (K_c=1)', val: sUst, col: '#8A530B' },
+      { lbl: 'Demand (S_p)', val: sDem, col: '#1D5B37' },
+      { lbl: 'Ошибка (P вм. S)', val: sWrong, col: '#9B1C1C' }
+    ];
+    const bw = Math.min(84, pw / 4.5);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.val / maxV) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      const i3 = b.val * 1000 / (Math.sqrt(3) * 400);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 2) + ' кВА', x + bw / 2, y - 6);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '10px Consolas,monospace';
+      if (bh > 22) ctx.fillText(fmt(i3, 1) + ' А', x + bw / 2, y + 16);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    const errPf = (1 / state.p3Pf - 1) * 100;
+    const iDem = sDem * 1000 / (Math.sqrt(3) * 400);
+    const iUst = sUst * 1000 / (Math.sqrt(3) * 400);
+    $('eq-demand').textContent = 'P_уст=45,9 кВт, cos φ=' + fmt(state.p3Pf,2) + ': S_уст=' + fmt(sUst,2) + ' кВА (' + fmt(iUst,1) + ' А) → S_p=' + fmt(sDem,2) + ' кВА (' + fmt(iDem,1) + ' А) | Занижение при P вместо S: ' + fmt(errPf,1) + ' %';
+  }
+
+  function drawBomPlot(m) {
+    const { ctx, w, h } = setupCanvas('c-bom');
+    const pad = { l: 64, r: 22, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxCost = state.p4N * 0.40 * state.p4Cost / 1000;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxCost * i / 4, 0) + ' т.₽', pad.l - 6, y + 3);
+    }
+
+    // Line of lost cost vs % non-FOP
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let p = 0; p <= 40; p += 2) {
+      const x = pad.l + (p / 40) * pw;
+      const costK = (state.p4N * p / 100) * state.p4Cost / 1000;
+      const y = pad.t + ph - (costK / maxCost) * ph;
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Marker at 18% (Task 3)
+    const pMark = state.lostPct > 0 ? state.lostPct : 18;
+    const xm = pad.l + (pMark / 40) * pw;
+    const ym = pad.t + ph - ((state.p4N * pMark / 100) * state.p4Cost / 1000 / maxCost) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(fmt(pMark,0) + '%: ' + fmtInt(Math.round(state.p4N * pMark / 100) * state.p4Cost) + ' ₽', Math.min(w - 150, xm + 8), Math.max(pad.t + 14, ym - 6));
+
+    // X axis labels
+    ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'center';
+    for (let p = 0; p <= 40; p += 10) {
+      ctx.fillText(p + ' %', pad.l + (p / 40) * pw, h - 22);
+    }
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Доля семейств без единого ФОП (GUID), %', pad.l + pw / 2, h - 6);
+
+    const n18 = Math.round(state.p4N * pMark / 100);
+    $('eq-bom').textContent = 'При ' + fmt(pMark,0) + ' % чужих семейств: выпало ' + n18 + ' из ' + state.p4N + ' шт. | ΔC = ' + fmtInt(n18 * state.p4Cost) + ' ₽ | ΔP = ' + fmt(n18 * 0.04, 2) + ' кВт | Перенос щита: 190 vs 16 мин (11,88×)';
+  }
+
+  function drawAllPlots() {
+    const m = calcMetrics();
+    drawRoutePlot(m);
+    drawBalancePlot(m);
+    drawDemandPlot();
+    drawBomPlot(m);
+  }
+
+  function updateAll() {
+    const m = calcMetrics();
+    updateSVG(m);
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

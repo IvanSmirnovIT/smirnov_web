@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 47. Каскадирование (back-up защита) — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.view-switch{display:inline-flex;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.view-btn{padding:4px 10px;border:none;background:var(--paper-alt);color:var(--ink-muted);font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;}
+.view-btn.active{background:var(--accent);color:#FFFFFF;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 47</div>
+        <h1 class="brand-title">Каскадирование (back-up защита): физика токоограничения, бюджет щита и конфликт с селективностью</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60947-2-2021 (Прил. A)</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.43-2012 (п. 434.5.1)</span>
+      <span class="norm-tag">ГОСТ IEC 60898-1-2020</span>
+      <span class="norm-tag">ГОСТ IEC 60269-1/-2</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Каскад ЭМ / схема Э3 (MCCB + MCB / gG)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Подрезка пика i_lim и усилия F (Задача 1)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Смета 40 линий (Задача 2) и конфликт селективности (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение 5 архитектур, проверки и нормативы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Вертикальный каскад ЭМ и многолинейная схема Э3 резервной защиты (back-up)</h2>
+      <p>Совместная работа двух дуг <code>uд,общ = uд1 + uд2 &gt; uс</code> (ГОСТ IEC 60947-2-2021 Прил. A) и проверка границы потери селективности <code>Is = 3,5 кА</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <div class="view-switch">
+            <button class="view-btn active" id="vbtn-em">Вертикальный каскад ЭМ</button>
+            <button class="view-btn" id="vbtn-e3">Многолинейная схема Э3</button>
+          </div>
+          <span class="status-pill" id="pill-main">КАСКАД ПОДТВЕРЖДЁН (БЕЗОПАСНО)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <!-- View 1: Vertical cascade EM -->
+          <svg id="svg-em" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Вертикальный каскад back-up защиты ЭМ">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">КАСКАДИРОВАНИЕ (BACK-UP): СОВМЕСТНОЕ ТОКООГРАНИЧЕНИЕ D1 + D2</text>
+            <text id="em-hdr" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">Один бренд · Iкз = 12 кА · Iкаск = 25 кА</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Шины ввода -->
+            <line x1="80" y1="58" x2="360" y2="58" stroke="#1A1D20" stroke-width="3.4"/>
+            <text id="em-bus-lbl" x="220" y="51" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">Ввод щита 400/230 В (Iкз = 12 кА)</text>
+
+            <!-- Вышестоящий D1 -->
+            <line x1="220" y1="58" x2="220" y2="82" stroke="#7C4A21" stroke-width="2.6"/>
+            <rect id="em-d1-box" x="122" y="82" width="196" height="58" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text id="em-d1-lbl" x="220" y="101" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">D1: MCCB 160 А (36 кА)</text>
+            <text id="em-d1-sub" x="220" y="117" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Токоограничивающий · дуга uд1</text>
+            <text id="em-d1-st" x="220" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A530B">ОТБРОС + ГАШЕНИЕ (1–3 мс)</text>
+
+            <!-- Шина секции -->
+            <line x1="220" y1="140" x2="220" y2="168" stroke="#7C4A21" stroke-width="2.6"/>
+            <line x1="90" y1="168" x2="380" y2="168" stroke="#1A1D20" stroke-width="3"/>
+
+            <!-- Здоровые линии (11 из 12 или 39 из 40) -->
+            <line x1="330" y1="168" x2="330" y2="198" stroke="#7C4A21" stroke-width="1.8"/>
+            <rect id="em-hlth-box" x="280" y="198" width="110" height="44" fill="#FBF5EA" stroke="#8A530B" stroke-width="1.4"/>
+            <text x="335" y="216" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">Здоровые линии</text>
+            <text id="em-hlth-st" x="335" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A530B">ОТКЛЮЧЕНЫ (I &gt; Is)</text>
+
+            <!-- Нижестоящий D2 -->
+            <line x1="170" y1="168" x2="170" y2="196" stroke="#7C4A21" stroke-width="2.4"/>
+            <rect id="em-d2-box" x="92" y="196" width="156" height="58" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text id="em-d2-lbl" x="170" y="215" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">D2: MCB 6 кА (×40)</text>
+            <text id="em-d2-sub" x="170" y="231" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Icn = 6 кА &lt; Iкз · дуга uд2</text>
+            <text id="em-d2-st" x="170" y="246" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">КОРПУС ЦЕЛ (Iкаск=25 кА)</text>
+
+            <!-- Точка КЗ -->
+            <line x1="170" y1="254" x2="170" y2="284" stroke="#9B1C1C" stroke-width="2.2"/>
+            <circle cx="170" cy="284" r="5" fill="#9B1C1C"/>
+            <text id="em-f-lbl" x="184" y="288" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">КЗ L = 1 м (I = 7,55 кА)</text>
+
+            <!-- Правая панель физики и закона -->
+            <rect x="424" y="54" width="376" height="240" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="612" y="75" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">ФИЗИКА КАСКАДА И ПРИЛОЖЕНИЕ A</text>
+            <text id="em-p1" x="440" y="104" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">di/dt = (uс − R·i − (uд1 + uд2)) / L &lt; 0</text>
+            <text id="em-p2" x="440" y="130" font-family="Consolas,monospace" font-size="10.5" fill="#1E3A5F">Бренды D1 и D2: ОДИН ПРОИЗВОДИТЕЛЬ (таблица)</text>
+            <text id="em-p3" x="440" y="154" font-family="Consolas,monospace" font-size="10.5" fill="#1D5B37">Каскадная способность Iкаск = 25 кА ≥ 12 кА</text>
+            <text id="em-p4" x="440" y="178" font-family="Consolas,monospace" font-size="10.5" fill="#8A530B">Предел селективности Is = 3,5 кА (Lкрит = 3,17 м)</text>
+            <text id="em-p5" x="440" y="204" font-family="Consolas,monospace" font-size="10.5" fill="#1A1D20">Энергия I²t (каскад): ~42 кА²·с ≤ 55 кА²·с</text>
+            <text id="em-p6" x="440" y="230" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">Бюджет щита (40 линий): 50 800 ₽ (−60,5 %)</text>
+            <text id="em-p7" x="440" y="256" font-family="Consolas,monospace" font-size="10" fill="#525860">ГОСТ IEC 60947-2-2021 Прил. A · п. 434.5.1</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, ГОСТ IEC 60947-2-2021)</text>
+            <line x1="34" y1="346" x2="42" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="42" y1="346" x2="34" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <polyline points="46,348 46,354 53,354 53,348" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M 60 348 A 4 4 0 1 1 60 355" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="72" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">MCCB / MCB — автоматические выключатели в каскаде</text>
+            <rect x="34" y="370" width="24" height="12" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="34" y1="376" x2="58" y2="376" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="72" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">gG — плавкий предохранитель (резервная защита)</text>
+            <rect x="396" y="344" width="20" height="12" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.3"/>
+            <text x="424" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Аппарат выдерживает КЗ по таблице испытаний</text>
+            <rect x="396" y="370" width="20" height="12" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.3"/>
+            <text x="424" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Запрещено (смешение брендов / нет таблицы)</text>
+          </svg>
+
+          <!-- View 2: Multi-line E3 -->
+          <svg id="svg-e3" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" style="display:none;" role="img" aria-label="Многолинейная схема Э3 последовательного горения двух дуг">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">СХЕМА Э3 КОНТУРА КЗ: СЛОЖЕНИЕ ВСТРЕЧНЫХ НАПРЯЖЕНИЙ ДУГ uд1 + uд2</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Источник -->
+            <circle cx="72" cy="148" r="24" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.7"/>
+            <text x="72" y="152" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#1A1D20">uс(t)</text>
+            <line x1="72" y1="124" x2="72" y2="96" stroke="#7C4A21" stroke-width="2.4"/>
+            <line x1="72" y1="96" x2="140" y2="96" stroke="#7C4A21" stroke-width="2.4"/>
+            <line x1="72" y1="172" x2="72" y2="214" stroke="#1E4E8C" stroke-width="2.2"/>
+            <line x1="72" y1="214" x2="740" y2="214" stroke="#1E4E8C" stroke-width="2.2"/>
+
+            <!-- R и L контура -->
+            <rect x="140" y="84" width="66" height="24" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="173" y="100" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1A1D20">R, L</text>
+            <line x1="206" y1="96" x2="270" y2="96" stroke="#7C4A21" stroke-width="2.4"/>
+
+            <!-- Камера дуги D1 (MCCB) -->
+            <rect x="270" y="72" width="140" height="48" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.7"/>
+            <text x="340" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">D1: MCCB (дуга uд1)</text>
+            <text x="340" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#8A530B">Основная энергия КЗ</text>
+            <line x1="410" y1="96" x2="474" y2="96" stroke="#7C4A21" stroke-width="2.4"/>
+
+            <!-- Камера дуги D2 (MCB) -->
+            <rect x="474" y="72" width="140" height="48" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.7"/>
+            <text x="544" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">D2: MCB (дуга uд2)</text>
+            <text x="544" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1D5B37">Защищённый корпус</text>
+            <line x1="614" y1="96" x2="740" y2="96" stroke="#7C4A21" stroke-width="2.4"/>
+            <line x1="740" y1="96" x2="740" y2="214" stroke="#9B1C1C" stroke-width="2.2" stroke-dasharray="5 3"/>
+            <text x="740" y="158" dx="-44" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#9B1C1C">КЗ</text>
+
+            <rect x="20" y="246" width="780" height="46" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="410" y="266" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">uс(t) = R·i(t) + L·di/dt + uд1(t) + uд2(t)  →  при uд1 + uд2 &gt; uс ток резко падает до нуля за 3–5 мс</text>
+            <text x="410" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#525860">Смешение брендов нарушает синхронность отброса контактов и перегружает камеру D2!</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.728-74, 33542-2015)</text>
+            <rect x="34" y="346" width="24" height="12" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="68" y="356" font-family="sans-serif" font-size="10.5" fill="#1A1D20">R, L — полное сопротивление контура КЗ (прямоугольник)</text>
+            <line x1="34" y1="376" x2="64" y2="376" stroke="#7C4A21" stroke-width="2.4"/>
+            <text x="68" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">L1 (коричн.) и N (синий) — замкнутый контур аварийного тока</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-safe">
+            <div class="metric-lbl">Безопасность D2</div>
+            <div class="metric-val" id="v-safe">ПОДТВЕРЖДЕНА</div>
+            <div class="metric-sub" id="v-ikask">Iкаск = 25 кА</div>
+          </div>
+          <div class="metric warn" id="m-sel">
+            <div class="metric-lbl">Селективность</div>
+            <div class="metric-val" id="v-sel">ПОТЕРЯНА</div>
+            <div class="metric-sub" id="v-is">I = 7,55 &gt; 3,5 кА</div>
+          </div>
+          <div class="metric ok" id="m-cost">
+            <div class="metric-lbl">Смета 40 линий</div>
+            <div class="metric-val" id="v-cost">50 800 ₽</div>
+            <div class="metric-sub" id="v-save">экономия 60,5 %</div>
+          </div>
+          <div class="metric" id="m-f">
+            <div class="metric-lbl">Удар по шинам</div>
+            <div class="metric-val" id="v-f">0,78 кН</div>
+            <div class="metric-sub" id="v-fsub">−92,16 % (12,76×)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сценарии Лекции 47 и проверки</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Инженерные режимы (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="casc_close">
+              Каскад одного бренда (офис): близкое КЗ L = 1 м
+              <small>Безопасно (Iкаск = 25 кА), экономия 60,5 %, но I = 7,55 &gt; 3,5 кА (секция гаснет)</small>
+            </button>
+            <button class="preset-btn" data-preset="casc_far">
+              Тот же каскад: дальнее КЗ L = 15 м (Cu 2,5 мм²)
+              <small>I = 0,84 кА &lt; Is = 3,5 кА → и безопасность, и селективность сохранены!</small>
+            </button>
+            <button class="preset-btn" data-preset="mix_brand">
+              Грубая ошибка: смешение разных брендов D1 и D2
+              <small>Нарушение ГОСТ IEC 60947-2-2021 Прил. A → риск разрушения корпуса D2!</small>
+            </button>
+            <button class="preset-btn" data-preset="fuse_gg">
+              Резервная защита плавким предохранителем gG 100 А
+              <small>При 25 кА: пик 63,6 → 10,5 кА, энергия 6,25 МА²·с → 65 кА²·с (в 96 раз!)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Совместимость брендов (Прил. A)</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-same">Один бренд (таблица)</button>
+            <button class="tgl-btn" id="btn-diff">Разные бренды</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Расстояние до КЗ по кабелю Cu 2,5 мм²</div>
+          <input type="range" id="rng-l" min="0.5" max="20" step="0.5" value="1.0">
+          <div class="ctrl-lbl" style="margin-top:4px;"><span>Длина L (Lкрит = 3,17 м)</span><span class="ctrl-val" id="lbl-l">1,0 м</span></div>
+        </div>
+
+        <div class="verdict warn" id="verdict-box">
+          <strong>Каскад безопасен (экономия 60,5 %), но селективность потеряна!</strong>
+          На расстоянии 1,0 м ток КЗ 7,55 кА превышает предел селективности Is = 3,5 кА — вводной MCCB отключает всю секцию. Допустимо для офиса, недопустимо для ЦОД.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Подрезка ударного пика i_lim и квадратичное падение силы F (Задача 1)</h2>
+      <p>Как снижение пика с <code>50 кА</code> до <code>14 кА</code> (в <code>3,57 раза</code>) снимает <code>92,16 %</code> механического удара по шинам (<code>10,00 → 0,78 кН</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Кривая ожидаемого и ограниченного тока i(t) (первый полупериод)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-peak"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ожидаемый ударный пик ip</span><span class="ctrl-val" id="p2-ip-val">50 кА</span></div>
+            <input type="range" id="p2-rng-ip" min="20" max="70" step="2" value="50">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ограниченный пик ilim</span><span class="ctrl-val" id="p2-il-val">14 кА</span></div>
+            <input type="range" id="p2-rng-il" min="8" max="35" step="1" value="14">
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-peak">ilim / ip = 28,0 % (−72,0 %) → (ilim / ip)² = 7,84 % → усилие ниже в 12,76 раза (−92,16 %)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Электродинамическое усилие F(i²) на шинах (l = 1 м, a = 50 мм)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-force"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Межцентровое расстояние a</span><span class="ctrl-val" id="p2-a-val">50 мм</span></div>
+            <input type="range" id="p2-rng-a" min="25" max="100" step="5" value="50">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Снижение силы Fожид → Fогр</span><span class="ctrl-val" id="p2-f-val">10,00 → 0,78 кН</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Вместо удара ~1 тонны шины держат ~80 кгс!</div>
+          </div>
+        </div>
+        <div class="equation">F = (μ0 / 2π) · (l / a) · i²;  при l = 1 м, a = 0,05 м, ip = 50 кА → F = 10,00 кН</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Смета крупного щита (Задача 2) и зона потери селективности (Задача 3)</h2>
+      <p>Экономия <code>77 700 ₽</code> (<code>60,47 %</code>) на 40 линиях против цены простоя 11 здоровых линий (<code>71,5 кВт</code>, окупаемость за <code>1,47 аварии</code>).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Бюджет щита от числа линий N: 15 кА без каскада vs 6 кА с каскадом (Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-budget"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Число отходящих линий N</span><span class="ctrl-val" id="p3-n-val">40 линий</span></div>
+            <input type="range" id="p3-rng-n" min="4" max="60" step="2" value="40">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Экономия бюджета ΔC</span><span class="ctrl-val" id="p3-save-val">77 700 ₽ (60,5 %)</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Переплата за вводной MCCB окупается уже на 5-м автомате!</div>
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-bud">N = 40: Без каскада 128 500 ₽ vs Каскад 50 800 ₽ → экономия 77 700 ₽ (в 2,53 раза)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Критическая длина Lкрит потери селективности (Задача 3, Is = 3,5 кА)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-lcrit"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина кабеля до точки КЗ L</span><span class="ctrl-val" id="p3-l-val">3,2 м</span></div>
+            <input type="range" id="p3-rng-l" min="0.5" max="20" step="0.5" value="3.2">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Сечение линии (Cu, 70 °C)</span><span class="ctrl-val" id="p3-sec-val">2,5 мм² (Lкрит=3,17 м)</span></div>
+            <select id="p3-sel-sec">
+              <option value="2.5" selected>Cu 2,5 мм² (Lкрит = 3,17 м)</option>
+              <option value="10">Cu 10 мм² (Lкрит = 12,73 м)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-lc">L = 3,2 м (Cu 2,5 мм²): Ik1 = 3,47 кА ≤ Is = 3,5 кА · Окупаемость 12 линий 15 кА: 26 400 / 18 000 = 1,47 ч</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Сравнение 5 архитектур защиты, проверки и нормативная база 2026 г.</h2>
+      <p>Инженерная матрица выбора между каскадированием и полной селективностью по ГОСТ IEC 60947-2-2021 Прил. A.</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Сравнительная таблица 5 архитектур для щитов с ТКЗ 12–36 кА</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Архитектура защиты</th>
+              <th>Отключающая способность</th>
+              <th>Селективность при сильном КЗ</th>
+              <th>Бюджет щита</th>
+              <th>Ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Все аппараты на полный Iкз</td><td>Icn ≥ Iкз у каждого</td><td>Зависит от ВТХ</td><td>Максимальный</td><td>Высокая цена на 30–100+ линий</td></tr>
+            <tr><td>2. Каскад MCCB (огр.) + MCB</td><td>Icn &lt; Iкз (Прил. A)</td><td>Теряется выше Is</td><td>Экономия 40–65 %</td><td>Только один бренд и таблица испытаний</td></tr>
+            <tr><td>3. Предохранитель gG + MCB</td><td>Icn &lt; Iкз (таблица)</td><td>Теряется выше I²tпл</td><td>Очень низкий</td><td>Замена вставок, риск обрыва фазы</td></tr>
+            <tr><td>4. Энергетическая селективность</td><td>Высокий Icu</td><td>Полная до высоких ТКЗ</td><td>Выше среднего</td><td>Спецсерии и фирменные таблицы</td></tr>
+            <tr><td>5. Выдержка Isd (ACB кат. B)</td><td>Высокий Icw (1 с)</td><td>Полная (временная)</td><td>Максимальный</td><td>Высокая дуговая энергия без ZSI</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Порядок инженерных проверок и типовые ошибки</span></div>
+        <ol class="check-list">
+          <li><strong>Прикладывайте к проекту официальную таблицу каскадирования одного бренда:</strong> без неё каскад незаконен по <code>ГОСТ IEC 60947-2-2021</code> Прил. A и <code>ГОСТ Р 50571.4.43-2012</code> п. <code>434.5.1</code>.</li>
+          <li><strong>Никогда не смешивайте бренды D1 и D2:</strong> несовпадение времени отброса контактов (`0,8–1,5 мс`) способно направить всю энергию дуги в корпус маленького `MCB`.</li>
+          <li><strong>Не путайте каскадирование с селективностью:</strong> каскад экономит бюджет и защищает корпус, но при <code>Iкз &gt; Is</code> отключает ввод и гасит здоровые линии.</li>
+          <li><strong>Проверяйте критическую длину кабеля <code>Lкрит</code> на ответственных щитах:</strong> для `Cu 2,5 мм²` при `12 кА` и `Is = 3,5 кА` опасная зона составляет `3,17 м`, а для `10 мм²` — уже `12,73 м`.</li>
+          <li><strong>Оценивайте цену простоя:</strong> доплата за 12 автоматов `15 кА` (`26 400 ₽`) на серверном щите окупается за `1,47 часа` простоя.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> каскадирование (back-up) по <code>ГОСТ IEC 60947-2-2021</code> Прил. A законно экономит <code>40–65 %</code> бюджета за счёт сложения встречных напряжений дуги (<code>uд &gt; uс</code>) и квадратичного падения сил (<code>i²</code>) и энергии (<code>I²t</code>). Два железных правила: только испытанные таблицы одного бренда и обязательная проверка допустимости потери селективности.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> замена аппаратов защиты, монтаж плавких вставок <code>gG</code> и любые работы в распределительных щитах с высокими токами КЗ выполняются только квалифицированным электротехническим персоналом при снятом напряжении с проверкой его отсутствия и соблюдением мер защиты от дуговой вспышки.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 60947-2-2021.</strong> Автоматические выключатели. Приложение A (обязательное — резервная защита / каскадирование).</li>
+          <li><strong>ГОСТ Р 50571.4.43-2012.</strong> Защита от сверхтока (п. 434.5.1 — каскадирование; п. 434.5.2 — термическая стойкость <code>I²t ≤ k²S²</code>).</li>
+          <li><strong>ГОСТ IEC 60898-1-2020</strong> (MCB); <strong>ГОСТ IEC 60269-1 / -2</strong> (предохранители <code>gG</code>); <strong>ГОСТ Р 52735-2007</strong> / <strong>IEC 60909-0</strong>.</li>
+          <li>Rozegnał B., Albrechtowicz P., Cisek P. (2021). A Novel Low Voltage Selective Circuit Breaker with Additional Current Path. <em>Energies</em>, 14(23), 8179. DOI: 10.3390/en14238179.</li>
+          <li>Cho Y.-M. et al. (2022). Analysis of Short-Circuit and Dielectric Recovery Characteristics of Molded Case Circuit Breaker. <em>Electronics</em>, 11(21), 3575. DOI: 10.3390/electronics11213575.</li>
+          <li>Yin J. et al. (2022). High-Performance Breaking and Intelligent of Miniature Circuit Breakers. <em>Sensors</em>, 22(16), 5990. DOI: 10.3390/s22165990.</li>
+          <li>Wang Q. et al. (2023). Study of Arc Interruption Characteristics under Rated Current in Low Voltage Circuit Breakers. <em>Energies</em>, 16(10), 4114. DOI: 10.3390/en16104114.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 48:</strong> где потеря селективности допустима ради экономии, а где нужна гарантированная бесперебойность — определяют категории надёжности электроснабжения <code>I</code>, <code>II</code> и <code>III</code>.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const state = {
+    sameBrand: true,
+    isFuse: false,
+    lenM: 1.0
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 2 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+  function fmtInt(v){
+    return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  // Vector loop calculation (Task 3: Zc = 19.17 mOhm, rc=6.71, xc=17.95; Cu 2.5 70°C: rp=17.78, xp=0.16)
+  function calcIk1(L, sec){
+    const rc = 6.71, xc = 17.95;
+    const rp = sec === 10 ? 4.39 : 17.78;
+    const xp = sec === 10 ? 0.15 : 0.16;
+    const z = Math.hypot(rc + rp * L, xc + xp * L);
+    return 230 / z; // kA
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  // View switch
+  document.getElementById('vbtn-em').addEventListener('click', () => {
+    document.getElementById('vbtn-em').classList.add('active');
+    document.getElementById('vbtn-e3').classList.remove('active');
+    document.getElementById('svg-em').style.display = '';
+    document.getElementById('svg-e3').style.display = 'none';
+  });
+  document.getElementById('vbtn-e3').addEventListener('click', () => {
+    document.getElementById('vbtn-e3').classList.add('active');
+    document.getElementById('vbtn-em').classList.remove('active');
+    document.getElementById('svg-e3').style.display = '';
+    document.getElementById('svg-em').style.display = 'none';
+  });
+
+  function updateScheme(){
+    const ik = calcIk1(state.lenM, 2.5);
+    const selOk = ik <= 3.5;
+    const safeOk = state.sameBrand;
+
+    document.getElementById('em-d1-lbl').textContent = state.isFuse ? 'D1: Плавкая вставка gG 100 А' : 'D1: MCCB 160 А (36 кА)';
+    document.getElementById('em-d1-sub').textContent = state.isFuse ? 'Icu = 100 кА · срез I²t в 96×' : 'Токоограничивающий · дуга uд1';
+    document.getElementById('em-f-lbl').textContent = 'КЗ L = ' + fmt(state.lenM, 1) + ' м (I = ' + fmt(ik, 2) + ' кА)';
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-box');
+    const mSafe = document.getElementById('m-safe');
+    const mSel = document.getElementById('m-sel');
+
+    if(!safeOk){
+      document.getElementById('em-hdr').textContent = 'ЗАПРЕЩЕНО: РАЗНЫЕ БРЕНДЫ D1 и D2!';
+      document.getElementById('em-hdr').setAttribute('fill', '#9B1C1C');
+      document.getElementById('em-d2-box').setAttribute('fill', '#FDF2F2');
+      document.getElementById('em-d2-box').setAttribute('stroke', '#9B1C1C');
+      document.getElementById('em-d2-st').textContent = 'РИСК РАЗРУШЕНИЯ КОРПУСА!';
+      document.getElementById('em-d2-st').setAttribute('fill', '#9B1C1C');
+      document.getElementById('em-p2').textContent = 'Бренды D1 и D2: РАЗНЫЕ (нет таблицы Прил. A!)';
+      pill.className = 'status-pill danger'; pill.textContent = 'ЗАПРЕЩЕНО (НЕТ ТАБЛИЦЫ ПРИЛ. A)';
+      mSafe.className = 'metric danger'; document.getElementById('v-safe').textContent = 'ЗАПРЕЩЕНО';
+      mSel.className = 'metric danger'; document.getElementById('v-sel').textContent = 'НЕТ ГАРАНТИИ';
+      verd.className = 'verdict danger';
+      verd.innerHTML = '<strong>Грубое нарушение ГОСТ IEC 60947-2-2021 (Приложение A)!</strong>' +
+        'Произвольно смешивать бренды в каскаде нельзя: из-за рассинхронизации отброса контактов энергия дуги может остаться в маленьком корпусе MCB 6 кА и разрушить его.';
+    } else {
+      document.getElementById('em-hdr').textContent = 'Один бренд · ' + (state.isFuse ? 'gG 100 А (96×)' : 'Iкаск = 25 кА ≥ 12 кА');
+      document.getElementById('em-hdr').setAttribute('fill', '#1D5B37');
+      document.getElementById('em-d2-box').setAttribute('fill', '#EFF6F1');
+      document.getElementById('em-d2-box').setAttribute('stroke', '#1D5B37');
+      document.getElementById('em-d2-st').textContent = 'КОРПУС ЦЕЛ (таблица Прил. A)';
+      document.getElementById('em-d2-st').setAttribute('fill', '#1D5B37');
+      document.getElementById('em-p2').textContent = 'Бренды D1 и D2: ОДИН ПРОИЗВОДИТЕЛЬ (таблица)';
+      mSafe.className = 'metric ok'; document.getElementById('v-safe').textContent = 'ПОДТВЕРЖДЕНА';
+
+      if(selOk){
+        document.getElementById('em-hlth-box').setAttribute('fill', '#EFF6F1');
+        document.getElementById('em-hlth-box').setAttribute('stroke', '#1D5B37');
+        document.getElementById('em-hlth-st').textContent = 'В РАБОТЕ (I ≤ Is)';
+        document.getElementById('em-hlth-st').setAttribute('fill', '#1D5B37');
+        pill.className = 'status-pill'; pill.textContent = 'КАСКАД + СЕЛЕКТИВНОСТЬ СОХРАНЕНА';
+        mSel.className = 'metric ok'; document.getElementById('v-sel').textContent = 'СОХРАНЕНА';
+        verd.className = 'verdict';
+        verd.innerHTML = '<strong>Безопасность и селективность обеспечены одновременно!</strong>' +
+          'На расстоянии ' + fmt(state.lenM, 1) + ' м кабель ограничил ток КЗ до ' + fmt(ik, 2) + ' кА ≤ Is (3,5 кА). Отключается только D2, здоровые линии не гаснут.';
+      } else {
+        document.getElementById('em-hlth-box').setAttribute('fill', '#FBF5EA');
+        document.getElementById('em-hlth-box').setAttribute('stroke', '#8A530B');
+        document.getElementById('em-hlth-st').textContent = 'ОТКЛЮЧЕНЫ (I > Is)';
+        document.getElementById('em-hlth-st').setAttribute('fill', '#8A530B');
+        pill.className = 'status-pill warn'; pill.textContent = 'БЕЗОПАСНО, НО СЕКЦИЯ ГАСНЕТ';
+        mSel.className = 'metric warn'; document.getElementById('v-sel').textContent = 'ПОТЕРЯНА';
+        verd.className = 'verdict warn';
+        verd.innerHTML = '<strong>Каскад безопасен (экономия 60,5 %), но при близком КЗ селективность потеряна!</strong>' +
+          'На расстоянии ' + fmt(state.lenM, 1) + ' м ток КЗ ' + fmt(ik, 2) + ' кА &gt; Is (3,5 кА): вводной аппарат отключает всю секцию. Допустимо для офиса, недопустимо для ЦОД и СПЗ.';
+      }
+    }
+
+    document.getElementById('v-is').textContent = 'I = ' + fmt(ik, 2) + (selOk ? ' ≤ ' : ' > ') + '3,5 кА';
+    document.getElementById('btn-same').classList.toggle('active', state.sameBrand);
+    document.getElementById('btn-diff').classList.toggle('active', !state.sameBrand);
+    document.getElementById('rng-l').value = String(state.lenM);
+    document.getElementById('lbl-l').textContent = fmt(state.lenM, 1) + ' м';
+  }
+
+  const presets = {
+    casc_close: { sameBrand: true,  isFuse: false, lenM: 1.0  },
+    casc_far:   { sameBrand: true,  isFuse: false, lenM: 15.0 },
+    mix_brand:  { sameBrand: false, isFuse: false, lenM: 1.0  },
+    fuse_gg:    { sameBrand: true,  isFuse: true,  lenM: 1.0  }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-same').addEventListener('click', () => { state.sameBrand = true; updateScheme(); });
+  document.getElementById('btn-diff').addEventListener('click', () => { state.sameBrand = false; updateScheme(); });
+  document.getElementById('rng-l').addEventListener('input', e => { state.lenM = Number(e.target.value); updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: Peak clipping wave (Task 1)
+  function drawPeakPlot(){
+    const c = setupCanvas('cv-peak');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ip = Number(document.getElementById('p2-rng-ip').value);
+    const il = Math.min(ip, Number(document.getElementById('p2-rng-il').value));
+    const maxI = 75;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let i = 0; i <= 75; i += 15){
+      const y = pad.t + ph - (i / maxI) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(i + ' кА', pad.l - 6, y + 4);
+    }
+    for(let t = 0; t <= 10; t += 2){
+      const x = pad.l + (t / 10) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(t + ' мс', x, h - 22);
+    }
+
+    // Prospective wave (peak at 8 ms)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.9; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    for(let t = 0; t <= 10; t += 0.1){
+      const val = ip * Math.sin(Math.PI * t / 10);
+      const x = pad.l + (t / 10) * pw;
+      const y = pad.t + ph - (val / maxI) * ph;
+      if(t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Limited triangle wave (peaks at 1.8 ms, clears at 4.5 ms)
+    ctx.fillStyle = 'rgba(29,91,55,0.22)';
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + (1.8 / 10) * pw, pad.t + ph - (il / maxI) * ph);
+    ctx.lineTo(pad.l + (4.5 / 10) * pw, pad.t + ph);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4; ctx.stroke();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Время первого полупериода 50 Гц, мс', pad.l + pw / 2, h - 6);
+
+    const ratio = il / ip;
+    const sq = ratio * ratio;
+    document.getElementById('p2-ip-val').textContent = ip + ' кА';
+    document.getElementById('p2-il-val').textContent = il + ' кА';
+    document.getElementById('p2-eq-peak').textContent =
+      'ilim / ip = ' + fmt(ratio * 100, 1) + ' % (−' + fmt((1 - ratio) * 100, 1) + ' %) → (ilim / ip)² = ' +
+      fmt(sq * 100, 2) + ' % → усилие ниже в ' + fmt(1 / sq, 2) + ' раза (−' + fmt((1 - sq) * 100, 2) + ' %)';
+  }
+
+  // Plot 2: Force F(i^2) (Task 1)
+  function drawForcePlot(){
+    const c = setupCanvas('cv-force');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ip = Number(document.getElementById('p2-rng-ip').value);
+    const il = Math.min(ip, Number(document.getElementById('p2-rng-il').value));
+    const aMm = Number(document.getElementById('p2-rng-a').value);
+    const fOf = iKa => (2e-7 * (1.0 / (aMm / 1000)) * Math.pow(iKa * 1000, 2)) / 1000; // kN
+    const fPros = fOf(ip);
+    const fLim = fOf(il);
+    const maxF = Math.max(12, fPros * 1.15);
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let k = 0; k <= 5; k++){
+      const v = (k / 5) * maxF;
+      const y = pad.t + ph - (k / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(v, 1) + ' кН', pad.l - 5, y + 4);
+    }
+
+    const bars = [
+      { lbl: 'Без ограничения (ip=' + ip + ' кА)', val: fPros, col: '#9B1C1C' },
+      { lbl: 'С каскадом (ilim=' + il + ' кА)',   val: fLim,  col: '#1D5B37' }
+    ];
+    const gW = pw / 2;
+    const bW = Math.min(82, gW * 0.45);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (b.val / maxF) * ph;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 12px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 2) + ' кН', cx, pad.t + ph - bh - 7);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p2-a-val').textContent = aMm + ' мм';
+    document.getElementById('p2-f-val').textContent = fmt(fPros, 2) + ' → ' + fmt(fLim, 2) + ' кН';
+  }
+
+  // Plot 3: Budget vs N lines (Task 2)
+  function drawBudgetPlot(){
+    const c = setupCanvas('cv-budget');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const nVal = Number(document.getElementById('p3-rng-n').value);
+    const maxN = 60;
+    const maxC = 190000;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let cVal = 0; cVal <= 180000; cVal += 30000){
+      const y = pad.t + ph - (cVal / maxC) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(cVal / 1000, 0) + ' т.₽', pad.l - 5, y + 4);
+    }
+    for(let n = 0; n <= 60; n += 10){
+      const x = pad.l + (n / maxN) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(String(n), x, h - 22);
+    }
+
+    // Variant A: 14500 + 2850*N
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph - (14500 / maxC) * ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph - ((14500 + 2850 * maxN) / maxC) * ph);
+    ctx.stroke();
+
+    // Variant B: 24800 + 650*N
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph - (24800 / maxC) * ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph - ((24800 + 650 * maxN) / maxC) * ph);
+    ctx.stroke();
+
+    const cA = 14500 + 2850 * nVal;
+    const cB = 24800 + 650 * nVal;
+    const mx = pad.l + (nVal / maxN) * pw;
+    ctx.strokeStyle = '#BEB6A6'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (cA / maxC) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (cB / maxC) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Количество отходящих линий N в щите, шт.', pad.l + pw / 2, h - 6);
+
+    const diff = cA - cB;
+    const pct = (diff / cA) * 100;
+    document.getElementById('p3-n-val').textContent = nVal + ' линий';
+    document.getElementById('p3-save-val').textContent = fmtInt(diff) + ' ₽ (' + fmt(pct, 1) + ' %)';
+    document.getElementById('p3-eq-bud').textContent =
+      'N = ' + nVal + ': Без каскада ' + fmtInt(cA) + ' ₽ vs Каскад ' + fmtInt(cB) + ' ₽ → экономия ' + fmtInt(diff) + ' ₽ (' + fmt(cA / cB, 2) + '×)';
+  }
+
+  // Plot 4: Critical length L_crit (Task 3)
+  function drawLcritPlot(){
+    const c = setupCanvas('cv-lcrit');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const lVal = Number(document.getElementById('p3-rng-l').value);
+    const sec = Number(document.getElementById('p3-sel-sec').value);
+    const maxL = 20;
+    const maxI = 12.5;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let i = 0; i <= 12; i += 2){
+      const y = pad.t + ph - (i / maxI) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(i + ' кА', pad.l - 6, y + 4);
+    }
+    for(let l = 0; l <= 20; l += 4){
+      const x = pad.l + (l / maxL) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(l + ' м', x, h - 22);
+    }
+
+    // Is = 3.5 kA line
+    const yIs = pad.t + ph - (3.5 / maxI) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yIs); ctx.lineTo(w - pad.r, yIs); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'right'; ctx.fillText('Предел селективности Is = 3,5 кА', w - pad.r - 4, yIs - 4);
+
+    // Curves 2.5 and 10 mm2
+    [
+      { s: 2.5, col: '#1E3A5F' },
+      { s: 10,  col: '#8A530B' }
+    ].forEach(cv => {
+      ctx.strokeStyle = cv.col; ctx.lineWidth = cv.s === sec ? 2.5 : 1.5;
+      ctx.beginPath();
+      for(let l = 0; l <= maxL; l += 0.25){
+        const ik = calcIk1(l, cv.s);
+        const x = pad.l + (l / maxL) * pw;
+        const y = pad.t + ph - (Math.min(maxI, ik) / maxI) * ph;
+        if(l === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const curI = calcIk1(lVal, sec);
+    const mx = pad.l + (lVal / maxL) * pw;
+    const my = pad.t + ph - (Math.min(maxI, curI) / maxI) * ph;
+    ctx.fillStyle = curI <= 3.5 ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Расстояние до точки КЗ от щита L, м (70 °C)', pad.l + pw / 2, h - 6);
+
+    ctx.fillStyle = '#1E3A5F'; ctx.fillRect(pad.l + 8, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.textAlign = 'left'; ctx.fillText('Cu 2,5 мм² (Lкрит=3,17 м)', pad.l + 22, 12);
+    ctx.fillStyle = '#8A530B'; ctx.fillRect(pad.l + 178, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.fillText('Cu 10 мм² (12,73 м)', pad.l + 192, 12);
+
+    document.getElementById('p3-l-val').textContent = fmt(lVal, 1) + ' м';
+    document.getElementById('p3-sec-val').textContent = sec === 10 ? '10 мм² (Lкрит=12,73 м)' : '2,5 мм² (Lкрит=3,17 м)';
+    document.getElementById('p3-eq-lc').textContent =
+      'L = ' + fmt(lVal, 1) + ' м (Cu ' + fmt(sec, sec === 10 ? 0 : 1) + ' мм²): Ik1 = ' + fmt(curI, 2) +
+      ' кА (' + (curI <= 3.5 ? '≤ 3,5 кА, СЕЛЕКТИВНО' : '> 3,5 кА, СЕКЦИЯ ГАСНЕТ!') + ') · Окупаемость 12 линий 15 кА: 1,47 ч простоя';
+  }
+
+  function renderPlots(){
+    drawPeakPlot();
+    drawForcePlot();
+    drawBudgetPlot();
+    drawLcritPlot();
+  }
+
+  document.getElementById('p2-rng-ip').addEventListener('input', () => { drawPeakPlot(); drawForcePlot(); });
+  document.getElementById('p2-rng-il').addEventListener('input', () => { drawPeakPlot(); drawForcePlot(); });
+  document.getElementById('p2-rng-a').addEventListener('input', drawForcePlot);
+  document.getElementById('p3-rng-n').addEventListener('input', drawBudgetPlot);
+  document.getElementById('p3-rng-l').addEventListener('input', drawLcritPlot);
+  document.getElementById('p3-sel-sec').addEventListener('change', drawLcritPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

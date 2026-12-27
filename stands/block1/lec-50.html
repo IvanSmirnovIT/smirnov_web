@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 50. Тепловой баланс распределительного щита — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 50</div>
+        <h1 class="brand-title">Тепловой баланс распределительного щита: IEC TR 60890, derating и вентиляция</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61439-1-2024</span>
+      <span class="norm-tag">IEC TR 60890:2022</span>
+      <span class="norm-tag">ГОСТ IEC 60898-1-2020</span>
+      <span class="norm-tag">ГОСТ 14254-2015</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Компоновка СБ шкафа и тепловые зоны</button>
+    <button class="tab-btn" data-tab="1">§ 2. Тепловыделение Ptot (Задача 1) и монтаж (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Derating автомата C25 и вентиляция (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение методов охлаждения, проверки и нормативы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Сборочный чертёж СБ шкафа 1200×800×350 мм и тепловая стратификация</h2>
+      <p>Расчёт установившегося перегрева <code>ΔT = Ptot / (k · Ae)</code> по <code>IEC TR 60890:2022</code> и <code>ГОСТ IEC 61439-1-2024</code> с учётом температурного расслоения по высоте шкафа.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Компоновка СБ и тепловой профиль шкафа (1 мод. = 17,5 мм)</span>
+          <span class="status-pill warn" id="pill-main">ПЕРЕГРЕВ ВЕРХНЕЙ ЗОНЫ (59 °C)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Компоновка СБ распределительного щита и тепловые зоны">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">КОМПОНОВКА СБ ШКАФА 1200×800×350 мм И ТЕПЛОВЫЕ ЗОНЫ (IEC TR 60890:2022)</text>
+            <text id="svg-hdr" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A530B">Пристенный · Сталь (k=5,5) · Без вент.</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Корпус шкафа СБ (левая часть) -->
+            <rect id="svg-cab-bg" x="48" y="54" width="336" height="238" fill="#FAF9F5" stroke="#1A1D20" stroke-width="2.2"/>
+            <!-- Верхняя горячая зона (стратификация +6 К) -->
+            <rect id="svg-zone-top" x="50" y="56" width="332" height="74" fill="rgba(155,28,28,0.12)"/>
+            <!-- Средняя зона -->
+            <rect id="svg-zone-mid" x="50" y="130" width="332" height="80" fill="rgba(138,83,11,0.08)"/>
+            <!-- Нижняя зона -->
+            <rect id="svg-zone-bot" x="50" y="210" width="332" height="80" fill="rgba(29,91,55,0.06)"/>
+
+            <!-- Выходная решётка фильтра сверху справа -->
+            <g id="svg-fan-out" style="display:none;">
+              <rect x="378" y="66" width="12" height="42" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.6"/>
+              <line x1="392" y1="87" x2="416" y2="87" stroke="#1D5B37" stroke-width="2"/>
+              <polygon points="418,87 408,82 408,92" fill="#1D5B37"/>
+              <text x="394" y="60" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">Выход</text>
+            </g>
+
+            <!-- Входной фильтр-вентилятор снизу слева -->
+            <g id="svg-fan-in" style="display:none;">
+              <rect x="42" y="232" width="12" height="42" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.6"/>
+              <line x1="16" y1="253" x2="40" y2="253" stroke="#1D5B37" stroke-width="2"/>
+              <polygon points="42,253 32,248 32,258" fill="#1D5B37"/>
+              <text x="16" y="226" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">Вент.</text>
+            </g>
+
+            <!-- DIN-рейка 1: Ввод C63 + 12×1P + 3×ВДТ -->
+            <line x1="64" y1="92" x2="368" y2="92" stroke="#767D87" stroke-width="2"/>
+            <rect x="70" y="72" width="44" height="38" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="92" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">C63</text>
+            <text x="92" y="103" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#9B1C1C">18 Вт</text>
+
+            <rect x="120" y="72" width="136" height="38" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="188" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">12×1P C16/C25</text>
+            <text x="188" y="103" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#8A530B">30 Вт (ряд вплотную)</text>
+
+            <rect x="262" y="72" width="98" height="38" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="311" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">3×ВДТ 40А</text>
+            <text x="311" y="103" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">10,5 Вт</text>
+
+            <!-- DIN-рейка 2: 2×KM + БП 24 В + ПЧ 4 кВт -->
+            <line x1="64" y1="168" x2="210" y2="168" stroke="#767D87" stroke-width="2"/>
+            <rect x="70" y="148" width="66" height="38" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="103" y="166" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">2×KM 25А</text>
+            <text x="103" y="179" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#8A530B">16 Вт</text>
+
+            <rect x="142" y="148" width="68" height="38" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="176" y="166" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">БП 24В</text>
+            <text x="176" y="179" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#8A530B">14,9 Вт</text>
+
+            <!-- Главный нагреватель: ПЧ 4 кВт (145,1 Вт = 58,1 %) -->
+            <rect x="226" y="138" width="134" height="128" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.8"/>
+            <text x="293" y="178" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">ПЧ 4,0 кВт</text>
+            <text x="293" y="198" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">145,1 Вт (58,1 %)</text>
+            <text x="293" y="216" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">η = 96,5 %</text>
+            <text x="293" y="236" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Главный источник тепла</text>
+
+            <!-- Клеммы и разводка снизу -->
+            <rect x="70" y="230" width="140" height="36" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="140" y="247" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">Клеммы / разводка</text>
+            <text x="140" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">15,0 Вт · Ptot = 249,52 Вт</text>
+
+            <!-- Правая панель: параметры IEC TR 60890 -->
+            <rect x="426" y="54" width="374" height="238" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="613" y="75" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">ТЕПЛОВОЙ БАЛАНС (IEC TR 60890:2022)</text>
+            <text id="svg-p1" x="442" y="102" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">Ptot = 249,52 Вт · Ae = 2,492 м² · k = 5,5</text>
+            <text id="svg-p2" x="442" y="126" font-family="Consolas,monospace" font-size="10.5" fill="#1E3A5F">Окружающая среда Tamb = 35,0 °C</text>
+            <text id="svg-p3" x="442" y="150" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#8A530B">Средний перегрев ΔT = 18,2 К → Tin = 53,2 °C</text>
+            <text id="svg-p4" x="442" y="174" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">Верхняя зона (стратификация +6 К): ~59,2 °C</text>
+            <text id="svg-p5" x="442" y="200" font-family="Consolas,monospace" font-size="10.5" fill="#1A1D20">Эффективный номинал C25 (kg=0,80): 16,6 А</text>
+            <text id="svg-p6" x="442" y="224" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">При рабочем токе 20,5 А → ЛОЖНОЕ ОТКЛЮЧЕНИЕ!</text>
+            <text id="svg-p7" x="442" y="252" font-family="Consolas,monospace" font-size="10" fill="#525860">Вентилятор 100 м³/ч снижает Tin до 40,4 °C</text>
+            <text x="442" y="274" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Калибровка MCB: Tref = 30 °C (ГОСТ IEC 60898-1-2020)</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО И ЗОН СБ (ГОСТ IEC 61439-1-2024, IEC TR 60890:2022)</text>
+            <rect x="34" y="344" width="22" height="12" fill="rgba(155,28,28,0.18)" stroke="#9B1C1C" stroke-width="1.2"/>
+            <text x="64" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Верхняя горячая зона (+5…+10 К к средней Tin)</text>
+            <rect x="34" y="370" width="22" height="12" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.3"/>
+            <text x="64" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Фильтр-вентилятор снизу (нагнетание) + решётка сверху</text>
+            <rect x="424" y="344" width="22" height="12" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="454" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">ПЧ 4 кВт — 58,1 % всех тепловых потерь шкафа</text>
+            <line x1="424" y1="376" x2="446" y2="376" stroke="#767D87" stroke-width="2"/>
+            <text x="454" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">DIN-рейки TH35 (1 мод. = 17,5 мм; зазор 9 мм → kg≈1)</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric" id="m-ptot">
+            <div class="metric-lbl">Мощность Ptot</div>
+            <div class="metric-val" id="v-ptot">249,5 Вт</div>
+            <div class="metric-sub" id="v-ae">Ae = 2,492 м²</div>
+          </div>
+          <div class="metric warn" id="m-dt">
+            <div class="metric-lbl">Перегрев ΔT</div>
+            <div class="metric-val" id="v-dt">18,2 К</div>
+            <div class="metric-sub" id="v-k">k = 5,5 Вт/(м²·К)</div>
+          </div>
+          <div class="metric warn" id="m-tin">
+            <div class="metric-lbl">Темп. внутри Tin</div>
+            <div class="metric-val" id="v-tin">53,2 °C</div>
+            <div class="metric-sub" id="v-top">вверху ~59,2 °C</div>
+          </div>
+          <div class="metric danger" id="m-ieff">
+            <div class="metric-lbl">C25 в ряду Iэфф</div>
+            <div class="metric-val" id="v-ieff">16,6 А</div>
+            <div class="metric-sub" id="v-i205">ток 20,5 А (123 %)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сценарии Лекции 50 и управление</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Инженерные сценарии (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="wall_steel">
+              Задача 1–2. Пристенный стальной шкаф (35 °C, без вент.)
+              <small>Ae = 2,492 м², k = 5,5 → ΔT = 18,2 К → Tin = 53,2 °C (вверху ~59 °C)</small>
+            </button>
+            <button class="preset-btn" data-preset="niche_steel">
+              Задача 2. Тот же шкаф, но встроен в нишу (−32 % Ae)
+              <small>Ae = 1,960 м² → ΔT = 23,1 К → Tin = 58,1 °C (вверху ~64 °C — опасно!)</small>
+            </button>
+            <button class="preset-btn" data-preset="plastic_ip65">
+              Пластиковый шкаф IP65 (k = 3,5 — эффект термоса)
+              <small>ΔT = 28,6 К (×1,57 к стали!) → Tin = 63,6 °C (критично для ПЧ и АВ)</small>
+            </button>
+            <button class="preset-btn" data-preset="fan_100">
+              Задача 3. Фильтр-вентилятор 100 м³/ч (IP54 + термостат)
+              <small>ΔT = 5,4 К → Tin = 40,4 °C (норма! C25 держит нагрузку без отключений)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Принудительная вентиляция (100 м³/ч)</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-nofan">Естественное охл.</button>
+            <button class="tgl-btn" id="btn-fan">Фильтр-вентилятор</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Температура в электрощитовой Tamb</div>
+          <input type="range" id="rng-tamb" min="20" max="42" step="1" value="35">
+          <div class="ctrl-lbl" style="margin-top:4px;"><span>Текущая Tamb</span><span class="ctrl-val" id="lbl-tamb">35 °C</span></div>
+        </div>
+
+        <div class="verdict warn" id="verdict-box">
+          <strong>Перегрев верхней зоны: риск ложного отключения C25!</strong>
+          Средняя температура 53,2 °C, вверху ~59 °C. В плотном ряду (kg = 0,80) эффективный номинал C25 падает до 16,6 А — рабочий ток 20,5 А вызывает отключение. Включите фильтр-вентилятор!
+        </div>
+
+        <details class="adv-box">
+          <summary>Монтаж, материал корпуса и коэффициент одновременности kΣ</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Вариант установки (IEC TR 60890)</span><span class="ctrl-val" id="lbl-mnt">Пристенный</span></div>
+              <select id="sel-mnt">
+                <option value="free">Свободностоящий (Ae = 2,876 м²)</option>
+                <option value="wall" selected>Пристенный (Ae = 2,492 м²)</option>
+                <option value="niche">В нише (Ae = 1,960 м²)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Материал корпуса (k)</span><span class="ctrl-val" id="lbl-mat">Сталь (5,5)</span></div>
+              <select id="sel-mat">
+                <option value="5.5" selected>Окрашенная сталь (k = 5,5)</option>
+                <option value="4.5">Нержавейка (k = 4,5)</option>
+                <option value="3.5">Пластик / полиэстер IP65 (k = 3,5)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент одновременности kΣ</span><span class="ctrl-val" id="lbl-ks">1,00</span></div>
+              <input type="range" id="rng-ks" min="0.65" max="1.00" step="0.05" value="1.00">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Структура тепловыделения (Задача 1) и естественное охлаждение (Задача 2)</h2>
+      <p>Почему один частотный преобразователь <code>4 кВт</code> (<code>145,08 Вт</code>) даёт <code>58,1 %</code> всего тепла щита, а установка в нишу добавляет <code>+7,3 К</code> к перегреву.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Вклад аппаратов в полное тепловыделение Ptot = 249,52 Вт (Задача 1)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-heat"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Коэффициент одновременности kΣ</span><span class="ctrl-val" id="p2-ks-val">1,00</span></div>
+            <input type="range" id="p2-rng-ks" min="0.65" max="1.00" step="0.05" value="1.00">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Итоговая мощность Ptot</span><span class="ctrl-val" id="p2-pt-val">249,52 Вт</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">ПЧ 4 кВт (η=96,5 %): 145,08 Вт = 58,1 %!</div>
+          </div>
+        </div>
+        <div class="equation">Pпот = Pвых · (1/η − 1);  ПЧ: 4000·(1/0,965 − 1) = 145,08 Вт;  БП: 100·(1/0,87 − 1) = 14,94 Вт</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Температура Tin при 3 способах монтажа и 3 материалах (Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-mnt"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Температура в помещении Tamb</span><span class="ctrl-val" id="p2-ta-val">35 °C</span></div>
+            <input type="range" id="p2-rng-ta" min="20" max="40" step="1" value="35">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Материал оболочки (k)</span><span class="ctrl-val" id="p2-k-val">Сталь (5,5)</span></div>
+            <select id="p2-sel-k">
+              <option value="5.5" selected>Окрашенная сталь (k = 5,5)</option>
+              <option value="4.5">Нержавейка (k = 4,5)</option>
+              <option value="3.5">Пластик IP65 (k = 3,5)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-mnt">Tamb = 35 °C, k = 5,5: Свобод. 50,8 °C · Пристен. 53,2 °C · Ниша 58,1 °C (разница +7,3 К!)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Температурный derating автомата C25 и расчёт вентиляции (Задача 3)</h2>
+      <p>Как перегрев <code>55 °C</code> и плотный ряд <code>kg = 0,80</code> снижают номинал <code>C25</code> до <code>17,0 А</code>, и расчёт расхода воздуха <code>V = 3,1 · P / ΔT</code> с поправками на пыль и высоту.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Снижение эффективного номинала C25 от температуры Tin</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-der"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Температура воздуха вокруг АВ (Tin)</span><span class="ctrl-val" id="p3-tin-val">55 °C</span></div>
+            <input type="range" id="p3-rng-tin" min="25" max="65" step="1" value="55">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Плотность монтажа (kg)</span><span class="ctrl-val" id="p3-kg-val">Вплотную (0,80)</span></div>
+            <select id="p3-sel-kg">
+              <option value="1.00">С зазорами 9 мм (kg = 1,00)</option>
+              <option value="0.80" selected>Плотный ряд 6 шт. (kg = 0,80)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-der">При 55 °C: kT = 0,850 · Одиночный C25 = 21,25 А · В ряду (0,80) = 17,00 А → ток 20,5 А (120,6 %) ВЫБИВАЕТ!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Расход воздуха V(ΔT) для Ptot = 249,52 Вт (Задача 3)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-fan"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Допустимый перегрев ΔT = Tin − Tamb</span><span class="ctrl-val" id="p3-dt-val">10 К</span></div>
+            <input type="range" id="p3-rng-dt" min="5" max="20" step="1" value="10">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Высота над уровнем моря</span><span class="ctrl-val" id="p3-alt-val">0 м (k = 3,10)</span></div>
+            <select id="p3-sel-alt">
+              <option value="3.10" selected>Уровень моря (0 м, k = 3,10)</option>
+              <option value="3.75">Высота 1 500 м (k = 3,75, +21 %)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-fan">ΔT = 10 К: Vбаз = 77,4 м³/ч · С запасом +30 % на фильтр: 100,6 м³/ч (с учётом стенок: 34,9 м³/ч)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Сравнение методов охлаждения, проверки на объекте и нормативы 2026 г.</h2>
+      <p>Справочник по ГОСТ IEC 61439-1-2024 (действует с 01.04.2026) и IEC TR 60890:2022.</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Сравнительная таблица методов охлаждения щита (пример 249,52 Вт, Tamb = 35 °C)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Метод охлаждения / корпус</th>
+              <th>IP</th>
+              <th>Результат (Ae = 2,492 м²)</th>
+              <th>Главные плюсы</th>
+              <th>Ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Окрашенная сталь (k = 5,5)</td><td class="num">IP65</td><td>ΔT = 18,2 К → <strong>53,2 °C</strong></td><td>Тишина, герметичность</td><td>Вверху ~58–60 °C, нужен derating АВ</td></tr>
+            <tr><td>Нержавеющая сталь (k = 4,5)</td><td class="num">IP65</td><td>ΔT = 22,2 К → <strong>57,2 °C</strong></td><td>Коррозионная стойкость</td><td>Ниже излучение (+22 % к перегреву)</td></tr>
+            <tr><td>Пластик / полиэстер (k = 3,5)</td><td class="num">IP65</td><td>ΔT = 28,6 К → <strong>63,6 °C</strong></td><td>Не ржавеет, малый вес</td><td>Эффект термоса (+57 % к стали!)</td></tr>
+            <tr><td>Сталь + фильтр-вентилятор</td><td class="num">IP54</td><td>ΔT = 5,4–6,5 К → <strong>40,4 °C</strong></td><td>Дёшево, компактно, термостат</td><td>Чистка фильтров; не работает при Tamb ≥ Tin</td></tr>
+            <tr><td>Кондиционер / теплообменник</td><td class="num">IP55</td><td>Стабильная Tin ≤ 35 °C</td><td>Работает в горячих цехах</td><td>Высокая цена, отвод конденсата</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Порядок инженерных проверок и типовые ошибки</span></div>
+        <ol class="check-list">
+          <li><strong>Никогда не меняйте срабатывающий летом C25 на C32 при кабеле на 25 А:</strong> зимой номинал C32 вернётся к паспортному, и кабель останется без защиты от перегрузки.</li>
+          <li><strong>Считайте электронику в первую очередь:</strong> один ПЧ <code>4 кВт</code> (<code>145,08 Вт</code>) греет сильнее 50 модульных автоматов; при возможности выносите радиатор ПЧ за заднюю стенку.</li>
+          <li><strong>Учитывайте реальный монтаж (IEC TR 60890:2022) и стратификацию:</strong> утопление шкафа в нишу режет <code>Ae</code> на <code>32 %</code>, а верхняя треть шкафа на <code>5–10 К</code> горячее средней температуры.</li>
+          <li><strong>Ставьте фильтр-вентилятор снизу (нагнетание) с термостатом (+35…+38 °C):</strong> избыточное давление препятствует подсосу пыли через уплотнения двери, а запас по расходу должен составлять <code>+25–30 %</code> на засорение фильтра.</li>
+          <li><strong>Ставьте дистанционные прокладки 9 мм между нагруженными автоматами:</strong> это поднимает групповой коэффициент <code>kg</code> с <code>0,80</code> до <code>0,95–1,00</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> тепловой баланс щита проверяют в три шага: 1) сложить реальные потери <code>Ptot = kΣ·∑Pi</code>; 2) посчитать <code>ΔT = Ptot / (k·Ae)</code> по <code>IEC TR 60890:2022</code> с учётом материала (<code>5,5/4,5/3,5</code>) и ниши; 3) при <code>Tin &gt; 40–45 °C</code> закладывать derating или ставить фильтр-вентилятор <code>V = 3,1·P / ΔT</code> с запасом на пыль и высоту.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> врезка вентиляторов, фильтров, термостатов и обслуживание электрического щита выполняются только квалифицированным персоналом при полном снятии напряжения и проверке его отсутствия. Категорически запрещено сверлить или резать корпус щита над неизолированными шинами под напряжением — металлическая стружка вызывает мгновенное межфазное КЗ и дуговую вспышку.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 61439-1-2024</strong> (введён с 01.04.2026 — общие требования и проверка превышения температуры НКУ).</li>
+          <li><strong>IEC TR 60890:2022 (Edition 3.0).</strong> Расчётный метод проверки превышения температуры НКУ до <code>3 200 А</code>.</li>
+          <li><strong>ГОСТ IEC 60898-1-2020</strong> (контрольная температура <code>30 °C</code>); <strong>ГОСТ IEC 60947-2-2021</strong> (<code>40 °C</code>); <strong>ГОСТ 14254-2015</strong> (код <code>IP</code>); <strong>СП 256.1325800.2016</strong> (Изм. № 9).</li>
+          <li>Szulborski M. et al. (2021). Thermal Analysis of Heat Distribution in Busbars in LV Switchgear. <em>Energies</em>, 14(9), 2427. DOI: 10.3390/en14092427.</li>
+          <li>Szulborski M. et al. (2021). Transient Thermal Analysis of the Circuit Breaker Current Path. <em>Energies</em>, 14(9), 2359. DOI: 10.3390/en14092359.</li>
+          <li>Polačiková M. et al. (2022). Passive Cooling System Based on Gravity Loop Heat Pipe for an Electrical Cabinet. <em>Applied Sciences</em>, 12(3), 1634. DOI: 10.3390/app12031634.</li>
+          <li>Jobby A., Khatamifar M., Lin W. (2023). Alternative Internal Configurations for Enhancing Heat Transfer in Cabinets. <em>Energies</em>, 16(8), 3505. DOI: 10.3390/en16083505.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 51:</strong> далее перейдём к крупным силовым щитам — разберём компоновку ВРУ и ГРЩ, формы внутреннего секционирования, выбор медных шин и ширину проходов обслуживания.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const P_BASE = 249.52;
+  const AE_MAP = { free: 2.876, wall: 2.492, niche: 1.960 };
+
+  const state = {
+    mnt: 'wall',
+    kMat: 5.5,
+    fanOn: false,
+    tamb: 35,
+    ks: 1.00
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 1 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  function updateScheme(){
+    const ptot = P_BASE * state.ks;
+    const ae = AE_MAP[state.mnt];
+    let dt;
+    if(state.fanOn){
+      // Parallel cooling: walls + fan 100 m3/h (Q_fan = V/3.1 * dT = 32.26 * dT)
+      dt = ptot / (state.kMat * ae + 100 / 3.1);
+    } else {
+      dt = ptot / (state.kMat * ae);
+    }
+    const tin = state.tamb + dt;
+    const tTop = tin + (state.fanOn ? 2.0 : 6.0);
+    const kT = Math.sqrt(Math.max(0.1, (120 - tTop) / (120 - 30)));
+    const iEff = 25 * kT * 0.80; // kg = 0.80 in dense row
+    const tripRisk = 20.5 > iEff * 1.13;
+
+    const mntName = state.mnt === 'free' ? 'Свободност.' : (state.mnt === 'wall' ? 'Пристенный' : 'В нише');
+    const matName = state.kMat === 5.5 ? 'Сталь (5,5)' : (state.kMat === 4.5 ? 'Нерж. (4,5)' : 'Пластик (3,5)');
+
+    document.getElementById('svg-hdr').textContent = mntName + ' · ' + matName + ' · ' + (state.fanOn ? 'Вент. 100 м³/ч' : 'Без вент.');
+    document.getElementById('svg-fan-in').style.display = state.fanOn ? '' : 'none';
+    document.getElementById('svg-fan-out').style.display = state.fanOn ? '' : 'none';
+
+    document.getElementById('svg-zone-top').setAttribute('fill', tTop > 52 ? 'rgba(155,28,28,0.18)' : (tTop > 45 ? 'rgba(138,83,11,0.12)' : 'rgba(29,91,55,0.08)'));
+    document.getElementById('svg-p1').textContent = 'Ptot = ' + fmt(ptot, 2) + ' Вт · Ae = ' + fmt(ae, 3) + ' м² · k = ' + fmt(state.kMat, 1);
+    document.getElementById('svg-p2').textContent = 'Окружающая среда Tamb = ' + fmt(state.tamb, 1) + ' °C';
+    document.getElementById('svg-p3').textContent = 'Средний перегрев ΔT = ' + fmt(dt, 1) + ' К → Tin = ' + fmt(tin, 1) + ' °C';
+    document.getElementById('svg-p4').textContent = 'Верхняя зона (стратификация): ~' + fmt(tTop, 1) + ' °C';
+    document.getElementById('svg-p5').textContent = 'Эффективный номинал C25 (kg=0,80): ' + fmt(iEff, 1) + ' А';
+    document.getElementById('svg-p6').textContent = tripRisk ? 'При токе 20,5 А → ЛОЖНОЕ ОТКЛЮЧЕНИЕ!' : 'При токе 20,5 А → СТАБИЛЬНАЯ РАБОТА';
+    document.getElementById('svg-p6').setAttribute('fill', tripRisk ? '#9B1C1C' : '#1D5B37');
+
+    document.getElementById('v-ptot').textContent = fmt(ptot, 1) + ' Вт';
+    document.getElementById('v-ae').textContent = 'Ae = ' + fmt(ae, 3) + ' м²';
+    document.getElementById('v-dt').textContent = fmt(dt, 1) + ' К';
+    document.getElementById('v-k').textContent = 'k = ' + fmt(state.kMat, 1) + ' Вт/(м²·К)';
+    document.getElementById('v-tin').textContent = fmt(tin, 1) + ' °C';
+    document.getElementById('v-top').textContent = 'вверху ~' + fmt(tTop, 1) + ' °C';
+    document.getElementById('v-ieff').textContent = fmt(iEff, 1) + ' А';
+    document.getElementById('v-i205').textContent = 'ток 20,5 А (' + fmt((20.5 / iEff) * 100, 0) + ' %)';
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-box');
+    const mDt = document.getElementById('m-dt'), mTin = document.getElementById('m-tin'), mIeff = document.getElementById('m-ieff');
+    const cls = tTop > 58 ? 'danger' : (tTop > 46 ? 'warn' : 'ok');
+
+    pill.className = 'status-pill' + (cls === 'ok' ? '' : ' ' + cls);
+    mDt.className = 'metric ' + cls;
+    mTin.className = 'metric ' + cls;
+    mIeff.className = 'metric ' + (tripRisk ? 'danger' : 'ok');
+    verd.className = 'verdict' + (cls === 'ok' ? '' : ' ' + cls);
+
+    if(cls === 'ok'){
+      pill.textContent = 'ТЕПЛОВОЙ БАЛАНС В НОРМЕ (' + fmt(tin, 1) + ' °C)';
+      verd.innerHTML = '<strong>Нормальный тепловой режим щита</strong>' +
+        'Средняя температура ' + fmt(tin, 1) + ' °C (вверху ~' + fmt(tTop, 1) + ' °C). ' +
+        (tripRisk ? 'Однако в плотном ряду (kg=0,80) эффективный номинал C25 = ' + fmt(iEff, 1) + ' А — добавьте прокладки 9 мм!' : 'Автомат C25 надёжно держит рабочую нагрузку 20,5 А.');
+    } else if(cls === 'warn'){
+      pill.textContent = 'ПЕРЕГРЕВ ВЕРХНЕЙ ЗОНЫ (~' + fmt(tTop, 0) + ' °C)';
+      verd.innerHTML = '<strong>Повышенная температура: риск отключения C25!</strong>' +
+        'Средняя Tin = ' + fmt(tin, 1) + ' °C, вверху ~' + fmt(tTop, 1) + ' °C. Номинал C25 в плотном ряду просел до ' + fmt(iEff, 1) + ' А. Включите фильтр-вентилятор или вынесите радиатор ПЧ.';
+    } else {
+      pill.textContent = 'КРИТИЧЕСКИЙ ПЕРЕГРЕВ (~' + fmt(tTop, 0) + ' °C!)';
+      verd.innerHTML = '<strong>Опасный перегрев шкафа (эффект термоса)!</strong>' +
+        'Температура вверху достигает ~' + fmt(tTop, 1) + ' °C — ускоренное старение электроники ПЧ/БП и гарантированное ложное срабатывание C25 (Iэфф = ' + fmt(iEff, 1) + ' А). Необходима вентиляция!';
+    }
+
+    document.getElementById('btn-nofan').classList.toggle('active', !state.fanOn);
+    document.getElementById('btn-fan').classList.toggle('active', state.fanOn);
+    document.getElementById('rng-tamb').value = String(state.tamb);
+    document.getElementById('lbl-tamb').textContent = state.tamb + ' °C';
+    document.getElementById('sel-mnt').value = state.mnt;
+    document.getElementById('lbl-mnt').textContent = mntName;
+    document.getElementById('sel-mat').value = String(state.kMat);
+    document.getElementById('lbl-mat').textContent = matName;
+    document.getElementById('rng-ks').value = String(state.ks);
+    document.getElementById('lbl-ks').textContent = fmt(state.ks, 2);
+  }
+
+  const presets = {
+    wall_steel:   { mnt: 'wall',  kMat: 5.5, fanOn: false, tamb: 35, ks: 1.00 },
+    niche_steel:  { mnt: 'niche', kMat: 5.5, fanOn: false, tamb: 35, ks: 1.00 },
+    plastic_ip65: { mnt: 'wall',  kMat: 3.5, fanOn: false, tamb: 35, ks: 1.00 },
+    fan_100:      { mnt: 'wall',  kMat: 5.5, fanOn: true,  tamb: 35, ks: 1.00 }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-nofan').addEventListener('click', () => { state.fanOn = false; updateScheme(); });
+  document.getElementById('btn-fan').addEventListener('click', () => { state.fanOn = true; updateScheme(); });
+  document.getElementById('rng-tamb').addEventListener('input', e => { state.tamb = Number(e.target.value); updateScheme(); });
+  document.getElementById('sel-mnt').addEventListener('change', e => { state.mnt = e.target.value; updateScheme(); });
+  document.getElementById('sel-mat').addEventListener('change', e => { state.kMat = Number(e.target.value); updateScheme(); });
+  document.getElementById('rng-ks').addEventListener('input', e => { state.ks = Number(e.target.value); updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: Heat breakdown (Task 1)
+  function drawHeatPlot(){
+    const c = setupCanvas('cv-heat');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 96, r: 44, t: 18, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ks = Number(document.getElementById('p2-rng-ks').value);
+    const items = [
+      { lbl: 'ПЧ 4 кВт',       w: 145.08, col: '#9B1C1C' },
+      { lbl: '12×АВ 1P',       w: 30.00,  col: '#1E3A5F' },
+      { lbl: 'Ввод C63',       w: 18.00,  col: '#1E3A5F' },
+      { lbl: '2×Контактор',    w: 16.00,  col: '#8A530B' },
+      { lbl: 'Проводка/клем.', w: 15.00,  col: '#767D87' },
+      { lbl: 'БП 24 В DC',     w: 14.94,  col: '#8A6B3B' },
+      { lbl: '3×ВДТ 40 А',     w: 10.50,  col: '#1D5B37' }
+    ];
+    const maxW = 160;
+    const rowH = ph / items.length;
+
+    items.forEach((it, idx) => {
+      const val = it.w * ks;
+      const y = pad.t + idx * rowH + rowH * 0.2;
+      const bh = rowH * 0.6;
+      const bw = (val / maxW) * pw;
+      ctx.fillStyle = it.col;
+      ctx.fillRect(pad.l, y, bw, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(it.lbl, pad.l - 6, y + bh * 0.72);
+      ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(fmt(val, 1) + ' Вт', pad.l + bw + 5, y + bh * 0.72);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p2-ks-val').textContent = fmt(ks, 2);
+    document.getElementById('p2-pt-val').textContent = fmt(P_BASE * ks, 2) + ' Вт';
+  }
+
+  // Plot 2: 3 mounting types Tin (Task 2)
+  function drawMntPlot(){
+    const c = setupCanvas('cv-mnt');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ta = Number(document.getElementById('p2-rng-ta').value);
+    const kVal = Number(document.getElementById('p2-sel-k').value);
+    const maxT = 80;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let t = 0; t <= 80; t += 20){
+      const y = pad.t + ph - (t / maxT) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(t + ' °C', pad.l - 5, y + 4);
+    }
+
+    // 45 °C target line
+    const y45 = pad.t + ph - (45 / maxT) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y45); ctx.lineTo(w - pad.r, y45); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#1D5B37'; ctx.textAlign = 'right'; ctx.fillText('Целевой предел 45 °C', w - pad.r - 4, y45 - 4);
+
+    const bars = [
+      { lbl: 'Свободный (2,88)', t: ta + P_BASE / (kVal * 2.876) },
+      { lbl: 'Пристен. (2,49)',  t: ta + P_BASE / (kVal * 2.492) },
+      { lbl: 'В нише (1,96)',    t: ta + P_BASE / (kVal * 1.960) }
+    ];
+    const gW = pw / 3;
+    const bW = Math.min(62, gW * 0.5);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (Math.min(maxT, b.t) / maxT) * ph;
+      ctx.fillStyle = b.t > 55 ? '#9B1C1C' : (b.t > 45 ? '#8A530B' : '#1D5B37');
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 11.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.t, 1) + ' °C', cx, pad.t + ph - bh - 6);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p2-ta-val').textContent = ta + ' °C';
+    document.getElementById('p2-k-val').textContent = kVal === 5.5 ? 'Сталь (5,5)' : (kVal === 4.5 ? 'Нерж. (4,5)' : 'Пластик (3,5)');
+    document.getElementById('p2-eq-mnt').textContent =
+      'Tamb = ' + ta + ' °C, k = ' + fmt(kVal, 1) + ': Свобод. ' + fmt(bars[0].t, 1) + ' °C · Пристен. ' + fmt(bars[1].t, 1) + ' °C · Ниша ' + fmt(bars[2].t, 1) + ' °C';
+  }
+
+  // Plot 3: C25 Derating curve
+  function drawDerPlot(){
+    const c = setupCanvas('cv-der');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const tin = Number(document.getElementById('p3-rng-tin').value);
+    const kg = Number(document.getElementById('p3-sel-kg').value);
+    const minT = 25, maxT = 65;
+    const maxI = 28;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let i = 0; i <= 28; i += 7){
+      const y = pad.t + ph - (i / maxI) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(i + ' А', pad.l - 5, y + 4);
+    }
+    for(let t = 25; t <= 65; t += 10){
+      const x = pad.l + ((t - minT) / (maxT - minT)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(t + ' °C', x, h - 22);
+    }
+
+    // Working load 20.5 A line
+    const y205 = pad.t + ph - (20.5 / maxI) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y205); ctx.lineTo(w - pad.r, y205); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'right'; ctx.fillText('Рабочий ток нагрузки = 20,5 А', w - pad.r - 4, y205 - 4);
+
+    // Single (kg=1) and row (kg=0.80)
+    [
+      { g: 1.0,  col: '#1E3A5F' },
+      { g: 0.80, col: '#8A530B' }
+    ].forEach(cv => {
+      ctx.strokeStyle = cv.col; ctx.lineWidth = cv.g === kg ? 2.5 : 1.5;
+      ctx.beginPath();
+      for(let t = minT; t <= maxT; t += 1){
+        const ie = 25 * Math.sqrt((120 - t) / 90) * cv.g;
+        const x = pad.l + ((t - minT) / (maxT - minT)) * pw;
+        const y = pad.t + ph - (Math.min(maxI, ie) / maxI) * ph;
+        if(t === minT) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const kT = Math.sqrt((120 - tin) / 90);
+    const iSingle = 25 * kT;
+    const iRow = iSingle * kg;
+    const mx = pad.l + ((tin - minT) / (maxT - minT)) * pw;
+    ctx.fillStyle = 20.5 > iRow * 1.13 ? '#9B1C1C' : '#1D5B37';
+    ctx.beginPath(); ctx.arc(mx, pad.t + ph - (iRow / maxI) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Температура воздуха вокруг автомата C25, °C', pad.l + pw / 2, h - 6);
+
+    document.getElementById('p3-tin-val').textContent = tin + ' °C';
+    document.getElementById('p3-kg-val').textContent = kg === 1 ? 'Зазоры 9 мм (1,00)' : 'Вплотную (0,80)';
+    document.getElementById('p3-eq-der').textContent =
+      'При ' + tin + ' °C: kT = ' + fmt(kT, 3) + ' · Одиночный = ' + fmt(iSingle, 2) + ' А · При kg=' + fmt(kg, 2) + ' = ' + fmt(iRow, 2) +
+      ' А (20,5 А = ' + fmt((20.5 / iRow) * 100, 1) + ' %)';
+  }
+
+  // Plot 4: Ventilation flow V(dT) (Task 3)
+  function drawFanPlot(){
+    const c = setupCanvas('cv-fan');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const dt = Number(document.getElementById('p3-rng-dt').value);
+    const kAlt = Number(document.getElementById('p3-sel-alt').value);
+    const maxV = 240;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let v = 0; v <= 240; v += 60){
+      const y = pad.t + ph - (v / maxV) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(v + ' м³/ч', pad.l - 5, y + 4);
+    }
+    for(let d = 5; d <= 20; d += 3){
+      const x = pad.l + ((d - 5) / 15) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(d + ' К', x, h - 22);
+    }
+
+    // Base V and with +30% filter margin
+    [
+      { mul: 1.0, col: '#1E3A5F' },
+      { mul: 1.3, col: '#9B1C1C' }
+    ].forEach(cv => {
+      ctx.strokeStyle = cv.col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for(let d = 5; d <= 20; d += 0.5){
+        const v = (kAlt * P_BASE / d) * cv.mul;
+        const x = pad.l + ((d - 5) / 15) * pw;
+        const y = pad.t + ph - (Math.min(maxV, v) / maxV) * ph;
+        if(d === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const vBase = (kAlt * P_BASE) / dt;
+    const vFilt = vBase * 1.30;
+    const mx = pad.l + ((dt - 5) / 15) * pw;
+    ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (Math.min(maxV, vBase) / maxV) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, pad.t + ph - (Math.min(maxV, vFilt) / maxV) * ph, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Допустимый перегрев воздуха ΔT = Tin − Tamb, К', pad.l + pw / 2, h - 6);
+
+    ctx.fillStyle = '#1E3A5F'; ctx.fillRect(pad.l + 8, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.textAlign = 'left'; ctx.fillText('Vбаз', pad.l + 22, 12);
+    ctx.fillStyle = '#9B1C1C'; ctx.fillRect(pad.l + 68, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.fillText('С запасом +30 % на фильтр', pad.l + 82, 12);
+
+    const pWall = 5.5 * 2.492 * dt;
+    const vOst = Math.max(0, kAlt * (P_BASE - pWall) / dt);
+    document.getElementById('p3-dt-val').textContent = dt + ' К';
+    document.getElementById('p3-alt-val').textContent = kAlt === 3.1 ? '0 м (k = 3,10)' : '1 500 м (k = 3,75)';
+    document.getElementById('p3-eq-fan').textContent =
+      'ΔT = ' + dt + ' К: Vбаз = ' + fmt(vBase, 1) + ' м³/ч · С запасом +30 %: ' + fmt(vFilt, 1) + ' м³/ч (с учётом стенок: ' + fmt(vOst, 1) + ' м³/ч)';
+  }
+
+  function renderPlots(){
+    drawHeatPlot();
+    drawMntPlot();
+    drawDerPlot();
+    drawFanPlot();
+  }
+
+  document.getElementById('p2-rng-ks').addEventListener('input', drawHeatPlot);
+  document.getElementById('p2-rng-ta').addEventListener('input', drawMntPlot);
+  document.getElementById('p2-sel-k').addEventListener('change', drawMntPlot);
+  document.getElementById('p3-rng-tin').addEventListener('input', drawDerPlot);
+  document.getElementById('p3-sel-kg').addEventListener('change', drawDerPlot);
+  document.getElementById('p3-rng-dt').addEventListener('input', drawFanPlot);
+  document.getElementById('p3-sel-alt').addEventListener('change', drawFanPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

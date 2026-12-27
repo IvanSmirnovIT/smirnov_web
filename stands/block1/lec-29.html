@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 29 — Токи утечки в здании: расчёт фона и защита от ложных срабатываний ВДТ</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --paper: #FFFFFF;
+    --paper-alt: #FAF9F5;
+    --header-bg: #15261F;
+    --ink: #1A1D20;
+    --ink-muted: #525860;
+    --ink-light: #767D87;
+    --accent: #15261F;
+    --brass: #8A6B3B;
+    --brass-soft: #F3EDE0;
+    --rule: #DCD6CA;
+    --rule-strong: #BEB6A6;
+    --navy: #1E3A5F;
+    --ok: #1D5B37;
+    --ok-bg: #EFF6F1;
+    --warn: #8A530B;
+    --warn-bg: #FBF5EA;
+    --danger: #9B1C1C;
+    --danger-bg: #FDF2F2;
+    --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+    --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--header-bg);
+    color: #F6F4EF;
+    border-bottom: 2px solid var(--brass);
+    padding: 10px 20px;
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    display: inline-block;
+    padding: 5px 11px;
+    border: 1px solid rgba(246, 244, 239, 0.35);
+    border-radius: 2px;
+    color: #F6F4EF;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.05);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #F6F4EF;
+  }
+  .brand-block { display: flex; flex-direction: column; gap: 1px; }
+  .brand-kicker {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #D8C8A8;
+  }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+  .norm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .norm-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border: 1px solid rgba(216, 200, 168, 0.4);
+    border-radius: 2px;
+    color: #EFE8D8;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 20px 36px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+  }
+  .hero-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brass);
+    margin-bottom: 4px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .hero-lead {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    max-width: 1020px;
+  }
+
+  /* Tabs */
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover {
+    background: var(--paper-alt);
+    border-color: var(--accent);
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .tab-num {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+  .tab-btn.active .tab-num {
+    color: #E3CFA8;
+  }
+  .tab-lbl {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Grid Main (§ 1) */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.58fr) minmax(320px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* Figure Frame */
+  .fig-frame {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    overflow: hidden;
+  }
+  .fig-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .fig-title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 2px;
+    border: 1px solid var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill.warn {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .status-pill.danger {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .svg-wrap {
+    padding: 8px;
+    background: #FFFFFF;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .node-hit {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .node-hit:hover { opacity: 0.85; }
+
+  /* Inspector */
+  .inspector {
+    margin-top: 10px;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--navy);
+    border-radius: 2px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .inspector-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .inspector-title {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 13px;
+  }
+  .inspector-hint {
+    font-size: 11.5px;
+    color: var(--ink-light);
+  }
+  .inspector-body {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 12.8px;
+  }
+
+  /* Metrics 4 cards */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .metric-card {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 9px 11px;
+  }
+  .metric-lbl {
+    font-size: 11px;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .metric-val.ok { color: var(--ok); }
+  .metric-val.warn { color: var(--warn); }
+  .metric-val.danger { color: var(--danger); }
+  .metric-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Right Control Panel */
+  .ctrl-card {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+  }
+  .ctrl-sec-title {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .preset-btn {
+    appearance: none;
+    text-align: left;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .preset-btn:hover {
+    background: var(--brass-soft);
+    border-color: var(--brass);
+  }
+  .preset-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .preset-name {
+    display: block;
+    font-size: 12.8px;
+    font-weight: 700;
+  }
+  .preset-desc {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .preset-btn.active .preset-desc {
+    color: #DCE5DF;
+  }
+
+  /* Key Toggles */
+  .toggle-block {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .seg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .seg-lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .seg-btn {
+    appearance: none;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 6px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .seg-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .chk-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Verdict */
+  .verdict {
+    padding: 11px 12px;
+    border-radius: 2px;
+    border: 1px solid var(--ok);
+    border-left: 4px solid var(--ok);
+    background: var(--ok-bg);
+    margin-bottom: 12px;
+  }
+  .verdict.warn {
+    border-color: var(--warn);
+    border-left-color: var(--warn);
+    background: var(--warn-bg);
+  }
+  .verdict.danger {
+    border-color: var(--danger);
+    border-left-color: var(--danger);
+    background: var(--danger-bg);
+  }
+  .verdict-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: var(--ok);
+  }
+  .verdict.warn .verdict-title { color: var(--warn); }
+  .verdict.danger .verdict-title { color: var(--danger); }
+  .verdict-body {
+    font-size: 12.6px;
+    color: var(--ink);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Advanced Details */
+  details.adv-box {
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: var(--paper-alt);
+  }
+  details.adv-box summary {
+    padding: 8px 11px;
+    font-size: 12.8px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--navy);
+    user-select: none;
+  }
+  .adv-inner {
+    padding: 8px 11px 12px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* Range Sliders */
+  .ctrl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ctrl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12.2px;
+  }
+  .ctrl-name { color: var(--ink-muted); font-weight: 500; }
+  .ctrl-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  select.acad-sel {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  /* Plot Grid (§ 2 & § 3) */
+  .plots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .plot-card {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .plot-head {
+    padding: 10px 14px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .plot-title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .plot-body {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  canvas.plot {
+    display: block;
+    width: 100%;
+    height: 290px;
+    background: #FFFFFF;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  .equation {
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--brass);
+    border-radius: 2px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+  }
+  .eq-main {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    color: var(--navy);
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .eq-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .inline-ctrls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding-top: 4px;
+  }
+  .mini-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mini-btn {
+    appearance: none;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 4px 9px;
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: var(--brass-soft); border-color: var(--brass); }
+  .mini-btn.active { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+
+  /* § 4 Reference Handbook */
+  .ref-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ref-card {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+  }
+  .ref-card h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ref-card h3 {
+    margin: 14px 0 7px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* Academic Table (booktabs) */
+  .table-scroll { overflow-x: auto; }
+  table.acad {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    margin: 6px 0 4px;
+  }
+  table.acad thead th {
+    text-align: left;
+    padding: 7px 10px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper-alt);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  table.acad tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  table.acad tbody tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--font-mono); font-size: 12.2px; }
+  .badge-ok { color: var(--ok); font-weight: 700; }
+  .badge-warn { color: var(--warn); font-weight: 700; }
+  .badge-danger { color: var(--danger); font-weight: 700; }
+
+  /* Checklist */
+  ol.check-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ol.check-list li {
+    padding-left: 4px;
+    color: var(--ink);
+    font-size: 13.2px;
+  }
+  .err-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .err-item {
+    background: var(--danger-bg);
+    border: 1px solid #E5B9B9;
+    border-left: 3px solid var(--danger);
+    border-radius: 2px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+  }
+  .err-item strong { display: block; color: var(--danger); margin-bottom: 3px; }
+
+  /* Thesis & Safety */
+  .thesis-box {
+    background: var(--brass-soft);
+    border: 1px solid #D8C7A4;
+    border-left: 4px solid var(--brass);
+    border-radius: 2px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+  .safety-box {
+    background: var(--danger-bg);
+    border: 1px solid #E5B9B9;
+    border-left: 4px solid var(--danger);
+    border-radius: 2px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .safety-box strong { color: var(--danger); }
+
+  /* Sources & Bridges */
+  .src-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .src-list {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-size: 12.6px;
+    color: var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .src-list a { color: var(--navy); text-decoration: none; border-bottom: 1px dotted var(--navy); }
+  .src-list a:hover { color: var(--accent); }
+  .bridge-bar {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-size: 12.8px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 1020px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .plots-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .err-grid { grid-template-columns: 1fr; }
+    .src-grid { grid-template-columns: 1fr; }
+    .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .tabs-bar { grid-template-columns: 1fr; }
+    .inline-ctrls { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="brand-block">
+        <span class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция № 29</span>
+        <span class="brand-title">Токи утечки в здании: расчёт фона и защита от ложных срабатываний ВДТ</span>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ПУЭ-7 п. 7.1.83</span>
+      <span class="norm-tag">ГОСТ Р 50571.5.54-2024</span>
+      <span class="norm-tag">ГОСТ IEC 61008-1-2020</span>
+      <span class="norm-tag">СП 256 (Изм. 9, 2026)</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-kicker">Интерактивный расчётно-графический стенд · Тип А (Схема Э3 и контур утечки)</div>
+    <h1>Фоновые токи утечки в исправной электроустановке 230/400 В</h1>
+    <p class="hero-lead">
+      Даже при идеальной изоляции в здании протекает естественный фоновый ток утечки I<sub>ут</sub> = &radic;(I<sub>R</sub>&sup2; + I<sub>C</sub>&sup2;) через сопротивление изоляции, распределённую ёмкость кабелей C<sub>к</sub> и Y-конденсаторы ЭМС-фильтров C<sub>Y</sub>. Когда фон превышает 1/3&middot;I<sub>&Delta;n</sub> (&le;&nbsp;10&nbsp;мА для ВДТ 30&nbsp;мА по ПУЭ-7 п.&nbsp;7.1.83), любой пусковой импульс переводит защиту в ложное отключение, а при токе в PE свыше 10&nbsp;мА ГОСТ Р 50571.5.54-2024 требует усиления защитного проводника до &ge;&nbsp;10&nbsp;мм&sup2;&nbsp;Cu.
+    </p>
+  </div>
+
+  <nav class="tabs-bar" role="tablist" aria-label="Разделы стенда">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="0">
+      <span class="tab-num">&sect; 1</span>
+      <span class="tab-lbl">Схема Э3 и контур утечки</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="1">
+      <span class="tab-num">&sect; 2</span>
+      <span class="tab-lbl">Физика I_R, I_C и сдвиг 120&deg;</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2">
+      <span class="tab-num">&sect; 3</span>
+      <span class="tab-lbl">Задачи: офис, серверная, щит</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3">
+      <span class="tab-num">&sect; 4</span>
+      <span class="tab-lbl">Справочник и нормы 2026 г.</span>
+    </button>
+  </nav>
+
+  <!-- ==================== § 1 ==================== -->
+  <section id="panel-0" class="panel active" role="tabpanel">
+    <div class="grid-main">
+      <div>
+        <div class="fig-frame">
+          <div class="fig-head">
+            <span class="fig-title">Рис. 1. Принципиальная многолинейная схема Э3 контура фоновых и ёмкостных токов утечки (230 В, 50 Гц)</span>
+            <span id="statusPill" class="status-pill">НОРМА · 6,60 мА</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="e3Svg" viewBox="0 0 820 535" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Принципиальная схема Э3 контура фоновых токов утечки через кабель и Y-конденсаторы мимо ТТНП ВДТ">
+              <!-- Outer white sheet & GOST border -->
+              <rect x="0" y="0" width="820" height="535" fill="#FFFFFF"/>
+              <rect x="8" y="8" width="804" height="519" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+              <!-- Zone boxes (dashed functional boundaries) -->
+              <rect x="115" y="24" width="215" height="315" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="5 3"/>
+              <text x="123" y="40" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#525860">ЩИТ ГРУППОВОЙ (ЩР)</text>
+
+              <rect x="352" y="24" width="182" height="315" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="5 3"/>
+              <text x="360" y="40" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#525860">КАБЕЛЬНАЯ ЛИНИЯ (L м)</text>
+
+              <rect x="556" y="24" width="242" height="315" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="0.9" stroke-dasharray="5 3"/>
+              <text x="564" y="40" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#525860">ЭЛЕКТРОПРИЁМНИКИ КЛАССА I</text>
+
+              <!-- Source & Busbars on the left -->
+              <text x="20" y="72" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#7C4A21">L (230 В)</text>
+              <text x="20" y="182" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E4E8C">N</text>
+              <text x="20" y="294" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1D5B37">PE (ГЗШ)</text>
+
+              <!-- Busbar N on insulators -->
+              <line x1="88" y1="186" x2="112" y2="186" stroke="#1E4E8C" stroke-width="2.8"/>
+              <rect x="92" y="191" width="16" height="5" fill="#FFFFFF" stroke="#525860" stroke-width="0.9"/>
+              <text x="86" y="208" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">Шина N</text>
+
+              <!-- Busbar PE (ГЗШ) + Earth symbol GOST 2.721-74 -->
+              <line x1="74" y1="298" x2="114" y2="298" stroke="#1D5B37" stroke-width="2.8"/>
+              <line x1="94" y1="298" x2="94" y2="322" stroke="#1D5B37" stroke-width="1.4"/>
+              <line x1="80" y1="322" x2="108" y2="322" stroke="#1D5B37" stroke-width="1.5"/>
+              <line x1="84" y1="327" x2="104" y2="327" stroke="#1D5B37" stroke-width="1.5"/>
+              <line x1="89" y1="332" x2="99" y2="332" stroke="#1D5B37" stroke-width="1.5"/>
+              <text x="20" y="328" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">ЗУ здания</text>
+
+              <!-- ===== CONDUCTORS L (brown #7C4A21) ===== -->
+              <!-- Source to QD1 -->
+              <line x1="20" y1="80" x2="148" y2="80" stroke="#7C4A21" stroke-width="2.0"/>
+              <!-- QD1 L-contact (dynamic open/close) -->
+              <g id="qdContactL">
+                <line x1="148" y1="80" x2="184" y2="80" stroke="#7C4A21" stroke-width="2.0"/>
+                <!-- oblique cross X (circuit breaker/switch function) -->
+                <line x1="145" y1="76" x2="151" y2="84" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="151" y1="76" x2="145" y2="84" stroke="#1A1D20" stroke-width="1.4"/>
+              </g>
+              <!-- QD1 through TTNP to QF1 -->
+              <line id="wireL_mid" x1="184" y1="80" x2="262" y2="80" stroke="#7C4A21" stroke-width="2.0"/>
+              <!-- QF1 (1P automatic breaker: X + thermal ⊓ + magnetic ⊂) -->
+              <g id="qf1Group">
+                <line x1="262" y1="80" x2="296" y2="80" stroke="#7C4A21" stroke-width="2.0"/>
+                <!-- X on fixed contact -->
+                <line x1="259" y1="76" x2="265" y2="84" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="265" y1="76" x2="259" y2="84" stroke="#1A1D20" stroke-width="1.4"/>
+                <!-- Thermal release ⊓ (rectangular step) -->
+                <polyline points="274,80 274,71 283,71 283,80" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+                <!-- Magnetic release ⊂ (arc) -->
+                <path d="M 286 80 A 5 5 0 0 1 296 80" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+                <text x="266" y="63" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">QF1</text>
+              </g>
+              <!-- QF1 to Cable and Load -->
+              <line id="wireL_out" x1="296" y1="80" x2="670" y2="80" stroke="#7C4A21" stroke-width="2.0"/>
+
+              <!-- ===== CONDUCTORS N (blue #1E4E8C) ===== -->
+              <line x1="20" y1="186" x2="148" y2="186" stroke="#1E4E8C" stroke-width="2.0"/>
+              <g id="qdContactN">
+                <line x1="148" y1="186" x2="184" y2="186" stroke="#1E4E8C" stroke-width="2.0"/>
+                <line x1="145" y1="182" x2="151" y2="190" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="151" y1="182" x2="145" y2="190" stroke="#1A1D20" stroke-width="1.4"/>
+              </g>
+              <line id="wireN_out" x1="184" y1="186" x2="670" y2="186" stroke="#1E4E8C" stroke-width="2.0"/>
+
+              <!-- ===== CONDUCTOR PE (green #1D5B37, bypasses TTNP!) ===== -->
+              <line id="wirePE_main" x1="114" y1="298" x2="740" y2="298" stroke="#1D5B37" stroke-width="2.0" stroke-dasharray="8 2.5 2 2.5"/>
+              <!-- Optional second/reinforced PE visual -->
+              <line id="wirePE_dup" x1="114" y1="305" x2="740" y2="305" stroke="#1D5B37" stroke-width="1.6" stroke-dasharray="8 2.5 2 2.5" opacity="0"/>
+              <text id="peLabelSvg" x="148" y="317" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">PE 2,5 мм² Cu (мимо ТТНП!)</text>
+
+              <!-- ===== QD1 (ВДТ) TTNP & IΔ organ ===== -->
+              <g class="node-hit" data-node="qd1">
+                <!-- Dashed mechanical linkage from IΔ to contacts -->
+                <line x1="166" y1="80" x2="166" y2="236" stroke="#1A1D20" stroke-width="1.0" stroke-dasharray="4 3"/>
+                <line x1="166" y1="236" x2="205" y2="236" stroke="#1A1D20" stroke-width="1.0" stroke-dasharray="4 3"/>
+                <!-- TTNP oval enclosing L and N ONLY -->
+                <ellipse id="ttnpOval" cx="222" cy="133" rx="14" ry="67" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+                <!-- Sensing organ IΔ rectangle -->
+                <rect id="qdOrgan" x="205" y="218" width="34" height="30" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="222" y="237" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#1A1D20">I&#916;</text>
+                <line x1="222" y1="200" x2="222" y2="218" stroke="#1A1D20" stroke-width="1.2"/>
+                <text x="148" y="62" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1A1D20">QD1 (ВДТ)</text>
+                <text id="qdSpecSvg" x="148" y="266" font-family="Consolas, monospace" font-size="10.5" fill="#1E3A5F">30 мА · Тип A-SI</text>
+                <text x="203" y="137" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#525860">ТТНП</text>
+              </g>
+
+              <!-- ===== CLAMP METER INDICATOR (L + N together, excluding PE) ===== -->
+              <rect x="308" y="66" width="30" height="134" rx="2" fill="none" stroke="#8A6B3B" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <text x="323" y="58" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#8A6B3B">Клещи</text>
+              <text id="clampValSvg" x="323" y="214" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#8A6B3B">6,60 мА</text>
+
+              <!-- ===== CABLE INSULATION BRANCH (R_из and C_к) ===== -->
+              <g class="node-hit" data-node="cable">
+                <!-- Junction dots on L and PE -->
+                <circle cx="404" cy="80" r="2.8" fill="#7C4A21"/>
+                <circle cx="484" cy="80" r="2.8" fill="#7C4A21"/>
+                <circle cx="404" cy="298" r="2.8" fill="#1D5B37"/>
+                <circle cx="484" cy="298" r="2.8" fill="#1D5B37"/>
+
+                <!-- R_из branch (GOST 2.728-74 rectangle 1:2.5) -->
+                <line id="wireIR_top" x1="404" y1="80" x2="404" y2="140" stroke="#7C4A21" stroke-width="1.4"/>
+                <rect x="396" y="140" width="16" height="40" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <line id="wireIR_bot" x1="404" y1="180" x2="404" y2="298" stroke="#1D5B37" stroke-width="1.4"/>
+                <text x="362" y="158" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1A1D20">R<tspan dy="3" font-size="9">из</tspan></text>
+                <text id="rIzSvg" x="357" y="175" font-family="Consolas, monospace" font-size="10" fill="#525860">50 МОм</text>
+                <text id="iRSvg" x="357" y="255" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#525860">I_R: 0,00 мА</text>
+
+                <!-- C_к branch (GOST 2.728-74 parallel plates) -->
+                <line id="wireICk_top" x1="484" y1="80" x2="484" y2="155" stroke="#7C4A21" stroke-width="1.4"/>
+                <line x1="471" y1="155" x2="497" y2="155" stroke="#1A1D20" stroke-width="1.8"/>
+                <line x1="471" y1="163" x2="497" y2="163" stroke="#1A1D20" stroke-width="1.8"/>
+                <line id="wireICk_bot" x1="484" y1="163" x2="484" y2="298" stroke="#1D5B37" stroke-width="1.4"/>
+                <text x="502" y="158" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1A1D20">C<tspan dy="3" font-size="9">к</tspan></text>
+                <text id="cKabSvg" x="498" y="175" font-family="Consolas, monospace" font-size="10" fill="#525860">0,0 нФ</text>
+                <text id="iCKabSvg" x="448" y="274" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1E3A5F">I_C,к: 0,00 мА</text>
+              </g>
+
+              <!-- ===== EMC FILTER & LOAD (Y-capacitors C_Y1, C_Y2 + Z_н) ===== -->
+              <g class="node-hit" data-node="emc">
+                <!-- Chassis frame (metallic enclosure ОПЧ) -->
+                <rect x="572" y="54" width="212" height="222" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <text x="580" y="69" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#525860">ЭМС-ФИЛЬТР + НАГРУЗКА (N шт.)</text>
+
+                <!-- Junction dots inside chassis -->
+                <circle cx="618" cy="80" r="2.8" fill="#7C4A21"/>
+                <circle cx="618" cy="186" r="2.8" fill="#1E4E8C"/>
+
+                <!-- C_Y1 (L to PE midpoint) -->
+                <line x1="618" y1="80" x2="618" y2="108" stroke="#7C4A21" stroke-width="1.5"/>
+                <line x1="606" y1="108" x2="630" y2="108" stroke="#1A1D20" stroke-width="1.8"/>
+                <line x1="606" y1="115" x2="630" y2="115" stroke="#1A1D20" stroke-width="1.8"/>
+                <line x1="618" y1="115" x2="618" y2="133" stroke="#1D5B37" stroke-width="1.5"/>
+                <text x="581" y="116" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#1A1D20">C<tspan dy="3" font-size="8.5">Y1</tspan></text>
+
+                <!-- C_Y2 (N to PE midpoint) -->
+                <line x1="618" y1="186" x2="618" y2="158" stroke="#1E4E8C" stroke-width="1.5"/>
+                <line x1="606" y1="158" x2="630" y2="158" stroke="#1A1D20" stroke-width="1.8"/>
+                <line x1="606" y1="151" x2="630" y2="151" stroke="#1A1D20" stroke-width="1.8"/>
+                <line x1="618" y1="151" x2="618" y2="133" stroke="#1D5B37" stroke-width="1.5"/>
+                <text x="581" y="160" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#1A1D20">C<tspan dy="3" font-size="8.5">Y2</tspan></text>
+
+                <!-- Midpoint of Y-caps to PE chassis & PE bus -->
+                <circle cx="618" cy="133" r="2.8" fill="#1D5B37"/>
+                <polyline id="wireCY_pe" points="618,133 652,133 652,298" fill="none" stroke="#1D5B37" stroke-width="1.6"/>
+                <circle cx="652" cy="298" r="2.8" fill="#1D5B37"/>
+
+                <!-- Enclosure symbol (ОПЧ - comb hatching GOST 2.721-74) on chassis bottom -->
+                <line x1="740" y1="276" x2="740" y2="298" stroke="#1D5B37" stroke-width="1.5"/>
+                <circle cx="740" cy="298" r="2.8" fill="#1D5B37"/>
+                <line x1="726" y1="276" x2="754" y2="276" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="728" y1="276" x2="723" y2="283" stroke="#1A1D20" stroke-width="1.1"/>
+                <line x1="735" y1="276" x2="730" y2="283" stroke="#1A1D20" stroke-width="1.1"/>
+                <line x1="742" y1="276" x2="737" y2="283" stroke="#1A1D20" stroke-width="1.1"/>
+                <line x1="749" y1="276" x2="744" y2="283" stroke="#1A1D20" stroke-width="1.1"/>
+                <text x="748" y="292" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">ОПЧ</text>
+
+                <!-- Load Z_н rectangle -->
+                <polyline points="670,80 735,80 735,104" fill="none" stroke="#7C4A21" stroke-width="1.8"/>
+                <rect x="703" y="104" width="64" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="735" y="129" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#1A1D20">Z<tspan dy="3" font-size="9.5">н</tspan></text>
+                <text id="loadCountSvg" x="735" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#1E3A5F">6 шт.</text>
+                <polyline points="735,162 735,186 670,186" fill="none" stroke="#1E4E8C" stroke-width="1.8"/>
+
+                <text id="iCYSvg" x="658" y="248" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">I_C,Y: 6,60 мА</text>
+              </g>
+
+              <!-- ===== LIVE CURRENT ARROWS & TELEMETRY ===== -->
+              <g id="flowArrows">
+                <!-- I_L arrow -->
+                <polygon points="376,75 385,80 376,85" fill="#7C4A21"/>
+                <text id="iLSvg" x="358" y="69" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#7C4A21">I_L = 8,01 А</text>
+
+                <!-- I_N arrow (return left) -->
+                <polygon points="385,181 376,186 385,191" fill="#1E4E8C"/>
+                <text id="iNSvg" x="358" y="203" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E4E8C">I_N = 8,00 А</text>
+
+                <!-- I_PE leakage return arrow (left, bypassing TTNP) -->
+                <polygon id="peArrow" points="285,293 273,298 285,303" fill="#9B1C1C"/>
+                <text id="iPESvg" x="368" y="322" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9B1C1C">I_PE = I_ут = 6,60 мА &larr; мимо ТТНП</text>
+              </g>
+
+              <!-- ===== PE BUSBAR CLICKABLE HITBOX ===== -->
+              <g class="node-hit" data-node="pe">
+                <rect x="120" y="286" width="215" height="38" fill="transparent"/>
+              </g>
+
+              <!-- ===== STATUS BAR INSIDE DRAWING ===== -->
+              <rect x="18" y="350" width="784" height="32" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="0.9"/>
+              <text id="svgSummaryLine" x="28" y="370" font-family="Consolas, monospace" font-size="11.2" font-weight="700" fill="#1A1D20">
+                I_ут = 6,60 мА (22,0% от 30 мА) | Предел ПУЭ 7.1.83: 1/3·I_Δn = 10,00 мА | Порог PE (543.7): 10,00 мА
+              </text>
+
+              <!-- ===== LEGEND: РАСШИФРОВКА УГО ПО ГОСТ РФ ===== -->
+              <rect x="18" y="392" width="784" height="125" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+              <rect x="18" y="392" width="784" height="22" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+              <text x="28" y="407" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1A1D20">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.721-74, 2.728-74, 2.755-87, 2.756-76, 33542-2015)</text>
+
+              <!-- Legend Column 1: QD (ВДТ) & QF (АВ) -->
+              <!-- QD icon -->
+              <line x1="30" y1="432" x2="54" y2="432" stroke="#7C4A21" stroke-width="1.6"/>
+              <line x1="33" y1="429" x2="39" y2="435" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="39" y1="429" x2="33" y2="435" stroke="#1A1D20" stroke-width="1.2"/>
+              <ellipse cx="48" cy="436" rx="5" ry="11" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <rect x="40" y="449" width="16" height="11" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+              <text x="48" y="458" text-anchor="middle" font-family="Georgia, serif" font-size="8.5" font-weight="700" fill="#1A1D20">I&#916;</text>
+              <text x="64" y="436" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#1A1D20">QD — ВДТ (УЗО)</text>
+              <text x="64" y="450" font-family="Segoe UI, sans-serif" font-size="9.8" fill="#525860">ТТНП + орган I&#916;, без &#8851; и &#8834;</text>
+
+              <!-- QF icon -->
+              <line x1="30" y1="486" x2="58" y2="486" stroke="#7C4A21" stroke-width="1.6"/>
+              <line x1="31" y1="483" x2="37" y2="489" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="37" y1="483" x2="31" y2="489" stroke="#1A1D20" stroke-width="1.2"/>
+              <polyline points="40,486 40,480 46,480 46,486" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <path d="M 48 486 A 3.5 3.5 0 0 1 55 486" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="64" y="485" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#1A1D20">QF — Автомат. выключатель</text>
+              <text x="64" y="499" font-family="Segoe UI, sans-serif" font-size="9.8" fill="#525860">Прямоуг. выступ — тепл., дуга — э/м</text>
+
+              <!-- Legend Column 2: R_из & C_к / C_Y -->
+              <rect x="292" y="427" width="24" height="10" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="282" y1="432" x2="292" y2="432" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="316" y1="432" x2="326" y2="432" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="334" y="436" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#1A1D20">R_из — Сопротивление изоляции</text>
+              <text x="334" y="450" font-family="Segoe UI, sans-serif" font-size="9.8" fill="#525860">Активная утечка I_R = U / R_из</text>
+
+              <line x1="284" y1="486" x2="300" y2="486" stroke="#1A1D20" stroke-width="1.2"/>
+              <line x1="300" y1="478" x2="300" y2="494" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="306" y1="478" x2="306" y2="494" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="306" y1="486" x2="322" y2="486" stroke="#1A1D20" stroke-width="1.2"/>
+              <text x="334" y="485" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#1A1D20">C_к, C_Y — Ёмкость кабеля и ЭМС</text>
+              <text x="334" y="499" font-family="Segoe UI, sans-serif" font-size="9.8" fill="#525860">Реактивная утечка I_C = 2&#960;fCU</text>
+
+              <!-- Legend Column 3: Conductors & Earth/Chassis -->
+              <line x1="556" y1="432" x2="588" y2="432" stroke="#7C4A21" stroke-width="2.0"/>
+              <text x="596" y="436" font-family="Segoe UI, sans-serif" font-size="10.2" fill="#1A1D20">L — Фаза (коричн., ГОСТ 33542)</text>
+
+              <line x1="556" y1="452" x2="588" y2="452" stroke="#1E4E8C" stroke-width="2.0"/>
+              <text x="596" y="456" font-family="Segoe UI, sans-serif" font-size="10.2" fill="#1A1D20">N — Нейтраль (синий)</text>
+
+              <line x1="556" y1="472" x2="588" y2="472" stroke="#1D5B37" stroke-width="2.0" stroke-dasharray="6 2 1.5 2"/>
+              <text x="596" y="476" font-family="Segoe UI, sans-serif" font-size="10.2" fill="#1A1D20">PE — Защитный проводник (жёлт.-зел.)</text>
+
+              <!-- Earth + Chassis mini icons -->
+              <line x1="564" y1="485" x2="564" y2="495" stroke="#1D5B37" stroke-width="1.2"/>
+              <line x1="557" y1="495" x2="571" y2="495" stroke="#1D5B37" stroke-width="1.3"/>
+              <line x1="559" y1="499" x2="569" y2="499" stroke="#1D5B37" stroke-width="1.3"/>
+              <line x1="562" y1="503" x2="566" y2="503" stroke="#1D5B37" stroke-width="1.3"/>
+              <line x1="576" y1="495" x2="590" y2="495" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="578" y1="495" x2="575" y2="501" stroke="#1A1D20" stroke-width="1.0"/>
+              <line x1="583" y1="495" x2="580" y2="501" stroke="#1A1D20" stroke-width="1.0"/>
+              <line x1="588" y1="495" x2="585" y2="501" stroke="#1A1D20" stroke-width="1.0"/>
+              <text x="596" y="499" font-family="Segoe UI, sans-serif" font-size="10.2" fill="#1A1D20">ЗУ (земля) и ОПЧ (корпус, ГОСТ 2.721)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="inspector" id="nodeInspector">
+          <div class="inspector-head">
+            <span class="inspector-title" id="inspTitle">Узел: ВДТ QD1 и кольцо ТТНП</span>
+            <span class="inspector-hint">Нажмите на любой узел схемы Э3 для пояснения</span>
+          </div>
+          <p class="inspector-body" id="inspBody">
+            Через окно ТТНП проходят только рабочие проводники L и N. Защитный проводник PE проходит мимо ТТНП, поэтому любой ток утечки через R_из, C_к или Y-конденсаторы создаёт небаланс I_Δ = I_L − I_N, который воспринимается органом I_Δ как утечка на землю.
+          </p>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-lbl">Фоновый ток I<sub>ут</sub> (на 1 ВДТ)</div>
+            <div class="metric-val ok" id="mIut">6,60 мА</div>
+            <div class="metric-sub" id="mIutSub">I_R = 0,00 · I_C = 6,60 мА</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Оценка ПУЭ-7 п. 7.1.83</div>
+            <div class="metric-val" id="mPue">3,65 мА</div>
+            <div class="metric-sub" id="mPueSub">0,4·I_р + 0,01·L (ориентир)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Загрузка ВДТ (% от I<sub>&Delta;n</sub>)</div>
+            <div class="metric-val ok" id="mLoad">22,0 %</div>
+            <div class="metric-sub" id="mLoadSub">Лимит ПУЭ: &le; 33,3 % (10,0 мА)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Ток в PE (ГОСТ 543.7)</div>
+            <div class="metric-val ok" id="mPe">6,60 мА</div>
+            <div class="metric-sub" id="mPeSub">PE 2,5 мм&sup2; Cu допустим</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel Controls -->
+      <aside class="ctrl-card">
+        <h2 class="ctrl-sec-title">Пресеты расчётных задач Лекции 29</h2>
+        <div class="preset-grid" id="presetGrid">
+          <button class="preset-btn active" type="button" data-preset="norm">
+            <span class="preset-name">1. Штатный режим: офис после разбивки (6 ПК / ВДТ)</span>
+            <span class="preset-desc">Задача 1 (решение): 6 ПК &times; 1,1 мА = 6,60 мА (&lt; 10 мА)</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task1">
+            <span class="preset-name">2. Задача 1: Офис 12 ПК под одним ВДТ 30 мА</span>
+            <span class="preset-desc">ПУЭ = 7,30 мА (норма), но факт 12 &times; 1,1 = 13,20 мА (&gt; 10 мА)</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task2">
+            <span class="preset-name">3. Задача 2: Серверная стойка (8 серверов)</span>
+            <span class="preset-desc">I_PE = 8 &times; 1,8 = 14,40 мА (1,44&times; от 10 мА — нужен PE &ge; 10 мм&sup2;)</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="task3">
+            <span class="preset-name">4. Задача 3: Квартира с 1 общим ВДТ 30 мА</span>
+            <span class="preset-desc">5,4 + 3,6 + 3,8 = 12,80 мА (42,7% &gt; 33,3%) — нужна разбивка на 3 ВДТ</span>
+          </button>
+          <button class="preset-btn" type="button" data-preset="cable250">
+            <span class="preset-name">5. Длинный кабель 250 м на холостом ходу</span>
+            <span class="preset-desc">C_0 = 150 нФ/км &rarr; C = 37,5 нФ, I_C = 2,71 мА при пустых розетках</span>
+          </button>
+        </div>
+
+        <h2 class="ctrl-sec-title">Ключевые проектные решения</h2>
+        <div class="toggle-block">
+          <div class="seg-row">
+            <span class="seg-lbl">Дробление нагрузки по независимым ВДТ:</span>
+            <div class="seg-group" id="splitGroup">
+              <button class="seg-btn active" type="button" data-split="1">1 ВДТ</button>
+              <button class="seg-btn" type="button" data-split="2">2 ВДТ</button>
+              <button class="seg-btn" type="button" data-split="3">3 ВДТ</button>
+            </div>
+          </div>
+
+          <label class="chk-row">
+            <span>Усиленный PE &ge; 10 мм&sup2; Cu (или 2&times;PE)</span>
+            <input type="checkbox" id="chkPeReinforced">
+          </label>
+
+          <label class="chk-row">
+            <span>Пусковой бросок / импульс сети (+3,5 мА)</span>
+            <input type="checkbox" id="chkSurge">
+          </label>
+        </div>
+
+        <div class="verdict" id="verdictBox">
+          <div class="verdict-title" id="verdictTitle">НОРМА: ПУЭ-7 п. 7.1.83 и ГОСТ Р 50571.5.54 соблюдены</div>
+          <p class="verdict-body" id="verdictBody"></p>
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка параметров цепи</summary>
+          <div class="adv-inner">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Число приборов (ПК/серверов) N</span><span class="ctrl-val" id="vN">12 шт.</span></div>
+              <input type="range" id="sN" min="0" max="24" step="1" value="12">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Утечка 1 прибора I_C,Y</span><span class="ctrl-val" id="vIdev">1,10 мА</span></div>
+              <input type="range" id="sIdev" min="0" max="3.5" step="0.05" value="1.1">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Длина кабельных линий L</span><span class="ctrl-val" id="vL">90 м</span></div>
+              <input type="range" id="sL" min="10" max="750" step="5" value="90">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Удельная ёмкость кабеля C_0</span><span class="ctrl-val" id="vC0">0 нФ/км</span></div>
+              <input type="range" id="sC0" min="0" max="300" step="10" value="0">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Сопротивление изоляции R_из</span><span class="ctrl-val" id="vRiz">100,0 МОм</span></div>
+              <input type="range" id="sRiz" min="0.2" max="100" step="0.2" value="100">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Расчётный ток нагрузки I_р</span><span class="ctrl-val" id="vIr">16,0 А</span></div>
+              <input type="range" id="sIr" min="0" max="40" step="1" value="16">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Номинал ВДТ I_&Delta;n</span><span class="ctrl-val" id="vIdn">30 мА</span></div>
+              <select class="acad-sel" id="selIdn">
+                <option value="30" selected>30 мА (защита человека — СП 256 п. 10.13)</option>
+                <option value="100">100 мА (только вводное / селективное)</option>
+                <option value="300">300 мА (противопожарное вводное)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== § 2 ==================== -->
+  <section id="panel-1" class="panel" role="tabpanel">
+    <div class="plots-grid">
+      <!-- Plot 1: Active + Capacitive vs PUE 7.1.83 -->
+      <article class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title">График 1. Фоновая утечка I<sub>ут</sub>(L) vs оценка ПУЭ-7 п. 7.1.83</span>
+          <span class="status-pill" id="p1Badge">I_ут = 2,71 мА</span>
+        </div>
+        <div class="plot-body">
+          <canvas id="cvPhys" class="plot"></canvas>
+          <div class="equation">
+            <div class="eq-main">I<sub>ут</sub> = &radic;(I<sub>R</sub>&sup2; + I<sub>C</sub>&sup2;) = U&middot;&radic;((1/R<sub>из</sub>)&sup2; + (2&pi;fC)&sup2;) &nbsp;|&nbsp; I<sub>ут,ПУЭ</sub> = 0,4&middot;I<sub>р</sub> + 0,01&middot;L &le; I<sub>&Delta;n</sub>/3</div>
+            <p class="eq-sub" id="eqPhysSub">
+              U = 230 В, f = 50 Гц. При R_из = 0,5 МОм (предел ГОСТ Р 50571.16-2019) активная утечка I_R = 0,46 мА; мегаомметр на постоянном токе 500 В DC ёмкость C не видит.
+            </p>
+          </div>
+          <div class="inline-ctrls">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Длина кабеля L</span><span class="ctrl-val" id="p1vL">250 м</span></div>
+              <input type="range" id="p1L" min="10" max="750" step="10" value="250">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Ёмкость кабеля C_0</span><span class="ctrl-val" id="p1vC0">150 нФ/км</span></div>
+              <input type="range" id="p1C0" min="50" max="300" step="10" value="150">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Сопротивление R_из</span><span class="ctrl-val" id="p1vRiz">50,0 МОм</span></div>
+              <input type="range" id="p1Riz" min="0.2" max="100" step="0.2" value="50">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Фон ЭМС-фильтров I_C,Y</span><span class="ctrl-val" id="p1vCy">0,00 мА</span></div>
+              <input type="range" id="p1Cy" min="0" max="15" step="0.5" value="0">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Plot 2: 3-phase 120° vector diagram -->
+      <article class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title">График 2. Векторное сложение утечек в 3-фазной сети (сдвиг 120&deg;)</span>
+          <span class="status-pill" id="p2Badge">I_&Delta; = 3,52 мА</span>
+        </div>
+        <div class="plot-body">
+          <canvas id="cvVec" class="plot"></canvas>
+          <div class="equation">
+            <div class="eq-main">I<sub>&Delta;</sub> = |<b>I</b><sub>L1</sub> + <b>I</b><sub>L2</sub>&middot;e<sup>&minus;j120&deg;</sup> + <b>I</b><sub>L3</sub>&middot;e<sup>+j120&deg;</sup>| &nbsp;&ne;&nbsp; I<sub>L1</sub> + I<sub>L2</sub> + I<sub>L3</sub></div>
+            <p class="eq-sub" id="eqVecSub">
+              Симметричные ёмкостные утечки 3 &times; 2,17 мА дают 0,00 мА в кольце ТТНП; несимметричные 5,5 / 2,2 / 1,8 мА дают 3,52 мА вместо 9,50 мА. При потере фазы баланс исчезает.
+            </p>
+          </div>
+          <div class="mini-presets" id="vecPresets">
+            <button class="mini-btn" type="button" data-vp="sym">Симметрия 3&times;2,17 &rarr; 0 мА</button>
+            <button class="mini-btn active" type="button" data-vp="asym">Конспект: 5,5 / 2,2 / 1,8 &rarr; 3,52 мА</button>
+            <button class="mini-btn" type="button" data-vp="loss">Отключение фазы L2/L3 &rarr; скачок</button>
+          </div>
+          <div class="inline-ctrls">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Утечка фазы L1 (0&deg;)</span><span class="ctrl-val" id="p2vA">5,50 мА</span></div>
+              <input type="range" id="p2A" min="0" max="15" step="0.1" value="5.5">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Утечка фазы L2 (&minus;120&deg;)</span><span class="ctrl-val" id="p2vB">2,20 мА</span></div>
+              <input type="range" id="p2B" min="0" max="15" step="0.1" value="2.2">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Утечка фазы L3 (+120&deg;)</span><span class="ctrl-val" id="p2vC">1,80 мА</span></div>
+              <input type="range" id="p2C" min="0" max="15" step="0.1" value="1.8">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Арифметическая сумма</span><span class="ctrl-val" id="p2vSum">9,50 мА</span></div>
+              <div style="font-size:11.5px; color: var(--ink-muted);" id="p2CompNote">Векторная компенсация: 62,9%</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== § 3 ==================== -->
+  <section id="panel-2" class="panel" role="tabpanel">
+    <div class="plots-grid">
+      <!-- Plot 3: Task 1 (Office 12 PCs) & Task 2 (Server rack 8 servers) -->
+      <article class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title">График 3. Задачи 1 и 2: рост утечки от числа ПК / серверов и порог PE 10 мА</span>
+          <span class="status-pill danger" id="p3Badge">13,20 мА &gt; 10 мА</span>
+        </div>
+        <div class="plot-body">
+          <canvas id="cvTasks12" class="plot"></canvas>
+          <div class="equation">
+            <div class="eq-main" id="eqT12Main">Задача 1: I<sub>ут,12</sub> = 12 &middot; 1,1 = 13,20 мА &gt; 10 мА &nbsp;(ПУЭ: 7,30 мА)</div>
+            <p class="eq-sub" id="eqT12Sub">
+              После деления на 2 ВДТ по 6 рабочих станций: I_ут,6 = 6 &middot; 1,1 = 6,60 мА &lt; 10 мА (норма).
+            </p>
+          </div>
+          <div class="mini-presets" id="t12Presets">
+            <button class="mini-btn active" type="button" data-t12="t1">Задача 1: Офис 12 ПК (1,1 мА)</button>
+            <button class="mini-btn" type="button" data-t12="t1split">Задача 1: Разбивка 2 ВДТ (6 ПК)</button>
+            <button class="mini-btn" type="button" data-t12="t2">Задача 2: Серверная 8 шт. (1,8 мА)</button>
+          </div>
+          <div class="inline-ctrls">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Количество приборов N</span><span class="ctrl-val" id="p3vN">12 шт.</span></div>
+              <input type="range" id="p3N" min="1" max="20" step="1" value="12">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Утечка 1 прибора i_1</span><span class="ctrl-val" id="p3vI1">1,10 мА</span></div>
+              <input type="range" id="p3I1" min="0.2" max="3.0" step="0.1" value="1.1">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Число независимых ВДТ k</span><span class="ctrl-val" id="p3vK">1 ВДТ</span></div>
+              <input type="range" id="p3K" min="1" max="3" step="1" value="1">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Отношение I_PE / 10 мА</span><span class="ctrl-val" id="p3vRatio">1,32&times;</span></div>
+              <div style="font-size:11.5px; color: var(--ink-muted);" id="p3PeNote">ГОСТ Р 50571.5.54 п. 543.7</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Plot 4: Task 3 (Splitting 1 RCD -> 3 RCDs) -->
+      <article class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title">График 4. Задача 3: загрузка ВДТ 30 мА до и после разбивки 1 &rarr; 3 ВДТ</span>
+          <span class="status-pill danger" id="p4Badge">1 ВДТ: 42,7 %</span>
+        </div>
+        <div class="plot-body">
+          <canvas id="cvTask3" class="plot"></canvas>
+          <div class="equation">
+            <div class="eq-main" id="eqT3Main">I<sub>&Sigma;</sub> = 5,4 + 3,6 + 3,8 = 12,80 мА (42,7 % &gt; 33,3 %) &rarr; 3 ВДТ: 18,0 % / 12,0 % / 12,7 %</div>
+            <p class="eq-sub" id="eqT3Sub">
+              Вместо опасной замены 30 мА на 100 мА группы разносятся на 3 независимых ВДТ 30 мА: каждая работает в зоне 12–18 % номинала с сохранением живучести щита.
+            </p>
+          </div>
+          <div class="mini-presets" id="t3ModeBtns">
+            <button class="mini-btn active" type="button" data-t3m="1">До переделки: 1 общее ВДТ 30 мА</button>
+            <button class="mini-btn" type="button" data-t3m="3">После переделки: 3 независимых ВДТ 30 мА</button>
+          </div>
+          <div class="inline-ctrls">
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Гр. 1 (стир. + посудомойка)</span><span class="ctrl-val" id="p4vG1">5,4 мА</span></div>
+              <input type="range" id="p4G1" min="0.5" max="10" step="0.1" value="5.4">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Гр. 2 (холодильник + духовка)</span><span class="ctrl-val" id="p4vG2">3,6 мА</span></div>
+              <input type="range" id="p4G2" min="0.5" max="10" step="0.1" value="3.6">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Гр. 3 (ПК + ТВ + роутер + LED)</span><span class="ctrl-val" id="p4vG3">3,8 мА</span></div>
+              <input type="range" id="p4G3" min="0.5" max="10" step="0.1" value="3.8">
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-name">Суммарная утечка щита</span><span class="ctrl-val" id="p4vSum">12,8 мА</span></div>
+              <div style="font-size:11.5px; color: var(--ink-muted);" id="p4Note">Макс. на 1 ВДТ: 12,8 мА (42,7 %)</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== § 4 ==================== -->
+  <section id="panel-3" class="panel" role="tabpanel">
+    <div class="ref-stack">
+      <!-- Block 1: Comparative Tables & Normative Boundaries -->
+      <article class="ref-card">
+        <h2>1. Паспортные пределы утечек и границы нормативов (срез 2026 г.)</h2>
+        <div class="table-scroll">
+          <table class="acad">
+            <thead>
+              <tr>
+                <th>Тип оборудования / прибора</th>
+                <th>Класс защиты</th>
+                <th>Предел по стандарту (IEC 60335-1 / 62368-1)</th>
+                <th>Реальный типичный фон (1 шт.)</th>
+                <th>Особенность поведения в цепи ВДТ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Переносная бытовая техника (утюг, фен, миксер)</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">&le; 0,75 мА</td>
+                <td class="mono">0,05 – 0,30 мА</td>
+                <td>Строгий предел из-за постоянного хвата рукой</td>
+              </tr>
+              <tr>
+                <td>Стационарные ТЭНы (водонагреватель, духовой шкаф)</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">&le; 3,5 мА (до 5 мА)</td>
+                <td class="mono">0,20 – 1,50 мА</td>
+                <td>Активная утечка растёт при отсыревании MgO внутри ТЭНа</td>
+              </tr>
+              <tr>
+                <td>Стиральная / посудомоечная машина</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">&le; 3,5 мА</td>
+                <td class="mono">0,80 – 2,50 мА</td>
+                <td>ЭМС-фильтр + влажная среда + инверторный привод</td>
+              </tr>
+              <tr>
+                <td>Компьютер, монитор, офисный БП, ИБП</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">&le; 3,5 мА</td>
+                <td class="mono">0,50 – 1,50 мА (сервер 2–3 мА)</td>
+                <td>Y-конденсаторы на корпус PE и ВЧ-составляющая</td>
+              </tr>
+              <tr>
+                <td>LED-драйвер (линейный / офисный светильник)</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">&le; 0,75 мА (0,5–1,0 мА)</td>
+                <td class="mono">0,10 – 0,50 мА</td>
+                <td>Высокий пусковой бросок заряда при одновременном включении</td>
+              </tr>
+              <tr>
+                <td>Светодиодная лампа / зарядка смартфона</td>
+                <td class="mono">Класс II</td>
+                <td class="mono">&le; 0,25 мА</td>
+                <td class="mono">&lt; 0,05 мА</td>
+                <td>Двойная изоляция, контакта с PE нет, утечка минимальна</td>
+              </tr>
+              <tr>
+                <td>Частотный преобразователь (ПЧ) с ЭМС-фильтром</td>
+                <td class="mono">Класс I</td>
+                <td class="mono">может быть &gt; 10 мА</td>
+                <td class="mono">5,0 – 35,0 мА</td>
+                <td>Требует PE &ge; 10 мм&sup2; Cu (543.7) и ВДТ типа B (100/300 мА)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Сопоставление требований ПУЭ-7, ГОСТ IEC 61008-1-2020, ГОСТ Р 50571 и СП 256 (Изм. № 9)</h3>
+        <div class="table-scroll">
+          <table class="acad">
+            <thead>
+              <tr>
+                <th>Критерий / параметр</th>
+                <th>Документ</th>
+                <th>Нормативная граница</th>
+                <th>Инженерный смысл и коллизия на практике</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ограничение фоновой утечки</td>
+                <td class="mono">ПУЭ-7, п. 7.1.83</td>
+                <td class="mono">I<sub>ут,фон</sub> &le; 1/3 &middot; I<sub>&Delta;n</sub> (&le; 10 мА для 30 мА)</td>
+                <td>Жёстче порога несрабатывания ВДТ: оставляет запас на пусковые импульсы, влажность и старение изоляции.</td>
+              </tr>
+              <tr>
+                <td>Гарантированное несрабатывание ВДТ</td>
+                <td class="mono">ГОСТ IEC 61008-1-2020</td>
+                <td class="mono">0,5 &middot; I<sub>&Delta;n</sub> (15 мА для AC 50 Гц)</td>
+                <td>Выше 15 мА аппарат 30 мА вправе отключиться в любой момент; для пульсирующего DC порог ещё ниже.</td>
+              </tr>
+              <tr>
+                <td>Оценочная формула при отсутствии данных</td>
+                <td class="mono">ПУЭ-7, п. 7.1.83</td>
+                <td class="mono">0,4 мА/А + 10 мкА/м</td>
+                <td><span class="badge-warn">Коллизия с реальностью:</span> грубый ориентир для жилья. В офисах с ПК, ИБП, LED и ПЧ реальная утечка через C<sub>Y</sub> часто выше — суммируют паспортные данные и проверяют клещами.</td>
+              </tr>
+              <tr>
+                <td>Усиленный защитный проводник PE</td>
+                <td class="mono">ГОСТ Р 50571.5.54-2024, пп. 543.6–543.7</td>
+                <td class="mono">При I<sub>PE</sub> &gt; 10 мА: PE &ge; 10 мм&sup2; Cu (16 мм&sup2; Al) или 2&times;PE</td>
+                <td>Обязательно даже при отсутствии ВДТ (стационарные серверные стойки, ПЧ): обрыв тонкого PE выносит ток выше порога неотпускания.</td>
+              </tr>
+              <tr>
+                <td>Обязательность ВДТ &le; 30 мА на розеточных линиях</td>
+                <td class="mono">СП 256.1325800.2016 (Изм. 9 от 26.01.2026), п. 10.13</td>
+                <td class="mono">ВДТ / АВДТ &le; 30 мА (термин «УДТ» исключён)</td>
+                <td><span class="badge-danger">Запрещено</span> заменять ВДТ 30 мА на 100 мА ради устранения ложных срабатываний — корректно делить линии и применять помехоустойчивый тип A-SI/G или F.</td>
+              </tr>
+              <tr>
+                <td>Сопротивление изоляции при вводе</td>
+                <td class="mono">ГОСТ Р 50571.16-2019</td>
+                <td class="mono">R<sub>из</sub> &ge; 0,5 МОм при 500 В DC</td>
+                <td>При R<sub>из</sub> = 0,5 МОм активная утечка I<sub>R</sub> = 0,46 мА на линию; мегаомметр не измеряет ёмкостную составляющую I<sub>C</sub>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Block 2: Typical Errors & Diagnostic Checklist -->
+      <article class="ref-card">
+        <h2>2. Типовые ошибки проектирования и пошаговый регламент проверки на объекте</h2>
+        <div class="err-grid">
+          <div class="err-item">
+            <strong>Ошибка 1. Замена ВДТ 30 мА на 100 мА</strong>
+            Лишает человека защиты при прямом прикосновении и нарушает СП 256 п. 10.13. Вместо завышения номинала группу необходимо разбить на 2–3 ВДТ по 30 мА.
+          </div>
+          <div class="err-item">
+            <strong>Ошибка 2. Опора только на мегаомметр</strong>
+            Мегаомметр работает на постоянном токе 500 В DC и «слеп» к ёмкости кабеля C<sub>к</sub> и Y-конденсаторам C<sub>Y</sub>, которые создают основной фон на 50 Гц.
+          </div>
+          <div class="err-item">
+            <strong>Ошибка 3. Обычный PE 2,5 мм&sup2; в серверной</strong>
+            При I<sub>PE</sub> &gt; 10 мА одиночная жила 2,5 мм&sup2; нарушает ГОСТ Р 50571.5.54-2024 п. 543.7: обрыв клеммы опасен для жизни персонала.
+          </div>
+        </div>
+
+        <h3>Пошаговый регламент локализации утечки миллиамперными клещами (разрешение 0,01–0,1 мА, фильтр LPF 50 Гц)</h3>
+        <ol class="check-list">
+          <li><strong>Замер дифференциального тока всей группы:</strong> охватить миллиамперными клещами все рабочие проводники одновременно (<code>L + N</code> для 1-фазного ВДТ или <code>L1 + L2 + L3 + N</code> для 3-фазного). Проводник <code>PE</code> строго не захватывать! Прибор покажет реальный ток небаланса, который «видит» ТТНП.</li>
+          <li><strong>Оценка запаса по правилу 1/3&middot;I<sub>&Delta;n</sub>:</strong> при токе &lt;&nbsp;3–5&nbsp;мА группа имеет высокий запас; 5–10&nbsp;мА — допустимо (предел ПУЭ-7 п. 7.1.83); свыше 10&nbsp;мА для ВДТ 30&nbsp;мА — группа перегружена фоном и подлежит разделению на несколько ВДТ/АВДТ (или применению типа <code>A-SI/G</code> / <code>F</code> при переходных бросках).</li>
+          <li><strong>Поочерёдная локализация по линиям и нулям:</strong> отключать групповые автоматы <code>QF</code> по одному под характерной нагрузкой и фиксировать падение тока на клещах. Если при всех отключённых <code>1P</code> автоматах фон сохраняется — присутствует утечка между <code>N</code> и <code>PE</code> (выполняется поочерёдное отсоединение нулевых жил при снятом напряжении).</li>
+          <li><strong>Контроль активного сопротивления изоляции (ГОСТ Р 50571.16-2019):</strong> мегаомметром <code>500 В DC</code> измерить R<sub>из</sub> &ge; 0,5 МОм строго на обесточенной линии с предварительно отключёнными электроприборами и электроникой (для защиты варисторов и БП).</li>
+          <li><strong>Ревизия защитного проводника PE в серверных и на ПЧ (ГОСТ Р 50571.5.54-2024):</strong> измерить клещами ток непосредственно в жиле <code>PE</code>. Если длительный ток I<sub>PE</sub> &gt; 10 мА — смонтировать единый <code>PE &ge; 10 мм&sup2; Cu</code> (16 мм&sup2; Al) либо второй независимый дублирующий проводник <code>PE</code> на отдельную клемму.</li>
+        </ol>
+      </article>
+
+      <!-- Block 3: Main Thesis & Safety (ПОТЭЭ 903н) -->
+      <article class="ref-card">
+        <h2>3. Главный инженерный тезис лекции и требования электробезопасности</h2>
+        <div class="thesis-box">
+          <strong>Главный тезис Лекции 29:</strong> фоновый ток утечки I<sub>ут</sub> = &radic;(I<sub>R</sub>&sup2; + I<sub>C</sub>&sup2;) — это штатная физическая реальность современных зданий с импульсной электроникой и длинными кабелями, а не «брак ВДТ». Проектируйте каждую группу с фоном не выше <strong>1/3&middot;I<sub>&Delta;n</sub></strong> (&le;&nbsp;10&nbsp;мА для ВДТ 30&nbsp;мА), локализуйте утечки <strong>миллиамперными клещами</strong> на пучке <code>L+N</code>, усиливайте <strong><code>PE &ge; 10 мм&sup2; Cu</code></strong> при I<sub>PE</sub> &gt; 10 мА и никогда не заменяйте 30 мА на 100 мА ради «тишины в щите».
+        </div>
+        <div class="safety-box">
+          <strong>Требования безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ПТЭЭП, Приказ Минэнерго РФ № 811):</strong> работы в распределительных щитах, переключение групп ВДТ, отсоединение нулевых проводников и монтаж/ревизию проводников <code>PE</code> выполняет только квалифицированный электротехнический персонал <strong>при полностью снятом напряжении</strong> с проверкой его отсутствия и вывешиванием плакатов. Измерение сопротивления изоляции мегаомметром <code>500 В DC</code> допускается исключительно на обесточенной линии с отключёнными электроприёмниками. Измерение токов утечки клещами на действующей электроустановке выполняется только при наличии соответствующей группы допуска и с применением исправных электрозащитных средств (СИЗ).
+        </div>
+      </article>
+
+      <!-- Block 4: Sources 2026 & Bridges -->
+      <article class="ref-card">
+        <h2>4. Нормативно-научная база (срез 2026 г.) и связи курса</h2>
+        <div class="src-grid">
+          <div>
+            <h3>Нормативные документы и учебники</h3>
+            <ul class="src-list">
+              <li>ПУЭ-7. Правила устройства электроустановок. Изд. 7-е (пп. 7.1.71–7.1.86, в т.ч. п. 7.1.83).</li>
+              <li>ГОСТ Р 50571.5.54-2024 (IEC 60364-5-54). Заземляющие устройства и защитные проводники (пп. 543.6, 543.7).</li>
+              <li>ГОСТ IEC 61008-1-2020. Выключатели, управляемые дифференциальным током, без встроенной защиты от сверхтоков (ВДТ).</li>
+              <li>ГОСТ Р 50571.16-2019. Электроустановки низковольтные. Часть 6. Испытания.</li>
+              <li>СП 256.1325800.2016 (с Изм. № 9 от 25.12.2025, введ. с 26.01.2026), п. 10.13.</li>
+              <li>IEC 60335-1 / IEC 62368-1. Предельные токи утечки бытового и IT-оборудования.</li>
+              <li>Бессонов Л. А. <em>Теоретические основы электротехники</em>. — М.: Высшая школа; Монаков В. К. <em>Устройства защитного отключения</em>. — М.: Энергоатомиздат.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Научные публикации (проверенные DOI)</h3>
+            <ul class="src-list">
+              <li>Chen W.-Y., Gong Q., Geng G., Jiang Q. (2020). Cloud-Based Non-Intrusive Leakage Current Detection for Residential Appliances. <em>IEEE Trans. Power Delivery</em>, 35(4), 1977–1986. DOI: <a href="https://doi.org/10.1109/tpwrd.2019.2958521" target="_blank" rel="noopener">10.1109/tpwrd.2019.2958521</a></li>
+              <li>Wu Y., Zhang P. (2022). A Novel Online Monitoring Scheme for Underground Power Cable Insulation Based on Common-Mode Leakage Current Measurement. <em>IEEE Trans. Industrial Electronics</em>, 69(12), 13586–13596. DOI: <a href="https://doi.org/10.1109/tie.2022.3142434" target="_blank" rel="noopener">10.1109/tie.2022.3142434</a></li>
+              <li>Rout K. C. (2023). Design of Grid-Connected rooftop Photovoltaic system for leakage current reduction using optimization algorithms. <em>Solar Energy</em>, 263, 111832. DOI: <a href="https://doi.org/10.1016/j.solener.2023.111832" target="_blank" rel="noopener">10.1016/j.solener.2023.111832</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="bridge-bar">
+          <strong>Опора:</strong> Лекция № 18 (Тепловое старение изоляции) &middot; Лекция № 26 (Принцип работы ВДТ и ТТНП) &middot; Лекция № 28 (Типы ВДТ AC, A, F, B) &nbsp;|&nbsp; <strong>Продолжение:</strong> Лекция № 30 (Номиналы ВДТ 10, 30, 100 и 300 мА и селективность защиты).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const U_PHASE = 230; // В
+  const F_NET = 50;    // Гц
+  const OMEGA = 2 * Math.PI * F_NET;
+
+  function fmt(v, d) {
+    if (!isFinite(v)) return '0,00';
+    return Number(v).toFixed(d).replace('.', ',');
+  }
+
+  // ==================== STATE ====================
+  const state = {
+    preset: 'norm',
+    N: 12,
+    iDev: 1.1,
+    L: 90,
+    C0: 0,          // нФ/км
+    Riz: 100.0,     // МОм
+    Ir: 16,         // А
+    Idn: 30,        // мА
+    split: 2,       // 1, 2 or 3 ВДТ
+    peReinforced: false,
+    surge: false,
+    task3Mode: false, // special exact 3-group breakdown in §1 when preset === 'task3'
+    selectedNode: 'qd1',
+    // §2 Plot 1 state
+    p1L: 250,
+    p1C0: 150,
+    p1Riz: 50.0,
+    p1Cy: 0.0,
+    // §2 Plot 2 state (3-phase 120 deg)
+    p2A: 5.5,
+    p2B: 2.2,
+    p2C: 1.8,
+    // §3 Plot 3 state (Tasks 1 & 2)
+    p3N: 12,
+    p3I1: 1.1,
+    p3K: 1,
+    p3Mode: 't1',
+    // §3 Plot 4 state (Task 3)
+    p4G1: 5.4,
+    p4G2: 3.6,
+    p4G3: 3.8,
+    p4Split: 1
+  };
+
+  const NODE_INFO = {
+    qd1: {
+      title: 'Узел: ВДТ QD1 и трансформатор ТТНП (ГОСТ IEC 61008-1-2020)',
+      body: 'Через окно ТТНП проходят только L и N. Защитный проводник PE проходит мимо кольца, поэтому любая утечка через R_из, C_к и C_Y создаёт небаланс I_Δ = I_L − I_N. По ГОСТ IEC 61008-1-2020 зона гарантированного несрабатывания — до 0,5·I_Δn (15 мА для 30 мА), а ПУЭ-7 п. 7.1.83 ограничивает расчётный фон жёстче — до 1/3·I_Δn (10 мА).'
+    },
+    cable: {
+      title: 'Узел: Кабельная линия — активная (R_из) и ёмкостная (C_к) утечки',
+      body: 'При новой изоляции R_из ≥ 10–100 МОм ток I_R ничтожен (0,002–0,023 мА), при минимальной норме 0,5 МОм (ГОСТ Р 50571.16-2019) он равен 0,46 мА. Основной вклад в кабеле даёт ёмкость C_0 ≈ 100–200 нФ/км: линия 250 м при 150 нФ/км даёт C = 37,5 нФ и I_C = 2,71 мА даже при пустых розетках.'
+    },
+    emc: {
+      title: 'Узел: ЭМС-фильтр электроприёмника (Y-конденсаторы C_Y1, C_Y2)',
+      body: 'Импульсные блоки питания ПК, серверов, ИБП, стиральных машин и LED-драйверов содержат Y-конденсаторы между L/N и металлическим корпусом (ОПЧ → PE) для подавления радиопомех. Они непрерывно сбрасывают ток 0,5–3,0 мА на каждый прибор даже в режиме ожидания и не выявляются мегаомметром на постоянном токе.'
+    },
+    pe: {
+      title: 'Узел: Защитный проводник PE и ГЗШ (ГОСТ Р 50571.5.54-2024 пп. 543.6–543.7)',
+      body: 'Весь суммарный фоновый ток утечки возвращается к источнику по PE мимо ТТНП. Если длительный рабочий ток I_PE превышает 10 мА (выше порога неотпускания AC 50 Гц), стандарт требует усилить PE до сечения не менее 10 мм² Cu (16 мм² Al) либо проложить второй независимый дублирующий проводник PE.'
+    }
+  };
+
+  // ==================== PHYSICS CALCULATIONS (§ 1) ====================
+  function computeMain() {
+    const k = state.split;
+    let iCyPerRcd, lPerRcd, irPerRcd, nPerRcd, totalIpeBase;
+
+    if (state.task3Mode) {
+      // Exact Task 3 apartment groups: 5.4, 3.6, 3.8 mA (sum 12.8 mA)
+      const g1 = 5.4, g2 = 3.6, g3 = 3.8;
+      totalIpeBase = g1 + g2 + g3; // 12.80 mA
+      if (k === 1) {
+        iCyPerRcd = totalIpeBase;
+      } else if (k === 2) {
+        iCyPerRcd = Math.max(g1, g2 + g3); // 7.4 mA
+      } else {
+        iCyPerRcd = g1; // worst of 3: 5.4 mA (18.0%)
+      }
+      lPerRcd = state.L / k;
+      irPerRcd = state.Ir / k;
+      nPerRcd = Math.round(state.N / k);
+    } else {
+      nPerRcd = state.N / k;
+      iCyPerRcd = nPerRcd * state.iDev;
+      lPerRcd = state.L / k;
+      irPerRcd = state.Ir / k;
+      totalIpeBase = state.N * state.iDev;
+    }
+
+    // Active leakage I_R (mA): U / R_iz (R_iz in MOhm -> U/R_iz in uA -> /1000 in mA)
+    const iR = (U_PHASE / (state.Riz * 1e6)) * 1000;
+    // Cable capacitance C_k (nF) for this RCD line
+    const cKabNf = state.C0 * (lPerRcd / 1000);
+    const iCKab = OMEGA * (cKabNf * 1e-9) * U_PHASE * 1000; // mA
+    const iCTotal = iCKab + iCyPerRcd;
+    const iUtBase = Math.hypot(iR, iCTotal);
+    const surgeAdd = state.surge ? 3.5 : 0;
+    const iUtTotal = iUtBase + surgeAdd;
+
+    // Total PE current across the whole rack/circuit (relevant for Task 2 server rack)
+    const cKabAllNf = state.C0 * (state.L / 1000);
+    const iCKabAll = OMEGA * (cKabAllNf * 1e-9) * U_PHASE * 1000;
+    const iPeTotal = Math.hypot(iR, iCKabAll + totalIpeBase);
+
+    // PUE 7.1.83 rough estimate for one RCD
+    const iPue = 0.4 * irPerRcd + 0.01 * lPerRcd;
+
+    const limPue = state.Idn / 3;
+    const limTripMin = 0.5 * state.Idn;
+    const loadPct = (iUtTotal / state.Idn) * 100;
+    const tripped = iUtTotal >= limTripMin;
+    const peViolation = (iPeTotal > 10.0) && !state.peReinforced;
+    const pueViolation = iUtTotal > limPue;
+
+    return {
+      nPerRcd, lPerRcd, irPerRcd,
+      iR, cKabNf, iCKab, iCyPerRcd, iCTotal,
+      iUtBase, iUtTotal, iPeTotal, iPue,
+      limPue, limTripMin, loadPct,
+      tripped, peViolation, pueViolation
+    };
+  }
+
+  // ==================== UPDATE § 1 SVG & UI ====================
+  function renderMain() {
+    const m = computeMain();
+
+    // Update advanced slider labels
+    document.getElementById('vN').textContent = state.N + ' шт.';
+    document.getElementById('vIdev').textContent = fmt(state.iDev, 2) + ' мА';
+    document.getElementById('vL').textContent = state.L + ' м';
+    document.getElementById('vC0').textContent = state.C0 + ' нФ/км';
+    document.getElementById('vRiz').textContent = fmt(state.Riz, 1) + ' МОм';
+    document.getElementById('vIr').textContent = fmt(state.Ir, 1) + ' А';
+    document.getElementById('vIdn').textContent = state.Idn + ' мА';
+
+    // Update SVG QD1 contacts (Kirchhoff's law: open when tripped!)
+    const qdL = document.getElementById('qdContactL');
+    const qdN = document.getElementById('qdContactN');
+    const flowArrows = document.getElementById('flowArrows');
+    const wireLOut = document.getElementById('wireL_out');
+    const wireNOut = document.getElementById('wireN_out');
+    const wireLMid = document.getElementById('wireL_mid');
+    const ttnpOval = document.getElementById('ttnpOval');
+    const qdOrgan = document.getElementById('qdOrgan');
+
+    if (m.tripped) {
+      // Open contacts angled upward
+      qdL.innerHTML = '<line x1="148" y1="80" x2="180" y2="66" stroke="#9B1C1C" stroke-width="2.0"/>' +
+        '<line x1="145" y1="76" x2="151" y2="84" stroke="#1A1D20" stroke-width="1.4"/>' +
+        '<line x1="151" y1="76" x2="145" y2="84" stroke="#1A1D20" stroke-width="1.4"/>';
+      qdN.innerHTML = '<line x1="148" y1="186" x2="180" y2="172" stroke="#9B1C1C" stroke-width="2.0"/>' +
+        '<line x1="145" y1="182" x2="151" y2="190" stroke="#1A1D20" stroke-width="1.4"/>' +
+        '<line x1="151" y1="182" x2="145" y2="190" stroke="#1A1D20" stroke-width="1.4"/>';
+      wireLOut.setAttribute('stroke', '#9EA4AC');
+      wireNOut.setAttribute('stroke', '#9EA4AC');
+      wireLMid.setAttribute('stroke', '#9EA4AC');
+      ttnpOval.setAttribute('stroke', '#9B1C1C');
+      qdOrgan.setAttribute('fill', '#FDF2F2');
+      qdOrgan.setAttribute('stroke', '#9B1C1C');
+      // De-energized: no current flow!
+      flowArrows.setAttribute('opacity', '0.25');
+      document.getElementById('iLSvg').textContent = 'I_L = 0,00 А (откл.)';
+      document.getElementById('iNSvg').textContent = 'I_N = 0,00 А (откл.)';
+      document.getElementById('iPESvg').textContent = 'Цепь обесточена (QD1 сработал при ' + fmt(m.iUtTotal, 2) + ' мА)';
+      document.getElementById('clampValSvg').textContent = '0,00 мА';
+    } else {
+      qdL.innerHTML = '<line x1="148" y1="80" x2="184" y2="80" stroke="#7C4A21" stroke-width="2.0"/>' +
+        '<line x1="145" y1="76" x2="151" y2="84" stroke="#1A1D20" stroke-width="1.4"/>' +
+        '<line x1="151" y1="76" x2="145" y2="84" stroke="#1A1D20" stroke-width="1.4"/>';
+      qdN.innerHTML = '<line x1="148" y1="186" x2="184" y2="186" stroke="#1E4E8C" stroke-width="2.0"/>' +
+        '<line x1="145" y1="182" x2="151" y2="190" stroke="#1A1D20" stroke-width="1.4"/>' +
+        '<line x1="151" y1="182" x2="145" y2="190" stroke="#1A1D20" stroke-width="1.4"/>';
+      wireLOut.setAttribute('stroke', '#7C4A21');
+      wireNOut.setAttribute('stroke', '#1E4E8C');
+      wireLMid.setAttribute('stroke', '#7C4A21');
+      ttnpOval.setAttribute('stroke', m.pueViolation ? '#9B1C1C' : '#1A1D20');
+      qdOrgan.setAttribute('fill', m.pueViolation ? '#FBF5EA' : '#FFFFFF');
+      qdOrgan.setAttribute('stroke', m.pueViolation ? '#8A530B' : '#1A1D20');
+      flowArrows.setAttribute('opacity', '1');
+      const iLDisp = m.irPerRcd + m.iUtTotal / 1000;
+      document.getElementById('iLSvg').textContent = 'I_L = ' + fmt(iLDisp, 3) + ' А';
+      document.getElementById('iNSvg').textContent = 'I_N = ' + fmt(m.irPerRcd, 3) + ' А';
+      const peCol = (m.pueViolation || m.peViolation) ? '#9B1C1C' : '#1D5B37';
+      document.getElementById('peArrow').setAttribute('fill', peCol);
+      document.getElementById('iPESvg').setAttribute('fill', peCol);
+      document.getElementById('iPESvg').textContent = 'I_PE = I_ут = ' + fmt(m.iUtTotal, 2) + ' мА ← мимо ТТНП';
+      document.getElementById('clampValSvg').textContent = fmt(m.iUtTotal, 2) + ' мА';
+    }
+
+    // PE wire reinforcement visual
+    const wirePeMain = document.getElementById('wirePE_main');
+    const wirePeDup = document.getElementById('wirePE_dup');
+    const peLbl = document.getElementById('peLabelSvg');
+    if (state.peReinforced) {
+      wirePeMain.setAttribute('stroke-width', '2.8');
+      wirePeDup.setAttribute('opacity', '1');
+      peLbl.textContent = 'PE ≥ 10 мм² Cu / 2×PE (ГОСТ 543.7)';
+      peLbl.setAttribute('fill', '#1D5B37');
+    } else {
+      wirePeMain.setAttribute('stroke-width', '2.0');
+      wirePeDup.setAttribute('opacity', '0');
+      peLbl.textContent = m.peViolation ? 'PE 2,5 мм² Cu — НАРУШЕНИЕ 543.7!' : 'PE 2,5 мм² Cu (мимо ТТНП)';
+      peLbl.setAttribute('fill', m.peViolation ? '#9B1C1C' : '#1D5B37');
+    }
+
+    // Telemetry inside SVG
+    document.getElementById('qdSpecSvg').textContent = state.Idn + ' мА · ' + state.split + ' ВДТ · Тип A-SI';
+    document.getElementById('rIzSvg').textContent = fmt(state.Riz, 1) + ' МОм';
+    document.getElementById('iRSvg').textContent = 'I_R: ' + fmt(m.iR, 2) + ' мА';
+    document.getElementById('cKabSvg').textContent = fmt(m.cKabNf, 1) + ' нФ';
+    document.getElementById('iCKabSvg').textContent = 'I_C,к: ' + fmt(m.iCKab, 2) + ' мА';
+    document.getElementById('iCYSvg').textContent = 'I_C,Y: ' + fmt(m.iCyPerRcd, 2) + ' мА';
+    document.getElementById('loadCountSvg').textContent = state.task3Mode
+      ? (state.split === 1 ? '3 гр. (1 ВДТ)' : (state.split === 3 ? '1 гр. / ВДТ' : '2 ВДТ'))
+      : (fmt(m.nPerRcd, m.nPerRcd % 1 === 0 ? 0 : 1) + ' шт.');
+
+    document.getElementById('svgSummaryLine').textContent =
+      'I_ут = ' + fmt(m.iUtTotal, 2) + ' мА (' + fmt(m.loadPct, 1) + '% от ' + state.Idn + ' мА) | Предел ПУЭ 7.1.83: ' +
+      fmt(m.limPue, 2) + ' мА | Порог PE (543.7): 10,00 мА';
+
+    // Metrics cards
+    const mIut = document.getElementById('mIut');
+    mIut.textContent = fmt(m.iUtTotal, 2) + ' мА';
+    mIut.className = 'metric-val ' + (m.tripped || m.pueViolation ? 'danger' : (m.loadPct > 25 ? 'warn' : 'ok'));
+    document.getElementById('mIutSub').textContent = 'I_R = ' + fmt(m.iR, 2) + ' · I_C = ' + fmt(m.iCTotal, 2) + (state.surge ? ' (+3,5 имп.)' : ' мА');
+
+    document.getElementById('mPue').textContent = fmt(m.iPue, 2) + ' мА';
+    document.getElementById('mPueSub').textContent = m.iPue <= m.limPue
+      ? 'По формуле ПУЭ < ' + fmt(m.limPue, 1) + ' мА'
+      : 'Выше лимита ' + fmt(m.limPue, 1) + ' мА';
+
+    const mLoad = document.getElementById('mLoad');
+    mLoad.textContent = fmt(m.loadPct, 1) + ' %';
+    mLoad.className = 'metric-val ' + (m.tripped || m.pueViolation ? 'danger' : (m.loadPct > 25 ? 'warn' : 'ok'));
+    document.getElementById('mLoadSub').textContent = 'Порог ПУЭ: ≤ 33,3 % (' + fmt(m.limPue, 1) + ' мА)';
+
+    const mPe = document.getElementById('mPe');
+    mPe.textContent = fmt(m.iPeTotal, 2) + ' мА';
+    mPe.className = 'metric-val ' + (m.peViolation ? 'danger' : 'ok');
+    document.getElementById('mPeSub').textContent = m.iPeTotal > 10
+      ? (state.peReinforced ? 'Усиленный PE ≥ 10 мм² Cu (норма)' : 'Требуется PE ≥ 10 мм² Cu (' + fmt(m.iPeTotal / 10, 2) + '×)')
+      : 'PE 2,5 мм² Cu допустим (≤ 10 мА)';
+
+    // Status pill & Verdict
+    const pill = document.getElementById('statusPill');
+    const vBox = document.getElementById('verdictBox');
+    const vTitle = document.getElementById('verdictTitle');
+    const vBody = document.getElementById('verdictBody');
+
+    if (m.tripped) {
+      pill.className = 'status-pill danger';
+      pill.textContent = 'СРАБАТЫВАНИЕ ВДТ · ' + fmt(m.iUtTotal, 2) + ' мА';
+      vBox.className = 'verdict danger';
+      vTitle.textContent = 'ЛОЖНОЕ СРАБАТЫВАНИЕ ВДТ QD1 (ГОСТ IEC 61008-1-2020)';
+      vBody.textContent = 'Суммарный ток утечки ' + fmt(m.iUtTotal, 2) + ' мА достиг зоны срабатывания ≥ 0,5·I_Δn (' + fmt(m.limTripMin, 1) +
+        ' мА). Изоляция кабеля исправна (R_из = ' + fmt(state.Riz, 1) + ' МОм), но фон превысил запас. Разделите нагрузку на 2–3 ВДТ 30 мА (не заменяйте на 100 мА!).';
+    } else if (m.pueViolation || m.peViolation) {
+      pill.className = 'status-pill danger';
+      pill.textContent = 'НАРУШЕНИЕ НОРМЫ · ' + fmt(Math.max(m.iUtTotal, m.iPeTotal), 2) + ' мА';
+      vBox.className = 'verdict danger';
+      if (state.preset === 'task2' && m.peViolation) {
+        vTitle.textContent = 'НАРУШЕНИЕ ГОСТ Р 50571.5.54-2024 (п. 543.7): ТОК В PE > 10 мА';
+        vBody.textContent = 'Суммарный рабочий ток в защитном проводнике стойки I_PE = ' + fmt(m.iPeTotal, 2) +
+          ' мА превышает порог 10,0 мА в ' + fmt(m.iPeTotal / 10, 2) + ' раза. Обычный PE 2,5 мм² недопустим: включите усиленный PE ≥ 10 мм² Cu (или дублирующий второй PE) и разделите питание стойки.';
+      } else {
+        vTitle.textContent = 'НАРУШЕНИЕ ПУЭ-7 п. 7.1.83: ФОН ВЫШЕ 1/3·I_Δn (' + fmt(m.limPue, 1) + ' мА)';
+        vBody.textContent = 'Фактический фон I_ут = ' + fmt(m.iUtTotal, 2) + ' мА (' + fmt(m.loadPct, 1) +
+          '% от ' + state.Idn + ' мА) превышает 33,3%, хотя оценочная формула ПУЭ даёт ' + fmt(m.iPue, 2) +
+          ' мА. Любой пусковой импульс (+3,5 мА) вызовет отключение ВДТ. Решение: разбейте группу на ' +
+          (state.task3Mode ? '3 независимых ВДТ 30 мА.' : '2 независимых ВДТ 30 мА.');
+      }
+    } else if (m.loadPct >= 25) {
+      pill.className = 'status-pill warn';
+      pill.textContent = 'ГРАНИЧНЫЙ РЕЖИМ · ' + fmt(m.iUtTotal, 2) + ' мА';
+      vBox.className = 'verdict warn';
+      vTitle.textContent = 'НОРМА С МАЛЫМ ЗАПАСОМ (ПУЭ-7 п. 7.1.83)';
+      vBody.textContent = 'Фоновый ток I_ут = ' + fmt(m.iUtTotal, 2) + ' мА (' + fmt(m.loadPct, 1) +
+        '% от ' + state.Idn + ' мА) укладывается в предел 1/3·I_Δn (' + fmt(m.limPue, 1) + ' мА), но при добавлении новых приборов или длинных кабелей запас будет исчерпан. Рекомендуется ВДТ типа A-SI/G.';
+    } else {
+      pill.className = 'status-pill';
+      pill.textContent = 'НОРМА · ' + fmt(m.iUtTotal, 2) + ' мА';
+      vBox.className = 'verdict';
+      vTitle.textContent = 'НОРМА: ПУЭ-7 п. 7.1.83 и ГОСТ Р 50571.5.54 соблюдены';
+      vBody.textContent = 'Фоновый ток на одно ВДТ I_ут = ' + fmt(m.iUtTotal, 2) + ' мА (' + fmt(m.loadPct, 1) +
+        '% от ' + state.Idn + ' мА) уверенно ниже предела 1/3·I_Δn = ' + fmt(m.limPue, 1) +
+        ' мА. ' + (state.preset === 'cable250'
+          ? 'Для кабеля 250 м (C_0 = 150 нФ/км) ёмкость C = 37,5 нФ даёт 2,71 мА на холостом ходу (27,1% от лимита 10 мА; 3 таких луча дали бы 8,13 мА).'
+          : 'Запас по помехоустойчивости достаточен даже при пусковых бросках ЭМС-фильтров.');
+    }
+  }
+
+  // ==================== HIDPI CANVAS HELPER ====================
+  function setupCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width || 560));
+    const h = Math.max(240, Math.floor(rect.height || 290));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawMarker(ctx, x, y, color, label, alignRight) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+
+    ctx.font = '700 11px Consolas, monospace';
+    const tw = ctx.measureText(label).width;
+    const lx = alignRight ? (x - tw - 12) : (x + 10);
+    const ly = Math.max(24, y - 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(lx - 3, ly - 11, tw + 6, 15);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(lx - 3, ly - 11, tw + 6, 15);
+    ctx.fillStyle = color;
+    ctx.fillText(label, lx, ly);
+    ctx.restore();
+  }
+
+  // ==================== § 2 PLOT 1: I_ut(L) vs PUE 7.1.83 ====================
+  function drawPlotPhys() {
+    const canvas = document.getElementById('cvPhys');
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+
+    const pad = { l: 54, r: 22, t: 22, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const maxL = 750;
+    const maxI = 22;
+
+    const xOf = L => pad.l + (L / maxL) * pw;
+    const yOf = I => pad.t + ph - (Math.min(I, maxI) / maxI) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#EAE6DC';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 20; i += 5) {
+      const y = yOf(i);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#767D87';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(i, 0), pad.l - 7, y + 4);
+    }
+    for (let L = 0; L <= maxL; L += 150) {
+      const x = xOf(L);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(L), x, pad.t + ph + 16);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20';
+    ctx.font = '600 11.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Суммарная длина кабельной линии L, м', pad.l + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Ток утечки I_ут, мА', 0, 0);
+    ctx.restore();
+
+    // Normative dashed lines
+    const y10 = yOf(10);
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#8A530B';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(w - pad.r, y10); ctx.stroke();
+    ctx.fillStyle = '#8A530B';
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('ПУЭ-7 п. 7.1.83: 1/3·I_Δn = 10,0 мА (и порог PE 543.7)', pad.l + 6, y10 - 5);
+
+    const y15 = yOf(15);
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.moveTo(pad.l, y15); ctx.lineTo(w - pad.r, y15); ctx.stroke();
+    ctx.fillStyle = '#9B1C1C';
+    ctx.fillText('ГОСТ IEC 61008-1: 0,5·I_Δn = 15,0 мА (зона срабатывания)', pad.l + 6, y15 - 5);
+    ctx.restore();
+
+    // Active I_R
+    const iR = (U_PHASE / (state.p1Riz * 1e6)) * 1000;
+
+    // Curve 1: Actual I_ut(L) = sqrt(I_R^2 + (I_C_kab(L) + I_Cy)^2)
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let L = 0; L <= maxL; L += 15) {
+      const iCk = OMEGA * (state.p1C0 * (L / 1000) * 1e-9) * U_PHASE * 1000;
+      const iTot = Math.hypot(iR, iCk + state.p1Cy);
+      const x = xOf(L), y = yOf(iTot);
+      if (L === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Curve 2: PUE 7.1.83 cable component 0.01*L (+ 0.4*10A if Cy>0 or pure 0.01*L)
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#1D5B37';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let L = 0; L <= maxL; L += 25) {
+      const iPueLine = 0.01 * L + (state.p1Cy > 0 ? 0.4 * 10 : 0);
+      const x = xOf(L), y = yOf(iPueLine);
+      if (L === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Current point
+    const iCkNow = OMEGA * (state.p1C0 * (state.p1L / 1000) * 1e-9) * U_PHASE * 1000;
+    const iTotNow = Math.hypot(iR, iCkNow + state.p1Cy);
+    const ptCol = iTotNow >= 15 ? '#9B1C1C' : (iTotNow > 10 ? '#8A530B' : '#1E3A5F');
+    drawMarker(ctx, xOf(state.p1L), yOf(iTotNow), ptCol,
+      'L=' + state.p1L + ' м: ' + fmt(iTotNow, 2) + ' мА', state.p1L > 460);
+
+    // Legend top-right
+    ctx.font = '600 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#1E3A5F';
+    ctx.fillText('— Факт I_ут(L) = √(I_R² + I_C²)', w - pad.r - 4, pad.t + 12);
+    ctx.fillStyle = '#1D5B37';
+    ctx.fillText('--- Оценка ПУЭ 0,01·L' + (state.p1Cy > 0 ? ' + 0,4·10 А' : ''), w - pad.r - 4, pad.t + 26);
+
+    // Update labels
+    document.getElementById('p1vL').textContent = state.p1L + ' м';
+    document.getElementById('p1vC0').textContent = state.p1C0 + ' нФ/км';
+    document.getElementById('p1vRiz').textContent = fmt(state.p1Riz, 1) + ' МОм';
+    document.getElementById('p1vCy').textContent = fmt(state.p1Cy, 2) + ' мА';
+    const b1 = document.getElementById('p1Badge');
+    b1.textContent = 'I_ут = ' + fmt(iTotNow, 2) + ' мА';
+    b1.className = 'status-pill ' + (iTotNow >= 15 ? 'danger' : (iTotNow > 10 ? 'warn' : ''));
+    const cNf = state.p1C0 * (state.p1L / 1000);
+    document.getElementById('eqPhysSub').textContent =
+      'Сейчас: C_к = ' + fmt(cNf, 1) + ' нФ → I_C,к = ' + fmt(iCkNow, 2) + ' мА; I_R = ' + fmt(iR, 2) +
+      ' мА; I_C,Y = ' + fmt(state.p1Cy, 2) + ' мА → I_ут = ' + fmt(iTotNow, 2) + ' мА (' + fmt((iTotNow / 10) * 100, 1) + '% от лимита 10 мА).';
+  }
+
+  // ==================== § 2 PLOT 2: 3-PHASE 120° VECTOR DIAGRAM ====================
+  function drawPlotVec() {
+    const canvas = document.getElementById('cvVec');
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+
+    const cx = w * 0.46;
+    const cy = h * 0.52;
+    const maxR = Math.min(w * 0.38, h * 0.42);
+    const maxVal = 16; // mA scale
+    const sc = maxR / maxVal;
+
+    // Concentric circles (5, 10, 15 mA)
+    [5, 10, 15].forEach(val => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, val * sc, 0, Math.PI * 2);
+      if (val === 10) {
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = '#8A530B';
+        ctx.lineWidth = 1.3;
+      } else if (val === 15) {
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = '#9B1C1C';
+        ctx.lineWidth = 1.3;
+      } else {
+        ctx.strokeStyle = '#EAE6DC';
+        ctx.lineWidth = 1;
+      }
+      ctx.stroke();
+      ctx.fillStyle = val === 10 ? '#8A530B' : (val === 15 ? '#9B1C1C' : '#767D87');
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(val + ' мА', cx + val * sc + 3, cy - 3);
+      ctx.restore();
+    });
+
+    // Axes
+    ctx.strokeStyle = '#DCD6CA';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - maxR - 10, cy); ctx.lineTo(cx + maxR + 10, cy);
+    ctx.moveTo(cx, cy - maxR - 10); ctx.lineTo(cx, cy + maxR + 10);
+    ctx.stroke();
+
+    // Phase vectors: L1 at 0 deg (up-right? Let's put L1 at 0 deg = right, L2 at -120 deg, L3 at +120 deg)
+    const angA = 0;
+    const angB = -2 * Math.PI / 3;
+    const angC = 2 * Math.PI / 3;
+
+    const vA = { x: state.p2A * Math.cos(angA), y: state.p2A * Math.sin(angA) };
+    const vB = { x: state.p2B * Math.cos(angB), y: state.p2B * Math.sin(angB) };
+    const vC = { x: state.p2C * Math.cos(angC), y: state.p2C * Math.sin(angC) };
+
+    const resX = vA.x + vB.x + vC.x;
+    const resY = vA.y + vB.y + vC.y;
+    const iRes = Math.hypot(resX, resY);
+    const iSum = state.p2A + state.p2B + state.p2C;
+
+    function drawArrow(x1, y1, x2, y2, color, lw, label) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const ang = Math.atan2(dy, dx);
+      const hl = 8;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - hl * Math.cos(ang - 0.35), y2 - hl * Math.sin(ang - 0.35));
+      ctx.lineTo(x2 - hl * Math.cos(ang + 0.35), y2 - hl * Math.sin(ang + 0.35));
+      ctx.closePath();
+      ctx.fill();
+      if (label) {
+        ctx.font = '700 10.5px Consolas, monospace';
+        ctx.textAlign = x2 >= cx ? 'left' : 'right';
+        ctx.fillText(label, x2 + (x2 >= cx ? 6 : -6), y2 + (y2 >= cy ? 12 : -5));
+      }
+      ctx.restore();
+    }
+
+    // Canvas Y goes down, so math +Y is canvas -Y
+    drawArrow(cx, cy, cx + vA.x * sc, cy - vA.y * sc, '#7C4A21', 2.0, 'L1: ' + fmt(state.p2A, 2));
+    drawArrow(cx, cy, cx + vB.x * sc, cy - vB.y * sc, '#22262A', 2.0, 'L2: ' + fmt(state.p2B, 2));
+    drawArrow(cx, cy, cx + vC.x * sc, cy - vC.y * sc, '#5F6770', 2.0, 'L3: ' + fmt(state.p2C, 2));
+
+    // Resultant vector I_Δ
+    const rxC = cx + resX * sc;
+    const ryC = cy - resY * sc;
+    const rCol = iRes >= 15 ? '#9B1C1C' : (iRes > 10 ? '#8A530B' : '#1E3A5F');
+    if (iRes > 0.05) {
+      drawArrow(cx, cy, rxC, ryC, rCol, 2.8, '');
+    }
+    drawMarker(ctx, rxC, ryC, rCol, 'I_Δ = ' + fmt(iRes, 2) + ' мА', rxC > w * 0.65);
+
+    // Legend top-left
+    ctx.font = '600 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8A530B';
+    ctx.fillText('--- 10 мА (ПУЭ 7.1.83)', 12, 18);
+    ctx.fillStyle = '#9B1C1C';
+    ctx.fillText('--- 15 мА (0,5·I_Δn)', 12, 33);
+
+    // Update labels
+    document.getElementById('p2vA').textContent = fmt(state.p2A, 2) + ' мА';
+    document.getElementById('p2vB').textContent = fmt(state.p2B, 2) + ' мА';
+    document.getElementById('p2vC').textContent = fmt(state.p2C, 2) + ' мА';
+    document.getElementById('p2vSum').textContent = fmt(iSum, 2) + ' мА';
+    const compPct = iSum > 0.01 ? (1 - iRes / iSum) * 100 : 100;
+    document.getElementById('p2CompNote').textContent = 'Векторная компенсация: ' + fmt(compPct, 1) + ' %';
+    const b2 = document.getElementById('p2Badge');
+    b2.textContent = 'I_Δ = ' + fmt(iRes, 2) + ' мА';
+    b2.className = 'status-pill ' + (iRes >= 15 ? 'danger' : (iRes > 10 ? 'warn' : ''));
+  }
+
+  // ==================== § 3 PLOT 3: TASKS 1 & 2 ====================
+  function drawPlotTasks12() {
+    const canvas = document.getElementById('cvTasks12');
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+
+    const pad = { l: 54, r: 22, t: 22, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const maxN = 20;
+    const maxI = 26;
+
+    const xOf = n => pad.l + (n / maxN) * pw;
+    const yOf = I => pad.t + ph - (Math.min(I, maxI) / maxI) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#EAE6DC';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 25; i += 5) {
+      const y = yOf(i);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#767D87';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(i), pad.l - 7, y + 4);
+    }
+    for (let n = 0; n <= maxN; n += 4) {
+      const x = xOf(n);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(n), x, pad.t + ph + 16);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1A1D20';
+    ctx.font = '600 11.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Количество приборов (ПК / серверов) N, шт.', pad.l + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Ток утечки, мА', 0, 0);
+    ctx.restore();
+
+    // Normative dashed lines
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    const y10 = yOf(10);
+    ctx.strokeStyle = '#8A530B';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y10); ctx.lineTo(w - pad.r, y10); ctx.stroke();
+    ctx.fillStyle = '#8A530B';
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('10,0 мА: ПУЭ 7.1.83 (1/3·I_Δn) и ГОСТ 543.7 (усиленный PE)', pad.l + 6, y10 - 5);
+
+    const y15 = yOf(15);
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.moveTo(pad.l, y15); ctx.lineTo(w - pad.r, y15); ctx.stroke();
+    ctx.fillStyle = '#9B1C1C';
+    ctx.fillText('15,0 мА: ГОСТ IEC 61008-1 (0,5·I_Δn)', pad.l + 6, y15 - 5);
+
+    // PUE 7.1.83 reference line for Task 1 (7.30 mA)
+    const y73 = yOf(7.3);
+    ctx.strokeStyle = '#1D5B37';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y73); ctx.lineTo(w - pad.r, y73); ctx.stroke();
+    ctx.fillStyle = '#1D5B37';
+    ctx.fillText('7,30 мА: оценка ПУЭ (Задача 1)', pad.l + 6, y73 + 12);
+    ctx.restore();
+
+    // Line 1: Total PE leakage I_tot(N) = N * i_1
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(0));
+    ctx.lineTo(xOf(maxN), yOf(maxN * state.p3I1));
+    ctx.stroke();
+
+    // Line 2: Per-RCD leakage I_rcd(N) = (N * i_1) / k (if k > 1)
+    if (state.p3K > 1) {
+      ctx.strokeStyle = '#1E3A5F';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(0));
+      ctx.lineTo(xOf(maxN), yOf((maxN * state.p3I1) / state.p3K));
+      ctx.stroke();
+    }
+
+    // Current markers
+    const iTotal = state.p3N * state.p3I1;
+    const iPerRcd = iTotal / state.p3K;
+    const ratio = iTotal / 10.0;
+
+    drawMarker(ctx, xOf(state.p3N), yOf(iTotal), iTotal > 10 ? '#9B1C1C' : '#1D5B37',
+      'I_PE=' + fmt(iTotal, 2) + ' мА', state.p3N > 11);
+    if (state.p3K > 1) {
+      drawMarker(ctx, xOf(state.p3N), yOf(iPerRcd), iPerRcd > 10 ? '#8A530B' : '#1E3A5F',
+        'На 1 ВДТ: ' + fmt(iPerRcd, 2) + ' мА', state.p3N > 11);
+    }
+
+    // Update UI
+    document.getElementById('p3vN').textContent = state.p3N + ' шт.';
+    document.getElementById('p3vI1').textContent = fmt(state.p3I1, 2) + ' мА';
+    document.getElementById('p3vK').textContent = state.p3K + ' ВДТ';
+    document.getElementById('p3vRatio').textContent = fmt(ratio, 2) + '×';
+    document.getElementById('p3PeNote').textContent = iTotal > 10
+      ? 'I_PE > 10 мА: нужен PE ≥ 10 мм² Cu!'
+      : 'I_PE ≤ 10 мА: PE 2,5 мм² допустим';
+
+    const b3 = document.getElementById('p3Badge');
+    b3.textContent = fmt(iPerRcd, 2) + ' мА / ВДТ';
+    b3.className = 'status-pill ' + (iPerRcd > 10 || iTotal > 10 ? (iPerRcd > 10 ? 'danger' : 'warn') : '');
+
+    document.getElementById('eqT12Main').innerHTML =
+      'I<sub>&Sigma;</sub> = ' + state.p3N + ' &middot; ' + fmt(state.p3I1, 2) + ' = ' + fmt(iTotal, 2) +
+      ' мА (' + fmt(ratio, 2) + '&times; от 10 мА) &nbsp;|&nbsp; На 1 ВДТ (k=' + state.p3K + '): ' + fmt(iPerRcd, 2) + ' мА';
+    document.getElementById('eqT12Sub').textContent =
+      iTotal > 10
+        ? (iPerRcd <= 10
+            ? 'По ВДТ норма (' + fmt(iPerRcd, 2) + ' мА ≤ 10 мА), но если все ' + state.p3N + ' приборов сидят на одном общем корпусе/стойке, I_PE = ' + fmt(iTotal, 2) + ' мА требует PE ≥ 10 мм² Cu (543.7).'
+            : 'Превышен предел 10,0 мА на ВДТ (ПУЭ 7.1.83) и порог 10,0 мА для проводника PE (ГОСТ Р 50571.5.54 п. 543.7). Увеличьте число ВДТ k.')
+        : 'И по ВДТ (' + fmt(iPerRcd, 2) + ' мА), и по проводнику PE (' + fmt(iTotal, 2) + ' мА) режим в норме (≤ 10,0 мА).';
+  }
+
+  // ==================== § 3 PLOT 4: TASK 3 (SPLITTING 1 -> 3 RCDs) ====================
+  function drawPlotTask3() {
+    const canvas = document.getElementById('cvTask3');
+    if (!canvas || canvas.offsetParent === null) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+
+    const pad = { l: 54, r: 22, t: 24, b: 48 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const maxPct = 60; // % of 30 mA (= 18 mA)
+
+    const yOf = pct => pad.t + ph - (Math.min(pct, maxPct) / maxPct) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#EAE6DC';
+    ctx.lineWidth = 1;
+    for (let p = 0; p <= 60; p += 10) {
+      const y = yOf(p);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#767D87';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(p + '%', pad.l - 7, y + 4);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#1A1D20';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#1A1D20';
+    ctx.font = '600 11.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Загрузка ВДТ 30 мА, % от I_Δn', 0, 0);
+    ctx.restore();
+
+    // Normative dashed lines
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    const y33 = yOf(33.33);
+    ctx.strokeStyle = '#8A530B';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y33); ctx.lineTo(w - pad.r, y33); ctx.stroke();
+    ctx.fillStyle = '#8A530B';
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('33,3 % (10,0 мА) — предел ПУЭ-7 п. 7.1.83', pad.l + 6, y33 - 5);
+
+    const y50 = yOf(50);
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.moveTo(pad.l, y50); ctx.lineTo(w - pad.r, y50); ctx.stroke();
+    ctx.fillStyle = '#9B1C1C';
+    ctx.fillText('50,0 % (15,0 мА) — порог срабатывания ГОСТ IEC 61008-1', pad.l + 6, y50 - 5);
+    ctx.restore();
+
+    const g1 = state.p4G1, g2 = state.p4G2, g3 = state.p4G3;
+    const sum = g1 + g2 + g3;
+    const pSum = (sum / 30) * 100;
+    const p1 = (g1 / 30) * 100;
+    const p2 = (g2 / 30) * 100;
+    const p3 = (g3 / 30) * 100;
+
+    const bars = [
+      { label: '1 общее ВДТ', sub: '(До переделки)', ma: sum, pct: pSum, active: state.p4Split === 1 },
+      { label: 'ВДТ 1 (Гр. 1)', sub: 'Стир.+посуд.', ma: g1, pct: p1, active: state.p4Split === 3 },
+      { label: 'ВДТ 2 (Гр. 2)', sub: 'Холод.+дух.', ma: g2, pct: p2, active: state.p4Split === 3 },
+      { label: 'ВДТ 3 (Гр. 3)', sub: 'ПК+ТВ+LED', ma: g3, pct: p3, active: state.p4Split === 3 }
+    ];
+
+    const slotW = pw / bars.length;
+    const barW = Math.min(64, slotW * 0.56);
+
+    bars.forEach((b, idx) => {
+      const cx = pad.l + slotW * (idx + 0.5);
+      const bx = cx - barW / 2;
+      const by = yOf(b.pct);
+      const bh = pad.t + ph - by;
+      const col = b.pct > 50 ? '#9B1C1C' : (b.pct > 33.33 ? '#9B1C1C' : '#1D5B37');
+
+      ctx.save();
+      ctx.globalAlpha = b.active ? 1.0 : 0.35;
+      ctx.fillStyle = b.pct > 33.33 ? '#FDF2F2' : '#EFF6F1';
+      ctx.fillRect(bx, by, barW, bh);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = b.active ? 2.0 : 1.2;
+      ctx.strokeRect(bx, by, barW, bh);
+      ctx.restore();
+
+      // Marker dot at top center of active bars
+      if (b.active) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, by, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Value above bar
+      ctx.fillStyle = col;
+      ctx.font = '700 10.5px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.pct, 1) + '%', cx, Math.max(pad.t + 12, by - 16));
+      ctx.fillStyle = '#525860';
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillText(fmt(b.ma, 1) + ' мА', cx, Math.max(pad.t + 23, by - 5));
+
+      // X-axis label
+      ctx.fillStyle = '#1A1D20';
+      ctx.font = '600 10.5px Segoe UI, sans-serif';
+      ctx.fillText(b.label, cx, pad.t + ph + 16);
+      ctx.fillStyle = '#767D87';
+      ctx.font = '10px Segoe UI, sans-serif';
+      ctx.fillText(b.sub, cx, pad.t + ph + 30);
+    });
+
+    // Update UI
+    document.getElementById('p4vG1').textContent = fmt(g1, 1) + ' мА';
+    document.getElementById('p4vG2').textContent = fmt(g2, 1) + ' мА';
+    document.getElementById('p4vG3').textContent = fmt(g3, 1) + ' мА';
+    document.getElementById('p4vSum').textContent = fmt(sum, 1) + ' мА';
+
+    const maxGrp = Math.max(g1, g2, g3);
+    const maxGrpPct = (maxGrp / 30) * 100;
+    const activeVal = state.p4Split === 1 ? sum : maxGrp;
+    const activePct = state.p4Split === 1 ? pSum : maxGrpPct;
+
+    document.getElementById('p4Note').textContent =
+      'Макс. на 1 ВДТ: ' + fmt(activeVal, 1) + ' мА (' + fmt(activePct, 1) + ' %)';
+
+    const b4 = document.getElementById('p4Badge');
+    b4.textContent = (state.p4Split === 1 ? '1 ВДТ: ' : '3 ВДТ (макс.): ') + fmt(activePct, 1) + ' %';
+    b4.className = 'status-pill ' + (activePct > 33.33 ? 'danger' : '');
+
+    document.getElementById('eqT3Main').innerHTML =
+      'I<sub>&Sigma;</sub> = ' + fmt(g1, 1) + ' + ' + fmt(g2, 1) + ' + ' + fmt(g3, 1) + ' = ' + fmt(sum, 1) +
+      ' мА (' + fmt(pSum, 1) + ' %) &rarr; 3 ВДТ: ' + fmt(p1, 1) + ' % / ' + fmt(p2, 1) + ' % / ' + fmt(p3, 1) + ' %';
+  }
+
+  function renderPlots() {
+    drawPlotPhys();
+    drawPlotVec();
+    drawPlotTasks12();
+    drawPlotTask3();
+  }
+
+  // ==================== PRESETS (§ 1) ====================
+  function applyPreset(name) {
+    state.preset = name;
+    state.surge = false;
+    state.task3Mode = false;
+    document.getElementById('chkSurge').checked = false;
+
+    if (name === 'norm') {
+      state.N = 12; state.iDev = 1.1; state.L = 90; state.C0 = 0; state.Riz = 100;
+      state.Ir = 16; state.Idn = 30; state.split = 2; state.peReinforced = false;
+    } else if (name === 'task1') {
+      state.N = 12; state.iDev = 1.1; state.L = 90; state.C0 = 0; state.Riz = 100;
+      state.Ir = 16; state.Idn = 30; state.split = 1; state.peReinforced = false;
+    } else if (name === 'task2') {
+      state.N = 8; state.iDev = 1.8; state.L = 30; state.C0 = 0; state.Riz = 100;
+      state.Ir = 20; state.Idn = 30; state.split = 1; state.peReinforced = false;
+    } else if (name === 'task3') {
+      state.task3Mode = true;
+      state.N = 3; state.iDev = 4.27; state.L = 120; state.C0 = 0; state.Riz = 100;
+      state.Ir = 25; state.Idn = 30; state.split = 1; state.peReinforced = false;
+    } else if (name === 'cable250') {
+      state.N = 0; state.iDev = 0; state.L = 250; state.C0 = 150; state.Riz = 50;
+      state.Ir = 0; state.Idn = 30; state.split = 1; state.peReinforced = false;
+    }
+
+    syncMainControls();
+    renderMain();
+  }
+
+  function syncMainControls() {
+    document.getElementById('sN').value = state.N;
+    document.getElementById('sIdev').value = Math.min(3.5, state.iDev);
+    document.getElementById('sL').value = state.L;
+    document.getElementById('sC0').value = state.C0;
+    document.getElementById('sRiz').value = state.Riz;
+    document.getElementById('sIr').value = state.Ir;
+    document.getElementById('selIdn').value = String(state.Idn);
+    document.getElementById('chkPeReinforced').checked = state.peReinforced;
+    document.getElementById('chkSurge').checked = state.surge;
+
+    document.querySelectorAll('#presetGrid .preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === state.preset);
+    });
+    document.querySelectorAll('#splitGroup .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.split) === state.split);
+    });
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === idx;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach((p, i) => {
+        p.classList.toggle('active', String(i) === idx);
+      });
+      requestAnimationFrame(renderPlots);
+    });
+  });
+
+  // § 1 Presets
+  document.querySelectorAll('#presetGrid .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+
+  // § 1 Split toggle
+  document.querySelectorAll('#splitGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.split = Number(btn.dataset.split);
+      syncMainControls();
+      renderMain();
+    });
+  });
+
+  // § 1 Checkboxes
+  document.getElementById('chkPeReinforced').addEventListener('change', e => {
+    state.peReinforced = e.target.checked;
+    renderMain();
+  });
+  document.getElementById('chkSurge').addEventListener('change', e => {
+    state.surge = e.target.checked;
+    renderMain();
+  });
+
+  // § 1 Advanced sliders
+  function bindMainSlider(id, prop, parseFn) {
+    document.getElementById(id).addEventListener('input', e => {
+      state.task3Mode = false;
+      state.preset = '';
+      state[prop] = parseFn(e.target.value);
+      document.querySelectorAll('#presetGrid .preset-btn').forEach(b => b.classList.remove('active'));
+      renderMain();
+    });
+  }
+  bindMainSlider('sN', 'N', Number);
+  bindMainSlider('sIdev', 'iDev', parseFloat);
+  bindMainSlider('sL', 'L', Number);
+  bindMainSlider('sC0', 'C0', Number);
+  bindMainSlider('sRiz', 'Riz', parseFloat);
+  bindMainSlider('sIr', 'Ir', Number);
+  document.getElementById('selIdn').addEventListener('change', e => {
+    state.Idn = Number(e.target.value);
+    renderMain();
+  });
+
+  // § 1 SVG clickable nodes
+  document.querySelectorAll('.node-hit').forEach(el => {
+    el.addEventListener('click', () => {
+      const info = NODE_INFO[el.dataset.node];
+      if (!info) return;
+      document.getElementById('inspTitle').textContent = info.title;
+      document.getElementById('inspBody').textContent = info.body;
+    });
+  });
+
+  // § 2 Plot 1 controls
+  ['p1L', 'p1C0', 'p1Riz', 'p1Cy'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[id] = parseFloat(e.target.value);
+      drawPlotPhys();
+    });
+  });
+
+  // § 2 Plot 2 controls
+  ['p2A', 'p2B', 'p2C'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[id] = parseFloat(e.target.value);
+      document.querySelectorAll('#vecPresets .mini-btn').forEach(b => b.classList.remove('active'));
+      drawPlotVec();
+    });
+  });
+  document.querySelectorAll('#vecPresets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const vp = btn.dataset.vp;
+      if (vp === 'sym') { state.p2A = 2.17; state.p2B = 2.17; state.p2C = 2.17; }
+      else if (vp === 'asym') { state.p2A = 5.5; state.p2B = 2.2; state.p2C = 1.8; }
+      else if (vp === 'loss') { state.p2A = 5.5; state.p2B = 0.0; state.p2C = 0.0; }
+      document.getElementById('p2A').value = state.p2A;
+      document.getElementById('p2B').value = state.p2B;
+      document.getElementById('p2C').value = state.p2C;
+      document.querySelectorAll('#vecPresets .mini-btn').forEach(b => b.classList.toggle('active', b === btn));
+      drawPlotVec();
+    });
+  });
+
+  // § 3 Plot 3 controls
+  ['p3N', 'p3I1', 'p3K'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[id] = parseFloat(e.target.value);
+      document.querySelectorAll('#t12Presets .mini-btn').forEach(b => b.classList.remove('active'));
+      drawPlotTasks12();
+    });
+  });
+  document.querySelectorAll('#t12Presets .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.t12;
+      if (m === 't1') { state.p3N = 12; state.p3I1 = 1.1; state.p3K = 1; }
+      else if (m === 't1split') { state.p3N = 12; state.p3I1 = 1.1; state.p3K = 2; }
+      else if (m === 't2') { state.p3N = 8; state.p3I1 = 1.8; state.p3K = 1; }
+      document.getElementById('p3N').value = state.p3N;
+      document.getElementById('p3I1').value = state.p3I1;
+      document.getElementById('p3K').value = state.p3K;
+      document.querySelectorAll('#t12Presets .mini-btn').forEach(b => b.classList.toggle('active', b === btn));
+      drawPlotTasks12();
+    });
+  });
+
+  // § 3 Plot 4 controls
+  ['p4G1', 'p4G2', 'p4G3'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[id] = parseFloat(e.target.value);
+      drawPlotTask3();
+    });
+  });
+  document.querySelectorAll('#t3ModeBtns .mini-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.p4Split = Number(btn.dataset.t3m);
+      document.querySelectorAll('#t3ModeBtns .mini-btn').forEach(b => b.classList.toggle('active', b === btn));
+      drawPlotTask3();
+    });
+  });
+
+  window.addEventListener('resize', () => requestAnimationFrame(renderPlots));
+
+  // Initial render
+  applyPreset('norm');
+  renderPlots();
+})();
+</script>
+</body>
+</html>

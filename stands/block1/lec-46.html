@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 46. Реальная селективность в 0,4 кВ и логическая блокировка ZSI — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.view-switch{display:inline-flex;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.view-btn{padding:4px 10px;border:none;background:var(--paper-alt);color:var(--ink-muted);font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;}
+.view-btn.active{background:var(--accent);color:#FFFFFF;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 46</div>
+        <h1 class="brand-title">Реальная селективность в 0,4 кВ: категории A/B, Icw, LSIG и логическая блокировка ZSI</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60947-2-2021</span>
+      <span class="norm-tag">IEC 60947-2:2024</span>
+      <span class="norm-tag">IEEE 1584.2-2025</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.43-2012</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Каскад ГРЩ ACB → MCCB → MCB и линия ZSI</button>
+    <button class="tab-btn" data-tab="1">§ 2. Лестница ВТХ LSIG (Задача 1) и проверка Icw (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Логика ZSI (0,30 → 0,04 с, Задача 3) и энергия дуги</button>
+    <button class="tab-btn" data-tab="3">§ 4. Четыре вида селективности, LSIG, проверки и база 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Трёхступенчатый каскад ГРЩ (ACB 1600 А → MCCB 250 А → MCB C25) и блокировка ZSI</h2>
+      <p>Интерактивная симуляция места аварии (фидер vs главные шины ГРЩ) и работы контрольной витой пары <code>ZSI</code> с отказоустойчивостью <em>fail-safe</em>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <div class="view-switch">
+            <button class="view-btn active" id="vbtn-em">Вертикальный каскад ЭМ</button>
+            <button class="view-btn" id="vbtn-e3">Схема цепей Э3 + ZSI</button>
+          </div>
+          <span class="status-pill" id="pill-main">ZSI: ШИНЫ ОТКЛЮЧЕНЫ ЗА 0,04 с</span>
+        </div>
+
+        <div class="svg-wrap">
+          <!-- View 1: Vertical cascade EM -->
+          <svg id="svg-em" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Вертикальный каскад ACB MCCB MCB с линией ZSI">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">КАСКАД ГРЩ ЭМ: ACB 1600 А (КАТ. B) → MCCB 250 А → MCB C25 + ZSI</text>
+            <text id="em-hdr" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">КЗ на шинах ГРЩ · ZSI ВКЛ · t = 0,04 с</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Ввод от ТП 1000 кВА -->
+            <line x1="220" y1="44" x2="220" y2="66" stroke="#7C4A21" stroke-width="2.6"/>
+            <text x="220" y="52" dx="14" font-family="Consolas,monospace" font-size="9.5" fill="#525860">ТП 1000 кВА (Ik3 = 26,24 кА)</text>
+
+            <!-- Ступень 1: ACB 1600 A (кат. B) -->
+            <rect id="em-acb-box" x="130" y="66" width="180" height="54" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text x="220" y="84" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">QF1: ACB 1600 А (кат. B)</text>
+            <text x="220" y="99" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">LSIG · tsd = 0,30 с · Icw = 42 кА</text>
+            <text id="em-acb-st" x="220" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ZSI СБРОС → ОТКЛ. 0,04 с</text>
+
+            <!-- Главные шины ГРЩ -->
+            <line x1="220" y1="120" x2="220" y2="146" stroke="#7C4A21" stroke-width="2.6"/>
+            <line x1="80" y1="146" x2="390" y2="146" stroke="#1A1D20" stroke-width="3.6"/>
+            <text x="84" y="139" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">Главные шины ГРЩ 0,4 кВ</text>
+            <!-- Точка КЗ на шинах -->
+            <g id="em-f-bus">
+              <circle cx="338" cy="146" r="6" fill="#9B1C1C"/>
+              <polyline points="350,122 338,140 352,140 340,160" fill="none" stroke="#9B1C1C" stroke-width="2.2"/>
+              <text x="360" y="138" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">K1: Дуга шин</text>
+            </g>
+
+            <!-- Ступень 2: MCCB 250 A -->
+            <line x1="220" y1="146" x2="220" y2="174" stroke="#7C4A21" stroke-width="2.4"/>
+            <rect id="em-mccb-box" x="130" y="174" width="180" height="52" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.6"/>
+            <text x="220" y="192" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">QF2: MCCB 250 А (LSI)</text>
+            <text x="220" y="207" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">tsd = 0,10 с (полн. 0,14 с)</text>
+            <text id="em-mccb-st" x="220" y="221" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#525860">Ток не видит → нет HOLD</text>
+
+            <!-- Точка КЗ на фидере (после MCCB) -->
+            <g id="em-f-fid" style="display:none;">
+              <circle cx="220" cy="242" r="5.5" fill="#9B1C1C"/>
+              <text x="234" y="246" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">K2: КЗ на фидере</text>
+            </g>
+
+            <!-- Ступень 3: MCB C25 -->
+            <line x1="220" y1="226" x2="220" y2="254" stroke="#7C4A21" stroke-width="2.0"/>
+            <rect id="em-mcb-box" x="148" y="254" width="144" height="40" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="220" y="271" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">QF3: MCB C25 (кат. A)</text>
+            <text id="em-mcb-st" x="220" y="286" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">tоткл ≤ 15 мс</text>
+
+            <!-- Контрольная линия ZSI (справа от каскада) -->
+            <polyline id="em-zsi-wire" points="130,200 72,200 72,93 130,93" fill="none" stroke="#1E3A5F" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <polygon id="em-zsi-arr" points="130,93 118,88 118,98" fill="#1E3A5F"/>
+            <text x="64" y="150" text-anchor="end" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">ZSI</text>
+            <text id="em-zsi-lbl" x="64" y="164" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" fill="#525860">нет HOLD</text>
+
+            <!-- Правая инфопанель состояния ZSI / энергии -->
+            <rect x="442" y="54" width="358" height="240" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="621" y="75" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">ЛОГИКА СРАБАТЫВАНИЯ И ЭНЕРГИЯ ДУГИ</text>
+            <text id="em-info-1" x="456" y="104" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Место аварии: Главные шины ГРЩ (K1)</text>
+            <text id="em-info-2" x="456" y="128" font-family="Consolas,monospace" font-size="10.5" fill="#1E3A5F">Сигнал ZSI_IN на ACB: ОТСУТСТВУЕТ (0)</text>
+            <text id="em-info-3" x="456" y="152" font-family="Consolas,monospace" font-size="10.5" fill="#1D5B37">Время отключения ACB: 0,04 с (вместо 0,30 с)</text>
+            <text id="em-info-4" x="456" y="176" font-family="Consolas,monospace" font-size="10.5" fill="#1A1D20">Ток дуги Iarc = 18,5 кА · Pд = 5,77 МВт</text>
+            <text id="em-info-5" x="456" y="200" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">Энергия дуги W = 0,23 МДж (экономия 1,50 МДж)</text>
+            <text id="em-info-6" x="456" y="224" font-family="Consolas,monospace" font-size="10.5" fill="#525860">I²t = 13,69 МА²·с (снижение в 7,50× / −86,7 %)</text>
+            <text id="em-info-7" x="456" y="250" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">Плотность излучения: 2,00 кал/см² (СИЗ кат. 1)</text>
+            <text id="em-info-8" x="456" y="274" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Fail-safe: обрыв жилы ZSI = быстрое откл. 0,04 с</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, ГОСТ IEC 60947-2-2021)</text>
+            <line x1="34" y1="346" x2="42" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="42" y1="346" x2="34" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <polyline points="46,348 46,354 53,354 53,348" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M 60 348 A 4 4 0 1 1 60 355" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="72" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">QF1..QF3 — автоматы ACB (кат. B), MCCB, MCB</text>
+            <line x1="34" y1="376" x2="64" y2="376" stroke="#1E3A5F" stroke-width="2" stroke-dasharray="6 3"/>
+            <text x="72" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">ZSI — витая пара зональной блокировки (HOLD)</text>
+            <line x1="396" y1="350" x2="428" y2="350" stroke="#1A1D20" stroke-width="3.4"/>
+            <text x="436" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Сборные шины ГРЩ 0,4 кВ</text>
+            <circle cx="412" cy="376" r="5" fill="#9B1C1C"/>
+            <text x="436" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Точка КЗ (K1 — шины, K2 — отходящий фидер)</text>
+          </svg>
+
+          <!-- View 2: Multi-line E3 + ZSI -->
+          <svg id="svg-e3" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" style="display:none;" role="img" aria-label="Многолинейная схема Э3 ГРЩ с контрольной линией ZSI">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">ПРИНЦИПИАЛЬНАЯ СХЕМА Э3: СИЛОВАЯ ЦЕПЬ 3-ФАЗ + КОНТРОЛЬНАЯ ЛИНИЯ ZSI</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- 3 фазы L1, L2, L3 -->
+            <line x1="36" y1="86"  x2="760" y2="86"  stroke="#7C4A21" stroke-width="2.2"/>
+            <line x1="36" y1="112" x2="760" y2="112" stroke="#22262A" stroke-width="2.2"/>
+            <line x1="36" y1="138" x2="760" y2="138" stroke="#5F6770" stroke-width="2.2"/>
+            <text x="48" y="79"  font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">L1</text>
+            <text x="48" y="105" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#22262A">L2</text>
+            <text x="48" y="131" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#5F6770">L3</text>
+
+            <!-- Блок ACB QF1 (3P) -->
+            <rect x="148" y="64" width="124" height="106" fill="#FFFFFF" stroke="#15261F" stroke-width="1.6"/>
+            <text x="210" y="78" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">QF1: ACB 1600 А</text>
+            <line x1="176" y1="86"  x2="206" y2="78"  stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="176" y1="112" x2="206" y2="104" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="176" y1="138" x2="206" y2="130" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="192" y1="82"  x2="192" y2="152" stroke="#1A1D20" stroke-width="1.1" stroke-dasharray="3 2"/>
+            <rect x="166" y="148" width="88" height="16" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.1"/>
+            <text x="210" y="160" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">LSIG (ZSI_IN)</text>
+
+            <!-- Блок MCCB QF2 (3P) -->
+            <rect x="448" y="64" width="124" height="106" fill="#FFFFFF" stroke="#15261F" stroke-width="1.6"/>
+            <text x="510" y="78" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">QF2: MCCB 250 А</text>
+            <line x1="476" y1="86"  x2="506" y2="78"  stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="476" y1="112" x2="506" y2="104" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="476" y1="138" x2="506" y2="130" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="492" y1="82"  x2="492" y2="152" stroke="#1A1D20" stroke-width="1.1" stroke-dasharray="3 2"/>
+            <rect x="466" y="148" width="88" height="16" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.1"/>
+            <text x="510" y="160" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">LSI (ZSI_OUT)</text>
+
+            <!-- Витая пара ZSI_OUT -> ZSI_IN -->
+            <polyline points="510,164 510,224 210,224 210,164" fill="none" stroke="#1E3A5F" stroke-width="2.2" stroke-dasharray="7 3"/>
+            <polygon points="210,164 205,175 215,175" fill="#1E3A5F"/>
+            <text x="360" y="216" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">Сигнал удержания HOLD (ZSI_OUT → ZSI_IN, 1–2 мс)</text>
+            <text x="360" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#525860">КЗ между QF1 и QF2 → QF2 молчит → QF1 отключает за 0,04 с · КЗ после QF2 → QF2 шлёт HOLD → QF1 ждёт 0,30 с</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, 33542-2015)</text>
+            <line x1="34" y1="350" x2="64" y2="350" stroke="#7C4A21" stroke-width="2.2"/>
+            <text x="72" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">L1 (коричн.), L2 (чёрн.), L3 (серый) — фазы 400 В</text>
+            <line x1="34" y1="376" x2="64" y2="376" stroke="#1E3A5F" stroke-width="2" stroke-dasharray="6 3"/>
+            <text x="72" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Контрольная витая пара ZSI (логика fail-safe)</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-t">
+            <div class="metric-lbl">Время откл. t</div>
+            <div class="metric-val" id="v-t">0,04 с</div>
+            <div class="metric-sub" id="v-t-sub">вместо 0,30 с</div>
+          </div>
+          <div class="metric ok" id="m-w">
+            <div class="metric-lbl">Энергия дуги W</div>
+            <div class="metric-val" id="v-w">0,23 МДж</div>
+            <div class="metric-sub" id="v-w-sub">Pд = 5,77 МВт</div>
+          </div>
+          <div class="metric ok" id="m-i2t">
+            <div class="metric-lbl">Импульс I²t</div>
+            <div class="metric-val" id="v-i2t">13,69 МА²·с</div>
+            <div class="metric-sub" id="v-gain">снижение 7,50×</div>
+          </div>
+          <div class="metric ok" id="m-cal">
+            <div class="metric-lbl">Излучение E</div>
+            <div class="metric-val" id="v-cal">2,00 кал/см²</div>
+            <div class="metric-sub" id="v-ppe">СИЗ кат. 1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сценарии Лекции 46 и управление ZSI</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Инженерные режимы (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="bus_zsi">
+              Задача 3а. Дуга на шинах ГРЩ + ZSI ВКЛ (0,04 с)
+              <small>Нет сигнала HOLD → W = 0,23 МДж, E = 2,00 кал/см² (−86,7 %!)</small>
+            </button>
+            <button class="preset-btn" data-preset="bus_nozsi">
+              Задача 3б. Дуга на шинах ГРЩ БЕЗ ZSI (tsd = 0,30 с)
+              <small>ACB ждёт 0,30 с → W = 1,73 МДж, E = 15,0 кал/см² (СИЗ кат. 3!)</small>
+            </button>
+            <button class="preset-btn" data-preset="fid_zsi">
+              КЗ на отходящем фидере (после MCCB) + ZSI ВКЛ
+              <small>MCCB шлёт HOLD (1–2 мс) → ACB ждёт 0,30 с, селективность 100 %</small>
+            </button>
+            <button class="preset-btn" data-preset="wire_cut">
+              Аварийный тест: обрыв провода ZSI (fail-safe)
+              <small>Нет сигнала HOLD → ACB рвёт дугу за 0,04 с (защита шин сохранена)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Место короткого замыкания</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-bus">Шины ГРЩ (K1)</button>
+            <button class="tgl-btn" id="btn-fid">Отходящий фидер (K2)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Зональная блокировка ZSI</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-zsi-on">ZSI включена</button>
+            <button class="tgl-btn" id="btn-zsi-off">Без ZSI (только tsd)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>ZSI защитила главные шины ГРЩ за 0,04 с!</strong>
+          Отходящие MCCB не видят ток дуги и не посылают сигнал HOLD. Вводной ACB сбрасывает выдержку 0,30 с и снижает энергию дуги в 7,50 раза (с 1,73 до 0,23 МДж).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Трёхступенчатая лестница ВТХ (Задача 1) и тепловой предел Icw (Задача 2)</h2>
+      <p>Расчёт шагов выдержки <code>MCB (15 мс) → MCCB (0,10 с) → ACB (0,30 с)</code> и проверка условия <code>Icw²·tw ≥ Ik²·tsd</code> при <code>30 кА</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Лестница ВТХ lg t(lg I): MCB C25 → MCCB 250 → ACB 1600 (Задача 1)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ladder"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Выдержка вводного ACB tsd</span><span class="ctrl-val" id="p2-tsd-val">0,30 с</span></div>
+            <input type="range" id="p2-rng-tsd" min="0.15" max="0.50" step="0.05" value="0.30">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Импульс I²t при Ik = 20 кА</span><span class="ctrl-val" id="p2-i2t-val">140,0 МА²·с (35×)</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">MCB (10 мс): 4,0 · MCCB (0,14 с): 56,0 МА²·с</div>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-lad">MCB ≤ 0,015 с → MCCB tsd = 0,10 с (полн. 0,14 с) → ACB tsd = 0,30 с (полн. 0,35 с, зазор 0,16 с)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Проверка категории B по Icw при Ik = 30 кА (Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-icw"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Выдержка tsd на вводе</span><span class="ctrl-val" id="p2-t2-val">0,50 с</span></div>
+            <input type="range" id="p2-rng-t2" min="0.10" max="0.60" step="0.02" value="0.50">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Паспортный Icw (1,0 с)</span><span class="ctrl-val" id="p2-icw-val">20 кА (400 МА²·с)</span></div>
+            <select id="p2-sel-icw">
+              <option value="20" selected>Icw = 20 кА / 1 с (400 МА²·с)</option>
+              <option value="42">ACB Icw = 42 кА / 1 с (1 764 МА²·с)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-icw">Ik = 30 кА, tsd = 0,50 с: I²t = 450,0 &gt; 400,0 МА²·с (перегруз +12,5 %); tmax = 0,444 с; Smin(XLPE) = 148,3 мм²</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Энергетическая координация (I²t) и снижение энергии дуги с ZSI (Задача 3)</h2>
+      <p>Как <code>ZSI</code> снижает время горения дуги в <code>7,50 раза</code> (<code>−86,67 %</code>), а токоограничение <code>MCCB 100 А</code> срезает <code>I²t</code> в <code>34,7 раза</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Энергия дуги W и излучение E: без ZSI vs с ZSI (Задача 3)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-zsi"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Выдержка без ZSI (tsd)</span><span class="ctrl-val" id="p3-tno-val">0,30 с</span></div>
+            <input type="range" id="p3-rng-tno" min="0.15" max="0.50" step="0.05" value="0.30">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ток дуги на шинах Iarc</span><span class="ctrl-val" id="p3-iarc-val">18,5 кА</span></div>
+            <input type="range" id="p3-rng-iarc" min="8" max="28" step="0.5" value="18.5">
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-zsi">Без ZSI (0,30 с): 1,73 МДж / 15,0 кал/см² → С ZSI (0,04 с): 0,23 МДж / 2,00 кал/см² (выигрыш 7,50×)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Энергетическая селективность MCCB 400 А → MCCB 100 А (25 кА)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-en"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ожидаемый ток КЗ Ik</span><span class="ctrl-val" id="p3-ik-val">25 кА</span></div>
+            <input type="range" id="p3-rng-ik" min="5" max="35" step="1" value="25">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Запас (I²t)в,min / (I²t)н,max</span><span class="ctrl-val" id="p3-en-rat">2,50× (селективно)</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Срез энергии: 6,25 → 0,18 МА²·с (в 34,7 раза!)</div>
+          </div>
+        </div>
+        <div class="equation">(I²t)н,max = 0,18 МА²·с &lt; (I²t)в,min = 0,45 МА²·с (запас 2,50×; по Приложению A ГОСТ IEC 60947-2-2021)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Четыре вида селективности, таблица LSIG, проверки и нормативная база 2026 г.</h2>
+      <p>Сводный справочник инженера-проектировщика ГРЩ 0,4 кВ по ГОСТ IEC 60947-2-2021 и IEEE 1584.2-2025.</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Четыре вида селективности и пример уставок LSIG (ACB 1600 А, ТП 1000 кВА)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Вид селективности</th>
+              <th>Физический механизм</th>
+              <th>Аппараты</th>
+              <th>Предел координации</th>
+              <th>Главное ограничение</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Токовая</strong></td><td>Разница порогов Ii,в &gt; Ii,н</td><td>MCCB + MCB</td><td class="num">1,5 – 5 кА (част.)</td><td>Ломается при высоком ТКЗ у шин</td></tr>
+            <tr><td><strong>Временная</strong></td><td>Задержка tsd на верхнем</td><td>ACB (кат. B) + MCCB</td><td class="num">Полная (до Icw)</td><td>Рост I²t и энергии дуги на шинах</td></tr>
+            <tr><td><strong>Энергетическая</strong></td><td>Токоограничение нижнего I²t</td><td>Токоогр. MCCB/MCB</td><td class="num">25 – 100 кА (Прил. A)</td><td>Только испытанные пары одного бренда</td></tr>
+            <tr><td><strong>Логическая (ZSI)</strong></td><td>Сигнал HOLD по витой паре</td><td>ACB/MCCB с LSIG</td><td class="num">Полная + 0,04 с шины</td><td>Нужна прокладка и ПНР линии ZSI</td></tr>
+          </tbody>
+        </table>
+
+        <table class="acad" style="margin-top:16px;">
+          <thead>
+            <tr>
+              <th>Ступень LSIG</th>
+              <th>Уставка для ACB 1600 А (ТП 1000 кВА)</th>
+              <th>Назначение и обоснование</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>L</strong> (перегрузка)</td><td class="num">Ir = 0,91·1600 = 1 456 А</td><td>Выше номинала ТП (1 443,4 А), не режет полную мощность</td></tr>
+            <tr><td><strong>S</strong> (селективность)</td><td class="num">Isd = 7,28 кА; tsd = 0,30 с (I²t=OFF)</td><td>Шаг +0,20 с над фидером 400 А (0,10 с)</td></tr>
+            <tr><td><strong>I</strong> (мгновенная)</td><td class="num">Ii = 19,20 кА (или OFF с ZSI)</td><td>С активной ZSI можно отключить до 26,24 кА</td></tr>
+            <tr><td><strong>G</strong> (земля)</td><td class="num">Ig = 480 А (0,30·In); tg = 0,30 с</td><td>Ловит дуговые замыкания на землю ниже уставки S</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Алгоритм настройки щита снизу вверх и проверки ПНР</span></div>
+        <ol class="check-list">
+          <li><strong>Никогда не задавайте выдержку tsd на автоматах категории A:</strong> они не имеют нормированного <code>Icw</code> — контакты отбросятся или сварятся при КЗ.</li>
+          <li><strong>Считайте шаг селективности от полного времени гашения дуги:</strong> <code>MCB (0,015 с) → MCCB tsd = 0,10 с (полн. 0,14 с) → ACB tsd = 0,30 с (полн. 0,35 с)</code>.</li>
+          <li><strong>Проверяйте оба тепловых предела одновременно:</strong> стойкость самого выключателя <code>Icw²·tw ≥ Ik²·tsd</code> (плюс динамика <code>Ipk</code>) и стойкость кабелей/шин <code>Ik²·t ≤ k²·S²</code>.</li>
+          <li><strong>Обязательно включайте ZSI на связке ACB — MCCB:</strong> это сохраняет полную селективность фидеров и снижает энергию дуги на шинах в <code>7,50 раза</code> (<code>15 → 2 кал/см²</code>).</li>
+          <li><strong>Проверяйте витую пару ZSI при пусконаладке (ПНР):</strong> тестируйте блокировку вторичным током от сервисного комплекта с фиксацией в протоколе.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> реальную селективность в 0,4 кВ строят комбинацией четырёх механизмов: токового на дальних линиях, энергетического по Приложению A на близких КЗ, временного (категория <code>B</code> с <code>Icw</code>) на магистралях и логической блокировки <code>ZSI</code> для быстрой защиты главных шин ГРЩ без потери селективности.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> настройка уставок расцепителей <code>LSIG</code>, проверка линий <code>ZSI</code> и любые работы в ГРЩ выполняются только квалифицированным электротехническим персоналом при снятом напряжении, с применением блокировки LOTO и дугостойких СИЗ соответствующей категории.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 60947-2-2021</strong> (и международный <strong>IEC 60947-2:2024</strong>). Автоматические выключатели. Категории <code>A/B</code>, <code>Icu/Ics/Icw</code>, Приложение A.</li>
+          <li><strong>ГОСТ IEC 60898-1-2020</strong> (модульные <code>MCB</code>); <strong>ГОСТ Р 50571.4.43-2012</strong> (<code>I²t ≤ k²S²</code>); <strong>ПУЭ-7</strong> (гл. 3.1, пп. 3.1.4, 3.1.8, 3.1.12).</li>
+          <li><strong>IEEE Std 1584-2018</strong>, <strong>IEEE Std 1584.1-2022</strong> и <strong>IEEE Std 1584.2-2025</strong> (расчёт энергии дуговой вспышки до 1000 В).</li>
+          <li>Rozegnał B., Albrechtowicz P., Cisek P. (2021). A Novel Low Voltage Selective Circuit Breaker with Additional Current Path. <em>Energies</em>, 14(23), 8179. DOI: 10.3390/en14238179.</li>
+          <li>Liccardo A. et al. (2021). Optimization and Performance Assessment of a Logic Selectivity Solution Based on LoRa Communication. <em>Energies</em>, 14(21), 7359. DOI: 10.3390/en14217359.</li>
+          <li>Carne C., Clark H. H., McConnell M. (2022). ARC Flash Exposure Outside of Enclosed Equipment. <em>IEEE IAS PCIC</em>, 423–430. DOI: 10.1109/PCIC42668.2022.10181281.</li>
+          <li>Gal I., Choulet N. (2023). Arc flash mitigation on main LV switchboards by protecting HV/LV transformers using circuit breakers. <em>IET Conf. Proc.</em>, 2023(6), 1320–1324. DOI: 10.1049/icp.2023.0704.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 47:</strong> далее разберём обратную задачу — каскадирование (back-up защиту) по Приложению A <code>ГОСТ IEC 60947-2-2021</code>, когда за счёт токоограничения экономят до <code>40–65 %</code> бюджета щита.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const state = {
+    faultLoc: 'bus', // 'bus' | 'fid'
+    zsiOn: true,
+    wireCut: false
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 2 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  // View switch
+  document.getElementById('vbtn-em').addEventListener('click', () => {
+    document.getElementById('vbtn-em').classList.add('active');
+    document.getElementById('vbtn-e3').classList.remove('active');
+    document.getElementById('svg-em').style.display = '';
+    document.getElementById('svg-e3').style.display = 'none';
+  });
+  document.getElementById('vbtn-e3').addEventListener('click', () => {
+    document.getElementById('vbtn-e3').classList.add('active');
+    document.getElementById('vbtn-em').classList.remove('active');
+    document.getElementById('svg-e3').style.display = '';
+    document.getElementById('svg-em').style.display = 'none';
+  });
+
+  function updateScheme(){
+    const isBus = state.faultLoc === 'bus';
+    const holdSent = !isBus && state.zsiOn && !state.wireCut;
+    const acbFast = state.zsiOn && !holdSent;
+    const tTrip = isBus ? (acbFast ? 0.04 : 0.30) : (holdSent ? 0.14 : (acbFast ? 0.04 : 0.14));
+
+    const pArc = 5.77; // MW at 18.5 kA, 180 V
+    const wMj = pArc * tTrip;
+    const i2tMa = (18.5 * 18.5) * tTrip; // MA2s
+    const cal = 15.0 * (tTrip / 0.30);
+
+    document.getElementById('em-f-bus').style.display = isBus ? '' : 'none';
+    document.getElementById('em-f-fid').style.display = isBus ? 'none' : '';
+
+    // Wire visual
+    const wCol = state.wireCut ? '#9B1C1C' : (holdSent ? '#1D5B37' : '#1E3A5F');
+    document.getElementById('em-zsi-wire').setAttribute('stroke', wCol);
+    document.getElementById('em-zsi-arr').setAttribute('fill', wCol);
+    document.getElementById('em-zsi-lbl').textContent = state.wireCut ? 'ОБРЫВ!' : (holdSent ? 'HOLD = 1' : 'HOLD = 0');
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-box');
+    const mT = document.getElementById('m-t'), mW = document.getElementById('m-w'), mI2t = document.getElementById('m-i2t'), mCal = document.getElementById('m-cal');
+
+    if(isBus && acbFast){
+      document.getElementById('em-hdr').textContent = 'КЗ на шинах ГРЩ · ZSI ВКЛ · t = 0,04 с';
+      document.getElementById('em-acb-st').textContent = 'ZSI СБРОС → ОТКЛ. 0,04 с';
+      document.getElementById('em-acb-box').setAttribute('fill', '#EFF6F1');
+      document.getElementById('em-acb-box').setAttribute('stroke', '#1D5B37');
+      document.getElementById('em-mccb-st').textContent = 'Ток не видит → нет HOLD';
+      document.getElementById('em-mccb-box').setAttribute('fill', '#FAF9F5');
+      pill.className = 'status-pill'; pill.textContent = 'ZSI: ШИНЫ ОТКЛЮЧЕНЫ ЗА 0,04 с';
+      [mT, mW, mI2t, mCal].forEach(m => m.className = 'metric ok');
+      verd.className = 'verdict';
+      verd.innerHTML = '<strong>ZSI защитила главные шины ГРЩ за 0,04 с!</strong>' +
+        'Отходящие MCCB не видят ток дуги и не шлют HOLD. Вводной ACB сбрасывает задержку 0,30 с, сокращая энергию дуги в 7,50 раза (1,73 → 0,23 МДж; 15,0 → 2,00 кал/см²).';
+    } else if(isBus && !acbFast){
+      document.getElementById('em-hdr').textContent = 'КЗ на шинах ГРЩ · БЕЗ ZSI · t = 0,30 с';
+      document.getElementById('em-acb-st').textContent = 'ЖДЁТ tsd = 0,30 с (ОПАСНО!)';
+      document.getElementById('em-acb-box').setAttribute('fill', '#FDF2F2');
+      document.getElementById('em-acb-box').setAttribute('stroke', '#9B1C1C');
+      document.getElementById('em-mccb-st').textContent = 'ZSI отключена';
+      document.getElementById('em-mccb-box').setAttribute('fill', '#FAF9F5');
+      pill.className = 'status-pill danger'; pill.textContent = 'ВЫСОКАЯ ЭНЕРГИЯ ДУГИ (15 кал/см²)';
+      [mT, mW, mI2t, mCal].forEach(m => m.className = 'metric danger');
+      verd.className = 'verdict danger';
+      verd.innerHTML = '<strong>Опасная выдержка 0,30 с при дуге на главных шинах!</strong>' +
+        'Без ZSI вводной ACB честно ждёт 0,30 с. В ячейку выделяется 1,73 МДж тепла (15,0 кал/см² — тяжёлый костюм СИЗ кат. 3). Включите ZSI!';
+    } else if(!isBus && holdSent){
+      document.getElementById('em-hdr').textContent = 'КЗ на фидере · ZSI HOLD=1 · СЕЛЕКТИВНО';
+      document.getElementById('em-acb-st').textContent = 'ПОЛУЧЕН HOLD → ЖДЁТ 0,30 с';
+      document.getElementById('em-acb-box').setAttribute('fill', '#EFF6F1');
+      document.getElementById('em-acb-box').setAttribute('stroke', '#1D5B37');
+      document.getElementById('em-mccb-st').textContent = 'ШЛЁТ HOLD → ОТКЛ. 0,14 с';
+      document.getElementById('em-mccb-box').setAttribute('fill', '#EFF6F1');
+      pill.className = 'status-pill'; pill.textContent = 'ПОЛНАЯ СЕЛЕКТИВНОСТЬ (ZSI HOLD)';
+      [mT, mW, mI2t, mCal].forEach(m => m.className = 'metric ok');
+      verd.className = 'verdict';
+      verd.innerHTML = '<strong>Полная селективность сохранена!</strong>' +
+        'Отходящий MCCB за 1–2 мс отправил сигнал HOLD на вводной ACB. Ввод ждёт 0,30 с, а MCCB спокойно гасит аварию за 0,14 с — остальные секции ГРЩ остаются в работе.';
+    } else {
+      document.getElementById('em-hdr').textContent = state.wireCut ? 'ОБРЫВ ЛИНИИ ZSI (FAIL-SAFE)' : 'КЗ на фидере · БЕЗ ZSI';
+      document.getElementById('em-acb-st').textContent = state.wireCut ? 'FAIL-SAFE → ОТКЛ. 0,04 с' : 'ЖДЁТ tsd = 0,30 с';
+      document.getElementById('em-acb-box').setAttribute('fill', state.wireCut ? '#FBF5EA' : '#EFF6F1');
+      document.getElementById('em-acb-box').setAttribute('stroke', state.wireCut ? '#8A530B' : '#1D5B37');
+      document.getElementById('em-mccb-st').textContent = state.wireCut ? 'HOLD не дошёл (обрыв!)' : 'Отключает за 0,14 с';
+      pill.className = 'status-pill ' + (state.wireCut ? 'warn' : '');
+      pill.textContent = state.wireCut ? 'FAIL-SAFE: БЫСТРОЕ ОТКЛ. 0,04 с' : 'СЕЛЕКТИВНО (ПО tsd)';
+      [mT, mW, mI2t, mCal].forEach(m => m.className = 'metric ' + (state.wireCut ? 'warn' : 'ok'));
+      verd.className = 'verdict ' + (state.wireCut ? 'warn' : '');
+      verd.innerHTML = state.wireCut ?
+        '<strong>Отказоустойчивость (fail-safe) при обрыве жилы ZSI</strong>Вводной ACB не получил HOLD и отключился за 0,04 с. Селективность временно потеряна, но защита шин от дуги гарантирована.' :
+        '<strong>Селективность по времени tsd = 0,30 с</strong>При аварии на фидере MCCB отключается за 0,14 с раньше ввода, но при дуге на шинах без ZSI возникнет опасная пауза 0,30 с.';
+    }
+
+    document.getElementById('em-info-1').textContent = 'Место аварии: ' + (isBus ? 'Главные шины ГРЩ (K1)' : 'Отходящий фидер (K2)');
+    document.getElementById('em-info-2').textContent = 'Сигнал ZSI_IN на ACB: ' + (holdSent ? 'АКТИВЕН (HOLD = 1)' : (state.wireCut ? 'ОБРЫВ ЖИЛЫ (0)' : 'ОТСУТСТВУЕТ (0)'));
+    document.getElementById('em-info-3').textContent = 'Время отключения: ' + fmt(tTrip, 2) + ' с';
+    document.getElementById('em-info-5').textContent = 'Энергия дуги W = ' + fmt(wMj, 2) + ' МДж';
+    document.getElementById('em-info-6').textContent = 'Импульс I²t = ' + fmt(i2tMa, 2) + ' МА²·с';
+    document.getElementById('em-info-7').textContent = 'Плотность излучения: ' + fmt(cal, 2) + ' кал/см²';
+
+    document.getElementById('v-t').textContent = fmt(tTrip, 2) + ' с';
+    document.getElementById('v-t-sub').textContent = isBus ? (acbFast ? 'вместо 0,30 с' : 'полная уставка tsd') : (holdSent ? 'откл. MCCB' : 'fail-safe ACB');
+    document.getElementById('v-w').textContent = fmt(wMj, 2) + ' МДж';
+    document.getElementById('v-i2t').textContent = fmt(i2tMa, 2) + ' МА²·с';
+    document.getElementById('v-gain').textContent = tTrip <= 0.05 ? 'снижение 7,50×' : 'базовый (1,0×)';
+    document.getElementById('v-cal').textContent = fmt(cal, 2) + ' кал/см²';
+    document.getElementById('v-ppe').textContent = cal <= 4 ? 'СИЗ кат. 1' : (cal <= 8 ? 'СИЗ кат. 2' : 'СИЗ кат. 3!');
+
+    document.getElementById('btn-bus').classList.toggle('active', isBus);
+    document.getElementById('btn-fid').classList.toggle('active', !isBus);
+    document.getElementById('btn-zsi-on').classList.toggle('active', state.zsiOn);
+    document.getElementById('btn-zsi-off').classList.toggle('active', !state.zsiOn);
+  }
+
+  const presets = {
+    bus_zsi:   { faultLoc: 'bus', zsiOn: true,  wireCut: false },
+    bus_nozsi: { faultLoc: 'bus', zsiOn: false, wireCut: false },
+    fid_zsi:   { faultLoc: 'fid', zsiOn: true,  wireCut: false },
+    wire_cut:  { faultLoc: 'fid', zsiOn: true,  wireCut: true  }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-bus').addEventListener('click', () => { state.faultLoc = 'bus'; state.wireCut = false; updateScheme(); });
+  document.getElementById('btn-fid').addEventListener('click', () => { state.faultLoc = 'fid'; state.wireCut = false; updateScheme(); });
+  document.getElementById('btn-zsi-on').addEventListener('click', () => { state.zsiOn = true; state.wireCut = false; updateScheme(); });
+  document.getElementById('btn-zsi-off').addEventListener('click', () => { state.zsiOn = false; state.wireCut = false; updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: 3-step VTC ladder (Task 1)
+  function drawLadderPlot(){
+    const c = setupCanvas('cv-ladder');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const tsdAcb = Number(document.getElementById('p2-rng-tsd').value);
+    const minLgI = 1.3, maxLgI = 4.6; // 20 A .. 40 kA
+    const minLgT = -2.2, maxLgT = 2.5; // 0.006 .. 300 s
+    const xOf = I => pad.l + ((Math.log10(I) - minLgI) / (maxLgI - minLgI)) * pw;
+    const yOf = t => pad.t + ph - ((Math.log10(t) - minLgT) / (maxLgT - minLgT)) * ph;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    [0.01, 0.04, 0.1, 0.3, 1, 10, 100].forEach(t => {
+      const y = yOf(t);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(t < 1 ? fmt(t, 2) + ' с' : t + ' с', pad.l - 5, y + 3);
+    });
+    [30, 100, 300, 1000, 3000, 10000, 30000].forEach(I => {
+      const x = xOf(I);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(I >= 1000 ? (I / 1000) + 'к' : String(I), x, h - 22);
+    });
+
+    // MCB C25 (0.01 s above 250 A)
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(xOf(35), yOf(180)); ctx.lineTo(xOf(80), yOf(8)); ctx.lineTo(xOf(250), yOf(0.8));
+    ctx.lineTo(xOf(250), yOf(0.012)); ctx.lineTo(xOf(20000), yOf(0.012)); ctx.stroke();
+
+    // MCCB 250 A (tsd = 0.10 s, total 0.14 s)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(xOf(320), yOf(180)); ctx.lineTo(xOf(750), yOf(12)); ctx.lineTo(xOf(1500), yOf(2));
+    ctx.lineTo(xOf(1500), yOf(0.10)); ctx.lineTo(xOf(25000), yOf(0.10)); ctx.stroke();
+
+    // ACB 1600 A (tsd = tsdAcb)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(1800), yOf(220)); ctx.lineTo(xOf(4000), yOf(18)); ctx.lineTo(xOf(7280), yOf(4));
+    ctx.lineTo(xOf(7280), yOf(tsdAcb)); ctx.lineTo(xOf(35000), yOf(tsdAcb)); ctx.stroke();
+
+    // Ik = 20 kA marker
+    const x20 = xOf(20000);
+    ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x20, pad.t); ctx.lineTo(x20, pad.t + ph); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#8A530B'; ctx.textAlign = 'right'; ctx.fillText('Ik = 20 кА', x20 - 4, pad.t + 14);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ток КЗ I, А (логарифмическая лестница селективности)', pad.l + pw / 2, h - 6);
+
+    ctx.fillStyle = '#1D5B37'; ctx.fillRect(pad.l + 6, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.textAlign = 'left'; ctx.fillText('MCB C25', pad.l + 20, 12);
+    ctx.fillStyle = '#1E3A5F'; ctx.fillRect(pad.l + 84, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.fillText('MCCB 250', pad.l + 98, 12);
+    ctx.fillStyle = '#9B1C1C'; ctx.fillRect(pad.l + 168, 7, 10, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.fillText('ACB 1600', pad.l + 182, 12);
+
+    const tTot = tsdAcb + 0.05;
+    const i2tAcb = 400 * tTot; // 20kA^2 * tTot in MA2s
+    document.getElementById('p2-tsd-val').textContent = fmt(tsdAcb, 2) + ' с';
+    document.getElementById('p2-i2t-val').textContent = fmt(i2tAcb, 1) + ' МА²·с (' + fmt(i2tAcb / 4.0, 0) + '×)';
+    document.getElementById('p2-eq-lad').textContent =
+      'MCB ≤ 0,015 с → MCCB tsd = 0,10 с (полн. 0,14 с) → ACB tsd = ' + fmt(tsdAcb, 2) + ' с (полн. ' + fmt(tTot, 2) + ' с, зазор ' + fmt(tsdAcb - 0.14, 2) + ' с)';
+  }
+
+  // Plot 2: Icw thermal check (Task 2)
+  function drawIcwPlot(){
+    const c = setupCanvas('cv-icw');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const tVal = Number(document.getElementById('p2-rng-t2').value);
+    const icw = Number(document.getElementById('p2-sel-icw').value);
+    const lim = icw * icw * 1.0; // MA2s
+    const maxT = 0.60;
+    const maxE = icw === 20 ? 600 : 2000;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let i = 0; i <= 5; i++){
+      const e = (i / 5) * maxE;
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(e, 0), pad.l - 6, y + 4);
+    }
+    for(let t = 0; t <= 0.61; t += 0.1){
+      const x = pad.l + (t / maxT) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(fmt(t, 1) + ' с', x, h - 22);
+    }
+
+    // Icw^2 * tw limit line
+    const yLim = pad.t + ph - (lim / maxE) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(w - pad.r, yLim); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'right';
+    ctx.fillText('Предел Icw²·1с = ' + fmt(lim, 0) + ' МА²·с', w - pad.r - 4, yLim - 4);
+
+    // Ik = 30 kA line: I2t = 900 * t
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph - (Math.min(maxE, 900 * maxT) / maxE) * ph);
+    ctx.stroke();
+
+    const curE = 900 * tVal;
+    const mx = pad.l + (tVal / maxT) * pw;
+    const my = pad.t + ph - (Math.min(maxE, curE) / maxE) * ph;
+    ctx.fillStyle = curE <= lim ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Уставка выдержки времени tsd, с (Ik = 30 кА, ось Y — МА²·с)', pad.l + pw / 2, h - 6);
+
+    const tMax = (icw / 30) * (icw / 30);
+    const sMin = Math.sqrt(curE * 1e6) / 143;
+    document.getElementById('p2-t2-val').textContent = fmt(tVal, 2) + ' с';
+    document.getElementById('p2-icw-val').textContent = icw + ' кА (' + fmt(lim, 0) + ' МА²·с)';
+    document.getElementById('p2-eq-icw').textContent =
+      'Ik = 30 кА, tsd = ' + fmt(tVal, 2) + ' с: I²t = ' + fmt(curE, 1) + (curE <= lim ? ' ≤ ' : ' > ') +
+      fmt(lim, 0) + ' МА²·с · tmax = ' + fmt(tMax, 3) + ' с · Smin(XLPE) = ' + fmt(sMin, 1) + ' мм²';
+  }
+
+  // Plot 3: ZSI arc energy reduction (Task 3)
+  function drawZsiPlot(){
+    const c = setupCanvas('cv-zsi');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 56, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const tNo = Number(document.getElementById('p3-rng-tno').value);
+    const iArc = Number(document.getElementById('p3-rng-iarc').value);
+    const pMw = Math.sqrt(3) * 0.180 * iArc; // MW
+    const wNo = pMw * tNo;
+    const wZsi = pMw * 0.04;
+    const maxW = 4.5;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let e = 0; e <= 4.5; e += 0.9){
+      const y = pad.t + ph - (e / maxW) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(e, 1) + ' МДж', pad.l - 6, y + 4);
+    }
+
+    const bars = [
+      { lbl: 'Без ZSI (' + fmt(tNo, 2) + ' с)', val: wNo,  col: '#9B1C1C' },
+      { lbl: 'С ZSI (0,04 с)',                  val: wZsi, col: '#1D5B37' }
+    ];
+    const gW = pw / 2;
+    const bW = Math.min(84, gW * 0.45);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (Math.min(maxW, b.val) / maxW) * ph;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 12px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 2) + ' МДж', cx, pad.t + ph - bh - 7);
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    const gain = tNo / 0.04;
+    const calNo = 15.0 * (tNo / 0.30) * (iArc / 18.5);
+    const calZsi = calNo / gain;
+    document.getElementById('p3-tno-val').textContent = fmt(tNo, 2) + ' с';
+    document.getElementById('p3-iarc-val').textContent = fmt(iArc, 1) + ' кА';
+    document.getElementById('p3-eq-zsi').textContent =
+      'Без ZSI (' + fmt(tNo, 2) + ' с): ' + fmt(wNo, 2) + ' МДж / ' + fmt(calNo, 1) + ' кал/см² → С ZSI (0,04 с): ' +
+      fmt(wZsi, 2) + ' МДж / ' + fmt(calZsi, 2) + ' кал/см² (выигрыш ' + fmt(gain, 2) + '×)';
+  }
+
+  // Plot 4: Energetic selectivity MCCB 400 -> MCCB 100
+  function drawEnPlot(){
+    const c = setupCanvas('cv-en');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ik = Number(document.getElementById('p3-rng-ik').value);
+    const maxI = 35;
+    const maxE = 0.80; // MA2s
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let e = 0; e <= 0.81; e += 0.2){
+      const y = pad.t + ph - (e / maxE) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(e, 1) + ' МА²·с', pad.l - 5, y + 4);
+    }
+    for(let i = 5; i <= 35; i += 5){
+      const x = pad.l + ((i - 5) / (maxI - 5)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(i + ' кА', x, h - 22);
+    }
+
+    // MCCB 400 A min trip energy = 0.45 MA2s
+    const y400 = pad.t + ph - (0.45 / maxE) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, y400); ctx.lineTo(w - pad.r, y400); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'left'; ctx.fillText('Порог MCCB 400 А (0,45 МА²·с)', pad.l + 6, y400 - 4);
+
+    // MCCB 100 A current-limiting let-through: 0.18 MA2s at 25 kA
+    const e100 = iVal => 0.18 * Math.pow(iVal / 25, 1.35);
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let i = 5; i <= maxI; i += 1){
+      const x = pad.l + ((i - 5) / (maxI - 5)) * pw;
+      const y = pad.t + ph - (Math.min(maxE, e100(i)) / maxE) * ph;
+      if(i === 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curE = e100(ik);
+    const mx = pad.l + ((ik - 5) / (maxI - 5)) * pw;
+    const my = pad.t + ph - (Math.min(maxE, curE) / maxE) * ph;
+    ctx.fillStyle = curE < 0.45 ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ожидаемый ток короткого замыкания Ik, кА', pad.l + pw / 2, h - 6);
+
+    document.getElementById('p3-ik-val').textContent = ik + ' кА';
+    document.getElementById('p3-en-rat').textContent = fmt(0.45 / curE, 2) + '× (' + (curE < 0.45 ? 'селективно' : 'выше порога') + ')';
+  }
+
+  function renderPlots(){
+    drawLadderPlot();
+    drawIcwPlot();
+    drawZsiPlot();
+    drawEnPlot();
+  }
+
+  document.getElementById('p2-rng-tsd').addEventListener('input', drawLadderPlot);
+  document.getElementById('p2-rng-t2').addEventListener('input', drawIcwPlot);
+  document.getElementById('p2-sel-icw').addEventListener('change', drawIcwPlot);
+  document.getElementById('p3-rng-tno').addEventListener('input', drawZsiPlot);
+  document.getElementById('p3-rng-iarc').addEventListener('input', drawZsiPlot);
+  document.getElementById('p3-rng-ik').addEventListener('input', drawEnPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

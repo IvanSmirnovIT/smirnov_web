@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 55. Низковольтные линии 12/24 В для LED-лент — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.toggle-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 55</div>
+        <h1 class="brand-title">Низковольтные линии 12/24 В для LED-лент: закон 1/U², плата и защита DC</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+      <span class="norm-tag">ГОСТ IEC 61347-2-13-2021</span>
+      <span class="norm-tag">СП 256.1325800.2016</span>
+      <span class="norm-tag">ПУЭ-7 гл. 6.1</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 питания SELV</button>
+    <button class="tab-btn" data-tab="1">§ 2. Закон 1/U² (Задача 1) и подбор S (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Просадка платы 5 м: 1 vs 2 конца (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник защит DC, проверки и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: силовой ввод 230 В AC и линия SELV 12/24 В DC с защитой ветки</h2>
+      <p>Относительные потери растут как <code>1/U²</code>: на одном кабеле <code>1,5 мм²</code> (<code>10 м</code>) переход с <code>230 В</code> на <code>24 В</code> увеличивает <code>ΔU%</code> в <code>91,8×</code>, а на <code>12 В</code> — в <code>367,4×</code>. Цепь <code>SELV</code> не заземляется и защищается по стороне DC предохранителем или <code>eFuse</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: БП SELV 230/24 В, кабель DC и LED-лента</span>
+          <span class="status-pill" id="pill-main">НОРМА: ΔU_каб = 2,63 % (&lt;= 3 %)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 линии SELV 12/24 В для LED-лент">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="28" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#15261F">СХЕМА Э3 — ЯРУС А (230 В AC) И ЯРУС Б (БСНН / SELV 12/24 В DC · LED-ЛЕНТА)</text>
+            <text id="svg-u-lbl" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">24 В DC · S = 4,0 мм² · L = 12 м</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: 230 В AC -->
+            <rect x="20" y="46" width="780" height="106" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — ПЕРВИЧНАЯ СЕТЬ 230 В AC (АВТОМАТ QF1 + БЛОК ПИТАНИЯ SELV С ЗАПАСОМ >= 25 %)</text>
+
+            <line x1="36" y1="90" x2="96" y2="90" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="36" y="84" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#7C4A21">L1</text>
+            <!-- QF1 -->
+            <line x1="96" y1="90" x2="118" y2="80" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="92" y1="86" x2="100" y2="94" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="100" y1="86" x2="92" y2="94" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M122,90 h6 v-7 h8 v7 h6" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M142,90 a5,5 0 0,1 10,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="152" y1="90" x2="220" y2="90" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="124" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">QF1 C10</text>
+
+            <line x1="36" y1="122" x2="220" y2="122" stroke="#1E4E8C" stroke-width="1.8"/>
+            <text x="36" y="116" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E4E8C">N</text>
+
+            <!-- БП SELV -->
+            <rect x="220" y="70" width="220" height="72" fill="#FFFFFF" stroke="#15261F" stroke-width="1.5"/>
+            <text x="330" y="89" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">БП SELV (ГОСТ IEC 61347-2-13)</text>
+            <text id="svg-psu-p" x="330" y="108" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">P_БП = 200 Вт (загрузка 72 %)</text>
+            <text x="330" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Усиленная изоляция · выход не заземлять!</text>
+
+            <rect x="466" y="70" width="320" height="72" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="478" y="88" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ТЕПЛО БП И ПРАВИЛО АРРЕНИУСА (10 °C)</text>
+            <text id="svg-psu-heat" x="478" y="108" font-family="Consolas,monospace" font-size="10" fill="#8A530B">Потери БП (η=0,88): 19,64 Вт тепла</text>
+            <text x="478" y="126" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">65 °C вместо 85 °C → ресурс 32 000 ч (4×!)</text>
+
+            <!-- ЯРУС Б: ЛИНИЯ SELV 12/24 В DC -->
+            <rect x="20" y="168" width="780" height="178" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="184" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ЛИНИЯ ПОСТОЯННОГО ТОКА SELV (ПРЕДОХРАНИТЕЛЬ FU / eFuse + КАБЕЛЬ 2L + ПЛАТА LED-ЛЕНТЫ)</text>
+
+            <!-- Выход БП в ярус Б -->
+            <line x1="290" y1="142" x2="290" y2="220" stroke="#9B1C1C" stroke-width="2.0"/>
+            <line x1="360" y1="142" x2="360" y2="288" stroke="#1E3A5F" stroke-width="2.0"/>
+
+            <!-- Предохранитель FU DC -->
+            <line x1="290" y1="220" x2="340" y2="220" stroke="#9B1C1C" stroke-width="2.0"/>
+            <rect x="340" y="212" width="38" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="340" y1="220" x2="378" y2="220" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="359" y="206" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">FU DC</text>
+
+            <!-- Сопротивление кабеля R_петли -->
+            <line x1="378" y1="220" x2="416" y2="220" stroke="#9B1C1C" stroke-width="2.0"/>
+            <rect x="416" y="212" width="64" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text id="svg-rcab" x="448" y="223" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1A1D20">0,105 Ом</text>
+            <text id="svg-cab-lbl" x="448" y="205" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">2L = 24 м</text>
+            <line x1="480" y1="220" x2="540" y2="220" stroke="#9B1C1C" stroke-width="2.0"/>
+            <line x1="360" y1="288" x2="540" y2="288" stroke="#1E3A5F" stroke-width="2.0"/>
+
+            <!-- LED-лента (печатная плата FPCB) -->
+            <rect x="540" y="208" width="234" height="92" fill="#FFFFFF" stroke="#15261F" stroke-width="1.5"/>
+            <text x="657" y="228" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">LED-ЛЕНТА (FPCB 2 oz)</text>
+            <text id="svg-u-in" x="657" y="248" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">U_вх = 23,37 В (I = 6,00 А)</text>
+            <text id="svg-feed-lbl" x="657" y="266" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#8A6B3B">Питание: с 2 концов (4× меньше ΔU)</text>
+            <text id="svg-pcb-du" x="657" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Просадка платы 5 м: 0,47 В (1,95 %)</text>
+
+            <!-- Двусторонний возвратный кабель (отображается при 2-стороннем питании) -->
+            <g id="svg-2side-wire">
+              <path d="M510,220 L510,196 L786,196 L786,250 L774,250" fill="none" stroke="#9B1C1C" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <path d="M510,288 L510,316 L786,316 L786,274 L774,274" fill="none" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="5 3"/>
+            </g>
+
+            <!-- Телеметрия слева в Ярусе Б -->
+            <rect x="36" y="204" width="230" height="122" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="46" y="222" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ПАРАМЕТРЫ ТРАССЫ DC</text>
+            <text id="svg-i-val" x="46" y="242" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">Ток I = 6,00 А (P = 144 Вт)</text>
+            <text id="svg-du-v" x="46" y="260" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ΔU_каб = 0,630 В (2,63 %)</text>
+            <text id="svg-dp-w" x="46" y="278" font-family="Consolas,monospace" font-size="10" fill="#1A1D20">Потери кабеля: 3,78 Вт</text>
+            <text id="svg-ratio" x="46" y="296" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">Хуже 230 В в 91,8 раза!</text>
+            <text id="svg-rho-lbl" x="46" y="314" font-family="Consolas,monospace" font-size="9" fill="#525860">Медь ρ = 0,0175 Ом·мм²/м (+20 °C)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.728-74, 2.755-87, 33542-2015, ГОСТ Р 50571.4.41-2022)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — автомат 230 В (x — контакт, ⊓ — тепловой, ⊂ — эл.-магн.); FU DC — плавкий предохранитель постоянного тока (прямоугольник с линией);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">R_петли — сопротивление двух жил кабеля DC; пунктир к правому краю — кабель двустороннего питания LED-ленты.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-du">
+            <div class="metric-lbl">Падение ΔU кабеля</div>
+            <div class="metric-val" id="v-du">2,63 %</div>
+            <div class="metric-sub" id="s-du">0,630 В (рек. <= 3 %)</div>
+          </div>
+          <div class="metric" id="m-i">
+            <div class="metric-lbl">Ток в линии DC</div>
+            <div class="metric-val" id="v-i">6,00 А</div>
+            <div class="metric-sub" id="s-i">U_вх = 23,37 В</div>
+          </div>
+          <div class="metric" id="m-dp">
+            <div class="metric-lbl">Потери мощности</div>
+            <div class="metric-val" id="v-dp">3,78 Вт</div>
+            <div class="metric-sub" id="s-dp">нагрев кабеля</div>
+          </div>
+          <div class="metric" id="m-mult">
+            <div class="metric-lbl">Против 230 В AC</div>
+            <div class="metric-val" id="v-mult">91,8×</div>
+            <div class="metric-sub" id="s-mult">закон (230/U)²</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и параметры трассы</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t2_4mm" onclick="applyPreset('t2_4mm')">
+              Задача 2А: 24 В, 144 Вт, 12 м — Cu 4,0 мм² (+20 °C)
+              <small>ΔU = 0,630 В (2,63 %) — проходит 3 % при +20 °C</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_6mm" onclick="applyPreset('t2_6mm')">
+              Задача 2Б: 24 В, 144 Вт, 12 м — Cu 6,0 мм² (нагретая жила)
+              <small>ρ = 0,0225 → ΔU = 0,540 В (2,25 %) — с запасом!</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_err" onclick="applyPreset('t2_err')">
+              Задача 2В: Ошибка — Cu 1,5 мм² на 12 м (24 В, 144 Вт)
+              <small>ΔU = 1,68 В (7,00 % при 20 °C; 9,00 % при нагреве!)</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_12v" onclick="applyPreset('t1_12v')">
+              Задача 1А: 12 В DC, 100 Вт, 10 м, Cu 1,5 мм² (367,4×!)
+              <small>I = 8,33 А → ΔU = 1,944 В (16,20 %), на ленте 10,06 В!</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_24v" onclick="applyPreset('t1_24v')">
+              Задача 1Б: 24 В DC, 100 Вт, 10 м, Cu 1,5 мм² (91,8×)
+              <small>I = 4,17 А → ΔU = 0,972 В (4,05 %), на ленте 23,03 В</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Напряжение системы U</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" data-u="12" onclick="setU(12)">12 В DC</button>
+            <button class="tgl-btn active" data-u="24" onclick="setU(24)">24 В DC</button>
+            <button class="tgl-btn" data-u="48" onclick="setU(48)">48 В DC</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Питание 5-метровой LED-ленты (Задача 3)</span></div>
+          <div class="toggle-row-2">
+            <button class="tgl-btn" id="btn-f1" onclick="setFeed(1)">С 1 конца (1,88 В)</button>
+            <button class="tgl-btn active" id="btn-f2" onclick="setFeed(2)">С 2 концов (0,47 В)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормативный режим (ΔU_каб &lt;= 3 %)</strong>
+          При 24 В и сечении 4,0 мм² падение на кабеле 12 м составляет 0,630 В (2,63 %). При нагреве жилы (ρ = 0,0225) рекомендуется 6,0 мм² либо перенос БП ближе к ленте.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка кабеля, мощности и нагрева меди</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Сечение медного кабеля S</span></div>
+              <select id="sel-s" onchange="updateAll()">
+                <option value="1.5">1,5 мм²</option>
+                <option value="2.5">2,5 мм²</option>
+                <option value="4.0" selected>4,0 мм²</option>
+                <option value="6.0">6,0 мм²</option>
+                <option value="10.0">10,0 мм²</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Мощность ленты P</span><span class="ctrl-val" id="val-p">144 Вт</span></div>
+              <input type="range" id="rng-p" min="24" max="240" step="12" value="144" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длина трассы L (в один конец)</span><span class="ctrl-val" id="val-l">12 м</span></div>
+              <input type="range" id="rng-l" min="2" max="25" step="1" value="12" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Состояние жилы (удельное сопротивление ρ)</span></div>
+              <select id="sel-rho" onchange="updateAll()">
+                <option value="0.0175" selected>Холодная медь +20 °C (ρ = 0,0175)</option>
+                <option value="0.0225">Нагретая жила в работе (ρ = 0,0225)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Квадратичный закон 1/U² (Задача 1) и выбор сечения для 24 В (Задача 2)</h2>
+      <p>Сравнение потерь <code>ΔU%</code> на одном кабеле при <code>12 / 24 / 48 / 230 В</code> и подбор стандартного сечения <code>1,5–6,0 мм²</code> для трассы <code>12 м</code>, <code>144 Вт</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Закон 1/U² на одном кабеле (100 Вт, 10 м, 1,5 мм²)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-u2"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Мощность нагрузки P</span><span class="ctrl-val" id="val-p1">100 Вт</span></div>
+            <input type="range" id="rng-p1" min="50" max="200" step="10" value="100" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Длина трассы L</span><span class="ctrl-val" id="val-l1">10 м</span></div>
+            <input type="range" id="rng-l1" min="4" max="20" step="1" value="10" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-u2">
+          100 Вт, 10 м, 1,5 мм²: 12 В → 16,20 % (367,4×) · 24 В → 4,05 % (91,8×) · 48 В → 1,01 % (23,0×) · 230 В → 0,04 %
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: ΔU%(L) для 24 В, 144 Вт по сечениям 1,5 / 2,5 / 4,0 / 6,0 мм²</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-sec"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина трассы L</span><span class="ctrl-val" id="val-l2">12 м</span></div>
+            <input type="range" id="rng-l2" min="2" max="25" step="1" value="12" oninput="syncL(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Удельное сопротивление ρ</span></div>
+            <select id="sel-rho2" onchange="syncRho(this.value)">
+              <option value="0.0175" selected>20 °C (ρ = 0,0175)</option>
+              <option value="0.0225">Нагретая жила (ρ = 0,0225)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-sec">
+          S_min = 2·L·I·ρ / 0,72: для 12 м, 6 А → 3,50 мм² (20 °C → 4,0 мм²: 2,63 %) и 4,50 мм² (нагрев → 6,0 мм²: 2,25 %)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Профиль напряжения вдоль 5-метровой LED-ленты: 1 vs 2 конца (Задача 3)</h2>
+      <p>На тонкой медной фольге платы (<code>1 oz = 0,07 мм²</code>, <code>2 oz = 0,14 мм²</code>, <code>3 oz = 0,21 мм²</code>) двустороннее питание снижает максимальную просадку ровно в <code>4,0 раза</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Профиль U(x) вдоль ленты 5 м (24 В, 14,4 Вт/м, 3,0 А)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-pcb"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Толщина меди печатной платы</span></div>
+            <select id="sel-oz" onchange="drawPanel2()">
+              <option value="0.07">1 oz (35 мкм, S = 0,07 мм², R = 2,50 Ом)</option>
+              <option value="0.14" selected>2 oz (70 мкм, S = 0,14 мм², R = 1,25 Ом)</option>
+              <option value="0.21">3 oz (105 мкм, S = 0,21 мм², R = 0,833 Ом)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Удельная мощность ленты</span><span class="ctrl-val" id="val-wm">14,4 Вт/м</span></div>
+            <input type="range" id="rng-wm" min="4.8" max="24.0" step="2.4" value="14.4" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-pcb">
+          Плата 2 oz (5 м, 72 Вт, 3,0 А): 1-стороннее ΔU = I·R/2 = 1,875 В (7,81 %); 2-стороннее ΔU = I·R/8 = 0,469 В (1,95 %) — в 4,0× ниже!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Запас БП (>= 25 %) и ресурс электролитов по правилу Аррениуса</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-arr"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Температура конденсатора БП T_раб</span><span class="ctrl-val" id="val-tbp">65 °C</span></div>
+            <input type="range" id="rng-tbp" min="55" max="95" step="5" value="65" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Режим работы (часов в сутки)</span><span class="ctrl-val" id="val-hday">8 ч/сут</span></div>
+            <input type="range" id="rng-hday" min="4" max="24" step="2" value="8" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-arr">
+          Конденсатор 105 °C / 2000 ч: при 85 °C → 8 000 ч (~2,7 года); при 65 °C → 32 000 ч (~11,0 лет при 8 ч/сут — выигрыш 4×!).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник защит линий 12/24 В DC, проверки и нормы 2026 г.</h2>
+      <p>Почему обычный AC-автомат не защищает ветки DC на выходе SMPS, чек-лист монтажа и действующие стандарты.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица решений по защите линий 12/24 В DC</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Способ защиты / архитектуры</th>
+              <th>Плюсы</th>
+              <th>Ограничения</th>
+              <th>Где применять</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Только AC-автомат на 230 В</strong></td><td>Просто, нет аппаратов по DC</td><td>Не защищает тонкие ветки DC и плохой контакт</td><td>Только короткий кабель &lt;= 1–2 м под полный ток БП</td></tr>
+            <tr><td><strong>Плавкий предохранитель DC (gG/gPV)</strong></td><td>Надёжное гашение DC-дуги, селективность</td><td>Одноразовый (замена вставки)</td><td>Оптимально на каждую ветку мощного БП 24 В</td></tr>
+            <tr><td><strong>Модульный DC-автомат</strong></td><td>Многоразовый, дугогашение DC</td><td>На выходе SMPS с OCP 110–130 % может не сработать</td><td>Сети с АКБ, шины с высоким током КЗ</td></tr>
+            <tr><td><strong>Электронный модуль eFuse</strong></td><td>Мгновенное отключение даже на SMPS</td><td>Выше стоимость</td><td>Щиты умного дома KNX/DALI, автоматика 24 В</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Расчёт сечения по падению ΔU, а не по току нагрева:</strong> выдерживать <code>ΔU_каб &lt;= 3 %</code> (<code>0,72 В</code> для 24 В) с учётом нагрева меди (<code>ρ = 0,0225</code>).</li>
+          <li><strong>Проверка толщины фольги и двустороннего ввода:</strong> для лент длиннее 5 м брать подложку <code>&gt;= 2 oz</code> и подавать питание с двух концов кабелем того же сечения.</li>
+          <li><strong>Запас мощности БП и вентиляция ниши:</strong> выбирать <code>P_БП &gt;= 1,25 · P_ленты</code> (<code>144 Вт → 200 Вт</code>), не замуровывать драйвер в глухом потолке без ревизии.</li>
+          <li><strong>Контроль изоляции SELV:</strong> убедиться, что цепи <code>24 В SELV</code> не соединены с <code>PE</code> и отделены от неизолированных проводников <code>230 В</code>.</li>
+          <li><strong>Защита отходящих веток DC:</strong> при питании нескольких линий от одного БП 200–300 Вт ставить плавкие вставки DC или <code>eFuse</code> на каждую ветку.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> линии <code>12/24 В</code> проектируют по падению напряжения (<code>ΔU% ∝ 1/U²</code>): держите <code>ΔU_каб &lt;= 3 %</code>, питайте ленты длиннее <code>5 м</code> с двух концов (в <code>4×</code> меньше потерь на плате), берите БП <code>SELV</code> с запасом <code>&gt;= 25 %</code> и защищайте ветки DC предохранителями или <code>eFuse</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ГОСТ Р 50571.4.41-2022):</strong> подключение первичной стороны <code>230 В</code> блоков питания и ревизия щитов выполняются квалифицированным персоналом при снятом напряжении. Цепи <code>БСНН (SELV)</code> нельзя заземлять на <code>PE</code>; при плохом контакте на <code>24 В DC</code> дуга постоянного тока не гаснет в нуле и способна вызвать возгорание.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ Р 50571.4.41-2022</strong> (разд. 414 — БСНН/SELV), <strong>ГОСТ IEC 61347-2-13-2021</strong> (действует с 01.01.2025), <strong>СП 256.1325800.2016</strong> (Изм. № 9 от 26.01.2026), <strong>ПУЭ-7</strong> (гл. 1.3, 3.1, 6.1), <strong>ГОСТ 31996-2012</strong>.</li>
+          <li>Wen-di L. et al. (2023). Calculation and Verification of Line Voltage Drop and Line Loss of Low-Voltage DC Powered Lighting System. <em>PSGEC</em>, 696–700. DOI: <code>10.1109/PSGEC58411.2023.10255913</code></li>
+          <li>Laadjal K., Bento F., Cardoso A. J. M. (2022). On-Line Diagnostics of Electrolytic Capacitors in Fault-Tolerant LED Lighting Systems. <em>Electronics</em>, 11(9), 1444. DOI: <code>10.3390/electronics11091444</code></li>
+          <li>Purgat P. et al. (2023). Low-Voltage dc System Building Blocks: Integrated Power Flow Control and Short Circuit Protection. <em>IEEE Ind. Electron. Mag.</em>, 17(1), 6–20. DOI: <code>10.1109/MIE.2021.3106275</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 54 (протоколы управления светом) · <strong>Продолжение:</strong> Лекция № 56 (архитектурное освещение фасадов) и Лекция № 61 (резервное питание DC и защита eFuse).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { U:24, P:144, L:12, S:4.0, rho:0.0175, feed:2 };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't2_4mm'){
+    st = { U:24, P:144, L:12, S:4.0, rho:0.0175, feed:2 };
+  } else if (id === 't2_6mm'){
+    st = { U:24, P:144, L:12, S:6.0, rho:0.0225, feed:2 };
+  } else if (id === 't2_err'){
+    st = { U:24, P:144, L:12, S:1.5, rho:0.0175, feed:1 };
+  } else if (id === 't1_12v'){
+    st = { U:12, P:100, L:10, S:1.5, rho:0.0175, feed:1 };
+  } else if (id === 't1_24v'){
+    st = { U:24, P:100, L:10, S:1.5, rho:0.0175, feed:2 };
+  }
+  document.getElementById('sel-s').value = st.S.toFixed(1);
+  document.getElementById('rng-p').value = st.P;
+  document.getElementById('rng-l').value = st.L;
+  document.getElementById('rng-l2').value = st.L;
+  document.getElementById('sel-rho').value = String(st.rho);
+  document.getElementById('sel-rho2').value = String(st.rho);
+  document.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('active', Number(b.dataset.u) === st.U));
+  document.getElementById('btn-f1').classList.toggle('active', st.feed === 1);
+  document.getElementById('btn-f2').classList.toggle('active', st.feed === 2);
+  updateAll();
+}
+
+function setU(u){
+  st.U = u;
+  document.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('active', Number(b.dataset.u) === u));
+  updateAll();
+}
+function setFeed(f){
+  st.feed = f;
+  document.getElementById('btn-f1').classList.toggle('active', f === 1);
+  document.getElementById('btn-f2').classList.toggle('active', f === 2);
+  updateAll();
+}
+function syncL(v){ document.getElementById('rng-l').value = v; document.getElementById('rng-l2').value = v; updateAll(); }
+function syncRho(v){ document.getElementById('sel-rho').value = v; document.getElementById('sel-rho2').value = v; updateAll(); }
+
+function updateAll(){
+  st.S = Number(document.getElementById('sel-s').value);
+  st.P = Number(document.getElementById('rng-p').value);
+  st.L = Number(document.getElementById('rng-l').value);
+  st.rho = Number(document.getElementById('sel-rho').value);
+
+  document.getElementById('val-p').textContent = st.P + ' Вт';
+  document.getElementById('val-l').textContent = st.L + ' м';
+  document.getElementById('val-l2').textContent = st.L + ' м';
+
+  const I = st.P / st.U;
+  const rLoop = (2 * st.L * st.rho) / st.S;
+  const dU = I * rLoop;
+  const dUpct = (dU / st.U) * 100;
+  const uLoad = st.U - dU;
+  const dP = I * I * rLoop;
+  const mult230 = Math.pow(230 / st.U, 2);
+
+  // Рекомендуемый БП (>= 1,25 P)
+  const pMinBp = st.P * 1.25;
+  const pHeatBp = st.P * (1 / 0.88 - 1);
+
+  // Плата 5 м (2 oz)
+  const pcbDu = st.feed === 2 ? 0.469 : 1.875;
+  const pcbPct = (pcbDu / 24) * 100;
+
+  // SVG
+  document.getElementById('svg-u-lbl').textContent = `${st.U} В DC · S = ${fmt(st.S,1)} мм² · L = ${st.L} м`;
+  document.getElementById('svg-psu-p').textContent = `P_БП >= ${Math.ceil(pMinBp)} Вт (запас >= 25 %)`;
+  document.getElementById('svg-psu-heat').textContent = `Потери БП (η=0,88): ${fmt(pHeatBp,2)} Вт тепла`;
+  document.getElementById('svg-rcab').textContent = fmt(rLoop,3) + ' Ом';
+  document.getElementById('svg-cab-lbl').textContent = `2L = ${2*st.L} м`;
+  document.getElementById('svg-u-in').textContent = `U_вх = ${fmt(uLoad,2)} В (I = ${fmt(I,2)} А)`;
+  document.getElementById('svg-u-in').setAttribute('fill', dUpct > 5 ? '#9B1C1C' : (dUpct > 3 ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-feed-lbl').textContent = st.feed === 2 ? 'Питание: с 2 концов (4× меньше ΔU)' : 'Питание: с 1 конца (риск градиента)';
+  document.getElementById('svg-pcb-du').textContent = `Просадка платы 5 м: ${fmt(pcbDu,2)} В (${fmt(pcbPct,2)} %)`;
+  document.getElementById('svg-2side-wire').style.display = st.feed === 2 ? 'inline' : 'none';
+  document.getElementById('svg-i-val').textContent = `Ток I = ${fmt(I,2)} А (P = ${st.P} Вт)`;
+  document.getElementById('svg-du-v').textContent = `ΔU_каб = ${fmt(dU,3)} В (${fmt(dUpct,2)} %)`;
+  document.getElementById('svg-du-v').setAttribute('fill', dUpct > 5 ? '#9B1C1C' : (dUpct > 3 ? '#8A530B' : '#1D5B37'));
+  document.getElementById('svg-dp-w').textContent = `Потери кабеля: ${fmt(dP,2)} Вт`;
+  document.getElementById('svg-ratio').textContent = `Хуже 230 В в ${fmt(mult230,1)} раза!`;
+  document.getElementById('svg-rho-lbl').textContent = `Медь ρ = ${fmt(st.rho,4)} Ом·мм²/м`;
+
+  // Метрики
+  document.getElementById('v-du').textContent = fmt(dUpct, 2) + ' %';
+  document.getElementById('s-du').textContent = `${fmt(dU,3)} В (рек. <= 3 %)`;
+  document.getElementById('m-du').className = 'metric ' + (dUpct > 5 ? 'danger' : (dUpct > 3 ? 'warn' : 'ok'));
+  document.getElementById('v-i').textContent = fmt(I, 2) + ' А';
+  document.getElementById('s-i').textContent = `U_вх = ${fmt(uLoad,2)} В`;
+  document.getElementById('v-dp').textContent = fmt(dP, 2) + ' Вт';
+  document.getElementById('v-mult').textContent = fmt(mult230, 1) + '×';
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (dUpct > 5){
+    pill.className = 'status-pill danger';
+    pill.textContent = `КРИТИЧЕСКАЯ ПРОСАДКА: ΔU = ${fmt(dUpct,2)} %`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Недопустимые потери напряжения (${fmt(dU,3)} В / ${fmt(dUpct,2)} %)</strong>На входе ленты остаётся лишь <b>${fmt(uLoad,2)} В</b>, что вызовет заметное падение яркости. Увеличьте сечение кабеля, перейдите на 24/48 В или перенесите БП ближе к ленте.`;
+  } else if (dUpct > 3){
+    pill.className = 'status-pill warn';
+    pill.textContent = `ВЫШЕ ПРОЕКТНЫХ 3 % (ΔU = ${fmt(dUpct,2)} %)`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Превышен проектный ориентир 3 % на кабеле</strong>Потеря ${fmt(dU,3)} В (${fmt(dUpct,2)} %) оставляет мало запаса на саму печатную плату LED-ленты. Рекомендуется увеличить сечение на одну ступень.`;
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: ΔU_каб = ${fmt(dUpct,2)} % (<= 3 %)`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный режим линии SELV ${st.U} В</strong>Падение напряжения на кабеле <b>${fmt(dU,3)} В (${fmt(dUpct,2)} %)</b> укладывается в проектный лимит 3 %. Не забудьте защиту ветки DC (предохранитель или eFuse).`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Закон 1/U² (12 / 24 / 48 / 230 В)
+  {
+    const { ctx, w, h } = setupCanvas('cv-u2');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const P = Number(document.getElementById('rng-p1').value);
+    const L = Number(document.getElementById('rng-l1').value);
+    document.getElementById('val-p1').textContent = P + ' Вт';
+    document.getElementById('val-l1').textContent = L + ' м';
+
+    const r = (2 * L * 0.0175) / 1.5;
+    const us = [12, 24, 48, 230];
+    const duPcts = us.map(u => ((P / u) * r / u) * 100);
+    const maxV = Math.max(20, duPcts[0] * 1.15);
+
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxV / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(v,1) + '%', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Линия 3%
+    const y3 = yOf(3);
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y3); ctx.lineTo(pad.l + pw, y3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Проектный ориентир <= 3 %', pad.l + pw - 4, y3 - 4);
+
+    const cols = ['#9B1C1C', '#8A530B', '#1E3A5F', '#1D5B37'];
+    const bw = pw / 4;
+    us.forEach((u, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(duPcts[i]);
+      ctx.fillStyle = cols[i];
+      ctx.fillRect(cx - 24, y, 48, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(duPcts[i],2) + '%', cx, y - 5);
+      ctx.font = 'bold 11px Consolas,monospace';
+      ctx.fillText(u + ' В', cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-u2').innerHTML =
+      `${P} Вт, ${L} м, 1,5 мм²: 12 В → <b>${fmt(duPcts[0],2)} %</b> (367,4×) · 24 В → <b>${fmt(duPcts[1],2)} %</b> (91,8×) · 48 В → <b>${fmt(duPcts[2],2)} %</b> · 230 В → <b>${fmt(duPcts[3],2)} %</b>`;
+  }
+
+  // График 2: ΔU%(L) для 24 В, 144 Вт по сечениям
+  {
+    const { ctx, w, h } = setupCanvas('cv-sec');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = l => pad.l + (l / 25) * pw;
+    const yOf = u => pad.t + ph - (Math.min(u, 12) / 12) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let l = 0; l <= 25; l += 5){
+      const x = xOf(l); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(l + ' м', x, pad.t + ph + 16);
+    }
+    for (let u = 0; u <= 12; u += 2){
+      const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + '%', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y3 = yOf(3);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y3); ctx.lineTo(pad.l + pw, y3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Лимит 3,0 % (0,72 В)', pad.l + pw - 4, y3 - 5);
+
+    const I = st.P / 24;
+    const secs = [
+      { s:1.5, c:'#9B1C1C', lbl:'1,5 мм²' },
+      { s:2.5, c:'#8A530B', lbl:'2,5 мм²' },
+      { s:4.0, c:'#1E3A5F', lbl:'4,0 мм²' },
+      { s:6.0, c:'#1D5B37', lbl:'6,0 мм²' }
+    ];
+    secs.forEach(sc => {
+      ctx.strokeStyle = sc.c; ctx.lineWidth = Math.abs(sc.s - st.S) < 0.1 ? 2.6 : 1.5;
+      ctx.beginPath();
+      for (let l = 0; l <= 25; l += 1){
+        const pct = ((I * (2 * l * st.rho / sc.s)) / 24) * 100;
+        if (l === 0) ctx.moveTo(xOf(l), yOf(pct)); else ctx.lineTo(xOf(l), yOf(pct));
+      }
+      ctx.stroke();
+      const pct20 = ((I * (2 * 20 * st.rho / sc.s)) / 24) * 100;
+      ctx.fillStyle = sc.c; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'left';
+      ctx.fillText(sc.lbl, xOf(20), Math.max(pad.t + 12, yOf(pct20) - 4));
+    });
+
+    const curPct = ((I * (2 * st.L * st.rho / st.S)) / 24) * 100;
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(xOf(st.L), yOf(curPct), 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const sMin = (2 * st.L * I * st.rho) / 0.72;
+    document.getElementById('eq-sec').innerHTML =
+      `24 В, ${st.P} Вт (${fmt(I,2)} А), L = ${st.L} м, ρ = ${fmt(st.rho,4)}: S_min = <b>${fmt(sMin,2)} мм²</b>. Для ${fmt(st.S,1)} мм²: ΔU = <b>${fmt(curPct,2)} %</b>.`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Профиль U(x) вдоль 5 м платы ленты
+  {
+    const { ctx, w, h } = setupCanvas('cv-pcb');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const sPcb = Number(document.getElementById('sel-oz').value);
+    const wm = Number(document.getElementById('rng-wm').value);
+    document.getElementById('val-wm').textContent = fmt(wm, 1) + ' Вт/м';
+
+    const L = 5.0;
+    const I = (L * wm) / 24;
+    const rLoop = (2 * L * 0.0175) / sPcb;
+    const du1 = (I * rLoop) / 2;
+    const du2 = (I * rLoop) / 8;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = x => pad.l + (x / 5) * pw;
+    const yOf = u => pad.t + ph - ((Math.max(19, u) - 19) / 5.5) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let x = 0; x <= 5; x += 1){
+      const px = xOf(x); ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(x + ' м', px, pad.t + ph + 16);
+    }
+    for (let u = 20; u <= 24; u += 1){
+      const py = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + ' В', pad.l - 6, py + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // 1-стороннее питание: U(x) = 24 - I*R*(x/L - x²/(2L²))
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let x = 0; x <= 5; x += 0.1){
+      const u = 24 - I * rLoop * ((x / L) - (x * x) / (2 * L * L));
+      if (x === 0) ctx.moveTo(xOf(x), yOf(u)); else ctx.lineTo(xOf(x), yOf(u));
+    }
+    ctx.stroke();
+
+    // 2-стороннее питание: симметрично относительно x=2,5 м
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let x = 0; x <= 5; x += 0.1){
+      const d = x <= 2.5 ? x : (5 - x);
+      const u = 24 - (I * rLoop / 2) * ((d / 2.5) - (d * d) / (2 * 2.5 * 2.5)) / 2;
+      if (x === 0) ctx.moveTo(xOf(x), yOf(u)); else ctx.lineTo(xOf(x), yOf(u));
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`1 конец: min ${fmt(24 - du1,2)} В`, pad.l + pw - 4, Math.min(pad.t + ph - 6, yOf(24 - du1) - 5));
+    ctx.fillStyle = '#1D5B37'; ctx.textAlign = 'center';
+    ctx.fillText(`2 конца: min ${fmt(24 - du2,2)} В (4× лучше!)`, xOf(2.5), yOf(24 - du2) + 14);
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Координата вдоль 5-метровой LED-ленты x, м', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-pcb').innerHTML =
+      `R_петли = ${fmt(rLoop,3)} Ом, I = ${fmt(I,2)} А: 1-стороннее ΔU = <b>${fmt(du1,3)} В (${fmt(du1/0.24,2)} %)</b>; 2-стороннее ΔU = <b>${fmt(du2,3)} В (${fmt(du2/0.24,2)} %)</b>.`;
+  }
+
+  // График 4: Ресурс БП по правилу Аррениуса
+  {
+    const { ctx, w, h } = setupCanvas('cv-arr');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tBp = Number(document.getElementById('rng-tbp').value);
+    const hDay = Number(document.getElementById('rng-hday').value);
+    document.getElementById('val-tbp').textContent = tBp + ' °C';
+    document.getElementById('val-hday').textContent = hDay + ' ч/сут';
+
+    const pad = { l:56, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + ((t - 55) / 40) * pw;
+    const yOf = l => pad.t + ph - (Math.min(l, 64000) / 64000) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 55; t <= 95; t += 10){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+' + t + '°', x, pad.t + ph + 16);
+    }
+    for (let l = 0; l <= 64000; l += 16000){
+      const y = yOf(l); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((l/1000) + ' тыс.', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = 55; t <= 95; t += 1){
+      const lv = 2000 * Math.pow(2, (105 - t) / 10);
+      if (t === 55) ctx.moveTo(xOf(t), yOf(lv)); else ctx.lineTo(xOf(t), yOf(lv));
+    }
+    ctx.stroke();
+
+    const curL = 2000 * Math.pow(2, (105 - tBp) / 10);
+    const years = curL / (hDay * 365);
+    const mx = xOf(tBp), my = yOf(curL);
+    ctx.fillStyle = curL < 12000 ? '#9B1C1C' : '#1D5B37';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillText(`${Math.round(curL)} ч (${fmt(years,1)} лет)`, Math.min(mx + 8, pad.l + pw - 115), Math.max(pad.t + 14, my - 6));
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Температура электролита внутри БП (номинал 105 °C / 2000 ч)', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-arr').innerHTML =
+      `При T_раб = +${tBp} °C: ресурс L = <b>${Math.round(curL)} ч</b> (~<b>${fmt(years,1)} лет</b> при ${hDay} ч/сут). Снижение на −20 °C даёт 4× ресурс!`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 52. Светодиодное освещение и LED-драйвер — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 52</div>
+        <h1 class="brand-title">Светодиодное освещение и LED-драйвер: PF, пульсации и ресурс</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">СанПиН 1.2.3685-21</span>
+      <span class="norm-tag">ГОСТ 33393-2015</span>
+      <span class="norm-tag">ГОСТ IEC 61000-3-2-2021</span>
+      <span class="norm-tag">СП 52.13330.2016</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 LED-драйвера</button>
+    <button class="tab-btn" data-tab="1">§ 2. Истинный PF (Задача 1) и пульсации (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Тепловой баланс и закон Аррениуса (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник топологий, проверки и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная принципиальная схема Э3: силовая сеть 230 В и выход SELV CC</h2>
+      <p>Силовой ярус А (<code>230 В, 50 Гц</code>: автомат <code>QF C16</code>, кабель <code>ВВГнг(А)-LS 3×2,5</code>, выпрямитель, корректор <code>Active PFC</code> и электролит <code>C_bulk</code>) и гальванически развязанный ярус Б (<code>SELV DC</code>: матрица LED и фотодатчик пульсметра).</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3 группы LED-освещения</span>
+          <span class="status-pill" id="pill-main">НОРМА: АКТИВНЫЙ PFC · K_п = 3,0 %</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 LED-драйвера и групповой сети освещения">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <!-- Заголовок -->
+            <text x="20" y="28" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#15261F">СХЕМА Э3 — ЯРУС А (СИЛА 230 В AC) И ЯРУС Б (SELV DC · LED-МАТРИЦА)</text>
+            <text id="svg-topo-lbl" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">ИЗОЛИРОВАННЫЙ ACTIVE PFC + DC-DC</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: СИЛОВОЙ 230 В AC -->
+            <rect x="20" y="46" width="780" height="156" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — СИЛОВАЯ ЦЕПЬ 230 В, 50 Гц (L1, N, PE)</text>
+
+            <!-- Провода L1, N, PE -->
+            <line x1="36" y1="92" x2="105" y2="92" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="36" y="86" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#7C4A21">L1</text>
+            <line x1="36" y1="142" x2="290" y2="142" stroke="#1E4E8C" stroke-width="2.0"/>
+            <text x="36" y="136" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E4E8C">N</text>
+            <line x1="36" y1="178" x2="430" y2="178" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="36" y="172" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">PE</text>
+
+            <!-- УГО автомата QF1 C16 -->
+            <line x1="105" y1="92" x2="128" y2="82" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="101" y1="88" x2="109" y2="96" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="109" y1="88" x2="101" y2="96" stroke="#1A1D20" stroke-width="1.3"/>
+            <!-- Расцепители: ⊓ тепловой, ⊂ магнитный -->
+            <path d="M132,92 h6 v-7 h8 v7 h6" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M152,92 a5,5 0 0,1 10,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="162" y1="92" x2="205" y2="92" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="132" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">QF1 C16</text>
+
+            <!-- Кабель R_каб (прямоугольник по ГОСТ 2.728-74) -->
+            <rect x="205" y="84" width="46" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="228" y="95" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">R_каб</text>
+            <text x="228" y="78" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">3×2,5 · 40 м</text>
+            <line x1="251" y1="92" x2="290" y2="92" stroke="#7C4A21" stroke-width="2.0"/>
+
+            <!-- Входной каскад драйвера: ЭМС + Мост + PFC + C_bulk -->
+            <rect x="290" y="72" width="110" height="86" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="345" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">МОСТ + ЭМС</text>
+            <text id="svg-pfc-box" x="345" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ACTIVE PFC</text>
+            <text id="svg-thd-box" x="345" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">THD_I = 10 %</text>
+            <text id="svg-irms-box" x="345" y="148" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">I_RMS = 16,05 А</text>
+
+            <!-- Конденсатор C_bulk -->
+            <line x1="400" y1="96" x2="450" y2="96" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="400" y1="138" x2="450" y2="138" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="430" y1="96" x2="430" y2="112" stroke="#1A1D20" stroke-width="1.5"/>
+            <line x1="420" y1="112" x2="440" y2="112" stroke="#1A1D20" stroke-width="2.2"/>
+            <line x1="420" y1="120" x2="440" y2="120" stroke="#1A1D20" stroke-width="2.2"/>
+            <line x1="430" y1="120" x2="430" y2="138" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="454" y="120" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">C_bulk</text>
+            <text id="svg-tc-box" x="454" y="133" font-family="Consolas,monospace" font-size="9" fill="#525860">T_c = 65 °C</text>
+
+            <!-- Трансформатор гальванической развязки (УГО ГОСТ 2.723-68) -->
+            <rect x="520" y="72" width="120" height="86" fill="#FFFFFF" stroke="#15261F" stroke-width="1.5"/>
+            <text x="580" y="88" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ВЧ-ТРАНСФ. T1</text>
+            <!-- Первичная и вторичная обмотки -->
+            <path d="M555,98 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10 a5,5 0 0,1 0,10" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+            <line x1="576" y1="96" x2="576" y2="144" stroke="#1A1D20" stroke-width="1.2"/>
+            <line x1="582" y1="96" x2="582" y2="144" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M603,98 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10 a5,5 0 0,0 0,10" fill="none" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text id="svg-iso-tag" x="580" y="153" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">ГАЛЬВ. РАЗВЯЗКА</text>
+            <line x1="450" y1="96" x2="520" y2="96" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="450" y1="138" x2="520" y2="138" stroke="#1A1D20" stroke-width="1.6"/>
+
+            <!-- Блок телеметрии потерь в кабеле -->
+            <rect x="656" y="72" width="134" height="86" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="664" y="90" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ПОТЕРИ ЛИНИИ</text>
+            <text id="svg-ploss" x="664" y="110" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">P_пот = 144,3 Вт</text>
+            <text id="svg-pfval" x="664" y="128" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">PF = 0,975</text>
+            <text id="svg-sval" x="664" y="146" font-family="Consolas,monospace" font-size="9.5" fill="#525860">S = 3692 В·А</text>
+
+            <!-- Знак корпуса PE (гребёнка ГОСТ 2.721-74) -->
+            <line x1="430" y1="178" x2="430" y2="188" stroke="#1D5B37" stroke-width="1.5"/>
+            <line x1="418" y1="188" x2="442" y2="188" stroke="#1D5B37" stroke-width="1.6"/>
+            <line x1="421" y1="188" x2="417" y2="195" stroke="#1D5B37" stroke-width="1.2"/>
+            <line x1="428" y1="188" x2="424" y2="195" stroke="#1D5B37" stroke-width="1.2"/>
+            <line x1="435" y1="188" x2="431" y2="195" stroke="#1D5B37" stroke-width="1.2"/>
+            <line x1="442" y1="188" x2="438" y2="195" stroke="#1D5B37" stroke-width="1.2"/>
+
+            <!-- РАЗДЕЛИТЕЛЬНАЯ ЛИНИЯ ЯРУСОВ -->
+            <line x1="20" y1="210" x2="800" y2="210" stroke="#8A6B3B" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <text x="410" y="207" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#8A6B3B">БАРЬЕР ИЗОЛЯЦИИ 230 В AC / SELV DC</text>
+
+            <!-- ЯРУС Б: СЛАБОТОЧНЫЙ SELV DC (LED CC) -->
+            <rect x="20" y="218" width="780" height="128" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="234" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ВЫХОДНОЙ КОНТУР SELV DC (ИСТОЧНИК ТОКА CC 700 мА, 24–42 В) И КОНТРОЛЬ ПУЛЬСАЦИЙ</text>
+
+            <!-- Вертикальные связи с T1 -->
+            <line x1="560" y1="158" x2="560" y2="262" stroke="#9B1C1C" stroke-width="1.8"/>
+            <line x1="600" y1="158" x2="600" y2="306" stroke="#1E3A5F" stroke-width="1.8"/>
+
+            <!-- Вторичный стабилизатор тока CC -->
+            <rect x="40" y="250" width="180" height="72" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="130" y="270" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">СТАБИЛИЗАТОР CC</text>
+            <text x="130" y="288" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">I_out = 700 мА = const</text>
+            <text x="130" y="306" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Окно U_out: 24–42 В DC</text>
+
+            <!-- Линии DC к светодиодной матрице -->
+            <line x1="220" y1="262" x2="560" y2="262" stroke="#9B1C1C" stroke-width="1.8"/>
+            <text x="232" y="257" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">LED+</text>
+            <line x1="220" y1="306" x2="600" y2="306" stroke="#1E3A5F" stroke-width="1.8"/>
+            <text x="232" y="320" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">LED−</text>
+
+            <!-- LED-матрица -->
+            <rect x="300" y="254" width="190" height="62" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="395" y="273" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">МАТРИЦА LED (VD1..VDn)</text>
+            <text id="svg-led-heat" x="395" y="291" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#8A530B">Свет: 30,8 Вт · Тепло: 69,2 Вт</text>
+            <text id="svg-led-life" x="395" y="307" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">Ресурс C_bulk: 50 000 ч</text>
+
+            <!-- Блок пульсметра ГОСТ 33393-2015 -->
+            <rect x="630" y="248" width="160" height="76" fill="#FFFFFF" stroke="#15261F" stroke-width="1.3"/>
+            <text x="710" y="266" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ПУЛЬСМЕТР (100 Гц)</text>
+            <text id="svg-kp-box" x="710" y="288" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" fill="#1D5B37">K_п = 3,0 %</text>
+            <text id="svg-sanpin-box" x="710" y="308" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">ПК: <= 5 % (СанПиН)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.723-68, 2.728-74, 2.755-87, 33542-2015)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — автомат C16 (x — контакт, ⊓ — тепловой, ⊂ — эл.-магн.); R_каб — прямоугольник сопротивления кабеля; T1 — трансформатор развязки;</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">C_bulk — сглаживающий электролитический конденсатор; гребёнка — корпус (ОПЧ) к PE; LED+/LED− — цепи постоянного тока SELV.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-pf">
+            <div class="metric-lbl">Истинный PF (λ)</div>
+            <div class="metric-val" id="v-pf">0,975</div>
+            <div class="metric-sub" id="s-pf">THD_I = 10 %</div>
+          </div>
+          <div class="metric ok" id="m-irms">
+            <div class="metric-lbl">Ток линии I_RMS</div>
+            <div class="metric-val" id="v-irms">16,05 А</div>
+            <div class="metric-sub" id="s-irms">P_пот = 144,3 Вт</div>
+          </div>
+          <div class="metric ok" id="m-kp">
+            <div class="metric-lbl">Пульсация K_п</div>
+            <div class="metric-val" id="v-kp">3,0 %</div>
+            <div class="metric-sub" id="s-kp">СанПиН ПК <= 5 %</div>
+          </div>
+          <div class="metric ok" id="m-life">
+            <div class="metric-lbl">Ресурс C_bulk</div>
+            <div class="metric-val" id="v-life">50 000 ч</div>
+            <div class="metric-sub" id="s-life">20,0 лет (2500 ч/г)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и настройка драйвера</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t1b" onclick="applyPreset('t1b')">
+              Задача 1Б: Активный PFC (THD_I = 10 %, K_п = 3 %)
+              <small>PF = 0,9751 · I_RMS = 16,05 А · P_пот = 144,3 Вт</small>
+            </button>
+            <button class="preset-btn" data-preset="t1a" onclick="applyPreset('t1a')">
+              Задача 1А: Бюджетный драйвер БЕЗ PFC (THD_I = 120 %)
+              <small>PF = 0,6274 · I_RMS = 24,95 А · P_пот = 348,6 Вт (2,42×!)</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_1" onclick="applyPreset('t2_1')">
+              Задача 2 (Свет. 1): Линейный IC / конденсаторный балласт
+              <small>E = 540 / 260 лк → K_п = 35,0 % — запрещён в рабочих зонах!</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_2" onclick="applyPreset('t2_2')">
+              Задача 2 (Свет. 2): Бюджетный SMPS с высохшим C_bulk
+              <small>E = 456 / 344 лк → K_п = 14,0 % — не проходит офис с ПК</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_hot" onclick="applyPreset('t3_hot')">
+              Задача 3: Перегрев драйвера до +95 °C (100 Вт, 12 500 лм)
+              <small>Тепло 69,2 Вт · ресурс падает в 8 раз → 6 250 ч (2,5 года)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Топология драйвера</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-pfc-on" onclick="setPfc(true)">Изолир. Active PFC</button>
+            <button class="tgl-btn" id="btn-pfc-off" onclick="setPfc(false)">Без PFC (мост+C)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Нормативный режим (ГОСТ IEC 61000-3-2-2021, СанПиН 1.2.3685-21)</strong>
+          Двухкаскадный драйвер с активным PFC обеспечивает PF = 0,975, низкие пульсации K_п = 3,0 % (проходит рабочие места с ПК <= 5 %) и ресурс 50 000 ч.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка параметров цепи и драйвера</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Суммарная мощность группы P</span><span class="ctrl-val" id="val-p">3,60 кВт</span></div>
+              <input type="range" id="rng-p" min="0.5" max="4.5" step="0.1" value="3.6" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент искажений тока THD_I</span><span class="ctrl-val" id="val-thd">10 %</span></div>
+              <input type="range" id="rng-thd" min="5" max="150" step="5" value="10" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Коэффициент пульсации K_п</span><span class="ctrl-val" id="val-kp">3,0 %</span></div>
+              <input type="range" id="rng-kp" min="1" max="45" step="1" value="3" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Температура конденсатора T_c</span><span class="ctrl-val" id="val-tc">65 °C</span></div>
+              <input type="range" id="rng-tc" min="55" max="105" step="5" value="65" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Истинный коэффициент мощности PF (Задача 1) и пульсации освещённости K_п (Задача 2)</h2>
+      <p>Как гармоники тока обрушивают <code>PF = cos φ₁ / √(1 + THD_I²)</code> при <code>cos φ₁ = 0,98</code>, и почему при одинаковых <code>400 лк</code> на столе пульсация решает допуск по <code>СанПиН 1.2.3685-21</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Зависимость PF и I_RMS от THD_I (P = 3,6 кВт, 230 В)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-pf"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>THD_I группы драйверов</span><span class="ctrl-val" id="val-thd2">10 %</span></div>
+            <input type="range" id="rng-thd2" min="5" max="150" step="5" value="10" oninput="syncThd(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Сдвиг 1-й гармоники cos φ₁</span><span class="ctrl-val" id="val-cosphi">0,98</span></div>
+            <input type="range" id="rng-cosphi" min="0.85" max="1.00" step="0.01" value="0.98" oninput="updateAll()">
+          </div>
+        </div>
+        <div class="equation" id="eq-pf">
+          PF = 0,98 / √(1 + 0,10²) = 0,9751;  I_RMS = 16,05 А;  R_каб = 0,560 Ом → P_пот = 144,3 Вт (без PFC 120 %: 24,95 А, 348,6 Вт — в 2,42× выше)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Осциллограмма освещённости E(t) на 100 Гц (E_ср = 400 лк)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ripple"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Коэффициент пульсации K_п</span><span class="ctrl-val" id="val-kp2">3,0 %</span></div>
+            <input type="range" id="rng-kp2" min="1" max="45" step="1" value="3" oninput="syncKp(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Категория помещения (СанПиН 1.2.3685-21)</span></div>
+            <select id="sel-room" onchange="drawPanel1()">
+              <option value="5" selected>Офис с ПК / ВДТ (K_п <= 5 %)</option>
+              <option value="10">Учебный класс / торговый зал (K_п <= 10 %)</option>
+              <option value="15">Офис без ПК (K_п <= 15 %)</option>
+              <option value="20">Подсобные / тех. помещения (K_п <= 20 %)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-kp">
+          K_п = (E_max − E_min) / (2 · E_ср) · 100 % = (412 − 388) / 800 · 100 % = 3,0 % (норма для ПК <= 5 %)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Тепловой баланс LED-светильника и ресурс электролита по закону Аррениуса (Задача 3)</h2>
+      <p>Из <code>100 Вт</code> электрической мощности (<code>η_dr = 0,88</code>, <code>η_опт = 0,35</code>) в свет уходит <code>30,8 Вт</code>, а <code>69,2 Вт</code> — в тепло. Каждые <code>+10 °C</code> перегрева конденсатора режут ресурс вдвое.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Деградация ресурса L(T) электролитического конденсатора</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-life"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Температура конденсатора T_c</span><span class="ctrl-val" id="val-tc2">65 °C</span></div>
+            <input type="range" id="rng-tc2" min="55" max="105" step="5" value="65" oninput="syncTc(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Базовый ресурс L_0 при 65 °C</span><span class="ctrl-val" id="val-l0">50 000 ч</span></div>
+            <input type="range" id="rng-l0" min="20000" max="80000" step="5000" value="50000" oninput="updateAll()">
+          </div>
+        </div>
+        <div class="equation" id="eq-life">
+          L(T) = L_0 · 2^((65 − T)/10): при +65 °C → 50 000 ч (20,0 лет); при +95 °C → 6 250 ч (2,5 года при 2500 ч/год)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Энергетический баланс промышленного светильника 100 Вт</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-heat"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>КПД драйвера η_dr</span><span class="ctrl-val" id="val-etadr">0,88</span></div>
+            <input type="range" id="rng-etadr" min="0.75" max="0.95" step="0.01" value="0.88" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Оптическая эффективность η_опт</span><span class="ctrl-val" id="val-etaopt">0,35</span></div>
+            <input type="range" id="rng-etaopt" min="0.20" max="0.50" step="0.01" value="0.35" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-heat">
+          P_тепло = P_эл · (1 − η_dr · η_опт) = 100 · (1 − 0,88 · 0,35) = 69,20 Вт (драйвер 12,00 Вт + LED 57,20 Вт; свет 30,80 Вт)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Инженерный справочник LED-освещения, приёмка и нормы 2026 г.</h2>
+      <p>Сравнение архитектур сетевых драйверов, порядок приборного контроля и актуальные требования 2026 г.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица архитектур сетевых LED-драйверов</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Топология драйвера</th>
+              <th>Гальв. развязка</th>
+              <th>K_п (100 Гц)</th>
+              <th>PF / THD_I</th>
+              <th>Область применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Конденсаторный балласт</strong></td><td>Нет (фаза на LED!)</td><td class="num">30–60 %</td><td class="num">0,45–0,60 / очень выс.</td><td>Недопустим для рабочих мест; риск поражения при вскрытии</td></tr>
+            <tr><td><strong>Линейный IC (без драйвера)</strong></td><td>Нет (фаза на плате!)</td><td class="num">25–45 %</td><td class="num">0,90–0,97 / 30–50 %</td><td>Компактный, без электролита, но сильные пульсации и нагрев</td></tr>
+            <tr><td><strong>Неизолированный Buck</strong></td><td>Нет (фаза на LED±!)</td><td class="num">2–15 %</td><td class="num">0,50–0,65 или &gt;=0,92</td><td>Только закрытые корпуса без доступа к светодиодам</td></tr>
+            <tr><td><strong>Изолированный Flyback (1 каск.)</strong></td><td>Да (ВЧ-трансф.)</td><td class="num">10–25 %</td><td class="num">0,92–0,98 / 10–20 %</td><td>Массовый офисный/торговый свет при достаточном C_out</td></tr>
+            <tr><td><strong>Двухкаскадный Active PFC + DC-DC</strong></td><td>Да (ВЧ-трансф.)</td><td class="num">&lt;= 1–3 %</td><td class="num">0,95–0,99 / 5–12 %</td><td>Офисы с ПК, школы, больницы, склады, видеосъёмка</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка маркировки CC vs CV:</strong> перед подключением сверить выход драйвера (<code>700 мА, 24–42 В</code> — только последовательно; <code>24 В DC</code> — только для лент/модулей с резисторами).</li>
+          <li><strong>Измерение истинного PF и THD_I:</strong> клещами True RMS с анализатором гармоник проверить <code>PF &gt;= 0,95</code> и ток в нулевом проводнике <code>I_N</code> трёхфазных линий освещения.</li>
+          <li><strong>Приборный контроль пульсаций:</strong> сертифицированным пульсметром по <code>ГОСТ 33393-2015</code> (не смартфоном и не простым люксметром!) измерить <code>K_п</code> на рабочих столах с ПК (<code>&lt;= 5 %</code> по <code>СанПиН 1.2.3685-21</code>).</li>
+          <li><strong>Проверка зарубежных метрик TLA:</strong> в паспортах драйверов сверять <code>P_st^LM &lt;= 1,0</code> и <code>SVM &lt;= 0,4</code> (<code>CIE TN 006:2016</code>; стандарт <code>IEEE 1789</code> с 26.03.2026 переведён в Inactive Reserved).</li>
+          <li><strong>Тепловизионный контроль точки T_c:</strong> через 1–2 часа работы светильника замерить температуру корпуса драйвера в контрольной точке <code>T_c</code> — превышение паспортного порога сокращает ресурс электролита вдвое на каждые <code>+10 °C</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> выбирая LED-освещение, инженер смотрит внутрь драйвера, а не на цифру ватт на коробке. Для надёжной работы объекта нужны: гальваническая развязка, активный <code>PFC</code> (<code>PF &gt;= 0,95</code>, <code>THD_I &lt;= 15 %</code>), низкие пульсации (<code>K_п &lt;= 5 %</code> для ПК, <code>P_st^LM &lt;= 1,0</code>, <code>SVM &lt;= 0,4</code>) и правильный теплоотвод конденсатора.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> подключение, вскрытие и обслуживание LED-светильников и драйверов выполняется квалифицированным персоналом при полностью снятом напряжении с проверкой его отсутствия. В неизолированных драйверах (балласт, линейный IC, <code>Buck</code>) опасное фазное напряжение <code>230 В</code> присутствует прямо на плате светодиодов, а буферные конденсаторы <code>C_bulk</code> сохраняют заряд после отключения.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>СанПиН 1.2.3685-21</strong> (табл. 5.25, 5.54), <strong>СП 52.13330.2016</strong> (Изм. № 1–2), <strong>ГОСТ 33393-2015</strong> (попр. ИУС № 9-2023).</li>
+          <li><strong>ГОСТ IEC 61000-3-2-2021</strong> (Класс C: порог <code>&lt;= 5 Вт</code>, нормы для <code>5–25 Вт</code> и <code>&gt; 25 Вт</code>), <strong>СП 256.1325800.2016</strong> (Изм. № 9 от 26.01.2026), <strong>CIE TN 006:2016</strong>.</li>
+          <li>Barwar M. K., Sahu L. K., Bhatnagar P. (2022). Reliability analysis of flicker-free LED driver based on five-level rectifier. <em>Optik</em>, 268, 169762. DOI: <code>10.1016/j.ijleo.2022.169762</code></li>
+          <li>Örüklü K., Yildirim D. (2024). A Peak Current Controlled Flicker-Free AC-DC LED Driver With Dimming Function. <em>IEEE Trans. Ind. Electron.</em>, 71(8), 8724–8732. DOI: <code>10.1109/tie.2023.3325563</code></li>
+          <li>Cheng C.-A. et al. (2025). An Isolated AC-DC LED Electronic Lighting Driver Circuit with Power Factor Correction. <em>Electronics</em>, 14(19), 3953. DOI: <code>10.3390/electronics14193953</code></li>
+          <li>Strząbała P., Buła D., Wciślik M. (2026). Influence of Power Supply Source Parameters on Voltage and Current Harmonics of LED Luminaires. <em>Energies</em>, 19(24), 6042. DOI: <code>10.3390/en19246042</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 51 (компоновка ВРУ и ГРЩ) · <strong>Продолжение:</strong> Лекция № 53 (пусковые токи LED-светильников Inrush) и Лекция № 66 (перегрузка нуля 3-й гармоникой).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { pKw:3.6, thd:10, cosPhi:0.98, kp:3, tc:65, l0:50000, pfc:true };
+
+function fmt(v, d=1){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't1b'){
+    st = { pKw:3.6, thd:10, cosPhi:0.98, kp:3, tc:65, l0:50000, pfc:true };
+  } else if (id === 't1a'){
+    st = { pKw:3.6, thd:120, cosPhi:0.98, kp:14, tc:75, l0:50000, pfc:false };
+  } else if (id === 't2_1'){
+    st = { pKw:1.8, thd:45, cosPhi:0.94, kp:35, tc:80, l0:50000, pfc:false };
+  } else if (id === 't2_2'){
+    st = { pKw:2.4, thd:80, cosPhi:0.95, kp:14, tc:85, l0:50000, pfc:false };
+  } else if (id === 't3_hot'){
+    st = { pKw:3.6, thd:10, cosPhi:0.98, kp:3, tc:95, l0:50000, pfc:true };
+  }
+  document.getElementById('rng-p').value = st.pKw;
+  document.getElementById('rng-thd').value = st.thd;
+  document.getElementById('rng-thd2').value = st.thd;
+  document.getElementById('rng-cosphi').value = st.cosPhi;
+  document.getElementById('rng-kp').value = st.kp;
+  document.getElementById('rng-kp2').value = st.kp;
+  document.getElementById('rng-tc').value = st.tc;
+  document.getElementById('rng-tc2').value = st.tc;
+  document.getElementById('btn-pfc-on').classList.toggle('active', st.pfc);
+  document.getElementById('btn-pfc-off').classList.toggle('active', !st.pfc);
+  updateAll();
+}
+
+function setPfc(on){
+  st.pfc = on;
+  st.thd = on ? 10 : 120;
+  st.kp = on ? 3 : 14;
+  document.getElementById('rng-thd').value = st.thd;
+  document.getElementById('rng-thd2').value = st.thd;
+  document.getElementById('rng-kp').value = st.kp;
+  document.getElementById('rng-kp2').value = st.kp;
+  document.getElementById('btn-pfc-on').classList.toggle('active', on);
+  document.getElementById('btn-pfc-off').classList.toggle('active', !on);
+  updateAll();
+}
+
+function syncThd(v){
+  document.getElementById('rng-thd').value = v;
+  document.getElementById('rng-thd2').value = v;
+  updateAll();
+}
+function syncKp(v){
+  document.getElementById('rng-kp').value = v;
+  document.getElementById('rng-kp2').value = v;
+  updateAll();
+}
+function syncTc(v){
+  document.getElementById('rng-tc').value = v;
+  document.getElementById('rng-tc2').value = v;
+  updateAll();
+}
+
+function updateAll(){
+  st.pKw = Number(document.getElementById('rng-p').value);
+  st.thd = Number(document.getElementById('rng-thd').value);
+  st.cosPhi = Number(document.getElementById('rng-cosphi').value);
+  st.kp = Number(document.getElementById('rng-kp').value);
+  st.tc = Number(document.getElementById('rng-tc').value);
+  st.l0 = Number(document.getElementById('rng-l0').value);
+
+  document.getElementById('val-p').textContent = fmt(st.pKw, 2) + ' кВт';
+  document.getElementById('val-thd').textContent = st.thd + ' %';
+  document.getElementById('val-thd2').textContent = st.thd + ' %';
+  document.getElementById('val-cosphi').textContent = fmt(st.cosPhi, 2);
+  document.getElementById('val-kp').textContent = fmt(st.kp, 1) + ' %';
+  document.getElementById('val-kp2').textContent = fmt(st.kp, 1) + ' %';
+  document.getElementById('val-tc').textContent = st.tc + ' °C';
+  document.getElementById('val-tc2').textContent = st.tc + ' °C';
+  document.getElementById('val-l0').textContent = Math.round(st.l0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ч';
+
+  const thdDec = st.thd / 100;
+  const pf = st.cosPhi / Math.sqrt(1 + thdDec * thdDec);
+  const sVa = (st.pKw * 1000) / pf;
+  const iRms = sVa / 230;
+  const rCab = 0.0175 * 80 / 2.5; // 0,560 Ом
+  const pLoss = iRms * iRms * rCab;
+  const lifeH = st.l0 * Math.pow(2, (65 - st.tc) / 10);
+  const lifeY = lifeH / 2500;
+
+  // Обновление SVG
+  document.getElementById('svg-topo-lbl').textContent = st.thd <= 20 ? 'ИЗОЛИРОВАННЫЙ ACTIVE PFC + DC-DC' : 'БЮДЖЕТНЫЙ ДРАЙВЕР БЕЗ PFC';
+  document.getElementById('svg-pfc-box').textContent = st.thd <= 20 ? 'ACTIVE PFC' : 'БЕЗ PFC (МОСТ+C)';
+  document.getElementById('svg-pfc-box').setAttribute('fill', st.thd <= 20 ? '#1D5B37' : '#9B1C1C');
+  document.getElementById('svg-thd-box').textContent = `THD_I = ${st.thd} %`;
+  document.getElementById('svg-irms-box').textContent = `I_RMS = ${fmt(iRms,2)} А`;
+  document.getElementById('svg-tc-box').textContent = `T_c = ${st.tc} °C`;
+  document.getElementById('svg-ploss').textContent = `P_пот = ${fmt(pLoss,1)} Вт`;
+  document.getElementById('svg-ploss').setAttribute('fill', pLoss > 200 ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-pfval').textContent = `PF = ${fmt(pf,3)}`;
+  document.getElementById('svg-sval').textContent = `S = ${fmt(sVa,0)} В·А`;
+  document.getElementById('svg-kp-box').textContent = `K_п = ${fmt(st.kp,1)} %`;
+  document.getElementById('svg-kp-box').setAttribute('fill', st.kp <= 5 ? '#1D5B37' : (st.kp <= 15 ? '#8A530B' : '#9B1C1C'));
+  document.getElementById('svg-led-life').textContent = `Ресурс C_bulk: ${Math.round(lifeH)} ч (${fmt(lifeY,1)} л)`;
+  document.getElementById('svg-led-life').setAttribute('fill', lifeH < 15000 ? '#9B1C1C' : '#1D5B37');
+
+  // Метрики
+  document.getElementById('v-pf').textContent = fmt(pf, 3);
+  document.getElementById('s-pf').textContent = `THD_I = ${st.thd} %`;
+  document.getElementById('m-pf').className = 'metric ' + (pf >= 0.90 ? 'ok' : (pf >= 0.75 ? 'warn' : 'danger'));
+
+  document.getElementById('v-irms').textContent = fmt(iRms, 2) + ' А';
+  document.getElementById('s-irms').textContent = `P_пот = ${fmt(pLoss,1)} Вт`;
+  document.getElementById('m-irms').className = 'metric ' + (iRms <= 16 ? 'ok' : (iRms <= 18 ? 'warn' : 'danger'));
+
+  document.getElementById('v-kp').textContent = fmt(st.kp, 1) + ' %';
+  document.getElementById('s-kp').textContent = st.kp <= 5 ? 'Проходит ПК (<= 5 %)' : (st.kp <= 15 ? 'Только без ПК' : 'Нарушение СанПиН');
+  document.getElementById('m-kp').className = 'metric ' + (st.kp <= 5 ? 'ok' : (st.kp <= 15 ? 'warn' : 'danger'));
+
+  document.getElementById('v-life').textContent = Math.round(lifeH).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ч';
+  document.getElementById('s-life').textContent = `${fmt(lifeY,1)} лет при +${st.tc} °C`;
+  document.getElementById('m-life').className = 'metric ' + (lifeH >= 25000 ? 'ok' : (lifeH >= 12000 ? 'warn' : 'danger'));
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (iRms > 18 || st.kp > 15 || lifeH < 10000){
+    pill.className = 'status-pill danger';
+    pill.textContent = `НАРУШЕНИЕ: I=${fmt(iRms,1)} А · K_п=${fmt(st.kp,0)} %`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Критическое отклонение параметров LED-группы</strong>При THD_I = ${st.thd} % истинный PF падает до <b>${fmt(pf,3)}</b>, ток I_RMS = <b>${fmt(iRms,2)} А</b> (потери в кабеле ${fmt(pLoss,1)} Вт), пульсация K_п = <b>${fmt(st.kp,1)} %</b>, ресурс конденсатора ${Math.round(lifeH)} ч (${fmt(lifeY,1)} года). Требуется драйвер с Active PFC, низким K_п и отводом тепла.`;
+  } else if (iRms > 16 || st.kp > 5 || lifeH < 25000){
+    pill.className = 'status-pill warn';
+    pill.textContent = `ГРАНИЧНЫЙ РЕЖИМ (K_п=${fmt(st.kp,1)} %)`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Граничный режим эксплуатации</strong>Ток I_RMS = ${fmt(iRms,2)} А (линию 3,6 кВт следует делить минимум на 2 группы по C10/C16), пульсация K_п = ${fmt(st.kp,1)} % (для рабочих мест с ПК требуется &lt;= 5 % по СанПиН 1.2.3685-21), ресурс при +${st.tc} °C составляет ${Math.round(lifeH)} ч.`;
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: PF=${fmt(pf,2)} · K_п=${fmt(st.kp,1)} %`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный режим (ГОСТ IEC 61000-3-2-2021, СанПиН 1.2.3685-21)</strong>Двухкаскадный драйвер с активным PFC обеспечивает PF = <b>${fmt(pf,3)}</b>, пульсации <b>${fmt(st.kp,1)} %</b> (&lt;= 5 % для ПК) и ресурс электролита <b>${Math.round(lifeH)} ч</b> (${fmt(lifeY,1)} лет).`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: PF и I_RMS от THD_I
+  {
+    const { ctx, w, h } = setupCanvas('cv-pf');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:52, r:48, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = thd => pad.l + (thd / 150) * pw;
+    const yPf = pf => pad.t + ph - ((pf - 0.4) / 0.65) * ph;
+    const yI  = i  => pad.t + ph - ((i - 10) / 22) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 0; t <= 150; t += 30){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + '%', x, pad.t + ph + 16);
+    }
+    for (let p = 0.5; p <= 1.0; p += 0.1){
+      const y = yPf(p); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#1E3A5F'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(p,1), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Коэффициент гармонических искажений тока THD_I, %', pad.l + pw/2, h - 6);
+
+    // Линия порога C16 (16 А)
+    const y16 = yI(16);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y16); ctx.lineTo(pad.l + pw, y16); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Номинал C16 = 16 А', pad.l + 6, y16 - 5);
+
+    // Кривая PF(THD)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = 0; t <= 150; t += 2){
+      const pf = st.cosPhi / Math.sqrt(1 + (t/100)*(t/100));
+      const x = xOf(t), y = yPf(pf);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Кривая I_RMS(THD)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let t = 0; t <= 150; t += 2){
+      const pf = st.cosPhi / Math.sqrt(1 + (t/100)*(t/100));
+      const i = (st.pKw * 1000) / (230 * pf);
+      const x = xOf(t), y = Math.max(pad.t, Math.min(pad.t + ph, yI(i)));
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Правая ось для I_RMS
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    [12, 16, 20, 24, 28].forEach(i => ctx.fillText(i + ' А', pad.l + pw + 5, yI(i) + 4));
+
+    // Живые маркеры
+    const curPf = st.cosPhi / Math.sqrt(1 + (st.thd/100)*(st.thd/100));
+    const curI = (st.pKw * 1000) / (230 * curPf);
+    const mx = xOf(st.thd);
+    ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.arc(mx, yPf(curPf), 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(mx, Math.max(pad.t, yI(curI)), 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const pLoss = curI * curI * 0.560;
+    document.getElementById('eq-pf').innerHTML =
+      `PF = ${fmt(st.cosPhi,2)} / √(1 + ${fmt(st.thd/100,2)}²) = <b>${fmt(curPf,4)}</b>;  I_RMS = <b>${fmt(curI,2)} А</b>;  P_пот (40 м, 2,5 мм²) = <b>${fmt(pLoss,1)} Вт</b>`;
+  }
+
+  // График 2: Пульсации E(t) на 100 Гц
+  {
+    const { ctx, w, h } = setupCanvas('cv-ripple');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const lim = Number(document.getElementById('sel-room').value);
+    const Eavg = 400;
+    const dE = Eavg * (st.kp / 100);
+    const Emax = Eavg + dE, Emin = Eavg - dE;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + (t / 20) * pw; // 0..20 мс (2 периода 100 Гц)
+    const yOf = e => pad.t + ph - ((e - 200) / 400) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 0; t <= 20; t += 5){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + ' мс', x, pad.t + ph + 16);
+    }
+    for (let e = 200; e <= 600; e += 100){
+      const y = yOf(e); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(String(e), pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Коридор нормы СанПиН
+    const dLim = Eavg * (lim / 100);
+    ctx.fillStyle = 'rgba(29,91,55,0.08)';
+    ctx.fillRect(pad.l, yOf(Eavg + dLim), pw, yOf(Eavg - dLim) - yOf(Eavg + dLim));
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOf(Eavg + dLim)); ctx.lineTo(pad.l + pw, yOf(Eavg + dLim));
+    ctx.moveTo(pad.l, yOf(Eavg - dLim)); ctx.lineTo(pad.l + pw, yOf(Eavg - dLim));
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`Коридор СанПиН <= ${lim} %`, pad.l + pw - 4, yOf(Eavg + dLim) - 4);
+
+    // Волна E(t)
+    const ok = st.kp <= lim;
+    ctx.strokeStyle = ok ? '#1E3A5F' : '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = 0; t <= 20; t += 0.2){
+      const e = Eavg + dE * Math.sin(2 * Math.PI * 0.1 * t);
+      const x = xOf(t), y = yOf(e);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Маркер пика
+    ctx.fillStyle = ok ? '#1E3A5F' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xOf(2.5), yOf(Emax), 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillText(`E_max = ${fmt(Emax,0)} лк`, xOf(2.5) + 8, yOf(Emax) - 4);
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Время t, мс (частота пульсации 100 Гц, E_ср = 400 лк)', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-kp').innerHTML =
+      `K_п = (${fmt(Emax,0)} − ${fmt(Emin,0)}) / (2 · 400) · 100 % = <b>${fmt(st.kp,1)} %</b> — ${ok ? 'ПРОХОДИТ' : 'НЕ ПРОХОДИТ'} предел СанПиН 1.2.3685-21 (<= ${lim} %)`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Закон Аррениуса L(T)
+  {
+    const { ctx, w, h } = setupCanvas('cv-life');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const pad = { l:60, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + ((t - 55) / 50) * pw;
+    const maxL = st.l0 * 2;
+    const yOf = l => pad.t + ph - (Math.min(l, maxL) / maxL) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 55; t <= 105; t += 10){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+' + t + '°', x, pad.t + ph + 16);
+    }
+    for (let k = 0; k <= 4; k++){
+      const lv = (maxL / 4) * k;
+      const y = yOf(lv); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(lv/1000) + ' тыс.', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Порог 25 000 ч (10 лет)
+    const y25 = yOf(25000);
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y25); ctx.lineTo(pad.l + pw, y25); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Ориентир 25 000 ч (10 лет)', pad.l + pw - 4, y25 - 4);
+
+    // Кривая Аррениуса
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let t = 55; t <= 105; t += 1){
+      const lv = st.l0 * Math.pow(2, (65 - t) / 10);
+      const x = xOf(t), y = yOf(lv);
+      if (t === 55) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curL = st.l0 * Math.pow(2, (65 - st.tc) / 10);
+    const mx = xOf(st.tc), my = yOf(curL);
+    ctx.fillStyle = curL < 15000 ? '#9B1C1C' : '#15261F';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillText(`${Math.round(curL)} ч (${fmt(curL/2500,1)} л)`, Math.min(mx + 8, pad.l + pw - 115), Math.max(pad.t + 14, my - 6));
+
+    ctx.fillStyle = '#1A1D20'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Рабочая температура электролитического конденсатора T_c, °C', pad.l + pw/2, h - 6);
+
+    document.getElementById('eq-life').innerHTML =
+      `L(+${st.tc} °C) = ${Math.round(st.l0)} · 2^((65 − ${st.tc})/10) = <b>${Math.round(curL)} ч</b> (${fmt(curL/2500,2)} лет при 2500 ч/год)`;
+  }
+
+  // График 4: Тепловой баланс светильника 100 Вт
+  {
+    const { ctx, w, h } = setupCanvas('cv-heat');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const etaDr = Number(document.getElementById('rng-etadr').value);
+    const etaOpt = Number(document.getElementById('rng-etaopt').value);
+    document.getElementById('val-etadr').textContent = fmt(etaDr, 2);
+    document.getElementById('val-etaopt').textContent = fmt(etaOpt, 2);
+
+    const pDr = 100 * (1 - etaDr);
+    const pLed = 100 * etaDr;
+    const pLight = pLed * etaOpt;
+    const pHeatLed = pLed * (1 - etaOpt);
+    const pHeatTot = pDr + pHeatLed;
+
+    document.getElementById('svg-led-heat').textContent = `Свет: ${fmt(pLight,1)} Вт · Тепло: ${fmt(pHeatTot,1)} Вт`;
+
+    const pad = { l:52, r:20, t:26, b:44 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 100) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 100; v += 20){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' Вт', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bars = [
+      { lbl:'Потери драйвера', v:pDr, c:'#8A6B3B' },
+      { lbl:'Тепло LED-матрицы', v:pHeatLed, c:'#9B1C1C' },
+      { lbl:'Всего тепло', v:pHeatTot, c:'#8A530B' },
+      { lbl:'Видимый свет', v:pLight, c:'#1D5B37' }
+    ];
+    const bw = pw / bars.length;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 26, y, 52, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1) + ' Вт', cx, y - 5);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-heat').innerHTML =
+      `P_тепло = 100 · (1 − ${fmt(etaDr,2)} · ${fmt(etaOpt,2)}) = <b>${fmt(pHeatTot,2)} Вт</b> (драйвер ${fmt(pDr,2)} Вт + LED ${fmt(pHeatLed,2)} Вт; свет <b>${fmt(pLight,2)} Вт</b>)`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

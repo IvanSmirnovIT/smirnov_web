@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 67. Компенсация реактивной мощности (УКМ) и фильтры гармоник — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 67. Компенсация реактивной мощности (УКМ) и фильтры гармоник</h1>
+        <p>Интерактивный стенд (Тип Г): расчёт Q_к (Приказ № 380), параллельный резонанс h_р и дроссели p = 7 % / 14 %</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">Приказ Минэнерго № 380</span>
+      <span class="norm-tag">ГОСТ IEC 60831-1-2017</span>
+      <span class="norm-tag">ГОСТ Р 56744-2015</span>
+      <span class="norm-tag">ПУЭ-7 гл. 5.6</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема ТП + цех + УКРМ (резонанс и p %)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Треугольник мощностей и резонанс h_р</button>
+    <button class="tab-btn" data-tab="2">§ 3. Дроссели p = 7 %/14 % и перекомпенсация</button>
+    <button class="tab-btn" data-tab="3">§ 4. УКРМ/АФГ/SVG, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Однолинейная схема: ТМГ-630/10/0,4 — ГРЩ — Цех (400 кВт + ЧРП) ∥ УКРМ</h2>
+          <span class="status-pill st-ok" id="g-status">РАССТРОЕНА (p = 7 %)</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="ukm-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#161A1D">ПАРАЛЛЕЛЬНЫЙ КОНТУР L_тр || (L_др + C) НА ШИНАХ 0,4 кВ ГРЩ</text>
+            <text id="svg-sub" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#1E3A5F">ТМГ-630 (S_кз = 11,45 МВА) | Q_к = 250 квар</text>
+
+            <!-- 10 kV & Transformer -->
+            <line x1="36" y1="62" x2="36" y2="210" stroke="#161A1D" stroke-width="3"/>
+            <text x="24" y="54" font-family="Consolas,monospace" font-size="10" font-weight="700">10 кВ</text>
+            <line x1="36" y1="136" x2="96" y2="136" stroke="#161A1D" stroke-width="1.8"/>
+            <circle cx="120" cy="136" r="22" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.8"/>
+            <circle cx="156" cy="136" r="22" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.8"/>
+            <text x="138" y="104" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">ТМГ-630/10</text>
+            <text x="138" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">u_к=5,5 %, L_тр</text>
+            <line x1="178" y1="136" x2="265" y2="136" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- 0.4 kV Bus -->
+            <line x1="265" y1="64" x2="265" y2="295" stroke="#1E3A5F" stroke-width="3.5"/>
+            <text x="265" y="54" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">ШИНЫ 0,4 кВ ГРЩ</text>
+            <text id="txt-bus-u" x="155" y="218" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">U_шины = 400,0 В</text>
+            <text id="txt-bus-tg" x="155" y="236" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">tg φ = 0,339 (≤ 0,35)</text>
+            <text id="txt-bus-i" x="155" y="254" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">I: 801,9 → 607,7 А</text>
+
+            <!-- Upper Branch: Workshop Load + VFD -->
+            <line x1="265" y1="112" x2="340" y2="112" stroke="#161A1D" stroke-width="1.8"/>
+            <!-- QF1 -->
+            <g transform="translate(340,98)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="10" y2="14" stroke-width="1.6"/>
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.7"/>
+              <line x1="32" y1="14" x2="62" y2="14" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <line x1="402" y1="112" x2="545" y2="112" stroke="#161A1D" stroke-width="1.8"/>
+            <rect x="545" y="68" width="248" height="92" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text x="669" y="88" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">Цех: АД + ЧРП (h = 5, 7)</text>
+            <text id="txt-ld-pq" x="669" y="108" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">P = 400 кВт | Q_нагр = 385,5 квар</text>
+            <text id="txt-ld-pf" x="669" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">cos φ₁ = 0,72 (tg φ₁ = 0,964)</text>
+            <text x="669" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Инжекция гармоник I₅ (250 Гц), I₇ (350 Гц)</text>
+
+            <!-- Lower Branch: UKRM (QF2 + Detuning Reactor + Capacitor Bank) -->
+            <line x1="265" y1="238" x2="340" y2="238" stroke="#161A1D" stroke-width="1.8"/>
+            <g transform="translate(340,224)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="10" y2="14" stroke-width="1.6"/>
+              <line x1="6" y1="10" x2="14" y2="18" stroke-width="1.3"/><line x1="14" y1="10" x2="6" y2="18" stroke-width="1.3"/>
+              <line x1="10" y1="14" x2="32" y2="6" stroke-width="1.7"/>
+              <line x1="32" y1="14" x2="62" y2="14" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 20 L 44 20 L 44 14" stroke-width="1.2"/>
+              <path d="M 48 14 A 4 4 0 0 0 56 14" stroke-width="1.2"/>
+            </g>
+            <line x1="402" y1="238" x2="435" y2="238" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- UKRM Cabinet Box -->
+            <rect id="ukm-box" x="435" y="178" width="358" height="134" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.6"/>
+            <text id="txt-ukm-h" x="448" y="198" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">УКРМ РАССТРОЕННАЯ (p = 7 %, f_р = 189 Гц)</text>
+
+            <!-- Detuning Reactor (GOST inductor) -->
+            <g id="grp-reactor">
+              <path d="M 448 238 A 8 8 0 0 1 464 238 A 8 8 0 0 1 480 238 A 8 8 0 0 1 496 238" fill="none" stroke="#1E3A5F" stroke-width="2"/>
+              <line x1="448" y1="226" x2="496" y2="226" stroke="#1E3A5F" stroke-width="1.2"/>
+              <text id="txt-p" x="472" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">p = 7 %</text>
+            </g>
+            <line x1="496" y1="238" x2="532" y2="238" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- Capacitor Bank Symbol (GOST two parallel plates) -->
+            <line x1="532" y1="220" x2="532" y2="256" stroke="#161A1D" stroke-width="2.4"/>
+            <line x1="544" y1="220" x2="544" y2="256" stroke="#161A1D" stroke-width="2.4"/>
+            <line x1="544" y1="238" x2="572" y2="238" stroke="#161A1D" stroke-width="1.8"/>
+            <text id="txt-uc" x="538" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#161A1D">U_C=430,1 В</text>
+
+            <!-- Discharge Resistor (GOST rectangle) -->
+            <rect x="572" y="229" width="24" height="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="584" y="223" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#6B7280">R_разр</text>
+
+            <!-- UKRM Readout inside cabinet -->
+            <text id="txt-ukm-1" x="615" y="224" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Q_к нетто: 250 квар</text>
+            <text id="txt-ukm-2" x="615" y="242" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Банки: 440 В (281,3)</text>
+            <text id="txt-ukm-3" x="615" y="260" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">Резонанс h=5,7: НЕТ</text>
+            <text id="txt-ukm-4" x="615" y="278" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Ступень 50: 0,66 мГн</text>
+            <text id="txt-ukm-5" x="615" y="294" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">C_Δ = 356,5 мкФ</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ 2.728, ГОСТ Р 56744-2015):</text>
+            <g transform="translate(36,360)">
+              <line x1="6" y1="6" x2="6" y2="20" stroke="#161A1D" stroke-width="1.8"/>
+              <line x1="12" y1="6" x2="12" y2="20" stroke="#161A1D" stroke-width="1.8"/>
+              <text x="22" y="16" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">C — батарея конденсаторов (ГОСТ IEC 60831-1)</text>
+              <path d="M 0 32 A 5 5 0 0 1 10 32 A 5 5 0 0 1 20 32" fill="none" stroke="#1E3A5F" stroke-width="1.4"/>
+              <text x="28" y="34" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">L — антирезонансный дроссель (p = 7 % / 14 %)</text>
+            </g>
+            <g transform="translate(390,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (× комм., ⊓ тепл., ⊂ эл.-магн.)</text>
+              <rect x="6" y="26" width="18" height="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="48" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R_разр — разрядный резистор (ПУЭ-7 гл. 5.6)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Факт tg φ / cos φ</div><div class="m-val" id="m1-v">0,339</div><div class="m-sub" id="m1-s">cos φ = 0,947 (≤ 0,35)</div></div>
+          <div class="metric"><div class="m-lbl">Частота контура</div><div class="m-val" id="m2-v">189,0 Гц</div><div class="m-sub" id="m2-s">h_р = 3,78 (p = 7 %)</div></div>
+          <div class="metric"><div class="m-lbl">Напряжение U_C</div><div class="m-val" id="m3-v">430,1 В</div><div class="m-sub" id="m3-s">банки ≥ 440 В</div></div>
+          <div class="metric"><div class="m-lbl">Снижение ΔP (I²R)</div><div class="m-val" id="m4-v">−42,2 %</div><div class="m-sub" id="m4-s">I: 801,9 → 610 А</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии работы УКРМ</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1"><strong>Задача 1: Цех 400 кВт</strong><span>Q_к=250 квар, p=7 %, tg φ=0,339</span></button>
+          <button class="preset-btn" data-preset="t2"><strong>Задача 2: Резонанс h=5</strong><span>Голая УКРМ 450 квар → M_р=5,68×</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Дроссель 14 %</strong><span>f_р=133,6 Гц, U_C=465,1 В (480 В)</span></button>
+          <button class="preset-btn" data-preset="night"><strong>Ночь: перекомпенсация</strong><span>P=40 кВт, 250 квар → U=428,9 В</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn" id="btn-p0">Без дросселя (0 %)</button>
+          <button class="tgl-btn active" id="btn-p7">p = 7 % (189 Гц)</button>
+          <button class="tgl-btn" id="btn-p14">p = 14 % (134 Гц)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-tap0">Отпайка U₀ = 400 В</button>
+          <button class="tgl-btn" id="btn-tap5">Отпайка +5 % (420 В)</button>
+        </div>
+
+        <div class="verdict v-ok" id="g-verdict">
+          Расстроенная УКРМ 250 квар (p = 7 %, f_р = 189 Гц) снижает tg φ до 0,339 (выполнен Приказ № 380 ≤ 0,35), исключает резонанс на 5-й и 7-й гармониках и снижает потери в трансформаторе и кабеле на 42 %. Требуются банки 440 В (Q_Cн = 281,3 квар).
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры цеха и батареи</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Активная нагрузка P (кВт) <span id="v-p">400 кВт</span></label><input type="range" id="s-p" min="40" max="600" step="10" value="400"></div>
+            <div class="ctrl"><label>Исходный cos φ₁ <span id="v-pf1">0,72</span></label><input type="range" id="s-pf1" min="0.55" max="0.92" step="0.01" value="0.72"></div>
+            <div class="ctrl"><label>Включённая Q_к (квар) <span id="v-qk">250 квар</span></label><input type="range" id="s-qk" min="0" max="500" step="25" value="250"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Снижение тока и потерь I²R от целевого cos φ₂</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Целевой cos φ₂ <span id="v-p1-pf2">0,95</span></label><input type="range" id="s-p1-pf2" min="0.80" max="0.99" step="0.01" value="0.95"></div>
+          <div class="ctrl"><label>Искажение тока ЧРП THD_I (%) <span id="v-p1-thd">0 %</span></label><input type="range" id="s-p1-thd" min="0" max="80" step="5" value="0"></div>
+        </div>
+        <canvas class="plot" id="c-tri"></canvas>
+        <div class="equation" id="eq-tri">Q_к = 254,07 квар | S: 555,6 → 421,1 кВА | I: 801,9 → 607,7 А (−24,21 %) | Потери ΔP: −42,56 %</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Параллельный резонанс h_р = √(S_кз / Q_к) и усиление M_р</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Мощность ТП S_тр (кВА) <span id="v-p2-str">630 кВА</span></label><input type="range" id="s-p2-str" min="400" max="1600" step="100" value="630"></div>
+          <div class="ctrl"><label>Напряжение КЗ u_к (%) <span id="v-p2-uk">5,5 %</span></label><input type="range" id="s-p2-uk" min="4.5" max="6.5" step="0.5" value="5.5"></div>
+        </div>
+        <canvas class="plot" id="c-res"></canvas>
+        <div class="equation" id="eq-res">ТМГ-630 (S_кз=11,45 МВА): 250 квар → h_р=6,77 (≈7, M=4,23×) | 450 квар → h_р=5,05 (≈5, M=5,68×)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Дроссели p = 0 / 5,67 / 7 / 14 %: рост U_C и паспортная Q_Cн</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Напряжение сети U (В) <span id="v-p3-u">400 В</span></label><input type="range" id="s-p3-u" min="390" max="420" step="5" value="400"></div>
+          <div class="ctrl"><label>Требуемая Q_к нетто (квар) <span id="v-p3-q">250 квар</span></label><input type="range" id="s-p3-q" min="50" max="450" step="25" value="250"></div>
+        </div>
+        <canvas class="plot" id="c-detune"></canvas>
+        <div class="equation" id="eq-detune">p=7 % (189 Гц): U_C=430,1 В, банки 440 В → Q_Cн=281,3 квар | p=14 % (134 Гц): U_C=465,1 В, 480 В → 309,6 квар</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Ночная перекомпенсация: подъём напряжения U_шины на отпайках</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Ночная активная P_ночь (кВт) <span id="v-p4-pn">40 кВт</span></label><input type="range" id="s-p4-pn" min="10" max="200" step="10" value="40"></div>
+          <div class="ctrl"><label>Залипшая ступень Q_к (квар) <span id="v-p4-qn">250 квар</span></label><input type="range" id="s-p4-qn" min="0" max="400" step="25" value="250"></div>
+        </div>
+        <canvas class="plot" id="c-night"></canvas>
+        <div class="equation" id="eq-night">Ночью при 40 кВт и 250 квар: U₀=400 В → 407,2 В (+1,80 %) | Отпайка +5 % (420 В) → 428,9 В (247,6 В фазн.!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение технологий компенсации реактивной мощности</h2></div>
+        <table class="acad">
+          <thead><tr><th>Решение</th><th>Время</th><th>Гармоники</th><th>Резонанс</th><th>CAPEX</th></tr></thead>
+          <tbody>
+            <tr><td><strong>УКРМ классическая</strong></td><td>10–60 с</td><td>Усиливает (h=5,7)</td><td>Высокий</td><td>1,0×</td></tr>
+            <tr><td><strong>УКРМ расстроенная (7/14 %)</strong></td><td>5–60 с</td><td>Нейтральна (h &gt; h_р)</td><td>Исключён</td><td>1,4–1,9×</td></tr>
+            <tr><td><strong>ФКУ (настроенный фильтр)</strong></td><td>10–60 с</td><td>Поглощает h=5,7,11</td><td>При старении C</td><td>2,2–3,0×</td></tr>
+            <tr><td><strong>АФГ (активный фильтр)</strong></td><td>1–15 мс</td><td>Активно гасит (THD&lt;5 %)</td><td>Нет</td><td>4,0–6,5×</td></tr>
+            <tr><td><strong>SVG / STATCOM</strong></td><td>5–20 мс</td><td>Не усиливает / гасит</td><td>Нет</td><td>3,5–5,5×</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист проектирования и эксплуатации УКРМ</h2></div>
+        <ol class="check-list">
+          <li><strong>Норма Приказа № 380:</strong> для сетей &lt; 1 кВ в часы больших нагрузок (07:00–23:00) `tg φ ≤ 0,35` (`cos φ ≥ 0,944`); ночью переток в сеть запрещён.</li>
+          <li><strong>Аудит гармоник до покупки:</strong> если доля нелинейной нагрузки &gt; 15–20 % или `THD_U &gt; 2–3 %`, «голую» УКРМ ставить запрещено.</li>
+          <li><strong>Выбор расстройки p:</strong> `p = 7 %` (189 Гц) для промцехов с ЧРП; `p = 14 %` (134 Гц) при сильной 3-й гармонике (150 Гц).</li>
+          <li><strong>Номинал банок:</strong> никогда не ставьте банки 400 В с дросселем! При `p = 7 %` — минимум `440/480 В`; при `p = 14 %` — `480/525 В` (ГОСТ IEC 60831-1-2017).</li>
+          <li><strong>Мелкая ступень:</strong> схема `25+25+50+50+50+50` исключает перекомпенсацию и ночной подъём напряжения до 429–435 В.</li>
+          <li><strong>Размещение и окупаемость:</strong> распределённая УКРМ ближе к нагрузке разгружает кабели и окупается за ~0,84–1,49 года.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> сначала считайте `Q_к = P·(tg φ₁ − tg φ₂)` под норму `tg φ ≤ 0,35`, затем проверяйте `h_р = √(S_кз / Q_к)` и спектр гармоник. В сети с ЧРП ставьте <strong>расстроенную УКРМ</strong> (`p = 7 % / 14 %`, банки `440/480/525 В`); для резкопеременных нагрузок и жёсткого THD — <strong>SVG или АФГ</strong>.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> обслуживание, замена банок, дросселей и предохранителей внутри шкафов УКРМ выполняется только квалифицированным персоналом по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> при снятом напряжении и <strong>после полного разряда конденсаторов</strong> (выдержка времени по паспорту и ПУЭ-7 гл. 5.6 с проверкой отсутствия остаточного напряжения на каждой клемме).
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>Приказ Минэнерго России от 23.06.2015 № 380</strong> — предельные значения `tg φ` (`≤ 0,35` до 1 кВ).</li>
+          <li><strong>ГОСТ IEC 60831-1-2017</strong> (введ. с 01.01.2025) и <strong>ГОСТ IEC 60831-2-2017</strong> — силовые шунтирующие конденсаторы.</li>
+          <li><strong>ГОСТ Р 56744-2015</strong> — комплектные УКРМ; <strong>ПУЭ-7 гл. 5.6</strong>; <strong>IEC 61642</strong>; <strong>ГОСТ 32144-2013</strong>.</li>
+          <li>Giha Yidi S.A. et al. (2024). Reactive Power Compensation with Power Quality Problems. <em>Electricity</em>, 5(3). <a href="https://doi.org/10.3390/electricity5030032" target="_blank" rel="noopener">DOI: 10.3390/electricity5030032</a></li>
+          <li>Hyla M., Latko A. (2024). Advanced Static Var Generator in Mine Hoisting. <em>Energies</em>, 17(15). <a href="https://doi.org/10.3390/en17153628" target="_blank" rel="noopener">DOI: 10.3390/en17153628</a></li>
+          <li>Wang Y. et al. (2022). Integrated Harmonic Suppression & Q Compensation. <em>Symmetry</em>, 14(7). <a href="https://doi.org/10.3390/sym14071347" target="_blank" rel="noopener">DOI: 10.3390/sym14071347</a></li>
+          <li>Rauch J., Brückl O. (2023). Optimal Q Compensation in Distribution Grids. <em>Electricity</em>, 4(1). <a href="https://doi.org/10.3390/electricity4010006" target="_blank" rel="noopener">DOI: 10.3390/electricity4010006</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 66</em> мы защитили нейтраль от 3-й гармоники; здесь исключили резонанс УКРМ; в <em>Лекции 68</em> разберём главного потребителя реактивной мощности — асинхронный двигатель, его пуск и защиту.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1',
+    pPct: 7,
+    tap5: false,
+    P: 400,
+    pf1: 0.72,
+    Qk: 250,
+    pf2: 0.95,
+    thdI: 0,
+    sTr: 630,
+    uK: 5.5,
+    uNet: 400,
+    qNetto: 250,
+    pNight: 40,
+    qNight: 250
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1') {
+      state.P = 400; state.pf1 = 0.72; state.Qk = 250; state.pPct = 7; state.tap5 = false;
+    } else if (name === 't2') {
+      state.P = 400; state.pf1 = 0.72; state.Qk = 450; state.pPct = 0; state.tap5 = false;
+    } else if (name === 't3') {
+      state.P = 400; state.pf1 = 0.72; state.Qk = 250; state.pPct = 14; state.tap5 = false;
+    } else if (name === 'night') {
+      state.P = 40; state.pf1 = 0.80; state.Qk = 250; state.pPct = 7; state.tap5 = true;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-p').value = state.P;
+    $('s-pf1').value = state.pf1;
+    $('s-qk').value = state.Qk;
+    $('btn-p0').classList.toggle('active', state.pPct === 0);
+    $('btn-p7').classList.toggle('active', state.pPct === 7);
+    $('btn-p14').classList.toggle('active', state.pPct === 14);
+    $('btn-tap0').classList.toggle('active', !state.tap5);
+    $('btn-tap5').classList.toggle('active', state.tap5);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-p0').addEventListener('click', () => { state.pPct = 0; syncInputs(); updateAll(); });
+  $('btn-p7').addEventListener('click', () => { state.pPct = 7; syncInputs(); updateAll(); });
+  $('btn-p14').addEventListener('click', () => { state.pPct = 14; syncInputs(); updateAll(); });
+  $('btn-tap0').addEventListener('click', () => { state.tap5 = false; syncInputs(); updateAll(); });
+  $('btn-tap5').addEventListener('click', () => { state.tap5 = true; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-p', v => state.P = v);
+  bindR('s-pf1', v => state.pf1 = v);
+  bindR('s-qk', v => state.Qk = v);
+  bindR('s-p1-pf2', v => state.pf2 = v);
+  bindR('s-p1-thd', v => state.thdI = v);
+  bindR('s-p2-str', v => state.sTr = v);
+  bindR('s-p2-uk', v => state.uK = v);
+  bindR('s-p3-u', v => state.uNet = v);
+  bindR('s-p3-q', v => state.qNetto = v);
+  bindR('s-p4-pn', v => state.pNight = v);
+  bindR('s-p4-qn', v => state.qNight = v);
+
+  function updateSVG() {
+    $('v-p').textContent = fmt(state.P, 0) + ' кВт';
+    $('v-pf1').textContent = fmt(state.pf1, 2);
+    $('v-qk').textContent = fmt(state.Qk, 0) + ' квар';
+    $('v-p1-pf2').textContent = fmt(state.pf2, 2);
+    $('v-p1-thd').textContent = fmt(state.thdI, 0) + ' %';
+    $('v-p2-str').textContent = fmt(state.sTr, 0) + ' кВА';
+    $('v-p2-uk').textContent = fmt(state.uK, 1) + ' %';
+    $('v-p3-u').textContent = fmt(state.uNet, 0) + ' В';
+    $('v-p3-q').textContent = fmt(state.qNetto, 0) + ' квар';
+    $('v-p4-pn').textContent = fmt(state.pNight, 0) + ' кВт';
+    $('v-p4-qn').textContent = fmt(state.qNight, 0) + ' квар';
+
+    const tg1 = Math.tan(Math.acos(state.pf1));
+    const qLoad = state.P * tg1;
+    const qNet = qLoad - state.Qk;
+    const tgFact = qNet / state.P;
+    const pfFact = 1 / Math.sqrt(1 + tgFact * tgFact);
+    const s1 = state.P / state.pf1, s2 = Math.hypot(state.P, qNet);
+    const i1 = s1 * 1000 / (Math.sqrt(3) * 400);
+    const i2 = s2 * 1000 / (Math.sqrt(3) * 400);
+    const dpSave = (1 - (i2 / i1) ** 2) * 100;
+
+    const sKz = state.sTr / (state.uK / 100);
+    const pFrac = state.pPct / 100;
+    const u0 = state.tap5 ? 420 : 400;
+    const ua = (7.6 / 630) * 100;
+    const ur = Math.sqrt(Math.max(0.1, state.uK * state.uK - ua * ua));
+    const duPct = (state.P * ua + qNet * ur) / state.sTr;
+    const uBus = u0 * (1 - duPct / 100);
+
+    let hr, fr, mr = 1.0, resDanger = false;
+    if (state.pPct === 0) {
+      hr = state.Qk > 0 ? Math.sqrt(sKz / state.Qk) : 99;
+      fr = 50 * hr;
+      mr = state.Qk > 0 ? Math.sqrt(sKz * state.Qk) / Math.max(10, state.P) : 1;
+      resDanger = state.Qk > 0 && ((hr > 4.4 && hr < 5.6) || (hr > 6.4 && hr < 7.6));
+    } else {
+      hr = 1 / Math.sqrt(pFrac);
+      fr = 50 * hr;
+    }
+
+    const uC = uBus / (1 - pFrac);
+    const uCn = state.pPct === 14 ? 480 : state.pPct === 7 ? 440 : 400;
+    const qCn = state.Qk / (((400 / uCn) ** 2) / (1 - pFrac));
+    const overComp = qNet < -10;
+
+    $('svg-sub').textContent = 'ТМГ-' + state.sTr + ' (S_кз=' + fmt(sKz/1000,2) + ' МВА) | Q_к=' + state.Qk + ' квар';
+    $('txt-bus-u').textContent = 'U_шины = ' + fmt(uBus, 1) + ' В';
+    $('txt-bus-u').setAttribute('fill', uBus > 420 ? '#9B1C1C' : '#1E3A5F');
+    $('txt-bus-tg').textContent = 'tg φ = ' + fmt(tgFact, 3) + (overComp ? ' (ЁМК!)' : tgFact <= 0.35 ? ' (≤ 0,35)' : ' (> 0,35)');
+    $('txt-bus-tg').setAttribute('fill', overComp || tgFact > 0.35 ? '#9B1C1C' : '#1D5B37');
+    $('txt-bus-i').textContent = 'I: ' + fmt(i1,1) + ' → ' + fmt(i2,1) + ' А';
+
+    $('txt-ld-pq').textContent = 'P = ' + state.P + ' кВт | Q_нагр = ' + fmt(qLoad, 1) + ' квар';
+    $('txt-ld-pf').textContent = 'cos φ₁ = ' + fmt(state.pf1, 2) + ' (tg φ₁ = ' + fmt(tg1, 3) + ')';
+
+    $('grp-reactor').setAttribute('opacity', state.pPct > 0 ? '1' : '0.18');
+    $('txt-p').textContent = state.pPct > 0 ? ('p = ' + state.pPct + ' %') : 'без др.';
+    $('txt-uc').textContent = 'U_C=' + fmt(uC, 1) + ' В';
+
+    $('ukm-box').setAttribute('fill', resDanger || overComp ? '#FCECEC' : '#E9F3EC');
+    $('ukm-box').setAttribute('stroke', resDanger || overComp ? '#9B1C1C' : '#1D5B37');
+    $('txt-ukm-h').setAttribute('fill', resDanger || overComp ? '#9B1C1C' : '#1D5B37');
+    $('txt-ukm-h').textContent = state.pPct > 0
+      ? ('УКРМ РАССТРОЕННАЯ (p=' + state.pPct + ' %, f_р=' + fmt(fr,0) + ' Гц)')
+      : ('ГОЛАЯ УКРМ (h_р = ' + fmt(hr,2) + ', f_р = ' + fmt(fr,0) + ' Гц)');
+
+    $('txt-ukm-1').textContent = 'Q_к нетто: ' + state.Qk + ' квар';
+    $('txt-ukm-2').textContent = 'Банки: ' + uCn + ' В (Q_Cн=' + fmt(qCn,1) + ')';
+    $('txt-ukm-3').setAttribute('fill', resDanger ? '#9B1C1C' : '#1D5B37');
+    $('txt-ukm-3').textContent = resDanger ? ('РЕЗОНАНС! M_р = ' + fmt(mr,2) + '×') : 'Резонанс h=5,7: НЕТ';
+
+    $('m1-v').textContent = fmt(tgFact, 3);
+    $('m1-s').textContent = 'cos φ = ' + fmt(pfFact, 3) + (overComp ? ' (ёмк.)' : '');
+    $('m2-v').textContent = fmt(fr, 1) + ' Гц';
+    $('m2-s').textContent = 'h_р = ' + fmt(hr, 2);
+    $('m3-v').textContent = fmt(uC, 1) + ' В';
+    $('m3-s').textContent = 'банки ≥ ' + uCn + ' В';
+    $('m4-v').textContent = (dpSave >= 0 ? '−' : '+') + fmt(Math.abs(dpSave), 1) + ' %';
+    $('m4-s').textContent = 'I: ' + fmt(i1,0) + ' → ' + fmt(i2,0) + ' А';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (resDanger) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'РЕЗОНАНС h_р=' + fmt(hr,2);
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'АВАРИЙНЫЙ РЕЗОНАНС! Голая батарея ' + state.Qk + ' квар с ТМГ-' + state.sTr + ' попадает на h_р = ' + fmt(hr,2) + ' (' + fmt(fr,1) + ' Гц). Ток гармоники в банках усиливается в ' + fmt(mr,2) + '× — риск вздутия и выгорания предохранителей. Установите дроссель p = 7 % (189 Гц)!';
+    } else if (overComp) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'ПЕРЕКОМПЕНСАЦИЯ (' + fmt(uBus,1) + ' В)';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Ёмкостная перекомпенсация (Q_нетто = ' + fmt(qNet,1) + ' квар < 0)! Напряжение на шинах поднялось до ' + fmt(uBus,1) + ' В (фазное ' + fmt(uBus/Math.sqrt(3),1) + ' В), а на банках — до ' + fmt(uC,1) + ' В. Требуется отключение ступеней регулятором.';
+    } else if (tgFact > 0.35) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'НЕДОКОМПЕНСАЦИЯ (tg φ=' + fmt(tgFact,2) + ')';
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Фактический tg φ = ' + fmt(tgFact,3) + ' превышает предел 0,35 по Приказу Минэнерго № 380. Увеличьте мощность Q_к (расчётно требуется ' + fmt(state.P * (tg1 - 0.3287),1) + ' квар для cos φ = 0,95).';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = state.pPct > 0 ? ('НОРМА (p = ' + state.pPct + ' %)') : 'НОРМА (ЛИНЕЙНАЯ СЕТЬ)';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Приказ № 380 выполнен: tg φ = ' + fmt(tgFact,3) + ' ≤ 0,35 (cos φ = ' + fmt(pfFact,3) + '), потери I²R снижены на ' + fmt(dpSave,1) + ' %. При p = ' + state.pPct + ' % напряжение на банках U_C = ' + fmt(uC,1) + ' В (выбираются конденсаторы ' + uCn + ' В, Q_Cн = ' + fmt(qCn,1) + ' квар).';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawTriPlot() {
+    const { ctx, w, h } = setupCanvas('c-tri');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const tg1 = Math.tan(Math.acos(state.pf1));
+    const tg2 = Math.tan(Math.acos(state.pf2));
+    const qReq = Math.max(0, state.P * (tg1 - tg2));
+    const iRat = state.pf1 / state.pf2;
+    const pRat = iRat * iRat;
+    const df = 1 / Math.sqrt(1 + (state.thdI / 100) ** 2);
+    const pfTrue = state.pf2 * df;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText((i * 20) + '%', pad.l - 6, y + 3);
+    }
+
+    // Curves of I2/I1 and dP2/dP1 vs cos phi2 (0.75..0.99)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let c = 0.75; c <= 0.99; c += 0.01) {
+      const x = pad.l + ((c - 0.75) / 0.24) * pw;
+      const y = pad.t + ph - (Math.min(1, state.pf1 / c)) * ph;
+      if (c === 0.75) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let c = 0.75; c <= 0.99; c += 0.01) {
+      const x = pad.l + ((c - 0.75) / 0.24) * pw;
+      const y = pad.t + ph - (Math.min(1, (state.pf1 / c) ** 2)) * ph;
+      if (c === 0.75) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const xm = pad.l + ((Math.max(0.75, state.pf2) - 0.75) / 0.24) * pw;
+    const ym = pad.t + ph - Math.min(1, pRat) * ph;
+    ctx.fillStyle = '#1D5B37';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Синий: ток I₂/I₁   — Зелёный: потери ΔP₂/ΔP₁ = (cos φ₁/cos φ₂)²', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [0.75, 0.80, 0.85, 0.90, 0.95, 0.99].forEach(c => ctx.fillText(fmt(c,2), pad.l + ((c - 0.75) / 0.24) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Целевой коэффициент мощности cos φ₂ (DPF)', pad.l + pw / 2, h - 4);
+
+    $('eq-tri').textContent = 'Q_к=' + fmt(qReq,1) + ' квар | I ↓ ' + fmt((1-iRat)*100,1) + ' % | ΔP ↓ ' + fmt((1-pRat)*100,1) + ' % | При THD_I=' + state.thdI + ' %: полный PF=' + fmt(pfTrue,3) + ' (конденсаторы не лечат THD!)';
+  }
+
+  function drawResPlot() {
+    const { ctx, w, h } = setupCanvas('c-res');
+    const pad = { l: 48, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const sKz = state.sTr / (state.uK / 100);
+    const maxH = 14;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 7; i++) {
+      const val = i * 2;
+      const y = pad.t + ph - (val / maxH) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText('h=' + val, pad.l - 6, y + 3);
+    }
+
+    // Danger bands h=5 and h=7
+    [5, 7].forEach(hd => {
+      const y1 = pad.t + ph - ((hd + 0.4) / maxH) * ph;
+      const y2 = pad.t + ph - ((hd - 0.4) / maxH) * ph;
+      ctx.fillStyle = 'rgba(155,28,28,0.14)';
+      ctx.fillRect(pad.l, y1, pw, y2 - y1);
+      ctx.fillStyle = '#9B1C1C'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText('h=' + hd + ' (' + (hd*50) + ' Гц)', w - pad.r - 4, (y1 + y2) / 2 + 3);
+    });
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let q = 60; q <= 700; q += 10) {
+      const hr = Math.sqrt(sKz / q);
+      const x = pad.l + ((q - 60) / 640) * pw;
+      const y = pad.t + ph - (Math.min(maxH, hr) / maxH) * ph;
+      if (q === 60) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Mark current Qk
+    const qMark = Math.max(60, Math.min(700, state.Qk || 250));
+    const hrM = Math.sqrt(sKz / qMark);
+    const xm = pad.l + ((qMark - 60) / 640) * pw;
+    const ym = pad.t + ph - (Math.min(maxH, hrM) / maxH) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    [100, 250, 450, 650].forEach(q => ctx.fillText(q + ' квар', pad.l + ((q - 60) / 640) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Включённая мощность ступеней УКРМ Q_к (квар)', pad.l + pw / 2, h - 4);
+
+    const q5 = sKz / 25, q7 = sKz / 49;
+    const mrM = Math.sqrt(sKz * qMark) / Math.max(40, state.P);
+    $('eq-res').textContent = 'ТМГ-' + state.sTr + ' (S_кз=' + fmt(sKz/1000,2) + ' МВА): h=7 при ' + fmt(q7,0) + ' квар, h=5 при ' + fmt(q5,0) + ' квар | При ' + qMark + ' квар: h_р=' + fmt(hrM,2) + ', M_р=' + fmt(mrM,2) + '×';
+  }
+
+  function drawDetunePlot() {
+    const { ctx, w, h } = setupCanvas('c-detune');
+    const pad = { l: 54, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const opts = [
+      { lbl: 'p=0 % (400 В)', p: 0, uCn: 400, col: '#9B1C1C' },
+      { lbl: 'p=5,67 % (440 В)', p: 0.0567, uCn: 440, col: '#8A6B3B' },
+      { lbl: 'p=7 % (440 В)', p: 0.07, uCn: 440, col: '#1D5B37' },
+      { lbl: 'p=14 % (480 В)', p: 0.14, uCn: 480, col: '#1E3A5F' },
+      { lbl: 'p=14 % (525 В)', p: 0.14, uCn: 525, col: '#3E454D' }
+    ];
+    const vals = opts.map(o => ({
+      ...o,
+      uC: state.uNet / (1 - o.p),
+      qCn: state.qNetto / (((400 / o.uCn) ** 2) / (1 - o.p))
+    }));
+    const maxQ = Math.max(400, vals[4].qCn * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxQ * i / 4, 0), pad.l - 6, y + 3);
+    }
+
+    const bw = Math.min(62, pw / 7);
+    const gap = (pw - bw * vals.length) / (vals.length + 1);
+    vals.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.qCn / maxQ) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col; ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.qCn, 0) + ' квар', x + bw / 2, y - 5);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '9px Consolas,monospace';
+      if (bh > 22) ctx.fillText(fmt(b.uC,0) + ' В', x + bw / 2, y + 14);
+      ctx.fillStyle = '#161A1D'; ctx.font = '9.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-detune').textContent = 'U=' + state.uNet + ' В, Q_нетто=' + state.qNetto + ' квар: p=7 % → U_C=' + fmt(vals[2].uC,1) + ' В (Q_Cн=' + fmt(vals[2].qCn,1) + ') | p=14 % → U_C=' + fmt(vals[3].uC,1) + ' В (480 В: ' + fmt(vals[3].qCn,1) + ' / 525 В: ' + fmt(vals[4].qCn,1) + ')';
+  }
+
+  function drawNightPlot() {
+    const { ctx, w, h } = setupCanvas('c-night');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const minU = 390, maxU = 445;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let u = 395; u <= 440; u += 10) {
+      const y = pad.t + ph - ((u - minU) / (maxU - minU)) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + ' В', pad.l - 6, y + 3);
+    }
+
+    // 440 V limit (+10% ГОСТ 32144) & 420 V warning
+    const y440 = pad.t + ph - ((440 - minU) / (maxU - minU)) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y440); ctx.lineTo(w - pad.r, y440); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ua = (7.6 / 630) * 100, ur = Math.sqrt(5.5*5.5 - ua*ua);
+    const qLoadN = state.pNight * 0.75;
+
+    [[400, '#1E3A5F'], [420, '#9B1C1C']].forEach(([u0, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let qk = 0; qk <= 400; qk += 20) {
+        const du = (state.pNight * ua + (qLoadN - qk) * ur) / 630;
+        const ub = u0 * (1 - du / 100);
+        const x = pad.l + (qk / 400) * pw;
+        const y = pad.t + ph - ((ub - minU) / (maxU - minU)) * ph;
+        if (qk === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const duCur = (state.pNight * ua + (qLoadN - state.qNight) * ur) / 630;
+    const u400 = 400 * (1 - duCur / 100), u420 = 420 * (1 - duCur / 100);
+    const xm = pad.l + (state.qNight / 400) * pw;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, pad.t + ph - ((u420 - minU) / (maxU - minU)) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('— Синий: отпайка 400 В   — Красный: отпайка +5 % (420 В)', pad.l + 4, pad.t - 6);
+    ctx.fillStyle = '#6B7280'; ctx.textAlign = 'center';
+    [0, 100, 200, 300, 400].forEach(q => ctx.fillText(q + ' квар', pad.l + (q / 400) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Залипшая / включённая мощность УКРМ ночью Q_к (квар)', pad.l + pw / 2, h - 4);
+
+    $('eq-night').textContent = 'Ночь P=' + state.pNight + ' кВт, Q_к=' + state.qNight + ' квар: при U₀=400 В → ' + fmt(u400,1) + ' В | при +5 % (420 В) → ' + fmt(u420,1) + ' В (фазн. ' + fmt(u420/Math.sqrt(3),1) + ' В)';
+  }
+
+  function drawAllPlots() {
+    drawTriPlot();
+    drawResPlot();
+    drawDetunePlot();
+    drawNightPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

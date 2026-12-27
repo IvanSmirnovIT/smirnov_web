@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 61. Резервное питание автоматизации DC: АКБ, DC-UPS и eFuse — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 61</div>
+        <h1 class="brand-title">Резервное питание автоматизации 24 В DC: расчёт АКБ, DC-UPS и eFuse</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 62040-1-2024</span>
+      <span class="norm-tag">ГОСТ IEC 62040-3-2024</span>
+      <span class="norm-tag">СП 6.13130 (2026)</span>
+      <span class="norm-tag">IEEE 485</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 DC-UPS + eFuse</button>
+    <button class="tab-btn" data-tab="1">§ 2. Баланс 22/48 Вт (Задача 1) и АКБ AGM/LFP (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Селективность eFuse vs MCB C4 (Задача 3) и Пейкерт</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник химий АКБ, защит DC и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: буферный DC-UPS 24 В, сброс некритичной шины и селективность eFuse</h2>
+      <p>Разделение на критичную (<code>22 Вт</code>) и некритичную (<code>48 Вт</code>) шины экономит <code>68,6 %</code> ёмкости АКБ. При КЗ в датчике обычный автомат <code>MCB C4</code> не срабатывает от БП <code>5 А</code> (<code>I_огр = 6 А</code>) и роняет шину за <code>1,33 мс</code>, а электронный <code>eFuse 2 А</code> удерживает <code>24 В</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: Ввод 230 В + SMPS 5 А + DC-UPS / АКБ + eFuse (DC_CRIT / DC_NONCRIT)</span>
+          <span class="status-pill" id="pill-main">НОРМА: eFuse ДЕРЖИТ 24 В ПРИ КЗ</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 резервного питания автоматизации 24 В DC с DC-UPS и eFuse">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СХЕМА Э3 — РЕЗЕРВНОЕ ПИТАНИЕ 24 В DC (DC-UPS 0 мс, СБРОС НАГРУЗКИ И eFuse)</text>
+            <text id="svg-hdr-st" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ЗАЩИТА: eFuse 2 А · СБРОС ВКЛ</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: ВВОД 230 В + SMPS 24 В / 5 А -->
+            <rect x="20" y="46" width="780" height="100" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — ВВОД 230 В AC И БУФЕРНЫЙ БП SMPS 24 В / 5 А (120 Вт, I_огр = 6,0 А)</text>
+
+            <line x1="36" y1="96" x2="90" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+            <!-- QF1 -->
+            <line x1="90" y1="96" x2="112" y2="86" stroke="#1A1D20" stroke-width="1.8"/>
+            <line x1="86" y1="92" x2="94" y2="100" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="94" y1="92" x2="86" y2="100" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M116,96 h5 v-6 h7 v6 h5" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <path d="M133,96 a4.5,4.5 0 0,1 9,0" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="142" y1="96" x2="195" y2="96" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="114" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1A1D20">QF1 C6</text>
+
+            <rect x="195" y="72" width="180" height="62" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text x="285" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">SMPS 24 В / 5 А (120 Вт)</text>
+            <text x="285" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">70 Вт нагр. + 49,7 Вт заряд</text>
+            <text x="285" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#1D5B37">КПД DC-UPS: 92 % (vs 74,8 % AC)</text>
+
+            <rect x="405" y="72" width="175" height="62" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="492" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">МОДУЛЬ DC-UPS (0 мс)</text>
+            <text x="492" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1A1D20">LVD = 21,0 В · AC Fail</text>
+            <text x="492" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#8A6B3B">Заряд 0,1·C (27,6 В / 1,8 А)</text>
+
+            <!-- АКБ с предохранителем у клеммы -->
+            <rect x="610" y="72" width="174" height="62" fill="#FFFFFF" stroke="#8A6B3B" stroke-width="1.4"/>
+            <text id="svg-bat-title" x="697" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A6B3B">АКБ AGM 24 В (12 А·ч)</text>
+            <text id="svg-bat-sub" x="697" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1A1D20">FU у клеммы + 4,0 мм²</text>
+            <text id="svg-bat-sub2" x="697" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Расчёт: 11,72 А·ч (4 ч, +10 °C)</text>
+            <line x1="375" y1="103" x2="405" y2="103" stroke="#9B1C1C" stroke-width="2.0"/>
+            <line x1="580" y1="103" x2="610" y2="103" stroke="#8A6B3B" stroke-width="2.0"/>
+
+            <!-- ЯРУС Б: ШИНА 24 В DC + eFuse / MCB + DC_CRIT / DC_NONCRIT -->
+            <rect x="20" y="160" width="780" height="186" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="176" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ШИНА 24 В DC: КРИТИЧНАЯ ГРУППА (22 Вт) И НЕКРИТИЧНАЯ СО СБРОСОМ (48 Вт)</text>
+
+            <!-- Общая шина 24 В -->
+            <line x1="492" y1="134" x2="492" y2="196" stroke="#9B1C1C" stroke-width="2.2"/>
+            <line id="svg-bus24" x1="80" y1="196" x2="720" y2="196" stroke="#1D5B37" stroke-width="2.8"/>
+            <text id="svg-ubus-lbl" x="390" y="190" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ШИНА 24,0 В DC (СТАБИЛЬНА)</text>
+
+            <!-- Ветвь 1: ПЛК + Модем (Критичная) -->
+            <line x1="140" y1="196" x2="140" y2="234" stroke="#1A1D20" stroke-width="1.6"/>
+            <rect x="118" y="210" width="44" height="18" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.2"/>
+            <text x="140" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">eF1</text>
+            <rect x="44" y="240" width="192" height="90" fill="#FFFFFF" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="140" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">DC_CRIT: ПЛК + GSM</text>
+            <text id="svg-plc-st" x="140" y="282" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">РАБОТАЕТ (24,0 В)</text>
+            <text x="140" y="302" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">22 Вт · 0,917 А (31,4 %)</text>
+            <text x="140" y="318" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Не отключается до LVD</text>
+
+            <!-- Ветвь 2: Уличный датчик (КЗ-тест: eFuse vs MCB C4) -->
+            <line x1="390" y1="196" x2="390" y2="234" stroke="#1A1D20" stroke-width="1.6"/>
+            <rect id="svg-prot-box" x="352" y="208" width="76" height="22" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.4"/>
+            <text id="svg-prot-txt" x="390" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">eFuse 2 А</text>
+            <rect id="svg-sens-box" x="280" y="240" width="220" height="90" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="390" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">ВЕТКА ДАТЧИКОВ (1,2 А)</text>
+            <text id="svg-fault-st" x="390" y="282" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ШТАТНЫЙ РЕЖИМ</text>
+            <text id="svg-fault-sub" x="390" y="302" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">Ограничение eFuse: 2,50 А</text>
+            <text id="svg-fault-sub2" x="390" y="318" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Остаток БП: 2,50 А (50 %)</text>
+
+            <!-- Ветвь 3: Некритичная шина со сбросом -->
+            <line x1="650" y1="196" x2="650" y2="234" stroke="#8A6B3B" stroke-width="1.6"/>
+            <rect x="612" y="208" width="76" height="22" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.2"/>
+            <text id="svg-shed-box" x="650" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#8A6B3B">СБРОС K_sh</text>
+            <rect x="540" y="240" width="236" height="90" fill="#FFFFFF" stroke="#8A6B3B" stroke-width="1.3"/>
+            <text x="658" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#8A6B3B">DC_NONCRIT: HMI + LED</text>
+            <text id="svg-nc-st" x="658" y="282" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#8A530B">СБРАСЫВАЕТСЯ ОТ АКБ</text>
+            <text x="658" y="302" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">48 Вт · 2,000 А (68,6 %!)</text>
+            <text x="658" y="318" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">Экономит 76,7 А·ч (12 ч AGM)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, ГОСТ IEC 62040-1-2024, СП 6.13130)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">QF1 — входной автомат 230 В (x, ⊓, ⊂); FU — плавкий предохранитель АКБ у плюсовой клеммы; eFuse — электронный предохранитель DC;</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">K_sh — реле сброса некритичной нагрузки (Load Shedding) по сигналу AC Fail; LVD — защита АКБ от глубокого разряда (21,0 В).</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-ubus">
+            <div class="metric-lbl">Шина 24 В при КЗ</div>
+            <div class="metric-val" id="v-ubus">24,0 В</div>
+            <div class="metric-sub" id="s-ubus">ПЛК работает</div>
+          </div>
+          <div class="metric" id="m-pbp">
+            <div class="metric-lbl">Мощность БП (с зар.)</div>
+            <div class="metric-val" id="v-pbp">119,7 Вт</div>
+            <div class="metric-sub" id="s-pbp">SMPS 24 В / 5 А</div>
+          </div>
+          <div class="metric" id="m-cagm">
+            <div class="metric-lbl">Расчёт AGM (+10 °C)</div>
+            <div class="metric-val" id="v-cagm">11,72 А·ч</div>
+            <div class="metric-sub" id="s-cagm">4 ч, со сбросом</div>
+          </div>
+          <div class="metric" id="m-clfp">
+            <div class="metric-lbl">Расчёт LiFePO₄ (8S)</div>
+            <div class="metric-val" id="v-clfp">6,35 А·ч</div>
+            <div class="metric-sub" id="s-clfp">в 1,85× меньше AGM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач и тест КЗ на ветке 24 В</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="efuse_kz" onclick="applyPreset('efuse_kz')">
+              Задача 3Б (норма): КЗ в датчике с eFuse 2 А (БП 5 А)
+              <small>eFuse ограничивает ветку на 2,50 А → шина 24 В стабильна, ПЛК жив!</small>
+            </button>
+            <button class="preset-btn" data-preset="mcb_kz" onclick="applyPreset('mcb_kz')">
+              Задача 3А (авария): КЗ в датчике с обычным MCB C4
+              <small>I_огр = 6 А (в 4,67× ниже отсечки DC!) → сброс ПЛК за 1,33 мс!</small>
+            </button>
+            <button class="preset-btn" data-preset="aut_12_shed" onclick="applyPreset('aut_12_shed')">
+              Задача 2А: Автономия 12 ч со сбросом (22 Вт, +10 °C)
+              <small>AGM = 35,17 А·ч (ряд 40 А·ч) vs LiFePO₄ = 19,04 А·ч (ряд 20 А·ч)</small>
+            </button>
+            <button class="preset-btn" data-preset="aut_12_noshed" onclick="applyPreset('aut_12_noshed')">
+              Задача 2Б (ошибка): 12 ч БЕЗ сброса некритичной шины (70 Вт)
+              <small>AGM раздувается до 111,89 А·ч (+76,73 А·ч переплаты!)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Защита ветки датчиков (Задача 3)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-ef" onclick="setProt('efuse')">eFuse 2 А (MOSFET)</button>
+            <button class="tgl-btn" id="btn-mcb" onclick="setProt('mcb')">Обычный MCB C4</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Режим ветки датчиков</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn" id="btn-ok" onclick="setFault(false)">Норма (1,2 А)</button>
+            <button class="tgl-btn active" id="btn-kz" onclick="setFault(true)">Глухое КЗ!</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Селективное отключение eFuse (5–100 мс)</strong>
+          Аварийный канал зажат на 2,50 А, остаётся 2,50 А (50 % БП) для ПЛК (0,917 А). Шина держит 24,0 В без просадки.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка времени автономии и сброса нагрузки</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Время автономии t</span><span class="ctrl-val" id="val-t">4 ч</span></div>
+              <input type="range" id="rng-t" min="1" max="24" step="1" value="4" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Сброс некритичной группы (48 Вт)</span></div>
+              <select id="sel-shed" onchange="updateAll()">
+                <option value="yes" selected>Включён (P_крит = 22 Вт, −68,6 %)</option>
+                <option value="no">Отключён (вся шина P = 70 Вт)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Баланс 24 В DC (Задача 1) и ёмкость АКБ AGM vs LiFePO₄ по IEEE 485 (Задача 2)</h2>
+      <p>Формула <code>C_ном = (P · t · k_age) / (U_ном · DoD · η_DC · k_t)</code> при <code>+10 °C</code> и <code>k_age = 1,25</code> показывает <code>1,85×</code> преимущество <code>LiFePO₄</code> и <code>3,18×</code> экономию от сброса нагрузки.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Баланс мощности БП SMPS (70 Вт + заряд АКБ)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-bal"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ёмкость АКБ (ток заряда 0,1·C)</span><span class="ctrl-val" id="val-cchg">18 А·ч</span></div>
+            <input type="range" id="rng-cchg" min="7" max="40" step="1" value="18" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Критичная нагрузка P_крит</span><span class="ctrl-val" id="val-pcr">22 Вт</span></div>
+            <input type="range" id="rng-pcr" min="10" max="50" step="2" value="22" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-bal">
+          P_крит = 22 Вт (0,917 А) + P_некрит = 48 Вт (2,0 А) = 70 Вт; + заряд 18 А·ч (1,8 А × 27,6 В = 49,68 Вт) → 119,68 Вт (SMPS 24 В / 5 А).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Расчётная ёмкость C_ном(t) — AGM vs LiFePO₄ (+10 °C)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-bat"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Время автономии t</span><span class="ctrl-val" id="val-t2">4 ч</span></div>
+            <input type="range" id="rng-t2" min="1" max="24" step="1" value="4" oninput="syncT(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Температура помещения</span></div>
+            <select id="sel-tbat" onchange="drawPanel1()">
+              <option value="25">+25 °C (k_t AGM = 1,00 / LFP = 1,00)</option>
+              <option value="10" selected>+10 °C (k_t AGM = 0,85 / LFP = 0,92)</option>
+              <option value="0">0 °C (AGM 0,75; заряд LFP запрещён!)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-bat">
+          22 Вт, 4 ч (+10 °C): AGM = 11,72 А·ч · LiFePO₄ = 6,35 А·ч (1,85×). На 12 ч: 35,17 vs 19,04 А·ч (без сброса 70 Вт: 111,89 А·ч AGM!).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Селективность eFuse vs MCB C4 (Задача 3) и закон Пейкерта для AGM 18 А·ч</h2>
+      <p>Почему импульсный БП <code>5 А</code> не способен дотянуться до отсечки <code>MCB C4</code> (<code>28 А</code> на DC), и как закон Пейкерта сжимает <code>AGM 18 А·ч</code> до <code>9,89 А·ч</code> при разряде током <code>1C</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Просадка напряжения шины 24 В при КЗ (C = 2000 мкФ)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-sel"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ёмкость шины C_шины</span><span class="ctrl-val" id="val-cbus">2000 мкФ</span></div>
+            <input type="range" id="rng-cbus" min="500" max="6000" step="500" value="2000" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ток ограничения БП I_огр</span><span class="ctrl-val" id="val-iogr">6,0 А</span></div>
+            <input type="range" id="rng-iogr" min="5.0" max="12.0" step="0.5" value="6.0" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-sel">
+          t_прос = C·ΔU / I_огр = 2000 мкФ · 4 В / 6 А = 1,33 мс (сброс ПЛК с MCB C4!). С eFuse 2 А: U_шины = 24,0 В, отключение за 5–100 мс.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Эффект Пейкерта: доступная ёмкость C_эфф(I) для 18 А·ч (C₂₀)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-peuk"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ток разряда I (от 0,05C до 1C)</span><span class="ctrl-val" id="val-idis">18,0 А</span></div>
+            <input type="range" id="rng-idis" min="0.9" max="18.0" step="0.9" value="18.0" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Показатель Пейкерта AGM k</span><span class="ctrl-val" id="val-kpeuk">1,20</span></div>
+            <input type="range" id="rng-kpeuk" min="1.12" max="1.28" step="0.02" value="1.20" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-peuk">
+          При 18,0 А (1C): AGM (k=1,20) отдаёт 9,89 А·ч (54,9 %, 33 мин!), LiFePO₄ (k=1,03) сохраняет 16,45 А·ч (91,4 %).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник АКБ (AGM/GEL/LiFePO₄), защит DC и нормы 2026 г.</h2>
+      <p>Выбор химии батарей, селективных аппаратов постоянного тока и регламент приёмки узла <code>DC-UPS</code>.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица аккумуляторов для шкафов 24 В DC</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Параметр</th>
+              <th>AGM (VRLA)</th>
+              <th>GEL (VRLA)</th>
+              <th>LiFePO₄ (8S = 25,6 В)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Рабочий DoD</strong></td><td class="num">50 %</td><td class="num">50–60 %</td><td class="num">80–90 %</td></tr>
+            <tr><td><strong>Показатель Пейкерта k</strong></td><td class="num">1,15–1,25</td><td class="num">1,18–1,28</td><td class="num">1,02–1,05</td></tr>
+            <tr><td><strong>Заряд ниже 0 °C</strong></td><td>Допустим (термокомп.)</td><td>Допустим (термокомп.)</td><td><strong>Запрещён без подогрева/BMS!</strong></td></tr>
+            <tr><td><strong>Срок службы (+25 °C)</strong></td><td>5–10 лет (÷2 на +10 °C)</td><td>7–12 лет</td><td>10–15 лет (3000–5000+ ц.)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки DC-UPS</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка сброса некритичной шины:</strong> отключить ввод <code>230 В</code> и убедиться, что контакт <code>AC Fail</code> через заданную выдержку сбрасывает <code>DC_NONCRIT</code>, оставляя питание только на ПЛК, модеме и датчиках безопасности.</li>
+          <li><strong>Тест селективности при КЗ:</strong> на стенде имитировать КЗ в одной отходящей ветке и убедиться, что <code>eFuse</code> отключает только её без перезагрузки ПЛК (напряжение шины не падает ниже <code>20 В</code>).</li>
+          <li><strong>Проверка кабеля и предохранителя АКБ:</strong> убедиться, что плавкий предохранитель стоит прямо у плюсовой клеммы АКБ, а падение на кабеле батареи не превышает <code>2–3 %</code> (иначе ложно сработает <code>LVD 21 В</code>).</li>
+          <li><strong>Контроль температурного режима:</strong> проверить термокомпенсацию заряда для VRLA (<code>−3…−4 мВ/(эл·°C)</code>) и наличие отсечки заряда ниже <code>0 °C</code> в BMS для <code>LiFePO₄</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> делите шину <code>24 В DC</code> на критичную и некритичную со сбросом нагрузки, применяйте буферный <code>DC-UPS</code> с запасом на заряд (<code>5 А</code> для <code>70 Вт + 18 А·ч</code>), считайте АКБ по <code>IEEE 485</code> и Пейкерту и защищайте отходящие линии электронными предохранителями <code>eFuse</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ГОСТ IEC 62040-1-2024):</strong> работы с <code>DC-UPS</code> и АКБ выполняет квалифицированный персонал при снятом напряжении <code>230 В</code> и вынутых батарейных предохранителях. Помните о высоких токах КЗ от клемм АКБ (термические ожоги и DC-дуга), используйте изолированный инструмент, соблюдайте вентиляцию для VRLA и запрет заряда <code>LiFePO₄</code> ниже <code>0 °C</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ IEC 62040-1-2024</strong> (с 01.04.2026) и <strong>ГОСТ IEC 62040-3-2024</strong> (с 01.02.2025), <strong>СП 6.13130</strong> (Приказ МЧС от 29.12.2025 № 1263, с 30.06.2026), <strong>ГОСТ Р 50571.5.56-2013</strong>, <strong>ГОСТ Р МЭК 60896-21</strong>, <strong>IEEE 485</strong>.</li>
+          <li>Yazvinskaya N. N. et al. (2022). Analysis of Peukert Generalized Equations Use for Estimation of Remaining Capacity. <em>Batteries</em>, 8(9), 118. DOI: <code>10.3390/batteries8090118</code></li>
+          <li>Sui X. et al. (2021). The Degradation Behavior of LiFePO4/C Batteries during Long-Term Calendar Aging. <em>Energies</em>, 14(6), 1732. DOI: <code>10.3390/en14061732</code></li>
+          <li>Yu R. et al. (2023). Review of Degradation Mechanism and Health Estimation Method of VRLA Battery. <em>Coatings</em>, 13(3), 485. DOI: <code>10.3390/coatings13030485</code></li>
+          <li>Morari H. B. et al. (2026). Solid-State Circuit Breakers for DC-Powered Buildings. <em>IEEE Open J. Power Electron.</em>, 7, 1493–1516. DOI: <code>10.1109/OJPEL.2026.3687987</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 60 (отказоустойчивость умного дома) и Лекция № 55 (линии 12/24 В) · <strong>Продолжение:</strong> Лекция № 62 (как строится профессиональный проект ЭОМ).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { prot:'efuse', fault:true, t:4, shed:true };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 'efuse_kz'){
+    st = { prot:'efuse', fault:true, t:4, shed:true };
+  } else if (id === 'mcb_kz'){
+    st = { prot:'mcb', fault:true, t:4, shed:true };
+  } else if (id === 'aut_12_shed'){
+    st = { prot:'efuse', fault:false, t:12, shed:true };
+  } else if (id === 'aut_12_noshed'){
+    st = { prot:'efuse', fault:false, t:12, shed:false };
+  }
+  document.getElementById('rng-t').value = st.t;
+  document.getElementById('rng-t2').value = st.t;
+  document.getElementById('sel-shed').value = st.shed ? 'yes' : 'no';
+  document.getElementById('btn-ef').classList.toggle('active', st.prot === 'efuse');
+  document.getElementById('btn-mcb').classList.toggle('active', st.prot === 'mcb');
+  document.getElementById('btn-ok').classList.toggle('active', !st.fault);
+  document.getElementById('btn-kz').classList.toggle('active', st.fault);
+  updateAll();
+}
+
+function setProt(p){
+  st.prot = p;
+  document.getElementById('btn-ef').classList.toggle('active', p === 'efuse');
+  document.getElementById('btn-mcb').classList.toggle('active', p === 'mcb');
+  updateAll();
+}
+function setFault(f){
+  st.fault = f;
+  document.getElementById('btn-ok').classList.toggle('active', !f);
+  document.getElementById('btn-kz').classList.toggle('active', f);
+  updateAll();
+}
+function syncT(v){ document.getElementById('rng-t').value = v; document.getElementById('rng-t2').value = v; updateAll(); }
+
+function updateAll(){
+  st.t = Number(document.getElementById('rng-t').value);
+  st.shed = document.getElementById('sel-shed').value === 'yes';
+  document.getElementById('val-t').textContent = st.t + ' ч';
+  document.getElementById('val-t2').textContent = st.t + ' ч';
+
+  const P = st.shed ? 22 : 70;
+  const cAgm = (P * st.t * 1.25) / (24.0 * 0.50 * 0.92 * 0.85);
+  const cLfp = (P * st.t * 1.25) / (25.6 * 0.80 * 0.92 * 0.92);
+
+  const busDown = st.fault && st.prot === 'mcb';
+
+  // SVG
+  document.getElementById('svg-hdr-st').textContent = `ЗАЩИТА: ${st.prot === 'efuse' ? 'eFuse 2 А' : 'MCB C4'} · СБРОС ${st.shed ? 'ВКЛ' : 'ВЫКЛ'}`;
+  document.getElementById('svg-hdr-st').setAttribute('fill', busDown ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-bat-title').textContent = `АКБ AGM 24 В (${fmt(cAgm,1)} А·ч)`;
+  document.getElementById('svg-bat-sub2').textContent = `Расчёт: ${fmt(cAgm,2)} А·ч (${st.t} ч, +10 °C)`;
+  document.getElementById('svg-bus24').setAttribute('stroke', busDown ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-ubus-lbl').textContent = busDown ? 'ПРОСАДКА ШИНЫ < 12 В (СБРОС ПЛК ЗА 1,33 мс!)' : 'ШИНА 24,0 В DC (СТАБИЛЬНА)';
+  document.getElementById('svg-ubus-lbl').setAttribute('fill', busDown ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-plc-st').textContent = busDown ? 'ПЕРЕЗАГРУЗКА ПЛК!' : 'РАБОТАЕТ (24,0 В)';
+  document.getElementById('svg-plc-st').setAttribute('fill', busDown ? '#9B1C1C' : '#1D5B37');
+
+  document.getElementById('svg-prot-txt').textContent = st.prot === 'efuse' ? 'eFuse 2 А' : 'MCB C4';
+  document.getElementById('svg-prot-box').setAttribute('stroke', busDown ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-fault-st').textContent = !st.fault ? 'ШТАТНЫЙ РЕЖИМ (1,2 А)' : (st.prot === 'efuse' ? 'КЗ ОТСЕЧЕНО eFuse!' : 'КЗ: MCB C4 МОЛЧИТ!');
+  document.getElementById('svg-fault-st').setAttribute('fill', !st.fault ? '#1D5B37' : (st.prot === 'efuse' ? '#8A530B' : '#9B1C1C'));
+  document.getElementById('svg-fault-sub').textContent = st.prot === 'efuse' ? 'Ограничение eFuse: 2,50 А' : 'I_огр БП = 6 А (нужно >= 28 А!)';
+  document.getElementById('svg-nc-st').textContent = st.shed ? 'СБРАСЫВАЕТСЯ ОТ АКБ' : 'ВИСИТ НА АКБ (+48 Вт!)';
+  document.getElementById('svg-nc-st').setAttribute('fill', st.shed ? '#1D5B37' : '#9B1C1C');
+
+  // Метрики
+  document.getElementById('v-ubus').textContent = busDown ? '< 12 В' : '24,0 В';
+  document.getElementById('s-ubus').textContent = busDown ? 'сброс ПЛК за 1,33 мс!' : 'ПЛК и связь работают';
+  document.getElementById('m-ubus').className = 'metric ' + (busDown ? 'danger' : 'ok');
+  document.getElementById('v-cagm').textContent = fmt(cAgm, 2) + ' А·ч';
+  document.getElementById('s-cagm').textContent = `${st.t} ч, ${st.shed ? '22 Вт (сброс)' : '70 Вт (без сброса!)'}`;
+  document.getElementById('v-clfp').textContent = fmt(cLfp, 2) + ' А·ч';
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (busDown){
+    pill.className = 'status-pill danger'; pill.textContent = 'АВАРИЯ: ПРОВАЛ ШИНЫ 24 В (MCB C4)';
+    verd.className = 'verdict danger';
+    verd.innerHTML = '<strong>Потеря селективности на постоянном токе</strong>БП 24 В / 5 А ограничивает ток на 6,0 А — в 4,67× ниже отсечки MCB C4 на DC (~28 А). Конденсаторы шины разряжаются до 20 В за <b>1,33 мс</b>, сбрасывая ПЛК. Замените MCB на <b>eFuse</b>!';
+  } else if (!st.shed){
+    pill.className = 'status-pill warn'; pill.textContent = `ПЕРЕРАСХОД АКБ: ${fmt(cAgm,1)} А·ч AGM`;
+    verd.className = 'verdict warn';
+    verd.innerHTML = `<strong>Отсутствует сброс некритичной шины (48 Вт)</strong>Требуемая ёмкость AGM вырастает в 3,18 раза — до <b>${fmt(cAgm,2)} А·ч</b> (против ${fmt(cAgm*22/70,2)} А·ч со сбросом). Включите реле сброса по сигналу AC Fail.`;
+  } else {
+    pill.className = 'status-pill'; pill.textContent = st.fault ? 'НОРМА: eFuse ДЕРЖИТ 24 В ПРИ КЗ' : `НОРМА: AGM ${fmt(cAgm,1)} / LFP ${fmt(cLfp,1)} А·ч`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативная архитектура DC-UPS (ГОСТ IEC 62040-1-2024, IEEE 485)</strong>Сброс 48 Вт экономит 68,6 % батареи (расчёт на ${st.t} ч: AGM <b>${fmt(cAgm,2)} А·ч</b>, LiFePO₄ <b>${fmt(cLfp,2)} А·ч</b>), а eFuse локализует КЗ без провала шины.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Баланс мощности БП
+  {
+    const { ctx, w, h } = setupCanvas('cv-bal');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const cChg = Number(document.getElementById('rng-cchg').value);
+    const pCr = Number(document.getElementById('rng-pcr').value);
+    document.getElementById('val-cchg').textContent = cChg + ' А·ч';
+    document.getElementById('val-pcr').textContent = pCr + ' Вт';
+
+    const pSum = pCr + 48;
+    const pChg = 27.6 * (0.1 * cChg);
+    const pTot = pSum + pChg;
+    document.getElementById('v-pbp').textContent = fmt(pTot, 1) + ' Вт';
+    document.getElementById('s-pbp').textContent = `I_экв = ${fmt(pTot/24,2)} А`;
+
+    const bars = [
+      { lbl:'Крит. (22)', v:pCr, c:'#1D5B37' },
+      { lbl:'Некрит. (48)', v:48, c:'#8A6B3B' },
+      { lbl:'Заряд 0,1C', v:pChg, c:'#1E3A5F' },
+      { lbl:'Итого БП', v:pTot, c:pTot > 120 ? '#9B1C1C' : '#15261F' }
+    ];
+    const maxV = Math.max(150, pTot * 1.15);
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 30){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' Вт', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y120 = yOf(120);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y120); ctx.lineTo(pad.l + pw, y120); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Номинал SMPS 24 В / 5 А (120 Вт)', pad.l + 6, y120 - 4);
+
+    const bw = pw / 4;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 22, y, 44, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1), cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-bal').innerHTML =
+      `P_нагр = ${pCr} + 48 = ${pSum} Вт; заряд ${cChg} А·ч (0,1C) = ${fmt(pChg,2)} Вт → P_БП = <b>${fmt(pTot,2)} Вт</b> (${fmt(pTot/24,2)} А).`;
+  }
+
+  // График 2: Ёмкость АКБ AGM vs LiFePO₄ от времени
+  {
+    const { ctx, w, h } = setupCanvas('cv-bat');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const tBat = document.getElementById('sel-tbat').value;
+    const ktAgm = tBat === '25' ? 1.00 : (tBat === '10' ? 0.85 : 0.75);
+    const ktLfp = tBat === '25' ? 1.00 : (tBat === '10' ? 0.92 : 0.85);
+    const P = st.shed ? 22 : 70;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = t => pad.l + (t / 24) * pw;
+    const maxC = Math.max(80, ((P * 24 * 1.25) / (24 * 0.5 * 0.92 * ktAgm)) * 1.05);
+    const yOf = c => pad.t + ph - (c / maxC) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let t = 0; t <= 24; t += 4){
+      const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t + ' ч', x, pad.t + ph + 16);
+    }
+    for (let k = 0; k <= 4; k++){
+      const c = (maxC / 4) * k;
+      const y = yOf(c); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(c,0) + ' А·ч', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const cAgm24 = (P * 24 * 1.25) / (24 * 0.5 * 0.92 * ktAgm);
+    const cLfp24 = (P * 24 * 1.25) / (25.6 * 0.8 * 0.92 * ktLfp);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(24), yOf(cAgm24)); ctx.stroke();
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(24), yOf(cLfp24)); ctx.stroke();
+
+    const curAgm = (P * st.t * 1.25) / (24 * 0.5 * 0.92 * ktAgm);
+    const curLfp = (P * st.t * 1.25) / (25.6 * 0.8 * 0.92 * ktLfp);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(st.t), yOf(curAgm), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xOf(st.t), yOf(curLfp), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-bat').innerHTML =
+      `${P} Вт, ${st.t} ч (+${tBat} °C): AGM = <b>${fmt(curAgm,2)} А·ч</b> (красный) · LiFePO₄ = <b>${fmt(curLfp,2)} А·ч</b> (зелёный, в ${fmt(curAgm/curLfp,2)}× меньше).`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Просадка шины при КЗ
+  {
+    const { ctx, w, h } = setupCanvas('cv-sel');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const cBus = Number(document.getElementById('rng-cbus').value);
+    const iOgr = Number(document.getElementById('rng-iogr').value);
+    document.getElementById('val-cbus').textContent = cBus + ' мкФ';
+    document.getElementById('val-iogr').textContent = fmt(iOgr, 1) + ' А';
+
+    const tMs = ((cBus * 1e-6 * 4.0) / iOgr) * 1000;
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = ms => pad.l + (ms / 5) * pw;
+    const yOf = u => pad.t + ph - ((Math.max(10, u) - 10) / 16) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let ms = 0; ms <= 5; ms += 1){
+      const x = xOf(ms); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(ms + ' мс', x, pad.t + ph + 16);
+    }
+    for (let u = 12; u <= 24; u += 4){
+      const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + ' В', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Порог сброса ПЛК 20 В
+    const y20 = yOf(20);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y20); ctx.lineTo(pad.l + pw, y20); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог сброса ПЛК = 20 В', pad.l + pw - 4, y20 - 4);
+
+    // Кривая eFuse (стабильно ~23,6 В)
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(24)); ctx.lineTo(xOf(0.5), yOf(23.5)); ctx.lineTo(xOf(5), yOf(24));
+    ctx.stroke();
+
+    // Кривая MCB C4 (линейный провал до 10 В)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let ms = 0; ms <= 5; ms += 0.1){
+      const u = Math.max(10, 24 - (iOgr / (cBus * 1e-6)) * (ms * 1e-3));
+      if (ms === 0) ctx.moveTo(xOf(ms), yOf(u)); else ctx.lineTo(xOf(ms), yOf(u));
+    }
+    ctx.stroke();
+
+    if (tMs <= 5){
+      ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(tMs), yOf(20), 5, 0, Math.PI*2); ctx.fill();
+    }
+
+    document.getElementById('eq-sel').innerHTML =
+      `C_шины = ${cBus} мкФ, I_огр = ${fmt(iOgr,1)} А → провал 24 → 20 В за <b>${fmt(tMs,2)} мс</b> (с MCB C4); eFuse удерживает <b>24 В</b>!`;
+  }
+
+  // График 4: Эффект Пейкерта
+  {
+    const { ctx, w, h } = setupCanvas('cv-peuk');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const iDis = Number(document.getElementById('rng-idis').value);
+    const kAgm = Number(document.getElementById('rng-kpeuk').value);
+    document.getElementById('val-idis').textContent = fmt(iDis, 1) + ' А';
+    document.getElementById('val-kpeuk').textContent = fmt(kAgm, 2);
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = i => pad.l + ((i - 0.9) / 17.1) * pw;
+    const yOf = c => pad.t + ph - (c / 20) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [1, 5, 9, 13, 18].forEach(i => {
+      const x = xOf(i); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(i + ' А', x, pad.t + ph + 16);
+    });
+    for (let c = 0; c <= 20; c += 5){
+      const y = yOf(c); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(c + ' А·ч', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // LiFePO₄ (k = 1,03) и AGM (k = kAgm)
+    [ { k:1.03, c:'#1D5B37' }, { k:kAgm, c:'#9B1C1C' } ].forEach(bt => {
+      ctx.strokeStyle = bt.c; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0.9; i <= 18.01; i += 0.3){
+        const ceff = 18.0 * Math.pow(0.9 / i, bt.k - 1);
+        if (i === 0.9) ctx.moveTo(xOf(i), yOf(ceff)); else ctx.lineTo(xOf(i), yOf(ceff));
+      }
+      ctx.stroke();
+    });
+
+    const cAgm = 18.0 * Math.pow(0.9 / iDis, kAgm - 1);
+    const cLfp = 18.0 * Math.pow(0.9 / iDis, 0.03);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(iDis), yOf(cAgm), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1D5B37'; ctx.beginPath(); ctx.arc(xOf(iDis), yOf(cLfp), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-peuk').innerHTML =
+      `I = ${fmt(iDis,1)} А: AGM (k=${fmt(kAgm,2)}) → <b>${fmt(cAgm,2)} А·ч</b> (${fmt(cAgm/0.18,1)} %, ${Math.round((cAgm/iDis)*60)} мин); LiFePO₄ → <b>${fmt(cLfp,2)} А·ч</b> (${fmt(cLfp/0.18,1)} %).`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

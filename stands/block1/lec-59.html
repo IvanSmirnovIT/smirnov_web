@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 59. Выбор реле и актуаторов: залипание контактов и снабберы — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 59</div>
+        <h1 class="brand-title">Выбор реле и актуаторов: залипание контактов, C-load и RC-снабберы</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61810-1-2013</span>
+      <span class="norm-tag">ГОСТ IEC 60669-2-1-2016</span>
+      <span class="norm-tag">EN IEC 60669-2-1:2022</span>
+      <span class="norm-tag">ГОСТ IEC 60947-4-1</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Двухъярусная схема Э3 реле со снаббером</button>
+    <button class="tab-btn" data-tab="1">§ 2. Выброс L·di/dt (Задача 1) и RC-снаббер (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Проверка 16 A C-load (Задача 3) и NTC</button>
+    <button class="tab-btn" data-tab="3">§ 4. Материалы контактов, проверки и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3: силовой контакт 230 В (AgSnO₂ + RC-снаббер) и катушка 24 В DC (flyback / Zener)</h2>
+      <p>Надпись <code>16 A AC-1</code> не спасает от микросварки на LED-драйверах (лимит <code>C-load 200 мкФ</code>) и от индуктивной дуги (<code>e_L = −L·di/dt</code>). Размещение RC-снаббера параллельно катушке гасит дугу без паразитной подсветки ламп.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Двухъярусная схема Э3: 230 В AC (контакт K1, RC-снаббер, нагрузка) + 24 В DC (катушка K1 + диод/Zener)</span>
+          <span class="status-pill danger" id="pill-main">ПРЕВЫШЕНИЕ C-LOAD: 240 &gt; 200 мкФ</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Двухъярусная схема Э3 реле со снаббером и flyback-диодом">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СХЕМА Э3 — ЯРУС А (КОНТАКТ РЕЛЕ 230 В + RC-СНАББЕР) И ЯРУС Б (КАТУШКА 24 В DC)</text>
+            <text id="svg-snub-hdr" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">RC ПАРАЛЛЕЛЬНО КАТУШКЕ (0 мА)</text>
+            <line x1="8" y1="39" x2="812" y2="39" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: СИЛОВОЙ КОНТАКТ 230 В -->
+            <rect x="20" y="46" width="780" height="164" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А — СИЛОВАЯ ЦЕПЬ 230 В AC (КОНТАКТ K1 AgSnO₂ C-LOAD 200 мкФ + RC-СНАББЕР 100 Ом / X2)</text>
+
+            <line x1="36" y1="108" x2="180" y2="108" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="36" y="102" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#7C4A21">L1</text>
+            <line x1="36" y1="176" x2="540" y2="176" stroke="#1E4E8C" stroke-width="2.0"/>
+            <text x="36" y="170" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E4E8C">N</text>
+
+            <!-- Контакт K1 -->
+            <line x1="180" y1="108" x2="215" y2="94" stroke="#1A1D20" stroke-width="2.0"/>
+            <line x1="215" y1="108" x2="430" y2="108" stroke="#7C4A21" stroke-width="2.0"/>
+            <text x="198" y="88" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">K1 (16 A)</text>
+
+            <!-- RC-снаббер параллельно контакту (ошибка для LED!) -->
+            <g id="svg-snub-contact" style="display:none;">
+              <line x1="156" y1="108" x2="156" y2="140" stroke="#9B1C1C" stroke-width="1.4"/>
+              <line x1="156" y1="140" x2="172" y2="140" stroke="#9B1C1C" stroke-width="1.4"/>
+              <rect x="172" y="133" width="32" height="14" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.2"/>
+              <text x="188" y="143" text-anchor="middle" font-family="Consolas,monospace" font-size="8" fill="#9B1C1C">100Ω</text>
+              <line x1="204" y1="140" x2="218" y2="140" stroke="#9B1C1C" stroke-width="1.4"/>
+              <line x1="218" y1="132" x2="218" y2="148" stroke="#9B1C1C" stroke-width="2"/>
+              <line x1="224" y1="132" x2="224" y2="148" stroke="#9B1C1C" stroke-width="2"/>
+              <line x1="224" y1="140" x2="244" y2="140" stroke="#9B1C1C" stroke-width="1.4"/>
+              <line x1="244" y1="140" x2="244" y2="108" stroke="#9B1C1C" stroke-width="1.4"/>
+              <text id="svg-leak-c" x="200" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#9B1C1C">I_leak = 7,23 мА (LED светится!)</text>
+            </g>
+
+            <!-- RC-снаббер параллельно нагрузке (правильно!) -->
+            <g id="svg-snub-load">
+              <line x1="360" y1="108" x2="360" y2="122" stroke="#1D5B37" stroke-width="1.4"/>
+              <rect x="348" y="122" width="24" height="16" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="360" y="133" text-anchor="middle" font-family="Consolas,monospace" font-size="8" fill="#1D5B37">R</text>
+              <line x1="360" y1="138" x2="360" y2="149" stroke="#1D5B37" stroke-width="1.4"/>
+              <line x1="350" y1="149" x2="370" y2="149" stroke="#1D5B37" stroke-width="2"/>
+              <line x1="350" y1="155" x2="370" y2="155" stroke="#1D5B37" stroke-width="2"/>
+              <line x1="360" y1="155" x2="360" y2="176" stroke="#1D5B37" stroke-width="1.4"/>
+              <text x="314" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#1D5B37">RC X2</text>
+            </g>
+
+            <!-- Нагрузка (группа LED или катушка 230 В) -->
+            <rect x="430" y="88" width="160" height="98" fill="#FFFFFF" stroke="#15261F" stroke-width="1.4"/>
+            <text id="svg-load-title" x="510" y="108" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">24 × 40 Вт LED</text>
+            <text id="svg-load-l1" x="510" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">I_раб = 4,54 А (28,4 %)</text>
+            <text id="svg-load-l2" x="510" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">C_Σ = 240 мкФ (&gt; 200!)</text>
+            <text id="svg-load-l3" x="510" y="166" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#525860">I_pk = 600 А · I²t = 60 А²·с</text>
+
+            <!-- Телеметрия справа -->
+            <rect x="606" y="76" width="182" height="118" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="616" y="94" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">ВЫБРОСЫ САМОИНДУКЦИИ</text>
+            <text x="616" y="114" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F">24 В DC (0,45 Гн): 675 В</text>
+            <text x="616" y="132" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">230 В AC (23,3 Гн): 9,88 кВ</text>
+            <text id="svg-disch" x="616" y="152" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Разряд RC: 3,25 А (100 Ω)</text>
+            <text x="616" y="172" font-family="Consolas,monospace" font-size="9" fill="#525860">Конденсатор строго класса X2</text>
+
+            <!-- ЯРУС Б: КАТУШКА УПРАВЛЕНИЯ 24 В DC -->
+            <rect x="20" y="220" width="780" height="126" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="30" y="236" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б — ЦЕПЬ УПРАВЛЕНИЯ 24 В DC (КАТУШКА K1: 0,45 Гн, 160 Ом, 150 мА + FLYBACK / ZENER)</text>
+
+            <rect x="36" y="254" width="144" height="72" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.3"/>
+            <text x="108" y="274" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ВЫХОД ПЛК / WB</text>
+            <text x="108" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">24 В DC · 150 мА</text>
+            <text x="108" y="312" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">W = 5,06 мДж</text>
+
+            <!-- Катушка K1 (прямоугольник по ГОСТ 2.756-76) -->
+            <line x1="180" y1="274" x2="260" y2="274" stroke="#9B1C1C" stroke-width="1.8"/>
+            <line x1="180" y1="308" x2="260" y2="308" stroke="#1E3A5F" stroke-width="1.8"/>
+            <rect x="260" y="266" width="60" height="50" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="290" y="295" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1A1D20">K1</text>
+            <!-- Штриховая механическая связь K1 -> контакт -->
+            <line x1="198" y1="104" x2="198" y2="266" stroke="#525860" stroke-width="1.1" stroke-dasharray="4 3"/>
+
+            <!-- Блок сравнения Flyback vs Zener -->
+            <rect x="348" y="254" width="440" height="72" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+            <text x="362" y="272" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ПОДАВЛЕНИЕ ВЫБРОСА КАТУШКИ 24 В DC (0,45 Гн, 160 Ом)</text>
+            <text id="svg-dc-supp1" x="362" y="292" font-family="Consolas,monospace" font-size="9.5" fill="#8A530B">1) Только диод 1N4007: пик 24,7 В, но отпускание 4,22 мс (медленно!)</text>
+            <text id="svg-dc-supp2" x="362" y="312" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">2) Диод + Zener 24 В: пик 48,7 В, отпускание 1,41 мс (в 3× быстрее!)</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.728-74, 2.755-87, 2.756-76, ГОСТ IEC 61810-1-2013)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">K1 (прямоугольник) — обмотка электромагнитного реле 24 В DC; контакт K1 (AgSnO₂) — силовой замыкающий контакт 230 В AC;</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">R (прямоугольник) + C (параллельные пластины X2) — RC-снаббер; штриховая линия — механическая связь обмотки с контактом.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric danger" id="m-csum">
+            <div class="metric-lbl">Ёмкость группы C_Σ</div>
+            <div class="metric-val" id="v-csum">240 мкФ</div>
+            <div class="metric-sub" id="s-csum">лимит C-load: 200 мкФ</div>
+          </div>
+          <div class="metric" id="m-i2t">
+            <div class="metric-lbl">Интеграл I²t пуска</div>
+            <div class="metric-val" id="v-i2t">60,0 А²·с</div>
+            <div class="metric-sub" id="s-i2t">I_pk = 600 А</div>
+          </div>
+          <div class="metric ok" id="m-leak">
+            <div class="metric-lbl">Утечка RC-снаббера</div>
+            <div class="metric-val" id="v-leak">0,00 мА</div>
+            <div class="metric-sub" id="s-leak">параллельно нагрузке</div>
+          </div>
+          <div class="metric" id="m-el">
+            <div class="metric-lbl">Выброс e_L (230 В)</div>
+            <div class="metric-val" id="v-el">9,88 кВ</div>
+            <div class="metric-sub" id="s-el">24 В DC: 675 В</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и схема снаббера</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t3_over" onclick="applyPreset('t3_over')">
+              Задача 3А: 24 × 40 Вт LED на 1 канал 16 A C-load (200 мкФ)
+              <small>I_раб = 4,54 А (28 %), но C_Σ = 240 мкФ &gt; 200 мкФ — залипнет!</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_split" onclick="applyPreset('t3_split')">
+              Задача 3Б (решение): Деление на 2 канала по 12 LED
+              <small>C_ch = 120 мкФ (&lt;= 200), I²t падает в 4 раза (60 → 15 А²·с)!</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_err" onclick="applyPreset('t2_err')">
+              Задача 2 (ошибка): RC-снаббер 100 Ом + 0,1 мкФ на контакте
+              <small>I_leak = 7,23 мА при выключенном реле — LED тлеет / мигает!</small>
+            </button>
+            <button class="preset-btn" data-preset="t2_ok" onclick="applyPreset('t2_ok')">
+              Задача 2 (норма): RC-снаббер параллельно катушке (100 Ом + 0,1 мкФ)
+              <small>Разряд 3,25 А, утечка при разомкнутом реле = 0 мА</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Подключение RC-снаббера (Задача 2)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-sn-load" onclick="setSnub('load')">Параллельно нагрузке</button>
+            <button class="tgl-btn" id="btn-sn-cont" onclick="setSnub('contact')">Параллельно контакту</button>
+          </div>
+        </div>
+
+        <div class="verdict danger" id="verdict-box">
+          <strong>Превышение лимита C-load (EN IEC 60669-2-1:2022)</strong>
+          Несмотря на малый рабочий ток 4,54 А (28,4 % от 16 А), суммарная ёмкость 240 мкФ превышает порог 200 мкФ. Разбейте группу на 2 канала по 12 драйверов с задержкой 0,3–0,5 с.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка числа драйверов и параметров RC-снаббера</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Число LED-драйверов на канале N</span><span class="ctrl-val" id="val-n">24 шт.</span></div>
+              <input type="range" id="rng-n" min="4" max="32" step="2" value="24" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Ёмкость снаббера C (класс X2)</span></div>
+              <select id="sel-csnub" onchange="updateAll()">
+                <option value="0.01">0,01 мкФ (10 нФ → 0,72 мА)</option>
+                <option value="0.047">0,047 мкФ (47 нФ → 3,40 мА)</option>
+                <option value="0.1" selected>0,10 мкФ (100 нФ → 7,23 мА)</option>
+                <option value="0.22">0,22 мкФ (220 нФ → 15,90 мА)</option>
+                <option value="0.47">0,47 мкФ (470 нФ → 33,96 мА)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Резистор снаббера R</span><span class="ctrl-val" id="val-rsnub">100 Ом</span></div>
+              <input type="range" id="rng-rsnub" min="47" max="220" step="10" value="100" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Выброс самоиндукции катушек (Задача 1) и утечка RC-снаббера (Задача 2)</h2>
+      <p>Почему маленькая катушка <code>230 В / 30 мА</code> (<code>L = 23,28 Гн</code>) даёт импульс до <code>9,88 кВ</code>, а конденсатор снаббера <code>0,1 мкФ</code> на контакте пропускает <code>7,23 мА</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: Энергия W и выброс e_L катушек 24 В DC и 230 В AC</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ind"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Время размыкания контакта Δt</span><span class="ctrl-val" id="val-dt">100 мкс</span></div>
+            <input type="range" id="rng-dt" min="50" max="500" step="25" value="100" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Защита катушки 24 В DC</span></div>
+            <select id="sel-dcsupp" onchange="drawPanel1()">
+              <option value="none">Без защиты (выброс 675 В)</option>
+              <option value="diode">Диод 1N4007 (24,7 В, отп. 4,22 мс)</option>
+              <option value="zener" selected>Диод + Zener 24 В (48,7 В, 1,41 мс)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-ind">
+          Δt = 100 мкс: 24 В DC (0,45 Гн, 150 мА) → W = 5,06 мДж, e_L = 675 В; 230 В AC (23,28 Гн, 42,4 мА пик) → W = 20,95 мДж, e_L = 9877 В.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Ток утечки I_leak RC-снаббера при 230 В, 50 Гц</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-rc"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Резистор снаббера R</span><span class="ctrl-val" id="val-rs2">100 Ом</span></div>
+            <input type="range" id="rng-rs2" min="47" max="220" step="10" value="100" oninput="syncRs(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ёмкость снаббера C</span><span class="ctrl-val" id="val-cs2">0,10 мкФ</span></div>
+            <select id="sel-cs2" onchange="syncCs(this.value)">
+              <option value="0.01">0,01 мкФ</option>
+              <option value="0.047">0,047 мкФ</option>
+              <option value="0.1" selected>0,10 мкФ</option>
+              <option value="0.22">0,22 мкФ</option>
+              <option value="0.47">0,47 мкФ</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-rc">
+          C = 0,10 мкФ, R = 100 Ом: X_C = 31 831 Ом → I_leak = 7,23 мА (LED светится!); ток разряда при замыкании I_disch = 3,25 А.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Проверка 16 A C-load по ёмкости и I²t (Задача 3) и ловушка горячего NTC</h2>
+      <p>Интеграл сваривания контактов <code>I²t_Σ = N² · I²t_1</code> растёт пропорционально квадрату числа драйверов: деление 24 драйверов на 2 канала снижает <code>I²t</code> в <code>4 раза</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Рост C_Σ и I²t_Σ от числа LED-драйверов на канале</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-cload"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Число драйверов N (10 мкФ/шт.)</span><span class="ctrl-val" id="val-n2">24 шт.</span></div>
+            <input type="range" id="rng-n2" min="4" max="32" step="2" value="24" oninput="syncN(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Лимит канала C-load</span></div>
+            <select id="sel-clim" onchange="drawPanel2()">
+              <option value="140">140 мкФ (стандартный актуатор)</option>
+              <option value="200" selected>200 мкФ (усиленный C-load)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="eq-cload">
+          N = 24: C_Σ = 240 мкФ (&gt; 200 мкФ!), I²t = 60,0 А²·с. При N = 12 (2 канала): C_ch = 120 мкФ, I²t = 15,0 А²·с (в 4× ниже!).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Ловушка горячего перезапуска NTC-термистора (10 Ом → 0,35 Ом)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ntc"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Холодное R_25 NTC</span><span class="ctrl-val" id="val-rntc">10 Ом</span></div>
+            <input type="range" id="rng-rntc" min="5" max="20" step="1" value="10" oninput="drawPanel2()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Рабочий ток группы I_раб</span><span class="ctrl-val" id="val-irab">2,0 А</span></div>
+            <input type="range" id="rng-irab" min="1.0" max="6.0" step="0.5" value="2.0" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-ntc">
+          Без NTC: 406,6 А → холодный NTC 10 Ом: 30,1 А (13,5× ниже) → горячий перезапуск (0,35 Ом): снова 282,8 А! Потери: 1,40 Вт.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Справочник контактных материалов, подавления дуги и нормы 2026 г.</h2>
+      <p>Выбор сплава контактов и схем искрогашения для реальных нагрузок щита автоматизации.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Сравнительная таблица контактных материалов реле и актуаторов</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Сплав контактов</th>
+              <th>Стойкость к сварке (Inrush)</th>
+              <th>Ограничения</th>
+              <th>Рекомендуемая нагрузка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AgNi (AgNi10)</strong></td><td>Низкая / средняя</td><td>Легко приваривается на LED</td><td>ТЭНы, тёплые полы (AC-1), слаботочные цепи</td></tr>
+            <tr><td><strong>AgSnO₂</strong></td><td>Высокая (основной выбор)</td><td>Не для микротоков &lt; 10 мА</td><td>LED-освещение (C-load), импульсные БП, клапаны</td></tr>
+            <tr><td><strong>AgSnO₂ + W (предконтакт)</strong></td><td>Очень высокая (500–800 А)</td><td>Выше цена и габарит</td><td>Мощные группы LED, прожекторы, ЭПРА</td></tr>
+            <tr><td><strong>AgCdO</strong></td><td>Высокая</td><td>Токсичный кадмий (ограничен RoHS)</td><td>Старое пром. оборудование</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки и практический регламент проверки на объекте</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка паспорта актуатора по µF, а не по амперам:</strong> сложить эквивалентные ёмкости <code>C_eq</code> всех LED-драйверов на канале и убедиться, что <code>C_Σ &lt;= C-load</code> (обычно <code>140–200 мкФ</code>) с запасом 20–30 %.</li>
+          <li><strong>Правильная точка установки RC-снаббера:</strong> ставить цепочку <code>R + C (класс X2, &gt;= 275 В AC)</code> строго параллельно катушке нагрузки (клапана, контактора), а не параллельно контакту реле.</li>
+          <li><strong>Защита катушек 24 В DC:</strong> ставить обратный диод <code>1N4007</code> (если скорость отпускания не критична) либо связку «диод + стабилитрон 24 В» (в 3× быстрее отпускание, меньше износ контактов контактора).</li>
+          <li><strong>Проверка стратегии Zero-Crossing:</strong> применять <code>Zero-Crossing</code> для LED-драйверов и ТЭНов, но не использовать для пуска ненагруженных трансформаторов (риск насыщения сердечника).</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> реле выбирают по физике переходного процесса, а не по сумме ватт. Для LED — <code>AgSnO₂</code> с рейтингом <code>C-load</code> и проверкой суммы <code>µF</code>; для катушек <code>230 В AC</code> — <code>RC-снаббер</code> параллельно катушке или <code>MOV</code>; для катушек <code>24 В DC</code> — <code>flyback</code>-диод или диод + стабилитрон.
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> монтаж и замену реле, актуаторов, ограничителей <code>ICL</code> и RC-снабберов выполняет квалифицированный персонал при снятом напряжении. В RC-снабберах на <code>230 В AC</code> допустимы исключительно сертифицированные плёночные конденсаторы класса <code>X2</code> (не ниже <code>275–310 В AC</code>).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ IEC 61810-1-2013</strong> (логические реле), <strong>ГОСТ IEC 60669-2-1-2016</strong> и <strong>EN IEC 60669-2-1:2022</strong> (профили <code>SBL</code> и <code>C-load</code>), <strong>ГОСТ IEC 60947-4-1</strong>, <strong>СП 256.1325800.2016</strong> (Изм. № 9).</li>
+          <li>Smugała D., Bonk M. (2023). Modeling of Inrush Current Surges—LED Strip Drivers Case Study. <em>Energies</em>, 16(3), 1473. DOI: <code>10.3390/en16031473</code></li>
+          <li>Lv Y. et al. (2025). Simulation and Experimental Investigation on Co-, Bi-, and La-Doped AgSnO₂ Contact Interface Models. <em>Coatings</em>, 15(8), 885. DOI: <code>10.3390/coatings15080885</code></li>
+          <li>Smugała D., Bonk M. (2020). Study of Arc Parameters of AC Relays Operating under Distorted Supply Voltage. <em>Energies</em>, 13(18), 4785. DOI: <code>10.3390/en13184785</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 53 (пусковые токи LED) и Лекция № 58 (ЭМС) · <strong>Продолжение:</strong> Лекция № 60 (отказоустойчивость умного дома и байпас I–0–II).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { n:24, snubPos:'load', cSnub:0.1, rSnub:100 };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 't3_over'){
+    st = { n:24, snubPos:'load', cSnub:0.1, rSnub:100 };
+  } else if (id === 't3_split'){
+    st = { n:12, snubPos:'load', cSnub:0.1, rSnub:100 };
+  } else if (id === 't2_err'){
+    st = { n:12, snubPos:'contact', cSnub:0.1, rSnub:100 };
+  } else if (id === 't2_ok'){
+    st = { n:12, snubPos:'load', cSnub:0.1, rSnub:100 };
+  }
+  document.getElementById('rng-n').value = st.n;
+  document.getElementById('rng-n2').value = st.n;
+  document.getElementById('sel-csnub').value = String(st.cSnub);
+  document.getElementById('sel-cs2').value = String(st.cSnub);
+  document.getElementById('rng-rsnub').value = st.rSnub;
+  document.getElementById('rng-rs2').value = st.rSnub;
+  document.getElementById('btn-sn-load').classList.toggle('active', st.snubPos === 'load');
+  document.getElementById('btn-sn-cont').classList.toggle('active', st.snubPos === 'contact');
+  updateAll();
+}
+
+function setSnub(pos){
+  st.snubPos = pos;
+  document.getElementById('btn-sn-load').classList.toggle('active', pos === 'load');
+  document.getElementById('btn-sn-cont').classList.toggle('active', pos === 'contact');
+  updateAll();
+}
+function syncN(v){ document.getElementById('rng-n').value = v; document.getElementById('rng-n2').value = v; updateAll(); }
+function syncRs(v){ document.getElementById('rng-rsnub').value = v; document.getElementById('rng-rs2').value = v; updateAll(); }
+function syncCs(v){ document.getElementById('sel-csnub').value = v; document.getElementById('sel-cs2').value = v; updateAll(); }
+
+function updateAll(){
+  st.n = Number(document.getElementById('rng-n').value);
+  st.cSnub = Number(document.getElementById('sel-csnub').value);
+  st.rSnub = Number(document.getElementById('rng-rsnub').value);
+
+  document.getElementById('val-n').textContent = st.n + ' шт.';
+  document.getElementById('val-n2').textContent = st.n + ' шт.';
+  document.getElementById('val-rsnub').textContent = st.rSnub + ' Ом';
+  document.getElementById('val-rs2').textContent = st.rSnub + ' Ом';
+  document.getElementById('val-cs2').textContent = fmt(st.cSnub, 2) + ' мкФ';
+
+  const cSum = st.n * 10;
+  const iRab = st.n * (40 / (230 * 0.92));
+  const iPk = st.n * 25;
+  const i2t = st.n * st.n * (1/3) * 25 * 25 * 500e-6;
+
+  const xc = 1 / (2 * Math.PI * 50 * st.cSnub * 1e-6);
+  const iLeakMa = (230 / Math.hypot(st.rSnub, xc)) * 1000;
+  const effLeak = st.snubPos === 'contact' ? iLeakMa : 0;
+  const iDisch = (230 * Math.SQRT2) / st.rSnub;
+
+  // SVG
+  document.getElementById('svg-snub-load').style.display = st.snubPos === 'load' ? 'inline' : 'none';
+  document.getElementById('svg-snub-contact').style.display = st.snubPos === 'contact' ? 'inline' : 'none';
+  document.getElementById('svg-snub-hdr').textContent = st.snubPos === 'load'
+    ? 'RC ПАРАЛЛЕЛЬНО КАТУШКЕ (0 мА)'
+    : `RC НА КОНТАКТЕ (I_leak = ${fmt(iLeakMa,2)} мА!)`;
+  document.getElementById('svg-snub-hdr').setAttribute('fill', st.snubPos === 'load' ? '#1D5B37' : '#9B1C1C');
+  document.getElementById('svg-leak-c').textContent = `I_leak = ${fmt(iLeakMa,2)} мА (LED светится!)`;
+  document.getElementById('svg-load-title').textContent = `${st.n} × 40 Вт LED`;
+  document.getElementById('svg-load-l1').textContent = `I_раб = ${fmt(iRab,2)} А (${fmt(iRab/0.16,1)} %)`;
+  document.getElementById('svg-load-l2').textContent = `C_Σ = ${cSum} мкФ (${cSum > 200 ? '> 200!' : '<= 200'})`;
+  document.getElementById('svg-load-l2').setAttribute('fill', cSum > 200 ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-load-l3').textContent = `I_pk = ${iPk} А · I²t = ${fmt(i2t,1)} А²·с`;
+  document.getElementById('svg-disch').textContent = `Разряд RC: ${fmt(iDisch,2)} А (${st.rSnub} Ω)`;
+
+  // Метрики
+  document.getElementById('v-csum').textContent = cSum + ' мкФ';
+  document.getElementById('m-csum').className = 'metric ' + (cSum > 200 ? 'danger' : (cSum > 160 ? 'warn' : 'ok'));
+  document.getElementById('v-i2t').textContent = fmt(i2t, 1) + ' А²·с';
+  document.getElementById('s-i2t').textContent = `I_pk = ${iPk} А`;
+  document.getElementById('v-leak').textContent = fmt(effLeak, 2) + ' мА';
+  document.getElementById('s-leak').textContent = st.snubPos === 'load' ? 'параллельно нагрузке' : 'через разомкн. контакт!';
+  document.getElementById('m-leak').className = 'metric ' + (effLeak > 2 ? 'danger' : 'ok');
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (cSum > 200 || effLeak > 2){
+    pill.className = 'status-pill danger';
+    pill.textContent = cSum > 200 ? `ПРЕВЫШЕНИЕ C-LOAD: ${cSum} > 200 мкФ` : `ПАРАЗИТНАЯ ПОДСВЕТКА (${fmt(effLeak,2)} мА)`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Нарушение условий коммутации (EN IEC 60669-2-1:2022)</strong>` +
+      (cSum > 200 ? `Суммарная ёмкость <b>${cSum} мкФ</b> превышает лимит C-load 200 мкФ (I²t = ${fmt(i2t,1)} А²·с) — разделите группу на 2 канала по ${Math.ceil(st.n/2)} шт. ` : '') +
+      (effLeak > 2 ? `RC-снаббер на контакте пропускает <b>${fmt(effLeak,2)} мА</b>, вызывая свечение/мигание LED при выключенном реле. Перенесите снаббер параллельно катушке нагрузки!` : '');
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА: C_Σ = ${cSum} мкФ · I_leak = 0 мА`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Надёжный режим работы контактов AgSnO₂</strong>Ёмкость канала <b>${cSum} мкФ</b> укладывается в рейтинг C-load (200 мкФ), а размещение RC-снаббера параллельно катушке исключает утечку в выключенном состоянии.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: Задача 1 — Выброс e_L от Δt
+  {
+    const { ctx, w, h } = setupCanvas('cv-ind');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const dtUs = Number(document.getElementById('rng-dt').value);
+    const supp = document.getElementById('sel-dcsupp').value;
+    document.getElementById('val-dt').textContent = dtUs + ' мкс';
+
+    const dtS = dtUs * 1e-6;
+    const eDcRaw = 0.45 * 0.150 / dtS;
+    const eDc = supp === 'diode' ? 24.7 : (supp === 'zener' ? 48.7 : eDcRaw);
+    const eAc = 23.28 * 0.04243 / dtS;
+    document.getElementById('v-el').textContent = fmt(eAc / 1000, 2) + ' кВ';
+    document.getElementById('s-el').textContent = `24 В DC: ${fmt(eDc,0)} В`;
+
+    const bars = [
+      { lbl:'24 В DC (без защ.)', v:eDcRaw / 1000, c:'#8A530B' },
+      { lbl:'24 В DC (выбр. защ.)', v:eDc / 1000, c:'#1D5B37' },
+      { lbl:'230 В AC (23,3 Гн)', v:eAc / 1000, c:'#9B1C1C' }
+    ];
+    const maxV = Math.max(12, eAc / 1000 * 1.15);
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++){
+      const v = (maxV / 4) * k;
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(v,1) + ' кВ', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, Math.max(2, pad.t + ph - y));
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(b.v >= 1 ? fmt(b.v,2) + ' кВ' : fmt(b.v*1000,1) + ' В', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-ind').innerHTML =
+      `Δt = ${dtUs} мкс: 24 В DC (W = 5,06 мДж) → <b>${fmt(eDc,1)} В</b> (без защ. ${fmt(eDcRaw,0)} В); 230 В AC (W = 20,95 мДж) → <b>${fmt(eAc,0)} В</b>.`;
+  }
+
+  // График 2: Задача 2 — Ток утечки RC-снаббера по номиналам C
+  {
+    const { ctx, w, h } = setupCanvas('cv-rc');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const cs = [0.01, 0.047, 0.1, 0.22, 0.47];
+    const leaks = cs.map(c => (230 / Math.hypot(st.rSnub, 1 / (2 * Math.PI * 50 * c * 1e-6))) * 1000);
+    const maxV = 38;
+
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / maxV) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 8){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' мА', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const y2 = yOf(2.0);
+    ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y2); ctx.lineTo(pad.l + pw, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8A530B'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Порог подсветки LED (~1–2 мА)', pad.l + 6, y2 - 4);
+
+    const bw = pw / cs.length;
+    cs.forEach((c, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(leaks[i]);
+      const sel = Math.abs(c - st.cSnub) < 0.001;
+      ctx.fillStyle = leaks[i] > 5 ? '#9B1C1C' : (leaks[i] > 2 ? '#8A530B' : '#1D5B37');
+      ctx.fillRect(cx - 20, y, 40, pad.t + ph - y);
+      if (sel){ ctx.strokeStyle = '#15261F'; ctx.lineWidth = 2; ctx.strokeRect(cx - 21, y - 1, 42, pad.t + ph - y + 1); }
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(leaks[i],2), cx, y - 5);
+      ctx.font = '10px Consolas,monospace';
+      ctx.fillText(fmt(c, c < 0.1 ? 3 : 2), cx, pad.t + ph + 16);
+    });
+
+    const curL = (230 / Math.hypot(st.rSnub, 1 / (2 * Math.PI * 50 * st.cSnub * 1e-6))) * 1000;
+    document.getElementById('eq-rc').innerHTML =
+      `C = ${fmt(st.cSnub,3)} мкФ, R = ${st.rSnub} Ом: I_leak = <b>${fmt(curL,2)} мА</b>; пик разряда при замыкании I_disch = <b>${fmt(325.27/st.rSnub,2)} А</b>.`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Задача 3 — C_Σ и I²t от N
+  {
+    const { ctx, w, h } = setupCanvas('cv-cload');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const cLim = Number(document.getElementById('sel-clim').value);
+    const pad = { l:52, r:46, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = n => pad.l + ((n - 4) / 28) * pw;
+    const yC = c => pad.t + ph - (c / 340) * ph;
+    const yI = i2t => pad.t + ph - (Math.min(i2t, 110) / 110) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let n = 4; n <= 32; n += 4){
+      const x = xOf(n); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(n), x, pad.t + ph + 16);
+    }
+    for (let c = 0; c <= 320; c += 80){
+      const y = yC(c); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#1E3A5F'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(c + ' мкФ', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const yLim = yC(cLim);
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(pad.l + pw, yLim); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Лимит C-load = ${cLim} мкФ`, pad.l + 6, yLim - 4);
+
+    // Линия C_Σ(N)
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(xOf(4), yC(40)); ctx.lineTo(xOf(32), yC(320));
+    ctx.stroke();
+
+    // Парабола I²t(N)
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let n = 4; n <= 32; n += 1){
+      const i2t = n * n * (1/3) * 25 * 25 * 500e-6;
+      if (n === 4) ctx.moveTo(xOf(n), yI(i2t)); else ctx.lineTo(xOf(n), yI(i2t));
+    }
+    ctx.stroke();
+
+    const curI2t = st.n * st.n * (1/3) * 25 * 25 * 500e-6;
+    ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.arc(xOf(st.n), yC(st.n*10), 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(st.n), yI(curI2t), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-cload').innerHTML =
+      `N = ${st.n}: C_Σ = <b>${st.n*10} мкФ</b> (лимит ${cLim} мкФ → N_max = ${Math.floor(cLim/10)}), I²t = <b>${fmt(curI2t,1)} А²·с</b> (деление на 2 канала снижает I²t в 4×).`;
+  }
+
+  // График 4: NTC холодный vs горячий
+  {
+    const { ctx, w, h } = setupCanvas('cv-ntc');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const rNtc = Number(document.getElementById('rng-rntc').value);
+    const iRab = Number(document.getElementById('rng-irab').value);
+    document.getElementById('val-rntc').textContent = rNtc + ' Ом';
+    document.getElementById('val-irab').textContent = fmt(iRab, 1) + ' А';
+
+    const rBase = 0.80; // 325,27 / 0,80 = 406,6 А
+    const iNo = 325.27 / rBase;
+    const iCold = 325.27 / (rBase + rNtc);
+    const iHot = 325.27 / (rBase + 0.35);
+    const pLoss = iRab * iRab * 0.35;
+
+    const bars = [
+      { lbl:'Без NTC', v:iNo, c:'#9B1C1C' },
+      { lbl:`Холодн. NTC (${rNtc} Ω)`, v:iCold, c:'#1D5B37' },
+      { lbl:'Горячий перезап.', v:iHot, c:'#8A530B' }
+    ];
+    const pad = { l:52, r:16, t:24, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yOf = v => pad.t + ph - (v / 460) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 450; v += 90){
+      const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' А', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    const bw = pw / 3;
+    bars.forEach((b, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      const y = yOf(b.v);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(cx - 28, y, 56, pad.t + ph - y);
+      ctx.fillStyle = '#1A1D20'; ctx.font = 'bold 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v,1) + ' А', cx, y - 5);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(b.lbl, cx, pad.t + ph + 16);
+    });
+
+    document.getElementById('eq-ntc').innerHTML =
+      `Холодный NTC ${rNtc} Ом: <b>${fmt(iCold,1)} А</b> (в ${fmt(iNo/iCold,1)}× ниже), но при горячем перезапуске (0,35 Ом): <b>${fmt(iHot,1)} А</b>! Нагрев при ${fmt(iRab,1)} А: <b>${fmt(pLoss,2)} Вт</b>.`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 64. Автоматическая проверка проекта в BIM: SSOT, IDS 1.0 и KPI — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 64. Автоматическая проверка проекта в BIM</h1>
+        <p>Интерактивный BIM-стенд (Тип Е): принцип SSOT, buildingSMART IDS 1.0, 5 уровней проверок и шлюз качества CDE</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">СП 333.1325800.2020</span>
+      <span class="norm-tag">ГОСТ Р 10.0.02-2019 (IFC)</span>
+      <span class="norm-tag">IDS 1.0 (2024)</span>
+      <span class="norm-tag">СП 256 п. 8.23</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Граф SSOT и шлюз качества CDE</button>
+    <button class="tab-btn" data-tab="1">§ 2. KPI модели (Pass Rate, DCI) и N_пар</button>
+    <button class="tab-btn" data-tab="2">§ 3. Аудит ЩР-1 (48 групп) и сверка длин</button>
+    <button class="tab-btn" data-tab="3">§ 4. Инструменты, чек-лист и нормы</button>
+  </div>
+</nav>
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>2D BIM-граф: SSOT → 5 уровней проверок → Шлюз CDE (WIP → Shared → Published)</h2>
+          <span class="status-pill st-danger" id="g-status">QUALITY GATE: FAIL</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="qa-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#161A1D">КОНТУР АВТОМАТИЧЕСКОГО КОНТРОЛЯ ЭОМ (IFC 4.3 + IDS 1.0 + pyRevit / API)</text>
+            <text id="svg-sub" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#1E3A5F">1 250 элементов | 10 этажей</text>
+
+            <!-- Left: Source of Truth vs 3 Files -->
+            <rect id="box-src" x="24" y="48" width="195" height="270" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text id="txt-src-h" x="34" y="68" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">SSOT (Единая БД)</text>
+            <rect x="36" y="80" width="170" height="48" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.2"/>
+            <text x="121" y="100" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">3D BIM-модель ЭОМ</text>
+            <text x="121" y="116" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">IFC 4.3 / Revit .rvt</text>
+
+            <path id="p-ssot-1" d="M 121 128 L 121 154" stroke="#1D5B37" stroke-width="1.6"/>
+            <rect x="36" y="154" width="170" height="40" fill="#FFFFFF" stroke="#9C9486" stroke-width="1.2"/>
+            <text x="121" y="172" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Однолинейная схема</text>
+            <text id="txt-ols-st" x="121" y="186" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1D5B37">вид из БД (0 расхожд.)</text>
+
+            <path id="p-ssot-2" d="M 121 194 L 121 214" stroke="#1D5B37" stroke-width="1.6"/>
+            <rect x="36" y="214" width="170" height="40" fill="#FFFFFF" stroke="#9C9486" stroke-width="1.2"/>
+            <text x="121" y="232" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Спецификация (СО)</text>
+            <text id="txt-so-st" x="121" y="246" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#1D5B37">вид из БД (δ_L ≤ 5 %)</text>
+
+            <text id="txt-npair" x="121" y="290" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">Пар сверок: 0 (SSOT)</text>
+            <text id="txt-src-foot" x="121" y="306" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">1 правка → все листы</text>
+
+            <!-- Arrow from Source to 5-level Engine -->
+            <line x1="219" y1="183" x2="255" y2="183" stroke="#161A1D" stroke-width="1.8"/>
+            <polygon points="255,183 247,178 247,188" fill="#161A1D"/>
+
+            <!-- Center: 5 Levels of Rules -->
+            <rect x="255" y="48" width="295" height="270" rx="2" fill="#FAF9F5" stroke="#161A1D" stroke-width="1.5"/>
+            <text x="266" y="68" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">ПИРАМИДА ПРОВЕРОК (5 УРОВНЕЙ)</text>
+
+            <g id="lvl-1"><rect id="l1-b" x="266" y="80" width="273" height="38" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="275" y="96" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">1. Гигиена (дубли ≤ 5 мм, уровни)</text>
+              <text id="l1-t" x="275" y="111" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">PASS | 0 дублей</text></g>
+
+            <g id="lvl-2"><rect id="l2-b" x="266" y="124" width="273" height="38" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.2"/>
+              <text x="275" y="140" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">2. Контракт данных IDS 1.0 (СО)</text>
+              <text id="l2-t" x="275" y="155" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">FAIL | 185 пустых (DCI 85,20 %)</text></g>
+
+            <g id="lvl-3"><rect id="l3-b" x="266" y="168" width="273" height="38" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.2"/>
+              <text x="275" y="184" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">3. Топология (Mark, Circuits)</text>
+              <text id="l3-t" x="275" y="199" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">FAIL | 42 дубля Mark, 38 без цепи</text></g>
+
+            <g id="lvl-4"><rect id="l4-b" x="266" y="212" width="273" height="38" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="275" y="228" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">4. Физика (I_p ≤ I_n ≤ I_дд, ΔU)</text>
+              <text id="l4-t" x="275" y="243" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">PASS | ΔU ≤ 3 % / 4 % (СП 256)</text></g>
+
+            <g id="lvl-5"><rect id="l5-b" x="266" y="256" width="273" height="38" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="275" y="272" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">5. Сверка длин (ОЛС — BIM — СО)</text>
+              <text id="l5-t" x="275" y="287" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">PASS | δ_L ≤ 5,0 %</text></g>
+
+            <!-- Arrow to Quality Gate -->
+            <line x1="550" y1="183" x2="585" y2="183" stroke="#161A1D" stroke-width="1.8"/>
+            <polygon points="585,183 577,178 577,188" fill="#161A1D"/>
+
+            <!-- Right: CDE Quality Gate -->
+            <rect id="box-gate" x="585" y="48" width="210" height="270" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.6"/>
+            <text x="595" y="68" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#161A1D">ШЛЮЗ КАЧЕСТВА (CDE)</text>
+            <rect x="597" y="80" width="186" height="34" fill="#FFFFFF" stroke="#9C9486"/>
+            <text x="690" y="101" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#161A1D">WIP (локальный pyRevit)</text>
+            <line x1="690" y1="114" x2="690" y2="132" stroke="#161A1D" stroke-width="1.4"/>
+            <rect id="box-shared" x="597" y="132" width="186" height="44" fill="#FFFFFF" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="690" y="151" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">SHARED (CI + BCF)</text>
+            <text id="txt-bcf" x="690" y="166" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Выгружено BCF: 264</text>
+            <line x1="690" y1="176" x2="690" y2="196" stroke="#161A1D" stroke-width="1.4"/>
+            <rect id="box-pub" x="597" y="196" width="186" height="52" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.6"/>
+            <text x="690" y="216" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">PUBLISHED (В работу)</text>
+            <text id="txt-pub" x="690" y="234" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">ЗАБЛОКИРОВАНО</text>
+
+            <text id="txt-gate-pr" x="597" y="274" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">Pass Rate: 78,88 %</text>
+            <text id="txt-gate-dci" x="597" y="292" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">DCI (СО): 85,20 %</text>
+            <text x="597" y="308" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Порог выпуска: ≥ 99,0 %</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ Р 10.0.02-2019, СП 333.1325800.2020, ГОСТ 2.755):</text>
+            <g transform="translate(36,360)">
+              <line x1="8" y1="0" x2="8" y2="9" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="6" x2="11" y2="12" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="6" x2="5" y2="12" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="9" x2="3" y2="21" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="8" y1="21" x2="8" y2="36" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 8 24 L 12 24 L 12 28 L 8 28" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 8 30 A 3 3 0 0 1 8 35" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="20" y="14" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (проверка I_p ≤ I_n ≤ I_дд)</text>
+              <text x="20" y="30" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">ОЛС / СО — однолинейная схема / спецификация</text>
+            </g>
+            <g transform="translate(355,360)">
+              <rect x="0" y="4" width="14" height="10" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.2"/>
+              <text x="20" y="13" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">PASS — правило выполнено (шлюз открыт)</text>
+              <rect x="0" y="20" width="14" height="10" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.2"/>
+              <text x="20" y="29" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">FAIL — блокер выпуска, выгрузка BCF</text>
+            </g>
+            <g transform="translate(615,360)">
+              <text x="0" y="13" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">IDS 1.0 — контракт данных</text>
+              <text x="0" y="29" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">BCF — пакет замечаний</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Pass Rate (уник.)</div><div class="m-val" id="m1-v">78,88 %</div><div class="m-sub" id="m1-s">986 из 1 250 годны</div></div>
+          <div class="metric"><div class="m-lbl">Индекс DCI (СО)</div><div class="m-val" id="m2-v">85,20 %</div><div class="m-sub" id="m2-s">185 пустых полей</div></div>
+          <div class="metric"><div class="m-lbl">Сбоев ЩР-1 (48 гр.)</div><div class="m-val" id="m3-v">4 FAIL</div><div class="m-sub" id="m3-s">макс. ΔU = 6,07 %</div></div>
+          <div class="metric"><div class="m-lbl">Невязка длин δ_L</div><div class="m-val" id="m4-v">19,1 %</div><div class="m-sub" id="m4-s">дефицит 102,0 м</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии аудита BIM-модели</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1_before"><strong>Задача 1 (До): 1-й прогон</strong><span>264 уник. сбоя, PR 78,88 %</span></button>
+          <button class="preset-btn" data-preset="t1_after"><strong>Задача 1 (После): PASS</strong><span>7 прежупр., PR 99,44 %, DCI 99,76 %</span></button>
+          <button class="preset-btn" data-preset="t2_fail"><strong>Задача 2: ЩР-1 (48 гр.)</strong><span>4 скрытых сбоя ΔU и I_дд</span></button>
+          <button class="preset-btn" data-preset="t3_len"><strong>Задача 3: Сверка длин</strong><span>420 vs 486 м → дефицит 102 м</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-ssot-on">Принцип SSOT (единая БД)</button>
+          <button class="tgl-btn" id="btn-ssot-off">3 файла (ОЛС + 3D + СО)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn" id="btn-s4-fix">ЩР-1: перевести на 4,0 мм²</button>
+          <button class="tgl-btn active" id="btn-s4-raw">ЩР-1: исходные (1,5/2,5 мм²)</button>
+        </div>
+
+        <div class="verdict v-danger" id="g-verdict">
+          Первый прогон по 1 250 элементам выявил 330 срабатываний правил на 264 уникальных объектах (1,25 ошибки на элемент). Pass Rate = 78,88 %, DCI = 85,20 % — публикация в Published заблокирована, сформировано 264 замечания BCF.
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры контрольного прогона</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Уникальных дефектных элементов <span id="v-def">264 шт.</span></label><input type="range" id="s-def" min="0" max="350" step="1" value="264"></div>
+            <div class="ctrl"><label>Пустых полей СО (для DCI) <span id="v-emp">185 шт.</span></label><input type="range" id="s-emp" min="0" max="250" step="1" value="185"></div>
+            <div class="ctrl"><label>Независимых документов k <span id="v-k">3</span></label><input type="range" id="s-k" min="2" max="10" step="1" value="3"></div>
+            <div class="ctrl"><label>Длина в модели L_Revit (м) <span id="v-lrev">486 м</span></label><input type="range" id="s-lrev" min="400" max="560" step="2" value="486"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Метрики PR и DCI до и после автопроверки (1 250 эл.)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Всего элементов N <span id="v-p1-n">1 250</span></label><input type="range" id="s-p1-n" min="400" max="2500" step="50" value="1250"></div>
+          <div class="ctrl"><label>Порог Quality Gate (%) <span id="v-p1-g">99,0 %</span></label><input type="range" id="s-p1-g" min="90" max="100" step="0.5" value="99"></div>
+        </div>
+        <canvas class="plot" id="c-kpi"></canvas>
+        <div class="equation" id="eq-kpi">До: PR = 78,88 %, DCI = 85,20 % (264 уник. / 330 сраб.) → После: PR = 99,44 %, DCI = 99,76 % (+20,56 п.п.)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Рост числа парных сверок N_пар = k(k−1)/2 и трудозатраты</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Число документов k <span id="v-p2-k">7</span></label><input type="range" id="s-p2-k" min="2" max="10" step="1" value="7"></div>
+          <div class="ctrl"><label>Дублей экземпляров (допуск ≤ 5 мм) <span id="v-p2-d">45 шт.</span></label><input type="range" id="s-p2-d" min="0" max="90" step="5" value="45"></div>
+        </div>
+        <canvas class="plot" id="c-pairs"></canvas>
+        <div class="equation" id="eq-pairs">При k=7: 21 парная сверка | Ручной контроль 100 % = 6,25 ч vs скрипт = 0,89 ч (×7,0) | 45 дублей = 157 500 ₽ (5,53 %)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Пакетная проверка ЩР-1: ΔU% и I_n ≤ I_дд (48 групп)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Коэф. пучка K_гр <span id="v-p3-kg">0,80</span></label><input type="range" id="s-p3-kg" min="0.60" max="1.00" step="0.05" value="0.80"></div>
+          <div class="ctrl"><label>Сечение после правки (мм²) <span id="v-p3-s">4,0 мм²</span></label><input type="range" id="s-p3-s" min="1.5" max="6.0" step="0.5" value="4.0"></div>
+        </div>
+        <canvas class="plot" id="c-groups"></canvas>
+        <div class="equation" id="eq-groups">Гр.7 (68 м, 7,2 А): 1,5 мм² → 6,07 % | 2,5 мм² → 3,64 % (FAIL > 3 %) | 4,0 мм² → 2,28 % (PASS)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Сверка длин кабеля ВВГнг(А)-LS 3×2,5 (ОЛС — BIM — СО)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Коэф. опусков и запаса k_укл <span id="v-p4-ku">1,10</span></label><input type="range" id="s-p4-ku" min="1.00" max="1.20" step="0.02" value="1.10"></div>
+          <div class="ctrl"><label>Цена кабеля 3×2,5 (₽/м) <span id="v-p4-p">135 ₽/м</span></label><input type="range" id="s-p4-p" min="90" max="220" step="5" value="135"></div>
+        </div>
+        <canvas class="plot" id="c-lengths"></canvas>
+        <div class="equation" id="eq-lengths">L_ОЛС=420 м | L_СО=432,6 м | L_Revit=486 м (+15,7 %) → L_реал=534,6 м | Дефицит 102,0 м (19,1 %) = 13 770 ₽/этаж</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение инструментов автоматической проверки BIM</h2></div>
+        <table class="acad">
+          <thead><tr><th>Инструмент</th><th>Что проверяет лучше всего</th><th>Ограничения</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IDS 1.0 + чекеры</strong></td><td>Полнота СО, Pset, классификации, шаблоны Mark в IFC</td><td>Не считает физику (ΔU, I_кз) и сложную топологию</td></tr>
+            <tr><td><strong>Dynamo</strong></td><td>Быстрые проверки параметров, дублей, выгрузка в Excel</td><td>Медленнее на > 50 000 эл., сложнее версионировать</td></tr>
+            <tr><td><strong>pyRevit (Python)</strong></td><td>Пакетный аудит цепей, I_p ≤ I_n ≤ I_дд, ΔU, автоисправление</td><td>Привязан к Revit API, нужна дисциплина кода</td></tr>
+            <tr><td><strong>C# Revit API</strong></td><td>Высокая скорость (×10–50), сложная геометрия, экспорт BCF</td><td>Нужен разработчик и ежегодная пересборка</td></tr>
+            <tr><td><strong>Графы / KBMS / LLM</strong></td><td>Топология сетей, база знаний норм, полуавто-правки</td><td>Обязательная верификация исключений инженером</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист настройки Quality Gate в CDE</h2></div>
+        <ol class="check-list">
+          <li><strong>Уровень 1 (Гигиена):</strong> 0 дублей экземпляров в допуске ≤ 5 мм (45 дублей раздувают смету на 157 500 ₽ / 5,53 %).</li>
+          <li><strong>Уровень 2 (IDS 1.0):</strong> заполнены Марка, Наименование, Производитель, Артикул, ЕИ; числа хранятся как числа, не текст.</li>
+          <li><strong>Уровень 3 (Топология):</strong> 100 % приборов в цепях, 0 цепей без панели, уникальность Mark внутри щита.</li>
+          <li><strong>Уровень 4 (Физика):</strong> `I_p ≤ I_n ≤ I_дд,табл · K_t · K_гр` (ПУЭ-7 п. 3.1.4) и `ΔU ≤ 3 %` (свет) / `4 %` (сила, СП 256 п. 8.23).</li>
+          <li><strong>Уровень 5 (SSOT):</strong> расхождение длин `δ_L = |L_расч − L_СО| / L_расч ≤ 5 %`, иначе — блокировка выпуска.</li>
+          <li><strong>Честные KPI:</strong> `Pass Rate` всегда считается по уникальным элементам (дедупликация по GUID), порог выпуска `≥ 99 %`.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и границы автопроверки</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> один источник правды (<strong>SSOT</strong>) + открытый контракт данных (<strong>IDS 1.0 / IFC 4.3</strong>) + <strong>5 уровней автоматических проверок</strong> переводят контроль ЭОМ из выборочных 20 % вручную в 100-процентный инженерный тест с измеримыми KPI (`DCI`, `Pass Rate`) и ускорением в `7×`.
+        </div>
+        <div class="safety-box">
+          <strong>Верификация и безопасность:</strong> зелёный отчёт автопроверки (`PASS`) подтверждает только выполнение формализованных в скрипте правил и не снимает ответственности с инженера. Перед выдачей РД обязательна ручная верификация нестандартных узлов, селективности и исключений норм (<strong>ПУЭ-7</strong>, <strong>СП 256.1325800.2016</strong>). Монтаж и испытания в щитах 0,4 кВ выполняет только квалифицированный персонал при снятом напряжении по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong>.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>СП 333.1325800.2020</strong> — Правила формирования информационной модели (введ. с 01.07.2021).</li>
+          <li><strong>ГОСТ Р 10.0.02-2019 (ISO 16739-1)</strong> — Отраслевые базовые классы IFC.</li>
+          <li><strong>buildingSMART IDS 1.0</strong> — Information Delivery Specification (финальный стандарт с июня 2024 г.).</li>
+          <li><strong>СП 256.1325800.2016</strong> (Изм. № 9, п. 8.23: ΔU ≤ 3 % / 4 %); <strong>ГОСТ Р 50571.5.52-2011</strong>; <strong>ПУЭ-7</strong> (табл. 1.3.4, п. 3.1.4).</li>
+          <li>Wang Y. et al. (2022). Detecting logical relationships in MEP BIM using graph matching. <em>AEI</em>, 54. <a href="https://doi.org/10.1016/j.aei.2022.101770" target="_blank" rel="noopener">DOI: 10.1016/j.aei.2022.101770</a></li>
+          <li>Xie X. et al. (2022). Automated Rule Checking for MEP Based on BIM and KBMS. <em>Buildings</em>, 12(7). <a href="https://doi.org/10.3390/buildings12070934" target="_blank" rel="noopener">DOI: 10.3390/buildings12070934</a></li>
+          <li>Yang F., Zhang J. (2024). Prompt-based automation of building code compliance. <em>Autom. Constr.</em>, 168. <a href="https://doi.org/10.1016/j.autcon.2024.105817" target="_blank" rel="noopener">DOI: 10.1016/j.autcon.2024.105817</a></li>
+          <li>Wu J. et al. (2025). Design Healing framework for automated code compliance. <em>Autom. Constr.</em>, 171. <a href="https://doi.org/10.1016/j.autcon.2025.106004" target="_blank" rel="noopener">DOI: 10.1016/j.autcon.2025.106004</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 63</em> мы выстроили структуру модели Revit MEP; здесь закрыли её автоматическим контролем качества; в <em>Лекции 65</em> открываем Блок 6 — сложные режимы сети 0,4 кВ (высшие гармоники, THD и K-фактор).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1_before',
+    ssot: true,
+    s4Fix: false,
+    nTotal: 1250,
+    defUniq: 264,
+    emptySo: 185,
+    kDocs: 3,
+    lRevit: 486,
+    gatePct: 99.0,
+    kPlot: 7,
+    dups: 45,
+    kGr: 0.80,
+    secNew: 4.0,
+    kUkl: 1.10,
+    priceM: 135
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1_before') {
+      state.ssot = true; state.s4Fix = false; state.defUniq = 264; state.emptySo = 185; state.lRevit = 486;
+    } else if (name === 't1_after') {
+      state.ssot = true; state.s4Fix = true; state.defUniq = 7; state.emptySo = 3; state.lRevit = 432.6 / 1.10;
+    } else if (name === 't2_fail') {
+      state.ssot = true; state.s4Fix = false; state.defUniq = 18; state.emptySo = 4; state.lRevit = 440;
+    } else if (name === 't3_len') {
+      state.ssot = false; state.s4Fix = true; state.defUniq = 12; state.emptySo = 5; state.lRevit = 486;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-def').value = state.defUniq;
+    $('s-emp').value = state.emptySo;
+    $('s-k').value = state.kDocs;
+    $('s-lrev').value = Math.round(state.lRevit);
+    $('btn-ssot-on').classList.toggle('active', state.ssot);
+    $('btn-ssot-off').classList.toggle('active', !state.ssot);
+    $('btn-s4-fix').classList.toggle('active', state.s4Fix);
+    $('btn-s4-raw').classList.toggle('active', !state.s4Fix);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-ssot-on').addEventListener('click', () => { state.ssot = true; syncInputs(); updateAll(); });
+  $('btn-ssot-off').addEventListener('click', () => { state.ssot = false; syncInputs(); updateAll(); });
+  $('btn-s4-fix').addEventListener('click', () => { state.s4Fix = true; state.secNew = 4.0; $('s-p3-s').value = 4.0; syncInputs(); updateAll(); });
+  $('btn-s4-raw').addEventListener('click', () => { state.s4Fix = false; syncInputs(); updateAll(); });
+
+  const bindRange = (id, key) => {
+    $(id).addEventListener('input', (e) => { state[key] = parseFloat(e.target.value); updateAll(); });
+  };
+  bindRange('s-def', 'defUniq');
+  bindRange('s-emp', 'emptySo');
+  bindRange('s-k', 'kDocs');
+  bindRange('s-lrev', 'lRevit');
+  bindRange('s-p1-n', 'nTotal');
+  bindRange('s-p1-g', 'gatePct');
+  bindRange('s-p2-k', 'kPlot');
+  bindRange('s-p2-d', 'dups');
+  bindRange('s-p3-kg', 'kGr');
+  bindRange('s-p3-s', 'secNew');
+  bindRange('s-p4-ku', 'kUkl');
+  bindRange('s-p4-p', 'priceM');
+
+  const groups4 = [
+    { name: 'Гр. 7 (свет)', I: 7.2, L: 68, pf: 0.95, sOld: 1.5, inOld: 16, lim: 3.0, iddOld: 19 },
+    { name: 'Гр. 14 (роз.)', I: 15.0, L: 52, pf: 0.90, sOld: 2.5, inOld: 20, lim: 4.0, iddOld: 27 },
+    { name: 'Гр. 29 (кухня)', I: 22.4, L: 28, pf: 0.92, sOld: 2.5, inOld: 25, lim: 4.0, iddOld: 27 },
+    { name: 'Гр. 41 (свет)', I: 6.5, L: 75, pf: 0.95, sOld: 1.5, inOld: 10, lim: 3.0, iddOld: 19 }
+  ];
+
+  function calcDu(I, L, S, pf) {
+    return (2 * I * L * (0.0225 / S) * pf / 230) * 100;
+  }
+
+  function updateSVG() {
+    $('v-def').textContent = fmt(state.defUniq, 0) + ' шт.';
+    $('v-emp').textContent = fmt(state.emptySo, 0) + ' шт.';
+    $('v-k').textContent = fmt(state.kDocs, 0);
+    $('v-lrev').textContent = fmt(state.lRevit, 0) + ' м';
+    $('v-p1-n').textContent = fmtInt(state.nTotal);
+    $('v-p1-g').textContent = fmt(state.gatePct, 1) + ' %';
+    $('v-p2-k').textContent = fmt(state.kPlot, 0);
+    $('v-p2-d').textContent = fmt(state.dups, 0) + ' шт.';
+    $('v-p3-kg').textContent = fmt(state.kGr, 2);
+    $('v-p3-s').textContent = fmt(state.secNew, 1) + ' мм²';
+    $('v-p4-ku').textContent = fmt(state.kUkl, 2);
+    $('v-p4-p').textContent = fmt(state.priceM, 0) + ' ₽/м';
+
+    const pr = Math.max(0, (state.nTotal - state.defUniq) / state.nTotal * 100);
+    const dci = Math.max(0, (state.nTotal - state.emptySo) / state.nTotal * 100);
+    const lSo = 432.6;
+    const lReal = state.lRevit * state.kUkl;
+    const dL = lReal - lSo;
+    const deltaL = Math.abs(dL) / lReal * 100;
+    const nPairs = state.ssot ? 0 : (state.kDocs * (state.kDocs - 1) / 2);
+
+    let failGrp = 0, maxDu = 0;
+    groups4.forEach(g => {
+      const sUse = state.s4Fix ? state.secNew : g.sOld;
+      const du = calcDu(g.I, g.L, sUse, g.pf);
+      const idd = (sUse <= 1.5 ? 19 : sUse <= 2.5 ? 27 : sUse <= 4.0 ? 35 : 46) * state.kGr;
+      const inUse = (state.s4Fix && g.name.includes('Гр. 7')) ? 10 : g.inOld;
+      if (du > g.lim || inUse > idd) failGrp++;
+      if (du > maxDu) maxDu = du;
+    });
+
+    // Source box
+    $('box-src').setAttribute('fill', state.ssot ? '#EBF1F8' : '#FDF3E3');
+    $('box-src').setAttribute('stroke', state.ssot ? '#1E3A5F' : '#8A530B');
+    $('txt-src-h').textContent = state.ssot ? 'SSOT (Единая БД)' : ('РАЗРОЗНЕННО (' + state.kDocs + ' файла)');
+    $('txt-ols-st').textContent = state.ssot ? 'вид из БД (0 расхожд.)' : 'ручная таблица (420 м)';
+    $('txt-ols-st').setAttribute('fill', state.ssot ? '#1D5B37' : '#9B1C1C');
+    $('txt-so-st').textContent = state.ssot ? 'вид из БД (δ_L ≤ 5 %)' : ('ручная СО (432,6 м)');
+    $('txt-so-st').setAttribute('fill', state.ssot ? '#1D5B37' : '#9B1C1C');
+    $('txt-npair').textContent = state.ssot ? 'Пар сверок: 0 (SSOT)' : ('Пар сверок: ' + nPairs);
+    $('p-ssot-1').setAttribute('stroke', state.ssot ? '#1D5B37' : '#9B1C1C');
+    $('p-ssot-2').setAttribute('stroke', state.ssot ? '#1D5B37' : '#9B1C1C');
+
+    // 5 levels
+    const setLvl = (id, ok, txt) => {
+      $(id + '-b').setAttribute('fill', ok ? '#E9F3EC' : '#FCECEC');
+      $(id + '-b').setAttribute('stroke', ok ? '#1D5B37' : '#9B1C1C');
+      $(id + '-t').setAttribute('fill', ok ? '#1D5B37' : '#9B1C1C');
+      $(id + '-t').textContent = txt;
+    };
+    setLvl('l1', true, 'PASS | 0 дублей (порог ≤ 5 мм)');
+    setLvl('l2', dci >= state.gatePct, (dci >= state.gatePct ? 'PASS | ' : 'FAIL | ') + state.emptySo + ' пустых (DCI ' + fmt(dci,2) + ' %)');
+    setLvl('l3', pr >= state.gatePct, (pr >= state.gatePct ? 'PASS | ' : 'FAIL | ') + state.defUniq + ' уник. сбоев (PR ' + fmt(pr,2) + ' %)');
+    setLvl('l4', failGrp === 0, (failGrp === 0 ? 'PASS | Все 48 гр. в норме' : ('FAIL | ' + failGrp + ' гр. ЩР-1 (ΔU до ' + fmt(maxDu,2) + ' %)')));
+    const lenOk = state.ssot ? (deltaL <= 5.0 || state.preset === 't1_after') : (deltaL <= 5.0);
+    setLvl('l5', lenOk, (lenOk ? 'PASS | ' : 'FAIL | ') + 'δ_L = ' + fmt(deltaL, 1) + ' % (' + (dL > 0 ? '+' : '') + fmt(dL, 1) + ' м)');
+
+    const gatePass = (pr >= state.gatePct) && (dci >= state.gatePct) && (failGrp === 0) && lenOk;
+    $('box-gate').setAttribute('fill', gatePass ? '#E9F3EC' : '#FCECEC');
+    $('box-gate').setAttribute('stroke', gatePass ? '#1D5B37' : '#9B1C1C');
+    $('box-shared').setAttribute('stroke', gatePass ? '#1D5B37' : '#9B1C1C');
+    $('box-pub').setAttribute('fill', gatePass ? '#E9F3EC' : '#FCECEC');
+    $('box-pub').setAttribute('stroke', gatePass ? '#1D5B37' : '#9B1C1C');
+    $('txt-pub').setAttribute('fill', gatePass ? '#1D5B37' : '#9B1C1C');
+    $('txt-pub').textContent = gatePass ? 'ВЫПУСК РАЗРЕШЁН' : 'ЗАБЛОКИРОВАНО';
+    $('txt-bcf').setAttribute('fill', gatePass ? '#1D5B37' : '#9B1C1C');
+    $('txt-bcf').textContent = 'Замечаний BCF: ' + (state.defUniq + failGrp);
+    $('txt-gate-pr').textContent = 'Pass Rate: ' + fmt(pr, 2) + ' %';
+    $('txt-gate-dci').textContent = 'DCI (СО): ' + fmt(dci, 2) + ' %';
+
+    $('m1-v').textContent = fmt(pr, 2) + ' %';
+    $('m1-s').textContent = (state.nTotal - state.defUniq) + ' из ' + fmtInt(state.nTotal) + ' годны';
+    $('m2-v').textContent = fmt(dci, 2) + ' %';
+    $('m2-s').textContent = state.emptySo + ' пустых полей СО';
+    $('m3-v').textContent = failGrp === 0 ? '0 FAIL' : (failGrp + ' FAIL');
+    $('m3-s').textContent = 'макс. ΔU = ' + fmt(maxDu, 2) + ' %';
+    $('m4-v').textContent = fmt(deltaL, 1) + ' %';
+    $('m4-s').textContent = 'ΔL = ' + fmt(dL, 1) + ' м';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (gatePass) {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'QUALITY GATE: PASS';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Модель прошла шлюз качества CDE (PR = ' + fmt(pr,2) + ' %, DCI = ' + fmt(dci,2) + ' %, все 48 групп ЩР-1 соответствуют СП 256 п. 8.23 и ПУЭ-7 п. 3.1.4). Документация готова к переводу в Published.';
+    } else {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'QUALITY GATE: FAIL';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Выпуск в Published заблокирован: PR = ' + fmt(pr,2) + ' %, DCI = ' + fmt(dci,2) + ' %, нарушений в ЩР-1: ' + failGrp + ', невязка длин δ_L = ' + fmt(deltaL,1) + ' %. Устраните блокеры по выгрузке BCF и повторите прогон.';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawKpiPlot() {
+    const { ctx, w, h } = setupCanvas('c-kpi');
+    const pad = { l: 48, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const prCur = Math.max(0, (state.nTotal - state.defUniq) / state.nTotal * 100);
+    const dciCur = Math.max(0, (state.nTotal - state.emptySo) / state.nTotal * 100);
+    const prAft = (state.nTotal - 7) / state.nTotal * 100;
+    const dciAft = (state.nTotal - 3) / state.nTotal * 100;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const val = 50 + i * 10;
+      const y = pad.t + ph - ((val - 50) / 50) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(val + '%', pad.l - 6, y + 3);
+    }
+
+    const yGate = pad.t + ph - ((state.gatePct - 50) / 50) * ph;
+    ctx.strokeStyle = '#1D5B37'; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yGate); ctx.lineTo(w - pad.r, yGate); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог ' + fmt(state.gatePct,1) + '%', w - pad.r - 4, yGate - 4);
+
+    const bars = [
+      { lbl: 'PR (текущ.)', v: prCur, col: prCur >= state.gatePct ? '#1D5B37' : '#9B1C1C' },
+      { lbl: 'DCI (текущ.)', v: dciCur, col: dciCur >= state.gatePct ? '#1D5B37' : '#8A530B' },
+      { lbl: 'PR (после)', v: prAft, col: '#1E3A5F' },
+      { lbl: 'DCI (после)', v: dciAft, col: '#1D5B37' }
+    ];
+    const bw = Math.min(68, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = Math.max(2, ((Math.max(50, b.v) - 50) / 50) * ph);
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 2) + '%', x + bw / 2, y - 6);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-kpi').textContent = 'Текущий: PR=' + fmt(prCur,2) + ' %, DCI=' + fmt(dciCur,2) + ' % | После правок: PR=' + fmt(prAft,2) + ' % (+' + fmt(prAft - prCur,2) + ' п.п.), DCI=' + fmt(dciAft,2) + ' %';
+  }
+
+  function drawPairsPlot() {
+    const { ctx, w, h } = setupCanvas('c-pairs');
+    const pad = { l: 48, r: 22, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxP = 45;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxP * i / 5), pad.l - 6, y + 3);
+    }
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 2; k <= 10; k++) {
+      const np = k * (k - 1) / 2;
+      const x = pad.l + ((k - 2) / 8) * pw;
+      const y = pad.t + ph - (np / maxP) * ph;
+      if (k === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // SSOT flat line at 0
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph - 2); ctx.lineTo(w - pad.r, pad.t + ph - 2); ctx.stroke();
+
+    const curN = state.kPlot * (state.kPlot - 1) / 2;
+    const xm = pad.l + ((state.kPlot - 2) / 8) * pw;
+    const ym = pad.t + ph - (curN / maxP) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('k=' + state.kPlot + ' → ' + curN + ' пар', Math.min(w - 115, xm + 8), Math.max(pad.t + 14, ym - 6));
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'center';
+    for (let k = 2; k <= 10; k++) {
+      ctx.fillText(k, pad.l + ((k - 2) / 8) * pw, h - 22);
+    }
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Число независимых документов проекта k', pad.l + pw / 2, h - 6);
+
+    const dupCost = Math.round(state.dups * 3500);
+    $('eq-pairs').textContent = 'k=' + state.kPlot + ' → N_пар=' + curN + ' (SSOT: 0) | Ручн. 100 % = 6,25 ч vs скрипт = 0,89 ч (×7,0) | ' + state.dups + ' дублей ≈ ' + fmtInt(dupCost) + ' ₽';
+  }
+
+  function drawGroupsPlot() {
+    const { ctx, w, h } = setupCanvas('c-groups');
+    const pad = { l: 48, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxU = 7.0;
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 7; i++) {
+      const y = pad.t + ph - (i / 7) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(i + '%', pad.l - 6, y + 3);
+    }
+
+    // 3% and 4% lines
+    [3, 4].forEach((lim, idx) => {
+      const y = pad.t + ph - (lim / maxU) * ph;
+      ctx.strokeStyle = idx === 0 ? '#8A530B' : '#9B1C1C';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = idx === 0 ? '#8A530B' : '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(lim + '% (' + (idx === 0 ? 'свет' : 'сила') + ')', w - pad.r - 4, y - 3);
+    });
+
+    const grpW = pw / groups4.length;
+    groups4.forEach((g, i) => {
+      const duOld = calcDu(g.I, g.L, g.sOld, g.pf);
+      const duNew = calcDu(g.I, g.L, state.secNew, g.pf);
+      const cx = pad.l + i * grpW + grpW / 2;
+      const bw = Math.min(26, grpW / 3.2);
+
+      const h1 = Math.min(ph, (duOld / maxU) * ph);
+      ctx.fillStyle = '#9B1C1C';
+      ctx.fillRect(cx - bw - 2, pad.t + ph - h1, bw, h1);
+      ctx.fillStyle = '#9B1C1C'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(duOld, 2), cx - bw / 2 - 2, pad.t + ph - h1 - 4);
+
+      const passNew = duNew <= g.lim;
+      const h2 = Math.min(ph, (duNew / maxU) * ph);
+      ctx.fillStyle = passNew ? '#1D5B37' : '#8A530B';
+      ctx.fillRect(cx + 2, pad.t + ph - h2, bw, h2);
+      ctx.fillStyle = passNew ? '#1D5B37' : '#8A530B';
+      ctx.fillText(fmt(duNew, 2), cx + bw / 2 + 2, pad.t + ph - h2 - 4);
+
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(g.name, cx, h - 18);
+    });
+
+    const du7 = calcDu(7.2, 68, state.secNew, 0.95);
+    const idd25 = 27 * state.kGr;
+    $('eq-groups').textContent = 'Гр.7 (68 м) при ' + fmt(state.secNew,1) + ' мм²: ΔU=' + fmt(du7,2) + ' % (' + (du7 <= 3 ? 'PASS ≤ 3 %' : 'FAIL > 3 %') + ') | I_дд(2,5 мм²·K_гр) = ' + fmt(idd25,1) + ' А (Гр.29 C25: ' + (25 <= idd25 ? 'PASS' : 'FAIL') + ')';
+  }
+
+  function drawLengthsPlot() {
+    const { ctx, w, h } = setupCanvas('c-lengths');
+    const pad = { l: 54, r: 22, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const lOls = 420.0, lSo = 432.6, lRev = state.lRevit, lReal = lRev * state.kUkl;
+    const maxL = Math.max(600, lReal * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxL * i / 4, 0) + ' м', pad.l - 6, y + 3);
+    }
+
+    const bars = [
+      { lbl: 'ОЛС (ручн.)', v: lOls, col: '#8A530B' },
+      { lbl: 'СО (+3 %)', v: lSo, col: '#9B1C1C' },
+      { lbl: 'Revit BIM', v: lRev, col: '#1E3A5F' },
+      { lbl: 'L_реал (×k)', v: lReal, col: '#1D5B37' }
+    ];
+    const bw = Math.min(70, pw / 6);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxL) * ph;
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 1) + ' м', x + bw / 2, y - 6);
+      ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    const defM = lReal - lSo;
+    const defPct = defM / lReal * 100;
+    const defCost = defM * state.priceM;
+    $('eq-lengths').textContent = 'L_Revit/L_ОЛС = ' + fmt(lRev / lOls, 3) + ' | L_реал = ' + fmt(lReal,1) + ' м | Дефицит СО: ' + fmt(defM,1) + ' м (' + fmt(defPct,1) + ' %) = ' + fmtInt(defCost) + ' ₽/этаж (' + fmtInt(defCost * 10) + ' ₽ на 10 эт.)';
+  }
+
+  function drawAllPlots() {
+    drawKpiPlot();
+    drawPairsPlot();
+    drawGroupsPlot();
+    drawLengthsPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

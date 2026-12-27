@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 49. Схема АВР: блокировки, выдержки времени и защита от встречного включения — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 49</div>
+        <h1 class="brand-title">Схема АВР: двойная блокировка, коммутация 4P и защита от встречного включения</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60947-6-1-2024</span>
+      <span class="norm-tag">ГОСТ IEC 60947-4-1-2021</span>
+      <span class="norm-tag">ПУЭ-7 гл. 3.3</span>
+      <span class="norm-tag">ГОСТ Р 50571.7.710-2023</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Принципиальная схема Э3 АВР (3P vs 4P и блокировки)</button>
+    <button class="tab-btn" data-tab="1">§ 2. Встречное включение 180° (Задача 1) и бюджет времени (Задача 2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Ошибка 3P вместо 4P (Задача 3) и энергопотребление АВР</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение 5 архитектур АВР, логика Q1/Q2/Q3 и нормативы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Многолинейная схема Э3 узла АВР: двойная блокировка и коммутация нейтрали N</h2>
+      <p>Моделирование реверсивной сборки АВР (сеть + ДГУ с вводным ВДТ <code>300 мА</code>): механическая и перекрёстная НЗ-блокировка, сравнение <code>4P</code> и <code>3P</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Принципиальная схема Э3 (ГОСТ 2.702-2011, 2.755-87)</span>
+          <span class="status-pill" id="pill-main">4P + БЛОКИРОВКИ: НОРМА</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Принципиальная схема Э3 АВР с двойной блокировкой и переключением 3P/4P">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">СХЕМА Э3 АВР «2 ВВОДА — 1 ШИНА»: БЛОКИРОВКИ И КОММУТАЦИЯ N</text>
+            <text id="svg-hdr" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1D5B37">4P (разрыв N) · Двойная блокировка ВКЛ</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Ввод 1 (Сеть) + ВДТ 300 мА -->
+            <rect x="28" y="54" width="128" height="44" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="92" y="72" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">Ввод 1: Сеть</text>
+            <text x="92" y="88" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">230/400 В · φ = 0°</text>
+
+            <!-- Вводное ВДТ QD1 (300 мА) — овал ТТНП + IΔ -->
+            <line x1="156" y1="68" x2="242" y2="68" stroke="#7C4A21" stroke-width="2.2"/>
+            <line x1="156" y1="88" x2="242" y2="88" stroke="#1E4E8C" stroke-width="2.0"/>
+            <ellipse id="svg-ttnp" cx="198" cy="78" rx="10" ry="20" fill="none" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text x="198" y="52" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">QD1: 300 мА</text>
+            <text id="svg-rcd-st" x="198" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">IΔ = 0 мА (ОК)</text>
+
+            <!-- Аппарат Q1 (KM1) -->
+            <rect id="svg-q1-box" x="242" y="52" width="106" height="50" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text x="295" y="70" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Q1 (KM1)</text>
+            <text id="svg-q1-p" x="295" y="85" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">4P · L1..L3 + N</text>
+            <text id="svg-q1-st" x="295" y="98" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">ЗАМКНУТ</text>
+
+            <!-- Механическая + Электрическая блокировка между Q1 и Q2 -->
+            <line id="svg-lock-line" x1="295" y1="102" x2="295" y2="178" stroke="#8A6B3B" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon id="svg-lock-tri" points="285,140 305,132 305,148" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.5"/>
+            <text id="svg-lock-lbl" x="314" y="144" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A6B3B">Мех. + НЗ блок.</text>
+
+            <!-- Ввод 2 (ДГУ / Т2) -->
+            <rect x="28" y="182" width="128" height="44" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="92" y="200" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#15261F">Ввод 2: ДГУ / Т2</text>
+            <text id="svg-v2-ang" x="92" y="216" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">230/400 В · φ = 180°</text>
+            <line x1="156" y1="196" x2="242" y2="196" stroke="#7C4A21" stroke-width="2.2"/>
+            <line x1="156" y1="216" x2="242" y2="216" stroke="#1E4E8C" stroke-width="2.0"/>
+
+            <!-- Аппарат Q2 (KM2) -->
+            <rect id="svg-q2-box" x="242" y="178" width="106" height="50" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.5"/>
+            <text x="295" y="196" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Q2 (KM2)</text>
+            <text id="svg-q2-p" x="295" y="211" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">4P · L1..L3 + N</text>
+            <text id="svg-q2-st" x="295" y="224" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#525860">РАЗОМКНУТ</text>
+
+            <!-- Неразрывный N (показывается при ошибке 3P) -->
+            <polyline id="svg-3p-loop" points="216,88 216,246 432,246 432,162" fill="none" stroke="#9B1C1C" stroke-width="2.2" stroke-dasharray="5 3" style="display:none;"/>
+            <text id="svg-3p-txt" x="324" y="260" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C" style="display:none;">ОШИБКА 3P: 20,0 А уходит в обход QD1 по N2 (13,33 А) и PE (6,67 А)!</text>
+
+            <!-- Выход АВР -> Шина нагрузки -->
+            <polyline points="348,68 456,68 456,142 528,142" fill="none" stroke="#7C4A21" stroke-width="2.4"/>
+            <polyline points="348,196 456,196 456,142" fill="none" stroke="#7C4A21" stroke-width="2.4"/>
+            <polyline points="348,88 432,88 432,162 528,162" fill="none" stroke="#1E4E8C" stroke-width="2.0"/>
+            <polyline points="348,216 432,216 432,162" fill="none" stroke="#1E4E8C" stroke-width="2.0"/>
+
+            <!-- Нагрузка -->
+            <rect x="528" y="114" width="136" height="72" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.6"/>
+            <text x="596" y="136" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Шина нагрузки</text>
+            <text id="svg-load-i" x="596" y="154" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#1E3A5F">IN = 40,0 А</text>
+            <text id="svg-load-st" x="596" y="174" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">ПИТАНИЕ В НОРМЕ</text>
+
+            <!-- PE шина (всегда неразрывна!) -->
+            <line x1="28" y1="278" x2="780" y2="278" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="410" y="294" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">Защитный проводник PE — НЕРАЗРЫВЕН ВСЕГДА (коммутировать PE и PEN запрещено!)</text>
+
+            <!-- Правая табличка статусов -->
+            <rect x="678" y="54" width="122" height="174" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="739" y="72" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="700" fill="#15261F">КОНТРОЛЬ</text>
+            <text id="svg-c1" x="739" y="100" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1D5B37">Q1+Q2 ≤ 1</text>
+            <text id="svg-c2" x="739" y="128" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1E3A5F">ΔU = 0 В</text>
+            <text id="svg-c3" x="739" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1D5B37">Iуравн = 0 А</text>
+            <text id="svg-c4" x="739" y="184" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#1D5B37">IΔ = 0 мА</text>
+            <text id="svg-c5" x="739" y="210" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#525860">I–0–II (BBM)</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, ГОСТ IEC 60947-6-1-2024)</text>
+            <ellipse cx="44" cy="350" rx="7" ry="11" fill="none" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="62" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">QD1 — вводное ВДТ 300 мА (ТТНП + IΔ, без ⊓/⊂)</text>
+            <polygon points="36,376 52,370 52,382" fill="#F3EDE0" stroke="#8A6B3B" stroke-width="1.3"/>
+            <text x="62" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Механическая блокировка (исключает Q1 = Q2 = 1)</text>
+            <line x1="406" y1="350" x2="436" y2="350" stroke="#7C4A21" stroke-width="2.2"/>
+            <text x="444" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">L — фазные проводники; N — рабочий ноль (синий)</text>
+            <line x1="406" y1="376" x2="436" y2="376" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="444" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">PE — защитный проводник (не разрывать!)</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric ok" id="m-du">
+            <div class="metric-lbl">Разность ΔUф</div>
+            <div class="metric-val" id="v-du">0,0 В</div>
+            <div class="metric-sub" id="v-dul">ΔUл = 0,0 В</div>
+          </div>
+          <div class="metric ok" id="m-iu">
+            <div class="metric-lbl">Ток встреч. Iуравн</div>
+            <div class="metric-val" id="v-iu">0,00 кА</div>
+            <div class="metric-sub" id="v-iud">iуд = 0,00 кА</div>
+          </div>
+          <div class="metric ok" id="m-id">
+            <div class="metric-lbl">Небаланс ВДТ IΔ</div>
+            <div class="metric-val" id="v-id">0 мА</div>
+            <div class="metric-sub" id="v-id-r">порог 300 мА</div>
+          </div>
+          <div class="metric ok" id="m-t">
+            <div class="metric-lbl">Пауза TΣ</div>
+            <div class="metric-val" id="v-t">0,38 с</div>
+            <div class="metric-sub" id="v-t-sub">сеть–сеть</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Сценарии Лекции 49 и диагностика ошибок</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Инженерные сценарии (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="ok_4p">
+              Эталон: 4P АВР + двойная блокировка (Ввод 1)
+              <small>Разрыв N, IΔ = 0 мА (ВДТ держит), встречное включение исключено</small>
+            </button>
+            <button class="preset-btn" data-preset="err_3p">
+              Задача 3. Ошибка 3P вместо 4P (IN = 40 А + ВДТ 300 мА)
+              <small>IN1 = 20 А, IN2 = 13,33 А, IPE = 6,67 А → IΔ = 20 000 мА (66,7× порога!)</small>
+            </button>
+            <button class="preset-btn" data-preset="err_180">
+              Задача 1. Встречное включение без блокировок (θ = 180°)
+              <small>ΔUф = 460 В (800 В лин.) → Iуравн = 12,80 кА, ударный пик 32,58 кА!</small>
+            </button>
+            <button class="preset-btn" data-preset="dgu_fast">
+              Задача 2. Переход на ДГУ (ускоренный моноблок ATS)
+              <small>TΣ = 13,20 с ≤ 15 с (проходит ГОСТ Р 50571.7.710-2023 для медпомещений)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Полюсность АВР</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-4p">4P (с разрывом N)</button>
+            <button class="tgl-btn" id="btn-3p">3P (общая шина N)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Двойная блокировка (мех. + НЗ)</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-lk-on">Включена (норма)</button>
+            <button class="tgl-btn" id="btn-lk-off">Отказ / снята (Q1=Q2=1)</button>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict-box">
+          <strong>Схема АВР собрана корректно (4P + двойная блокировка)</strong>
+          При работе от Ввода 1 весь рабочий ток 40 А возвращается через окно QD1 (IΔ = 0 мА). Механическая и перекрёстная НЗ-блокировка исключают встречное включение.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Встречное включение при θ = 0…180° (Задача 1) и бюджет времени АВР (Задача 2)</h2>
+      <p>Зависимость <code>ΔU(θ) = 2·U·sin(θ/2)</code> и <code>Iуравн(θ)</code> для двух трансформаторов <code>630 кВА</code>, а также полная лента времени перерыва питания <code>TΣ</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Разность ΔUф и ток Iуравн от угла сдвига фаз θ (Задача 1)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ang"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Угол сдвига фаз θ</span><span class="ctrl-val" id="p2-th-val">180°</span></div>
+            <input type="range" id="p2-rng-th" min="0" max="180" step="5" value="180">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Ток Iуравн / ударный iуд</span><span class="ctrl-val" id="p2-iu-val">12,80 / 32,58 кА</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Допустимый угол синхронизации: ≤ 10° (40,1 В)</div>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-ang">θ = 180°: ΔUф = 460,0 В (ΔUл = 800,0 В) · ZΣ = 0,03594 Ом → Iуравн = 12,80 кА, iуд = 32,58 кА</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Полный бюджет времени переключения TΣ (Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-time"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Конфигурация АВР</span><span class="ctrl-val" id="p2-cfg-val">ДГУ ускор. (13,20 с)</span></div>
+            <select id="p2-sel-cfg">
+              <option value="0">Сеть–сеть: контакторы быстр. (0,38 с)</option>
+              <option value="1">Сеть–сеть: контакторы станд. (1,08 с)</option>
+              <option value="2">Сеть–сеть: мотор-привод CB (2,23 с)</option>
+              <option value="3">Сеть–ДГУ: стандарт CB (19,25 с)</option>
+              <option value="4" selected>Сеть–ДГУ: ускоренный ATS (13,20 с)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Проверка медпомещений (≤ 15 с)</span><span class="ctrl-val" id="p2-med-st">ПРОХОДИТ</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">ПК/серверы (hold-up 16–20 мс) требуют ИБП!</div>
+          </div>
+        </div>
+        <div class="equation">TΣ = Tоткл + Tпауза + Tпуск + Tстаб + Tмех;  предел ГОСТ Р 50571.7.710-2023: 15,0 с</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Делитель тока нейтрали при ошибке 3P (Задача 3) и энергопотребление АВР</h2>
+      <p>Как неразрывный ноль <code>3P</code> уводит половину рабочего тока в обход вводного ВДТ <code>300 мА</code> и почему моноблок ATS экономит <code>83,3 %</code> энергии катушки.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Распределение тока IN по ветвям RN1 / RN2 / RPE при 3P (Задача 3)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-div"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Рабочий ток нагрузки IN</span><span class="ctrl-val" id="p3-in-val">40,0 А</span></div>
+            <input type="range" id="p3-rng-in" min="5" max="63" step="1" value="40">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Сопротивление резервного нуля RN2</span><span class="ctrl-val" id="p3-rn2-val">0,12 Ом</span></div>
+            <input type="range" id="p3-rng-rn2" min="0.04" max="0.40" step="0.02" value="0.12">
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-div">IN1 = 20,00 А (50,0 %) · IN2 = 13,33 А · IPE = 6,67 А → IΔ = 20,00 А (66,7× от ВДТ 300 мА!)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Дежурное потребление за год: контакторы (18 Вт) vs моноблок ATS (3 Вт)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-pwr"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Мощность катушки контактора</span><span class="ctrl-val" id="p3-wc-val">18 Вт</span></div>
+            <input type="range" id="p3-rng-wc" min="8" max="35" step="1" value="18">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Экономия моноблока (3 Вт)</span><span class="ctrl-val" id="p3-ws-val">131,4 кВт·ч/год (−83,3 %)</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">Плюс меньше нагрева закрытого щита (см. Лекцию 50)!</div>
+          </div>
+        </div>
+        <div class="equation">Контакты 18 Вт × 8760 ч = 157,68 кВт·ч/год vs ATS 3 Вт × 8760 ч = 26,28 кВт·ч/год (−83,3 %)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Сравнение аппаратов АВР, булева логика Q1/Q2/Q3, проверки и база 2026 г.</h2>
+      <p>Практический справочник по ГОСТ IEC 60947-6-1-2024 (введён с 01.06.2025) и ПУЭ-7 гл. 3.3.</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Сравнение аппаратных решений АВР (ГОСТ IEC 60947-6-1-2024)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Аппаратное решение АВР</th>
+              <th>Время перекл.</th>
+              <th>Деж. мощность</th>
+              <th>Блокировка</th>
+              <th>Ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Два контактора (реверс)</td><td class="num">30–100 мс (+пауза)</td><td class="num">10–30 Вт</td><td>Вставка + НЗ</td><td>Греется, отпадает при &lt; 0,7 Un</td></tr>
+            <tr><td>Два АВ с мотор-приводами (CB)</td><td class="num">0,8–2,5 с</td><td class="num">2–5 Вт</td><td>Трос / замки</td><td>Дороже и медленнее на малых токах</td></tr>
+            <tr><td>Моноблочный ATS (PC, I–0–II)</td><td class="num">50–250 мс</td><td class="num">~3 Вт</td><td>Заводская (1 ось)</td><td>Нет расцепителя КЗ (нужен АВ выше)</td></tr>
+            <tr><td>Статический STS (тиристоры)</td><td class="num"><strong>4–10 мс</strong></td><td>1–2 % нагрузки</td><td>Аппаратная</td><td>Цена, тепло, нужен байпас</td></tr>
+            <tr><td>ИБП On-Line (буфер ДГУ)</td><td class="num"><strong>0 мс</strong></td><td>4–8 % КПД</td><td>Развязка</td><td>Замена АКБ каждые 3–7 лет</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Порядок проверок схемы АВР на объекте (5 правил)</span></div>
+        <ol class="check-list">
+          <li><strong>Всегда ставьте двойную блокировку (механическую + перекрёстные НЗ-контакты):</strong> программный запрет контроллера не защищает от залипания реле или ручного нажатия.</li>
+          <li><strong>В схеме «2 ввода + секционник» (Q1, Q2, Q3) соединяйте НЗ-контакты ПАРАЛЛЕЛЬНО:</strong> логика <code>Q3 = ¬Q1 ∨ ¬Q2</code> (разрешён, если отключён хотя бы один ввод). Последовательное включение НЗ-контактов парализует АВР!</li>
+          <li><strong>Ставьте 4P АВР (с опережающим замыканием N) при наличии ДГУ или вводного ВДТ:</strong> при <code>3P</code> небаланс достигает <code>20 А</code> и выбивает любое УЗО. <strong>Защитный PE и PEN коммутировать запрещено!</strong></li>
+          <li><strong>Запрещайте АВР включаться на неустранённое КЗ на шинах (ПУЭ-7 п. 3.3.32):</strong> используйте сигнал аварийного контакта <code>SD</code> автомата <code>Q1</code>.</li>
+          <li><strong>Закладывайте бестоковую паузу для двигателей и буферный ИБП для электроники:</strong> для насосов ждите спада остаточной ЭДС ниже <code>20–25 %</code>; для серверов и контроллеров (hold-up <code>16–20 мс</code>) ставьте буферный ИБП минимум на <code>5 мин</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> надёжный АВР — это двойная блокировка (механика + НЗ-контакты), правильная коммутация нейтрали (<code>4P</code> при ДГУ и вводных ВДТ, неразрывный <code>PE</code>), честный бюджет времени <code>TΣ</code> и буферный ИБП для чувствительной электроники.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> монтаж, протяжка и проверка блокировок АВР выполняются только квалифицированным персоналом при снятии и проверке отсутствия напряжения на <strong>обоих</strong> вводах (включая ДГУ с переводом автозапуска в ручной/заблокированный режим). Коммутировать проводники <code>PE</code> и <code>PEN</code> категорически запрещено.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 60947-6-1-2024</strong> (введ. с 01.06.2025 — аппаратура переключения АВР, классы <code>PC/CB</code>, категории <code>AC-31B/AC-33B</code>).</li>
+          <li><strong>ГОСТ IEC 60947-4-1-2021</strong> (контакторы); <strong>ПУЭ-7</strong> гл. 1.2 (пп. 1.2.18–1.2.21) и гл. 3.3 (пп. 3.3.30–3.3.42).</li>
+          <li><strong>ГОСТ Р 50571.7.710-2023</strong> (медицинские помещения, порог <code>15 с</code>); <strong>ГОСТ 29322-2014</strong>; <strong>СП 256.1325800.2016</strong> (Изм. № 9).</li>
+          <li>Tikhomirov A., Sobolev N. (2021). Optimization of Phase Determining Method for ATS Operation. <em>J. Phys. Conf. Ser.</em>, 2096(1), 012075. DOI: 10.1088/1742-6596/2096/1/012075.</li>
+          <li>Okilly A. H. et al. (2023). Development of a Smart Static Transfer Switch Based on a Triac. <em>Energies</em>, 16(1), 526. DOI: 10.3390/en16010526.</li>
+          <li>Hidayat M. N. et al. (2024). Automatic transfer switch for DC system application. <em>IJPEDS</em>, 15(1), 386–394. DOI: 10.11591/ijpeds.v15.i1.pp386-394.</li>
+          <li>Balabozov I., Hadzhiev I., Yatchev I. (2025). Open Source ATS with Three Power Inputs. <em>ELMA 2025</em>. DOI: 10.1109/ELMA65795.2025.11083443.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 50:</strong> далее посчитаем тепловой баланс закрытого распределительного щита — в том числе увидим, как постоянно запитанные катушки контакторов АВР, автоматы и ПЧ нагревают шкаф летом.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const state = {
+    is4P: true,
+    lockOn: true,
+    onDgu: false
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 2 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  function updateScheme(){
+    const clash = !state.lockOn;
+    const rcdTrip = !state.is4P && !state.onDgu && !clash;
+
+    const duPh = clash ? 460.0 : 0.0;
+    const duL  = clash ? 800.0 : 0.0;
+    const iEq  = clash ? 12.80 : 0.0;
+    const iUd  = clash ? 32.58 : 0.0;
+    const iDelMa = rcdTrip ? 20000 : 0;
+    const tSum = state.onDgu ? 13.20 : 0.38;
+
+    document.getElementById('svg-q1-p').textContent = (state.is4P ? '4P · L1..L3 + N' : '3P · N общий!');
+    document.getElementById('svg-q2-p').textContent = (state.is4P ? '4P · L1..L3 + N' : '3P · N общий!');
+
+    const q1Closed = clash || !state.onDgu;
+    const q2Closed = clash || state.onDgu;
+    document.getElementById('svg-q1-st').textContent = q1Closed ? 'ЗАМКНУТ' : 'РАЗОМКНУТ';
+    document.getElementById('svg-q2-st').textContent = q2Closed ? 'ЗАМКНУТ' : 'РАЗОМКНУТ';
+    document.getElementById('svg-q1-box').setAttribute('fill', clash ? '#FDF2F2' : (q1Closed ? '#EFF6F1' : '#FAF9F5'));
+    document.getElementById('svg-q1-box').setAttribute('stroke', clash ? '#9B1C1C' : (q1Closed ? '#1D5B37' : '#1A1D20'));
+    document.getElementById('svg-q2-box').setAttribute('fill', clash ? '#FDF2F2' : (q2Closed ? '#EFF6F1' : '#FAF9F5'));
+    document.getElementById('svg-q2-box').setAttribute('stroke', clash ? '#9B1C1C' : (q2Closed ? '#1D5B37' : '#1A1D20'));
+
+    document.getElementById('svg-lock-line').setAttribute('stroke', state.lockOn ? '#8A6B3B' : '#9B1C1C');
+    document.getElementById('svg-lock-lbl').textContent = state.lockOn ? 'Мех. + НЗ блок.' : 'БЛОК. СНЯТА!';
+    document.getElementById('svg-lock-lbl').setAttribute('fill', state.lockOn ? '#8A6B3B' : '#9B1C1C');
+
+    document.getElementById('svg-3p-loop').style.display = rcdTrip ? '' : 'none';
+    document.getElementById('svg-3p-txt').style.display = rcdTrip ? '' : 'none';
+    document.getElementById('svg-rcd-st').textContent = rcdTrip ? 'IΔ = 20 А → ОТКЛ!' : 'IΔ = 0 мА (ОК)';
+    document.getElementById('svg-rcd-st').setAttribute('fill', rcdTrip ? '#9B1C1C' : '#1D5B37');
+
+    document.getElementById('svg-c1').textContent = clash ? 'Q1=Q2=1 (КЗ!)' : 'Q1+Q2 ≤ 1';
+    document.getElementById('svg-c2').textContent = 'ΔU = ' + fmt(duPh, 0) + ' В';
+    document.getElementById('svg-c3').textContent = 'Iуравн = ' + fmt(iEq, 2) + ' кА';
+    document.getElementById('svg-c4').textContent = 'IΔ = ' + (iDelMa > 0 ? '20 А' : '0 мА');
+
+    document.getElementById('v-du').textContent = fmt(duPh, 1) + ' В';
+    document.getElementById('v-dul').textContent = 'ΔUл = ' + fmt(duL, 1) + ' В';
+    document.getElementById('v-iu').textContent = fmt(iEq, 2) + ' кА';
+    document.getElementById('v-iud').textContent = 'iуд = ' + fmt(iUd, 2) + ' кА';
+    document.getElementById('v-id').textContent = iDelMa > 0 ? '20 000 мА' : '0 мА';
+    document.getElementById('v-id-r').textContent = iDelMa > 0 ? '66,7× от 300 мА!' : 'порог 300 мА';
+    document.getElementById('v-t').textContent = fmt(tSum, 2) + ' с';
+    document.getElementById('v-t-sub').textContent = state.onDgu ? 'сеть–ДГУ (≤ 15 с)' : 'сеть–сеть';
+
+    const pill = document.getElementById('pill-main');
+    const verd = document.getElementById('verdict-box');
+    const mDu = document.getElementById('m-du'), mIu = document.getElementById('m-iu'), mId = document.getElementById('m-id');
+
+    if(clash){
+      document.getElementById('svg-hdr').textContent = 'АВАРИЯ: ВСТРЕЧНОЕ ВКЛЮЧЕНИЕ (θ = 180°)!';
+      document.getElementById('svg-hdr').setAttribute('fill', '#9B1C1C');
+      pill.className = 'status-pill danger'; pill.textContent = 'ВСТРЕЧНОЕ ВКЛЮЧЕНИЕ (32,58 кА!)';
+      mDu.className = 'metric danger'; mIu.className = 'metric danger'; mId.className = 'metric';
+      verd.className = 'verdict danger';
+      verd.innerHTML = '<strong>Авария: одновременное включение двух несинхронных источников (θ = 180°)!</strong>' +
+        'Между вводами приложено 460 В (800 В лин.). Уравнительный ток 12,80 кА, ударный пик 32,58 кА — сваривание контактов и дуга в щите. Обязательна двойная блокировка!';
+    } else if(rcdTrip){
+      document.getElementById('svg-hdr').textContent = 'ОШИБКА 3P: ЛОЖНОЕ ОТКЛЮЧЕНИЕ ВДТ 300 мА!';
+      document.getElementById('svg-hdr').setAttribute('fill', '#9B1C1C');
+      pill.className = 'status-pill danger'; pill.textContent = 'ЛОЖНАЯ СРАБОТКА ВДТ (66,7×)';
+      mDu.className = 'metric ok'; mIu.className = 'metric ok'; mId.className = 'metric danger';
+      verd.className = 'verdict danger';
+      verd.innerHTML = '<strong>Ошибка выбора 3P вместо 4P при наличии ДГУ и вводного ВДТ!</strong>' +
+        'Из 40 А рабочего тока через окно QD1 возвращается лишь 20,0 А; остальные 13,33 А (по N2) и 6,67 А (по PE) идут в обход. Небаланс 20 000 мА (66,7× порога 300 мА). Замените АВР на 4P!';
+    } else {
+      document.getElementById('svg-hdr').textContent = state.onDgu ? '4P + ДГУ (ускор. ATS · 13,20 с ≤ 15 с)' : '4P (разрыв N) · Двойная блокировка ВКЛ';
+      document.getElementById('svg-hdr').setAttribute('fill', '#1D5B37');
+      pill.className = 'status-pill'; pill.textContent = state.onDgu ? 'РЕЗЕРВ ДГУ (13,20 с ≤ 15 с)' : '4P + БЛОКИРОВКИ: НОРМА';
+      mDu.className = 'metric ok'; mIu.className = 'metric ok'; mId.className = 'metric ok';
+      verd.className = 'verdict';
+      verd.innerHTML = state.onDgu ?
+        '<strong>Успешный переход на резервную ДГУ за 13,20 с (4P)</strong>Ускоренный моноблок ATS укладывается в норматив 15 с (ГОСТ Р 50571.7.710-2023). Разрыв N исключает паразитные токи.' :
+        '<strong>Схема АВР собрана корректно (4P + двойная блокировка)</strong>Весь рабочий ток 40 А возвращается через окно QD1 (IΔ = 0 мА). Механика и перекрёстные НЗ-контакты исключают встречное включение.';
+    }
+
+    document.getElementById('btn-4p').classList.toggle('active', state.is4P);
+    document.getElementById('btn-3p').classList.toggle('active', !state.is4P);
+    document.getElementById('btn-lk-on').classList.toggle('active', state.lockOn);
+    document.getElementById('btn-lk-off').classList.toggle('active', !state.lockOn);
+  }
+
+  const presets = {
+    ok_4p:    { is4P: true,  lockOn: true,  onDgu: false },
+    err_3p:   { is4P: false, lockOn: true,  onDgu: false },
+    err_180:  { is4P: true,  lockOn: false, onDgu: false },
+    dgu_fast: { is4P: true,  lockOn: true,  onDgu: true  }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-4p').addEventListener('click', () => { state.is4P = true; updateScheme(); });
+  document.getElementById('btn-3p').addEventListener('click', () => { state.is4P = false; updateScheme(); });
+  document.getElementById('btn-lk-on').addEventListener('click', () => { state.lockOn = true; updateScheme(); });
+  document.getElementById('btn-lk-off').addEventListener('click', () => { state.lockOn = false; updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: Phase angle vs dU and I_eq (Task 1)
+  function drawAngPlot(){
+    const c = setupCanvas('cv-ang');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 52, r: 52, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const th = Number(document.getElementById('p2-rng-th').value);
+    const zSig = 0.03594;
+    const maxU = 500;
+    const maxI = 14;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let k = 0; k <= 5; k++){
+      const y = pad.t + ph - (k / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText((k * 100) + ' В', pad.l - 5, y + 4);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#9B1C1C';
+      ctx.fillText(fmt(k * (maxI / 5), 1) + ' кА', w - pad.r + 5, y + 4);
+      ctx.fillStyle = '#525860';
+    }
+    for(let a = 0; a <= 180; a += 30){
+      const x = pad.l + (a / 180) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(a + '°', x, h - 22);
+    }
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let a = 0; a <= 180; a += 2){
+      const du = 460 * Math.sin((a * Math.PI) / 360);
+      const x = pad.l + (a / 180) * pw;
+      const y = pad.t + ph - (du / maxU) * ph;
+      if(a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curDu = 460 * Math.sin((th * Math.PI) / 360);
+    const curDuL = 800 * Math.sin((th * Math.PI) / 360);
+    const curI = (curDu / zSig) / 1000;
+    const curUd = Math.SQRT2 * 1.8 * curI;
+    const mx = pad.l + (th / 180) * pw;
+    const my = pad.t + ph - (curDu / maxU) * ph;
+    ctx.fillStyle = th <= 10 ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Угол сдвига фаз между источниками θ, град.', pad.l + pw / 2, h - 6);
+
+    document.getElementById('p2-th-val').textContent = th + '°';
+    document.getElementById('p2-iu-val').textContent = fmt(curI, 2) + ' / ' + fmt(curUd, 2) + ' кА';
+    document.getElementById('p2-eq-ang').textContent =
+      'θ = ' + th + '°: ΔUф = ' + fmt(curDu, 1) + ' В (ΔUл = ' + fmt(curDuL, 1) + ' В) · ZΣ = 0,03594 Ом → Iуравн = ' + fmt(curI, 2) + ' кА, iуд = ' + fmt(curUd, 2) + ' кА';
+  }
+
+  // Plot 2: Time budget bars (Task 2)
+  function drawTimePlot(){
+    const c = setupCanvas('cv-time');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 44 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const sel = Number(document.getElementById('p2-sel-cfg').value);
+    const cfgs = [
+      { lbl: 'Конт. быстр.', t: 0.38,  col: '#1D5B37' },
+      { lbl: 'Конт. станд.', t: 1.08,  col: '#1E3A5F' },
+      { lbl: 'Мотор CB',     t: 2.23,  col: '#8A6B3B' },
+      { lbl: 'ДГУ станд.',   t: 19.25, col: '#9B1C1C' },
+      { lbl: 'ДГУ ускор.',   t: 13.20, col: '#1D5B37' }
+    ];
+    const maxT = 22;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let t = 0; t <= 20; t += 5){
+      const y = pad.t + ph - (t / maxT) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(t + ' с', pad.l - 5, y + 4);
+    }
+
+    // 15 s medical limit
+    const y15 = pad.t + ph - (15 / maxT) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y15); ctx.lineTo(w - pad.r, y15); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'left'; ctx.fillText('Порог 15 с (ГОСТ Р 50571.7.710-2023)', pad.l + 6, y15 - 4);
+
+    const gW = pw / cfgs.length;
+    const bW = Math.min(44, gW * 0.56);
+    cfgs.forEach((cf, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      if(idx === sel){ ctx.fillStyle = '#F3EDE0'; ctx.fillRect(pad.l + idx * gW + 2, pad.t, gW - 4, ph); }
+      const bh = (cf.t / maxT) * ph;
+      ctx.fillStyle = cf.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(cf.t, 2) + ' с', cx, pad.t + ph - bh - 5);
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText(cf.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    const cur = cfgs[sel];
+    document.getElementById('p2-cfg-val').textContent = cur.lbl + ' (' + fmt(cur.t, 2) + ' с)';
+    document.getElementById('p2-med-st').textContent = cur.t <= 15 ? 'ПРОХОДИТ (≤ 15 с)' : 'НЕ ПРОХОДИТ (> 15 с)';
+  }
+
+  // Plot 3: Neutral current divider (Task 3)
+  function drawDivPlot(){
+    const c = setupCanvas('cv-div');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 50, r: 16, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const iN = Number(document.getElementById('p3-rng-in').value);
+    const rN2 = Number(document.getElementById('p3-rng-rn2').value);
+    const g1 = 1 / 0.08, g2 = 1 / rN2, g3 = 1 / 0.24;
+    const gS = g1 + g2 + g3;
+    const i1 = iN * (g1 / gS), i2 = iN * (g2 / gS), i3 = iN * (g3 / gS);
+    const iDel = iN - i1;
+    const maxI = Math.max(45, iN * 1.1);
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let k = 0; k <= 5; k++){
+      const v = (k / 5) * maxI;
+      const y = pad.t + ph - (k / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(v, 0) + ' А', pad.l - 5, y + 4);
+    }
+
+    const bars = [
+      { lbl: 'IN1 (через QD1)', val: i1,   col: '#1E3A5F' },
+      { lbl: 'IN2 (ноль ДГУ)',  val: i2,   col: '#8A530B' },
+      { lbl: 'IPE (паразитн.)', val: i3,   col: '#1D5B37' },
+      { lbl: 'Небаланс IΔ',     val: iDel, col: '#9B1C1C' }
+    ];
+    const gW = pw / 4;
+    const bW = Math.min(52, gW * 0.56);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (b.val / maxI) * ph;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 2) + ' А', cx, pad.t + ph - bh - 6);
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p3-in-val').textContent = fmt(iN, 1) + ' А';
+    document.getElementById('p3-rn2-val').textContent = fmt(rN2, 2) + ' Ом';
+    document.getElementById('p3-eq-div').textContent =
+      'IN1 = ' + fmt(i1, 2) + ' А · IN2 = ' + fmt(i2, 2) + ' А · IPE = ' + fmt(i3, 2) + ' А → IΔ = ' + fmt(iDel, 2) + ' А (' + fmt(iDel / 0.3, 1) + '× от ВДТ 300 мА!)';
+  }
+
+  // Plot 4: Standby power consumption
+  function drawPwrPlot(){
+    const c = setupCanvas('cv-pwr');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const wCont = Number(document.getElementById('p3-rng-wc').value);
+    const eCont = (wCont * 8760) / 1000;
+    const eAts = (3 * 8760) / 1000;
+    const maxE = Math.max(200, eCont * 1.2);
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let k = 0; k <= 5; k++){
+      const v = (k / 5) * maxE;
+      const y = pad.t + ph - (k / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(v, 0) + ' кВт·ч', pad.l - 5, y + 4);
+    }
+
+    const bars = [
+      { lbl: 'Контакторы (' + wCont + ' Вт)', val: eCont, col: '#9B1C1C' },
+      { lbl: 'Моноблок ATS (3 Вт)',           val: eAts,  col: '#1D5B37' }
+    ];
+    const gW = pw / 2;
+    const bW = Math.min(84, gW * 0.45);
+    bars.forEach((b, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (b.val / maxE) * ph;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 12px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.val, 1) + ' кВт·ч', cx, pad.t + ph - bh - 7);
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(b.lbl, cx, h - 18);
+    });
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    const save = eCont - eAts;
+    document.getElementById('p3-wc-val').textContent = wCont + ' Вт';
+    document.getElementById('p3-ws-val').textContent = fmt(save, 1) + ' кВт·ч/год (−' + fmt((save / eCont) * 100, 1) + ' %)';
+  }
+
+  function renderPlots(){
+    drawAngPlot();
+    drawTimePlot();
+    drawDivPlot();
+    drawPwrPlot();
+  }
+
+  document.getElementById('p2-rng-th').addEventListener('input', drawAngPlot);
+  document.getElementById('p2-sel-cfg').addEventListener('change', drawTimePlot);
+  document.getElementById('p3-rng-in').addEventListener('input', drawDivPlot);
+  document.getElementById('p3-rng-rn2').addEventListener('input', drawDivPlot);
+  document.getElementById('p3-rng-wc').addEventListener('input', drawPwrPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

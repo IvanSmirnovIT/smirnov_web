@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 73. Скрытые ошибки монтажа и проектирования в 0,4 кВ — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 73. Скрытые ошибки монтажа и проектирования в 0,4 кВ</h1>
+        <p>Интерактивный стенд (Тип А, схема Э3): клемма 60 Вт, C25 на 1,5 мм² в минвате (7,21×) и перемычка N–PE</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.16-2019</span>
+      <span class="norm-tag">ГОСТ Р 50571.5.54-2024</span>
+      <span class="norm-tag">ГОСТ Р 50571.5.52-2011</span>
+      <span class="norm-tag">ПУЭ-7 п. 1.7.135</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Многолинейная схема Э3 скрытых дефектов</button>
+    <button class="tab-btn" data-tab="1">§ 2. Клемма R_k (60 Вт) и C25 в утеплителе (7,21×)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Перемычка N–PE (слепое УЗО) и карта 6 ошибок</button>
+    <button class="tab-btn" data-tab="3">§ 4. Таблица аварий, чек-лист приёмки и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Многолинейная схема Э3 (L, N, PE): почему свет горит, а штатная защита молчит</h2>
+          <span class="status-pill st-danger" id="g-status">ПОЖАРНАЯ ОПАСНОСТЬ: 60 Вт!</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="err-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="22" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">МНОГОЛИНЕЙНАЯ СХЕМА Э3 ГРУППОВОЙ ЛИНИИ 230 В (МОДЕЛИРОВАНИЕ СКРЫТЫХ ДЕФЕКТОВ)</text>
+            <text id="svg-sub" x="800" y="38" text-anchor="end" font-family="Consolas,monospace" font-size="10.2" fill="#9B1C1C">Дефект 1: недотянутая клемма R_k = 0,15 Ом</text>
+
+            <!-- Busbars L, N, PE -->
+            <line x1="36" y1="95" x2="760" y2="95" stroke="#8A6B3B" stroke-width="2.4"/>
+            <line x1="36" y1="185" x2="760" y2="185" stroke="#1E3A5F" stroke-width="2.4"/>
+            <line x1="36" y1="265" x2="760" y2="265" stroke="#1D5B37" stroke-width="2.4" stroke-dasharray="8 4"/>
+            <text x="22" y="99" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#8A6B3B">L</text>
+            <text x="22" y="189" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1E3A5F">N</text>
+            <text x="18" y="269" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">PE</text>
+
+            <!-- QD (VDT 30 mA) on L and N -->
+            <rect id="qd-box" x="78" y="64" width="118" height="148" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="137" y="82" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1D5B37">QD (ВДТ 30 мА)</text>
+            <ellipse cx="140" cy="140" rx="14" ry="56" fill="none" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text id="txt-qd-id" x="137" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E3A5F">IΔ = 0 мА</text>
+            <text id="txt-qd-st" x="137" y="204" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">ВДТ: молчит</text>
+
+            <!-- QF Breaker + Loose Terminal R_k -->
+            <rect id="qf-box" x="234" y="56" width="142" height="82" rx="2" fill="#FCECEC" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text id="txt-qf-h" x="305" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">QF1 C25 (I=20 А)</text>
+            <g transform="translate(248,81)" stroke="#161A1D" fill="none">
+              <line x1="0" y1="14" x2="8" y2="14" stroke-width="1.6"/>
+              <line x1="5" y1="10" x2="11" y2="18" stroke-width="1.3"/><line x1="11" y1="10" x2="5" y2="18" stroke-width="1.3"/>
+              <line x1="8" y1="14" x2="26" y2="6" stroke-width="1.7"/>
+              <line x1="26" y1="14" x2="52" y2="14" stroke-width="1.6"/>
+              <path d="M 31 14 L 31 20 L 37 20 L 37 14" stroke-width="1.2"/>
+              <path d="M 41 14 A 4 4 0 0 0 48 14" stroke-width="1.2"/>
+            </g>
+            <!-- Contact resistance rectangle (GOST) -->
+            <rect id="rk-rect" x="320" y="86" width="28" height="18" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.3"/>
+            <text id="txt-rk" x="334" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">R_k=0,15 Ом (60 Вт!)</text>
+
+            <!-- Cable in Mineral Wool (A1) -->
+            <rect id="cab-box" x="415" y="64" width="150" height="72" rx="2" fill="#FAF9F5" stroke="#9C9486" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text id="txt-cab-1" x="490" y="82" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#161A1D">Кабель 1,5 мм² (A1)</text>
+            <text id="txt-cab-2" x="490" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">I_dd = 13,5 А (минвата)</text>
+            <text id="txt-cab-3" x="490" y="129" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#1D5B37">Нагрев: норма</text>
+
+            <!-- Illegal N-PE Bridge -->
+            <g id="grp-bridge" opacity="0.15">
+              <line x1="510" y1="185" x2="510" y2="265" stroke="#9B1C1C" stroke-width="3"/>
+              <circle cx="510" cy="185" r="4" fill="#9B1C1C"/>
+              <circle cx="510" cy="265" r="4" fill="#9B1C1C"/>
+              <rect x="432" y="210" width="156" height="32" rx="2" fill="#FCECEC" stroke="#9B1C1C"/>
+              <text x="510" y="224" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#9B1C1C">ПЕРЕМЫЧКА N–PE!</text>
+              <text id="txt-br-pe" x="510" y="237" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#9B1C1C">В PE: 6,40 А (40 %)</text>
+            </g>
+
+            <!-- Load Box -->
+            <rect x="615" y="72" width="174" height="210" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.5"/>
+            <text x="702" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700">Нагрузка 230 В</text>
+            <rect x="662" y="110" width="80" height="44" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.4"/>
+            <text id="txt-ld-i" x="702" y="136" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">I = 20,0 А</text>
+            <text id="txt-ld-st1" x="702" y="182" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">Свет горит, прибор</text>
+            <text id="txt-ld-st2" x="702" y="198" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">работает штатно!</text>
+            <text id="txt-ld-warn" x="702" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">АВ C25 НЕ ОТКЛЮЧАЕТ</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ Р 50571.16-2019, ПУЭ-7):</text>
+            <g transform="translate(36,360)">
+              <ellipse cx="14" cy="14" rx="5" ry="9" fill="none" stroke="#1E3A5F" stroke-width="1.2"/>
+              <text x="28" y="16" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QD — ВДТ 30 мА (ТТНП + IΔ, ослепляется N–PE)</text>
+              <rect x="4" y="26" width="18" height="8" fill="#9B1C1C" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="28" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R_k — переходное сопротивление клеммы (P = I²R_k)</text>
+            </g>
+            <g transform="translate(415,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF1 — автомат (I_nf = 1,13·I_n, I_2 = 1,45·I_n)</text>
+              <text x="0" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">УЗДП — защита от дуги; тепловизор — контроль R_k</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Мощность клеммы</div><div class="m-val" id="m1-v">60,00 Вт</div><div class="m-sub" id="m1-s">300× к норме (0,2 Вт)</div></div>
+          <div class="metric"><div class="m-lbl">Перегрев кабеля A1</div><div class="m-val" id="m2-v">7,21×</div><div class="m-sub" id="m2-s">I₂=36,25 vs 13,5 А</div></div>
+          <div class="metric"><div class="m-lbl">Ток в PE (N–PE)</div><div class="m-val" id="m3-v">0,00 А</div><div class="m-sub" id="m3-s">перемычки нет</div></div>
+          <div class="metric"><div class="m-lbl">Ток в окне ВДТ</div><div class="m-val" id="m4-v">45,0 мА</div><div class="m-sub" id="m4-s">сработает (≥ 30 мА)</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии скрытых ошибок</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="t1"><strong>Задача 1: Клемма 0,15 Ом</strong><span>20 А → 60 Вт (300×), АВ молчит</span></button>
+          <button class="preset-btn" data-preset="t2"><strong>Задача 2: C25 на 1,5 мм²</strong><span>Минвата A1 (13,5 А) → 7,21× I²R</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Перемычка N–PE</strong><span>45 мА → ВДТ видит 18 мА (слепо!)</span></button>
+          <button class="preset-btn" data-preset="ok"><strong>Эталон: Чистый монтаж</strong><span>0,5 мОм, C10 на 1,5 мм², без N–PE</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-c25">QF1: C25 (ошибка!)</button>
+          <button class="tgl-btn" id="btn-c10">QF1: C10 (норма A1)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-br-off">Без перемычки N–PE</button>
+          <button class="tgl-btn" id="btn-br-on">Перемычка N–PE (брак!)</button>
+        </div>
+
+        <div class="verdict v-danger" id="g-verdict">
+          ПОЖАРНАЯ ОПАСНОСТЬ: на недотянутой клемме (R_k = 0,15 Ом) при рабочем токе 20 А выделяется 60,00 Вт (в 300× выше нормы 0,20 Вт, 216 кДж/ч) — эффект «светящегося контакта» (Cu₂O до 550–1000 °C). Автомат C25 не срабатывает!
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Параметры дефектов</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Сопротивление клеммы R_k (мОм) <span id="v-rk">150 мОм</span></label><input type="range" id="s-rk" min="0.5" max="250" step="5" value="150"></div>
+            <div class="ctrl"><label>Рабочий ток линии I (А) <span id="v-i">20 А</span></label><input type="range" id="s-i" min="6" max="32" step="1" value="20"></div>
+            <div class="ctrl"><label>Аварийная утечка I_утеч (мА) <span id="v-il">45 мА</span></label><input type="range" id="s-il" min="10" max="80" step="5" value="45"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 1. Тепловыделение на клемме P = I²·R_k (0,5 мОм vs 0,15 Ом)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Ток нагрузки I (А) <span id="v-p1-i">20 А</span></label><input type="range" id="s-p1-i" min="5" max="32" step="1" value="20"></div>
+          <div class="ctrl"><label>Макс. R_k на графике (мОм) <span id="v-p1-r">200 мОм</span></label><input type="range" id="s-p1-r" min="50" max="300" step="25" value="200"></div>
+        </div>
+        <canvas class="plot" id="c-rk"></canvas>
+        <div class="equation" id="eq-rk">I=20 А: R_k=0,5 мОм → 0,20 Вт (0,01 В) | R_k=0,15 Ом → 60,00 Вт (3,00 В, 300×, 216 кДж/ч)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Перегрев кабеля 1,5 мм² в минвате (A1, I_dd=13,5 А)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Номинал автомата I_n (А) <span id="v-p2-in">25 А</span></label><input type="range" id="s-p2-in" min="6" max="32" step="1" value="25"></div>
+          <div class="ctrl"><label>Допустимый ток кабеля I_dd (А) <span id="v-p2-id">13,5 А</span></label><input type="range" id="s-p2-id" min="10" max="24" step="0.5" value="13.5"></div>
+        </div>
+        <canvas class="plot" id="c-a1"></canvas>
+        <div class="equation" id="eq-a1">C25 на A1 (13,5 А): при I_n = 3,43× | I_nf (28,25 А) = 4,38× | I_2 (36,25 А) = 7,21× нагрева! Нужен C10</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Перемычка N–PE после ВДТ: делитель тока и «слепота»</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Сопротивление N R_N (Ом) <span id="v-p3-rn">0,12 Ом</span></label><input type="range" id="s-p3-rn" min="0.04" max="0.30" step="0.02" value="0.12"></div>
+          <div class="ctrl"><label>Сопротивление PE R_PE (Ом) <span id="v-p3-rp">0,18 Ом</span></label><input type="range" id="s-p3-rp" min="0.04" max="0.30" step="0.02" value="0.18"></div>
+        </div>
+        <canvas class="plot" id="c-npe"></canvas>
+        <div class="equation" id="eq-npe">При утечке 45 мА: 27,0 мА возвращается по N сквозь ТТНП → ВДТ видит 18,0 мА &lt; 30 мА (НЕ СРАБАТЫВАЕТ!)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Опорные эффекты ДСУП (115 → 5,6 В) и длины проводов УЗИП (6,5 → 2,75 кВ)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Длина проводов УЗИП a+b (м) <span id="v-p4-lu">2,0 м</span></label><input type="range" id="s-p4-lu" min="0.2" max="2.5" step="0.1" value="2.0"></div>
+          <div class="ctrl"><label>Ток импульса 8/20 мкс (кА) <span id="v-p4-iu">20 кА</span></label><input type="range" id="s-p4-iu" min="5" max="40" step="5" value="20"></div>
+        </div>
+        <canvas class="plot" id="c-spd"></canvas>
+        <div class="equation" id="eq-spd">УЗИП (U_p=1,5 кВ, 20 кА): при 2,0 м → +5,00 кВ (6,50 кВ!) vs норма ≤ 0,5 м → 2,75 кВ | ДСУП: 115 → 5,59 В</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Шесть типовых скрытых ошибок монтажа и проекта</h2></div>
+        <table class="acad">
+          <thead><tr><th>Дефект</th><th>Почему молчит защита</th><th>Последствие</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Клемма / Cu–Al</strong></td><td>Ток цепи &lt; номинала АВ</td><td>Нагрев 550–1000 °C, пожар</td></tr>
+            <tr><td><strong>2. C25 на 1,5 мм² (A1)</strong></td><td>I₂ = 36,25 А ≫ 13,5 А</td><td>7,21× перегрев, пожар в стене</td></tr>
+            <tr><td><strong>3. Нет СУП / ДСУП</strong></td><td>Поражение до отключения АВ</td><td>U_пр = 115 В в ванной</td></tr>
+            <tr><td><strong>4. УЗИП &gt; 0,5 м / без gG</strong></td><td>L·di/dt (+5 кВ), пробой 50 Гц</td><td>Сгорание плат, взрыв УЗИП</td></tr>
+            <tr><td><strong>5. Перемычка N–PE</strong></td><td>Утечка делится через ТТНП</td><td>Отказ ВДТ (18 &lt; 30 мА), ток в PE</td></tr>
+            <tr><td><strong>6. Нет блокировки АВР</strong></td><td>Нет разрыва / встречное вкл.</td><td>Взрыв ДГУ, обратная трансф.</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист приёмки электромонтажа (ГОСТ Р 50571.16-2019)</h2></div>
+        <ol class="check-list">
+          <li><strong>Соединения и момент:</strong> нет прямого `Cu–Al`, затяжка динамометрической отвёрткой (2,0–2,5 Н·м для АВ), НШВИ на гибких жилах.</li>
+          <li><strong>Координация АВ и кабеля:</strong> проверка `I_b ≤ I_n ≤ I_z` и `I_2 ≤ 1,45·I_z` с учётом способа прокладки (`A1/A2` — не выше `C10` на `1,5 мм²`).</li>
+          <li><strong>Чистота N и PE:</strong> прозвонка `N–PE` при отключённых ВДТ и замер клещами утечки на жиле `PE` под нагрузкой (`ПУЭ-7 п. 1.7.135`).</li>
+          <li><strong>СУП и ДСУП:</strong> непрерывность всех проводников, `R₀ ≤ 4 Ом` (`ГОСТ Р 50571.5.54-2024`).</li>
+          <li><strong>УЗИП (разд. 534):</strong> `a + b ≤ 0,5 м`, резервный предохранитель `gG/gL`, схема `3+1` в `TT/TN-S`.</li>
+          <li><strong>Замер изоляции и тепловизор:</strong> перед мегаомметром обязательно отключайте УЗИП! Тепловизор под нагрузкой `≥ 30–50 %`.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> «горит свет и не выбивает» не равно безопасно. Проверяйте <strong>6 узлов</strong>: затянутый контакт (`0,5 мОм`), согласованный с утеплителем АВ (`I₂ ≤ 1,45·I_z`), СУП/ДСУП, УЗИП (`≤ 0,5 м`), чистые шины `N` без перемычек `N–PE` и блокировку АВР.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> осмотр щитов, протяжка клемм, поиск перемычек `N–PE` и замер изоляции выполняются только квалифицированным персоналом по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> при снятом напряжении. <strong>Перед замером изоляции мегаомметром обязательно отключайте УЗИП</strong> (или снижайте испытательное напряжение до `250 В DC`)!
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ Р 50571.16-2019</strong> (испытания); <strong>ГОСТ Р 50571.5.54-2024</strong> (заземление и СУП); <strong>ГОСТ IEC 60947-6-1-2024</strong> (АВР).</li>
+          <li><strong>ГОСТ Р 50571.5.52-2011</strong> (A1/A2); <strong>ГОСТ Р 50571.4.43-2012</strong>; <strong>ГОСТ Р 50571.5.53-2013</strong> (УЗИП); <strong>ГОСТ Р 70646.1-2023 (NEQ IEC 60479-1:2018)</strong>.</li>
+          <li>Kostić N. et al. (2021). Improved accuracy of thermal imagers in LV installations. <em>Measurement</em>, 185. <a href="https://doi.org/10.1016/j.measurement.2021.109934" target="_blank" rel="noopener">DOI: 10.1016/j.measurement.2021.109934</a></li>
+          <li>Zhang J. et al. (2023). Glowing contact in electrical fires. <em>Case Stud. Therm. Eng.</em>, 45. <a href="https://doi.org/10.1016/j.csite.2023.102880" target="_blank" rel="noopener">DOI: 10.1016/j.csite.2023.102880</a></li>
+          <li>Li G. et al. (2025). Classification & Prevention of Electrical Fires. <em>Fire</em>, 8(4). <a href="https://doi.org/10.3390/fire8040154" target="_blank" rel="noopener">DOI: 10.3390/fire8040154</a></li>
+          <li>Zhang J. et al. (2025). Electrical Cabinet Fire Caused by Poor Contact. <em>Fire</em>, 8(11). <a href="https://doi.org/10.3390/fire8110412" target="_blank" rel="noopener">DOI: 10.3390/fire8110412</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 72</em> мы согласовали ДГУ; здесь разобрали 6 скрытых ошибок монтажа; в <em>Лекции 74</em> освоим системную методику поиска неисправностей приборами в сети 0,4 кВ.
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't1',
+    rkMohm: 150,
+    I: 20,
+    inBrk: 25,
+    bridge: false,
+    iLeak: 45,
+    rMaxPlot: 200,
+    iDd: 13.5,
+    rN: 0.12,
+    rPe: 0.18,
+    lSpd: 2.0,
+    iSpd: 20
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (name === 't1') {
+      state.rkMohm = 150; state.I = 20; state.inBrk = 25; state.bridge = false;
+    } else if (name === 't2') {
+      state.rkMohm = 0.5; state.I = 25; state.inBrk = 25; state.bridge = false;
+    } else if (name === 't3') {
+      state.rkMohm = 0.5; state.I = 16; state.inBrk = 16; state.bridge = true; state.iLeak = 45;
+    } else if (name === 'ok') {
+      state.rkMohm = 0.5; state.I = 10; state.inBrk = 10; state.bridge = false;
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-rk').value = state.rkMohm; $('s-i').value = state.I; $('s-p1-i').value = state.I;
+    $('s-il').value = state.iLeak; $('s-p2-in').value = state.inBrk;
+    $('btn-c25').classList.toggle('active', state.inBrk >= 16);
+    $('btn-c10').classList.toggle('active', state.inBrk <= 10);
+    $('btn-br-off').classList.toggle('active', !state.bridge);
+    $('btn-br-on').classList.toggle('active', state.bridge);
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-c25').addEventListener('click', () => { state.inBrk = 25; syncInputs(); updateAll(); });
+  $('btn-c10').addEventListener('click', () => { state.inBrk = 10; syncInputs(); updateAll(); });
+  $('btn-br-off').addEventListener('click', () => { state.bridge = false; syncInputs(); updateAll(); });
+  $('btn-br-on').addEventListener('click', () => { state.bridge = true; syncInputs(); updateAll(); });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-rk', v => state.rkMohm = v);
+  bindR('s-i', v => { state.I = v; $('s-p1-i').value = v; });
+  bindR('s-il', v => state.iLeak = v);
+  bindR('s-p1-i', v => { state.I = v; $('s-i').value = v; });
+  bindR('s-p1-r', v => state.rMaxPlot = v);
+  bindR('s-p2-in', v => state.inBrk = v);
+  bindR('s-p2-id', v => state.iDd = v);
+  bindR('s-p3-rn', v => state.rN = v);
+  bindR('s-p3-rp', v => state.rPe = v);
+  bindR('s-p4-lu', v => state.lSpd = v);
+  bindR('s-p4-iu', v => state.iSpd = v);
+
+  function updateSVG() {
+    $('v-rk').textContent = fmt(state.rkMohm, 1) + ' мОм';
+    $('v-i').textContent = fmt(state.I, 0) + ' А';
+    $('v-il').textContent = fmt(state.iLeak, 0) + ' мА';
+    $('v-p1-i').textContent = fmt(state.I, 0) + ' А';
+    $('v-p1-r').textContent = fmt(state.rMaxPlot, 0) + ' мОм';
+    $('v-p2-in').textContent = fmt(state.inBrk, 0) + ' А';
+    $('v-p2-id').textContent = fmt(state.iDd, 1) + ' А';
+    $('v-p3-rn').textContent = fmt(state.rN, 2) + ' Ом';
+    $('v-p3-rp').textContent = fmt(state.rPe, 2) + ' Ом';
+    $('v-p4-lu').textContent = fmt(state.lSpd, 1) + ' м';
+    $('v-p4-iu').textContent = fmt(state.iSpd, 0) + ' кА';
+
+    const pTerm = state.I * state.I * (state.rkMohm / 1000);
+    const i2 = 1.45 * state.inBrk;
+    const kHeat = (i2 / state.iDd) ** 2;
+    const iPeWork = state.bridge ? (state.I * state.rN / (state.rN + state.rPe)) : 0;
+    const iQdSeen = state.bridge ? (state.iLeak * state.rN / (state.rN + state.rPe)) : state.iLeak;
+    const rkBad = pTerm > 5;
+    const a1Bad = state.inBrk > state.iDd;
+    const npeBad = state.bridge;
+
+    $('txt-qf-h').textContent = 'QF1 C' + state.inBrk + ' (I=' + state.I + ' А)';
+    $('txt-rk').textContent = 'R_k=' + fmt(state.rkMohm,1) + ' мОм (' + fmt(pTerm,1) + ' Вт)';
+    $('txt-rk').setAttribute('fill', rkBad ? '#9B1C1C' : '#1D5B37');
+    $('rk-rect').setAttribute('fill', rkBad ? '#9B1C1C' : '#1D5B37');
+    $('qf-box').setAttribute('fill', rkBad ? '#FCECEC' : '#E9F3EC');
+    $('qf-box').setAttribute('stroke', rkBad ? '#9B1C1C' : '#1D5B37');
+
+    $('cab-box').setAttribute('fill', a1Bad ? '#FCECEC' : '#E9F3EC');
+    $('cab-box').setAttribute('stroke', a1Bad ? '#9B1C1C' : '#1D5B37');
+    $('txt-cab-3').setAttribute('fill', a1Bad ? '#9B1C1C' : '#1D5B37');
+    $('txt-cab-3').textContent = a1Bad ? ('ПЕРЕГРЕВ: ' + fmt(kHeat,2) + '× I²R!') : 'Координация A1 OK';
+
+    $('grp-bridge').setAttribute('opacity', npeBad ? '1' : '0.12');
+    $('txt-br-pe').textContent = 'В PE: ' + fmt(iPeWork,2) + ' А (' + fmt(state.rN/(state.rN+state.rPe)*100,0) + ' %)';
+
+    $('qd-box').setAttribute('fill', npeBad && iQdSeen < 30 ? '#FCECEC' : '#E9F3EC');
+    $('qd-box').setAttribute('stroke', npeBad && iQdSeen < 30 ? '#9B1C1C' : '#1D5B37');
+    $('txt-qd-id').textContent = 'IΔ = ' + fmt(iQdSeen, 1) + ' мА';
+    $('txt-qd-st').setAttribute('fill', npeBad && iQdSeen < 30 ? '#9B1C1C' : '#1D5B37');
+    $('txt-qd-st').textContent = iQdSeen < 30 ? 'ВДТ ОСЛЕПЛО (<30)!' : 'ВДТ сработает';
+
+    $('txt-ld-i').textContent = 'I = ' + fmt(state.I, 1) + ' А';
+    $('txt-ld-warn').textContent = (rkBad || a1Bad || npeBad) ? ('АВ C' + state.inBrk + ' НЕ ОТКЛЮЧАЕТ!') : 'ЗАЩИТА В НОРМЕ';
+    $('txt-ld-warn').setAttribute('fill', (rkBad || a1Bad || npeBad) ? '#9B1C1C' : '#1D5B37');
+
+    $('m1-v').textContent = fmt(pTerm, 2) + ' Вт';
+    $('m1-s').textContent = fmt(pTerm / Math.max(0.01, state.I*state.I*0.0005), 0) + '× к норме';
+    $('m2-v').textContent = fmt(kHeat, 2) + '×';
+    $('m2-s').textContent = 'I₂=' + fmt(i2,1) + ' vs ' + fmt(state.iDd,1) + ' А';
+    $('m3-v').textContent = fmt(iPeWork, 2) + ' А';
+    $('m3-s').textContent = npeBad ? 'рабочий ток в PE!' : 'перемычки нет';
+    $('m4-v').textContent = fmt(iQdSeen, 1) + ' мА';
+    $('m4-s').textContent = iQdSeen < 30 ? 'НЕ СРАБОТАЕТ!' : 'сработает (≥ 30 мА)';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (rkBad || a1Bad || npeBad) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = rkBad ? ('КЛЕММА: ' + fmt(pTerm,1) + ' Вт!') : npeBad ? ('СЛЕПОЕ ВДТ: ' + fmt(iQdSeen,1) + ' мА') : ('ПЕРЕГРЕВ A1: ' + fmt(kHeat,2) + '×');
+      verd.className = 'verdict v-danger';
+      let msg = [];
+      if (rkBad) msg.push('Недотянутая клемма (' + fmt(state.rkMohm,1) + ' мОм) при ' + state.I + ' А выделяет ' + fmt(pTerm,2) + ' Вт (' + fmt(pTerm*3.6,1) + ' кДж/ч) — АВ не видит локальный перегрев!');
+      if (a1Bad) msg.push('C' + state.inBrk + ' на кабеле A1 (' + fmt(state.iDd,1) + ' А) допускает I₂=' + fmt(i2,1) + ' А — тепловая перегрузка ' + fmt(kHeat,2) + '× (нужен C10)!');
+      if (npeBad) msg.push('Перемычка N–PE после ВДТ отправляет ' + fmt(iPeWork,2) + ' А в PE и снижает видимую утечку с ' + state.iLeak + ' до ' + fmt(iQdSeen,1) + ' мА (< 30 мА — ВДТ слепо!).');
+      verd.textContent = msg.join(' ');
+      $('svg-sub').textContent = 'АВАРИЙНЫЙ СКРЫТЫЙ ДЕФЕКТ (свет горит, защита молчит!)';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'МОНТАЖ КОРРЕКТЕН';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Все проверенные узлы в норме: переходное сопротивление 0,5 мОм (0,05–0,2 Вт), автомат C10 согласован с кабелем 1,5 мм² в утеплителе (I₂ = 14,5 А ≤ 19,58 А), перемычек N–PE нет — ВДТ 30 мА видит полную утечку.';
+      $('svg-sub').textContent = 'Эталонный монтаж (ГОСТ Р 50571.16-2019 PASS)';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawRkPlot() {
+    const { ctx, w, h } = setupCanvas('c-rk');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxP = Math.max(80, state.I * state.I * (state.rMaxPlot / 1000) * 1.1);
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxP * i / 4) + ' Вт', pad.l - 6, y + 3);
+    }
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let r = 0; r <= state.rMaxPlot; r += 5) {
+      const p = state.I * state.I * (r / 1000);
+      const x = pad.l + (r / state.rMaxPlot) * pw;
+      const y = pad.t + ph - (p / maxP) * ph;
+      if (r === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const rM = Math.min(state.rMaxPlot, state.rkMohm);
+    const pM = state.I * state.I * (rM / 1000);
+    const xm = pad.l + (rM / state.rMaxPlot) * pw;
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xm, pad.t + ph - (pM / maxP) * ph, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    for (let i = 0; i <= 4; i++) ctx.fillText(Math.round(state.rMaxPlot * i / 4) + ' мОм', pad.l + (i / 4) * pw, h - 18);
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('Переходное сопротивление винтовой клеммы R_k (мОм)', pad.l + pw / 2, h - 4);
+
+    $('eq-rk').textContent = 'I=' + state.I + ' А, R_k=' + fmt(state.rkMohm,1) + ' мОм: P = ' + fmt(pM,2) + ' Вт | ΔU = ' + fmt(state.I*state.rkMohm/1000,2) + ' В | За 1 час: ' + fmt(pM*3.6,1) + ' кДж';
+  }
+
+  function drawA1Plot() {
+    const { ctx, w, h } = setupCanvas('c-a1');
+    const pad = { l: 48, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const kIn = (state.inBrk / state.iDd) ** 2;
+    const kInf = (1.13 * state.inBrk / state.iDd) ** 2;
+    const kI2 = (1.45 * state.inBrk / state.iDd) ** 2;
+    const maxK = Math.max(8, kI2 * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxK * i / 4, 1) + '×', pad.l - 6, y + 3);
+    }
+
+    const yLim = pad.t + ph - (2.10 / maxK) * ph;
+    ctx.strokeStyle = '#1D5B37'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(w - pad.r, yLim); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Предел ГОСТ (1,45² = 2,10×)', w - pad.r - 4, yLim - 4);
+
+    const bars = [
+      { lbl: 'При I_n', v: kIn, col: kIn > 1 ? '#8A530B' : '#1D5B37' },
+      { lbl: 'При I_nf (1,13)', v: kInf, col: kInf > 1.3 ? '#9B1C1C' : '#1D5B37' },
+      { lbl: 'При I_2 (1,45)', v: kI2, col: kI2 > 2.11 ? '#9B1C1C' : '#1D5B37' }
+    ];
+    const bw = Math.min(82, pw / 4.5);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxK) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 2) + '×', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-a1').textContent = 'C' + state.inBrk + ' на I_dd=' + fmt(state.iDd,1) + ' А: I_2=' + fmt(1.45*state.inBrk,2) + ' А vs 1,45·I_dd=' + fmt(1.45*state.iDd,2) + ' А → нагрев ' + fmt(kI2,2) + '× (' + (kI2 <= 2.11 ? 'PASS' : 'FAIL!') + ')';
+  }
+
+  function drawNpePlot() {
+    const { ctx, w, h } = setupCanvas('c-npe');
+    const pad = { l: 50, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const iRetN = state.iLeak * state.rPe / (state.rN + state.rPe);
+    const iSeen = state.iLeak * state.rN / (state.rN + state.rPe);
+    const maxM = Math.max(60, state.iLeak * 1.2);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxM * i / 4) + ' мА', pad.l - 6, y + 3);
+    }
+
+    const y30 = pad.t + ph - (30 / maxM) * ph;
+    ctx.strokeStyle = '#9B1C1C'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y30); ctx.lineTo(w - pad.r, y30); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог ВДТ 30 мА', w - pad.r - 4, y30 - 4);
+
+    const bars = [
+      { lbl: 'Реальная утечка', v: state.iLeak, col: '#9B1C1C' },
+      { lbl: 'Возврат через N', v: iRetN, col: '#8A530B' },
+      { lbl: 'Видит ВДТ (IΔ)', v: iSeen, col: iSeen < 30 ? '#9B1C1C' : '#1D5B37' }
+    ];
+    const bw = Math.min(82, pw / 4.5);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxM) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 1) + ' мА', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-npe').textContent = 'Утечка ' + state.iLeak + ' мА: возврат по N = ' + fmt(iRetN,1) + ' мА → ВДТ видит IΔ = ' + fmt(iSeen,1) + ' мА (' + (iSeen < 30 ? 'НИЖЕ 30 мА — ОТКАЗ!' : 'сработает') + ')';
+  }
+
+  function drawSpdPlot() {
+    const { ctx, w, h } = setupCanvas('c-spd');
+    const pad = { l: 52, r: 20, t: 24, b: 42 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const didt = state.iSpd / 8; // kA/us for 8/20 us
+    const uNorm = 1.5 + 0.5 * didt;
+    const uCur = 1.5 + state.lSpd * didt;
+    const maxKv = Math.max(7, uCur * 1.15);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxKv * i / 4, 1) + ' кВ', pad.l - 6, y + 3);
+    }
+
+    const bars = [
+      { lbl: 'Паспорт U_p', v: 1.5, col: '#1E3A5F' },
+      { lbl: 'Норма ≤ 0,5 м', v: uNorm, col: '#1D5B37' },
+      { lbl: 'Монтаж ' + fmt(state.lSpd,1) + ' м', v: uCur, col: uCur > 3.5 ? '#9B1C1C' : '#8A530B' }
+    ];
+    const bw = Math.min(82, pw / 4.5);
+    const gap = (pw - bw * bars.length) / (bars.length + 1);
+    bars.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = (b.v / maxKv) * ph;
+      ctx.fillStyle = b.col; ctx.fillRect(x, pad.t + ph - bh, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 2) + ' кВ', x + bw / 2, pad.t + ph - bh - 5);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Segoe UI,sans-serif';
+      ctx.fillText(b.lbl, x + bw / 2, h - 18);
+    });
+
+    $('eq-spd').textContent = 'Импульс ' + state.iSpd + ' кА (8/20 мкс): при ' + fmt(state.lSpd,1) + ' м на плате ' + fmt(uCur,2) + ' кВ (добавка +' + fmt(state.lSpd*didt,2) + ' кВ) vs 0,5 м → ' + fmt(uNorm,2) + ' кВ';
+  }
+
+  function drawAllPlots() {
+    drawRkPlot();
+    drawA1Plot();
+    drawNpePlot();
+    drawSpdPlot();
+  }
+
+  function updateAll() {
+    updateSVG();
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

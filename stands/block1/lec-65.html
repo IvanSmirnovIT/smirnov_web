@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 65. Высшие гармоники в 0,4 кВ: спектр, THD и K-фактор — Стенд ЭОМ 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;--paper:#FFFFFF;--paper-alt:#FAF9F5;--ink:#161A1D;--ink-2:#3E454D;--ink-3:#6B7280;
+  --rule:#D7D2C8;--rule-dark:#9C9486;--header-bg:#15261F;--header-ink:#F2EFE9;
+  --brass:#8A6B3B;--brass-soft:#F5EFE3;--navy:#1E3A5F;--navy-soft:#EBF1F8;
+  --ok:#1D5B37;--ok-soft:#E9F3EC;--warn:#8A530B;--warn-soft:#FDF3E3;
+  --danger:#9B1C1C;--danger-soft:#FCECEC;--shadow:0 1px 2px rgba(22,26,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
+.topbar{background:var(--header-bg);color:var(--header-ink);padding:16px 24px;border-bottom:3px solid var(--brass)}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(242,239,233,.35);border-radius:3px;color:var(--header-ink);text-decoration:none;font-size:12px;font-weight:600}
+.back-btn:hover{background:rgba(242,239,233,.12)}
+.title-blk h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.title-blk p{font-size:12.5px;color:#CFC9BD}
+.norm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.norm-tag{font-size:11px;padding:3px 8px;border:1px solid rgba(138,107,59,.6);border-radius:2px;background:rgba(138,107,59,.18);color:#F5EFE3;font-family:Consolas,monospace}
+.tabs-wrap{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
+.tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab-btn{border:none;background:transparent;padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.main{max-width:1280px;margin:0 auto;padding:18px 24px 40px}
+.panel{display:none}.panel.active{display:block}
+.grid-scheme{display:grid;grid-template-columns:1.58fr 1fr;gap:16px;align-items:start}
+.grid-2,.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid-scheme,.grid-2,.ref-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.card-h h2{font-family:Georgia,'Times New Roman',serif;font-size:15.5px;color:var(--ink);font-weight:700}
+.status-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:2px;font-family:Consolas,monospace;border:1px solid transparent}
+.st-ok{background:var(--ok-soft);color:var(--ok);border-color:#B7DAC3}
+.st-warn{background:var(--warn-soft);color:var(--warn);border-color:#E8C99B}
+.st-danger{background:var(--danger-soft);color:var(--danger);border-color:#E8B4B4}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.metric .m-lbl{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.metric .m-val{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .m-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.preset-btn{text-align:left;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);cursor:pointer}
+.preset-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.preset-btn.active{border-color:var(--navy);background:var(--navy-soft);box-shadow:inset 3px 0 0 var(--navy)}
+.preset-btn strong{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--ink-2)}
+.toggle-row{display:flex;gap:8px;margin-bottom:10px}
+.tgl-btn{flex:1;padding:7px 10px;border:1px solid var(--rule-dark);border-radius:2px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.tgl-btn.active{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.verdict{padding:10px 12px;border-radius:2px;border-left:3px solid var(--navy);background:var(--paper-alt);font-size:12.5px;color:var(--ink-2);margin-bottom:12px;line-height:1.45}
+.verdict.v-ok{border-left-color:var(--ok);background:var(--ok-soft);color:#143D25}
+.verdict.v-warn{border-left-color:var(--warn);background:var(--warn-soft);color:#5C3606}
+.verdict.v-danger{border-left-color:var(--danger);background:var(--danger-soft);color:#6B1313}
+.adv-box{border:1px solid var(--rule);border-radius:2px;background:var(--paper-alt);padding:8px 12px}
+.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);user-select:none}
+.ctrl-grid{display:grid;gap:10px;margin-top:10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:3px}
+.ctrl label span{font-family:Consolas,monospace;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--navy)}
+.plot-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px}
+@media(max-width:640px){.plot-controls{grid-template-columns:1fr}}
+canvas.plot{display:block;width:100%;height:260px;background:#FFFFFF;border:1px solid var(--rule);border-radius:2px}
+.equation{margin-top:10px;padding:8px 10px;background:var(--brass-soft);border-left:3px solid var(--brass);font-family:Consolas,monospace;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.acad{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.acad th,table.acad td{border:1px solid var(--rule);padding:7px 9px;text-align:left;vertical-align:top}
+table.acad th{background:var(--paper-alt);font-weight:700;color:var(--ink)}
+ol.check-list{padding-left:20px;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+ol.check-list li strong{color:var(--ink)}
+.thesis-box{padding:12px;background:var(--navy-soft);border-left:3px solid var(--navy);border-radius:2px;font-size:13px;margin-bottom:10px}
+.safety-box{padding:12px;background:var(--danger-soft);border-left:3px solid var(--danger);border-radius:2px;font-size:12.5px;color:#5C1414}
+.bib-list{padding-left:18px;font-size:12px;color:var(--ink-2);display:grid;gap:5px}
+.bib-list a{color:var(--navy);text-decoration:none}.bib-list a:hover{text-decoration:underline}
+.bridge{margin-top:12px;padding:10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div class="title-blk">
+        <h1>Лекция 65. Высшие гармоники в 0,4 кВ: спектр, THD и нагрев трансформатора</h1>
+        <p>Интерактивный стенд (Тип Б): разложение Фурье, True RMS, K-фактор (IEEE C57.110-2018) и искажение шин THD_U</p>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ 32144-2013 (Изм. 1)</span>
+      <span class="norm-tag">IEEE 519-2022</span>
+      <span class="norm-tag">IEEE C57.110-2018</span>
+      <span class="norm-tag">ГОСТ 30804.4.30</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Схема ТП 10/0,4 кВ и гармоники</button>
+    <button class="tab-btn" data-tab="1">§ 2. Осциллограмма i(t) и спектр h²</button>
+    <button class="tab-btn" data-tab="2">§ 3. K-фактор, дерейтинг и THD_U шин</button>
+    <button class="tab-btn" data-tab="3">§ 4. Справочник, чек-лист и нормы</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- PANEL 0 -->
+  <section class="panel active" id="panel-0">
+    <div class="grid-scheme">
+      <article class="card">
+        <div class="card-h">
+          <h2>Однолинейная схема ТП ТМГ-630/10/0,4 кВ (Dyn11) — PCC — Нелинейная нагрузка</h2>
+          <span class="status-pill st-warn" id="g-status">K-ФАКТОР: 4,85</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="harm-svg" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+            <text x="20" y="22" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#161A1D">ПРОХОЖДЕНИЕ ГАРМОНИК ТОКА I_h ЧЕРЕЗ СОПРОТИВЛЕНИЕ ТРАНСФОРМАТОРА Z_h = √(R₁² + (hX₁)²)</text>
+            <text id="svg-sub" x="800" y="38" text-anchor="end" font-family="Consolas,monospace" font-size="10.2" fill="#1E3A5F">ТМГ-630/10/0,4 | u_к = 5,5 % | X₁ = 13,72 мОм</text>
+
+            <!-- 10 kV Bus -->
+            <line x1="36" y1="62" x2="36" y2="236" stroke="#161A1D" stroke-width="3"/>
+            <text x="26" y="54" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">10 кВ</text>
+
+            <!-- Feed to Transformer -->
+            <line x1="36" y1="150" x2="115" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- Transformer TMG-630 (GOST two circles) -->
+            <rect id="tr-box" x="95" y="76" width="160" height="170" rx="2" fill="#FDF3E3" stroke="#8A530B" stroke-width="1.4"/>
+            <text x="175" y="95" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">ТМГ-630/10/0,4</text>
+            <circle cx="155" cy="150" r="24" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.8"/>
+            <circle cx="193" cy="150" r="24" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.8"/>
+            <text x="148" y="154" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Δ</text>
+            <text x="200" y="154" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#161A1D">Yн</text>
+            <text id="txt-tr-k" x="175" y="196" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#8A530B">K = F_HL = 4,85</text>
+            <text id="txt-tr-s" x="175" y="214" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#3E454D">S_доп = 542,0 кВА</text>
+            <text id="txt-tr-pec" x="175" y="232" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Вихр. P_EC × 4,85</text>
+
+            <!-- Impedance block R1 + jhX1 -->
+            <line x1="217" y1="150" x2="280" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+            <rect x="280" y="141" width="32" height="18" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.5"/>
+            <text x="296" y="135" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R₁</text>
+            <line x1="312" y1="150" x2="326" y2="150" stroke="#161A1D" stroke-width="1.6"/>
+            <!-- Inductor arcs -->
+            <path d="M 326 150 A 7 7 0 0 1 340 150 A 7 7 0 0 1 354 150 A 7 7 0 0 1 368 150" fill="none" stroke="#161A1D" stroke-width="1.6"/>
+            <text x="347" y="135" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">h·X₁</text>
+            <line x1="368" y1="150" x2="418" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- 0.4 kV Bus (PCC) -->
+            <line x1="418" y1="62" x2="418" y2="255" stroke="#1E3A5F" stroke-width="3.5"/>
+            <text x="418" y="53" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">ШИНЫ 0,4 кВ (PCC)</text>
+            <rect id="pcc-box" x="355" y="262" width="132" height="54" rx="2" fill="#E9F3EC" stroke="#1D5B37" stroke-width="1.4"/>
+            <text id="txt-pcc-u" x="421" y="282" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">THD_U = 4,12 %</text>
+            <text id="txt-pcc-lim" x="421" y="302" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Норма ГОСТ: ≤ 8,0 %</text>
+
+            <!-- Feeder QF (GOST: x, thermal, magnetic) -->
+            <line x1="418" y1="150" x2="468" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+            <g transform="translate(468,136)">
+              <line x1="0" y1="14" x2="10" y2="14" stroke="#161A1D" stroke-width="1.6"/>
+              <line x1="6" y1="10" x2="14" y2="18" stroke="#161A1D" stroke-width="1.4"/>
+              <line x1="14" y1="10" x2="6" y2="18" stroke="#161A1D" stroke-width="1.4"/>
+              <line x1="10" y1="14" x2="32" y2="5" stroke="#161A1D" stroke-width="1.8"/>
+              <line x1="32" y1="14" x2="64" y2="14" stroke="#161A1D" stroke-width="1.6"/>
+              <path d="M 38 14 L 38 21 L 45 21 L 45 14" fill="none" stroke="#161A1D" stroke-width="1.3"/>
+              <path d="M 50 14 A 5 5 0 0 0 58 14" fill="none" stroke="#161A1D" stroke-width="1.3"/>
+              <text x="32" y="-3" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">QF1</text>
+            </g>
+
+            <!-- Optional Filter / Choke -->
+            <rect id="flt-box" x="540" y="128" width="76" height="44" rx="2" fill="#FAF9F5" stroke="#9C9486" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text id="txt-flt-1" x="578" y="147" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#6B7280">Фильтр</text>
+            <text id="txt-flt-2" x="578" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#6B7280">нет</text>
+            <line x1="532" y1="150" x2="540" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+            <line x1="616" y1="150" x2="644" y2="150" stroke="#161A1D" stroke-width="1.8"/>
+
+            <!-- Nonlinear Load Block -->
+            <rect id="load-box" x="644" y="88" width="150" height="140" rx="2" fill="#EBF1F8" stroke="#1E3A5F" stroke-width="1.6"/>
+            <text id="txt-ld-h" x="719" y="108" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#161A1D">Нелинейная нагрузка</text>
+            <text id="txt-ld-type" x="719" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#1E3A5F">Офис (ПК + LED + ИБП)</text>
+            <text id="txt-ld-i1" x="719" y="150" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#161A1D">I₁ = 548,0 А</text>
+            <text id="txt-ld-irms" x="719" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">I_RMS = 600,0 А</text>
+            <text id="txt-ld-thd" x="719" y="188" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#8A530B">THD_I = 44,61 %</text>
+            <text id="txt-ld-pf" x="719" y="208" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">PF = 0,886 (DF=0,913)</text>
+
+            <!-- Reverse Harmonic Current Arrow -->
+            <path d="M 644 205 L 430 205" stroke="#9B1C1C" stroke-width="1.6" stroke-dasharray="5 3"/>
+            <polygon points="430,205 439,200 439,210" fill="#9B1C1C"/>
+            <text x="520" y="220" text-anchor="middle" font-family="Consolas,monospace" font-size="8.8" font-weight="700" fill="#9B1C1C">Токи гармоник I_h → в сеть (U_h = I_h·Z_h)</text>
+
+            <!-- GOST UGO Legend Box -->
+            <rect x="24" y="336" width="771" height="74" fill="#FAF9F5" stroke="#9C9486" stroke-width="1"/>
+            <text x="34" y="352" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#161A1D">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755, ГОСТ 2.723, ГОСТ 32144-2013):</text>
+            <g transform="translate(36,360)">
+              <circle cx="10" cy="16" r="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <circle cx="22" cy="16" r="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="38" y="14" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">Трансформатор Δ/Yн (ТМГ-630)</text>
+              <rect x="4" y="26" width="18" height="8" fill="#FFFFFF" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="38" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">R₁ — активное сопротивление (ГОСТ)</text>
+            </g>
+            <g transform="translate(305,360)">
+              <line x1="0" y1="12" x2="8" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <line x1="5" y1="9" x2="11" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="11" y1="9" x2="5" y2="15" stroke="#161A1D" stroke-width="1.1"/>
+              <line x1="8" y1="12" x2="22" y2="6" stroke="#161A1D" stroke-width="1.3"/>
+              <line x1="22" y1="12" x2="40" y2="12" stroke="#161A1D" stroke-width="1.2"/>
+              <path d="M 26 12 L 26 17 L 31 17 L 31 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <path d="M 33 12 A 3 3 0 0 0 39 12" fill="none" stroke="#161A1D" stroke-width="1.1"/>
+              <text x="48" y="15" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">QF — автомат (×, ⊓ тепл., ⊂ эл.-магн.)</text>
+              <path d="M 4 30 A 5 5 0 0 1 14 30 A 5 5 0 0 1 24 30 A 5 5 0 0 1 34 30" fill="none" stroke="#161A1D" stroke-width="1.2"/>
+              <text x="48" y="33" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">h·X₁ — индуктивное сопр. на частоте h·50 Гц</text>
+            </g>
+            <g transform="translate(625,360)">
+              <text x="0" y="14" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">PCC — точка присоединения</text>
+              <text x="0" y="32" font-family="Consolas,monospace" font-size="9.5" fill="#3E454D">K = F_HL — IEEE C57.110</text>
+            </g>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Искажение THD_I</div><div class="m-val" id="m1-v">44,61 %</div><div class="m-sub" id="m1-s">I_RMS = 600,0 А</div></div>
+          <div class="metric"><div class="m-lbl">K-фактор (F_HL)</div><div class="m-val" id="m2-v">4,85</div><div class="m-sub" id="m2-s">F_HL-STR = 1,38</div></div>
+          <div class="metric"><div class="m-lbl">Дерейтинг S_доп</div><div class="m-val" id="m3-v">542,0 кВА</div><div class="m-sub" id="m3-s">86,0 % (−88 кВА)</div></div>
+          <div class="metric"><div class="m-lbl">Шины THD_U</div><div class="m-val" id="m4-v">4,12 %</div><div class="m-sub" id="m4-s">ГОСТ 32144 ≤ 8,0 %</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Сценарии нелинейной нагрузки</h2></div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="t1"><strong>Задача 1: ПЧ 6-пульс</strong><span>I₁=100 А, THD_I=43,95 %, K=8,50</span></button>
+          <button class="preset-btn active" data-preset="t2"><strong>Задача 2: Офис + ТМГ-630</strong><span>K=4,85, S_доп=542 кВА (−14 %)</span></button>
+          <button class="preset-btn" data-preset="t3"><strong>Задача 3: Шины 500 А</strong><span>THD_U=8,39 % (> 8 %), h=5: 5,20 %</span></button>
+          <button class="preset-btn" data-preset="afe"><strong>Привод AFE (IGBT+LCL)</strong><span>THD_I=2,69 %, K=1,05, PASS</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-oil">Масляный (P_OSL=0,05)</button>
+          <button class="tgl-btn" id="btn-dry">Сухой (P_OSL=0)</button>
+        </div>
+        <div class="toggle-row">
+          <button class="tgl-btn active" id="btn-m0">Без фильтра</button>
+          <button class="tgl-btn" id="btn-m12">12-пульс</button>
+          <button class="tgl-btn" id="btn-mafe">AFE</button>
+        </div>
+
+        <div class="verdict v-warn" id="g-verdict">
+          Офисный спектр (h=3..13) даёт K-фактор 4,85. По IEEE C57.110-2018 допустимая мощность ТМГ-630 снижается до 542,0 кВА (потеря 88 кВА). При 600 А вихревые потери вырастают в 4,85× (+8 701 кВт·ч/год лишнего тепла).
+        </div>
+
+        <details class="adv-box" open>
+          <summary>Ручная настройка спектра тока</summary>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>Основная гармоника I₁ (А) <span id="v-i1">548 А</span></label><input type="range" id="s-i1" min="50" max="800" step="10" value="548"></div>
+            <div class="ctrl"><label>3-я гармоника I₃/I₁ (%) <span id="v-h3">32 %</span></label><input type="range" id="s-h3" min="0" max="60" step="1" value="32"></div>
+            <div class="ctrl"><label>5-я гармоника I₅/I₁ (%) <span id="v-h5">25 %</span></label><input type="range" id="s-h5" min="0" max="50" step="1" value="25"></div>
+            <div class="ctrl"><label>7-я гармоника I₇/I₁ (%) <span id="v-h7">15 %</span></label><input type="range" id="s-h7" min="0" max="35" step="1" value="15"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Форма тока i(t) vs синусоида 50 Гц и True RMS</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>cos φ₁ основной гармоники <span id="v-pf1">0,97</span></label><input type="range" id="s-pf1" min="0.75" max="1.00" step="0.01" value="0.97"></div>
+          <div class="ctrl"><label>11-я гармоника I₁₁/I₁ (%) <span id="v-h11">6 %</span></label><input type="range" id="s-h11" min="0" max="20" step="1" value="6"></div>
+        </div>
+        <canvas class="plot" id="c-wave"></canvas>
+        <div class="equation" id="eq-wave">I_RMS = 109,23 А | THD_I = 43,95 % | DF = 0,916 | PF = 0,888 | Рост потерь I²R: +19,31 %</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Гармонический спектр I_h и вклад в вихревые потери (∝ h²)</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>13-я гармоника I₁₃/I₁ (%) <span id="v-h13">4 %</span></label><input type="range" id="s-h13" min="0" max="15" step="1" value="4"></div>
+          <div class="ctrl"><label>Номинал P_EC-R обмотки <span id="v-pec">0,10</span></label><input type="range" id="s-pec" min="0.05" max="0.20" step="0.01" value="0.10"></div>
+        </div>
+        <canvas class="plot" id="c-spec"></canvas>
+        <div class="equation" id="eq-spec">K = F_HL = Σ(I_h/I_RMS)²·h² = 4,85 | Вихревые потери растут как квадрат частоты (h=13 → ×169!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-h"><h2>Задача 2. Дерейтинг ТМГ-630 по IEEE C57.110-2018 vs K-фактор</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Номинал S_ном (кВА) <span id="v-snom">630 кВА</span></label><input type="range" id="s-snom" min="250" max="1600" step="50" value="630"></div>
+          <div class="ctrl"><label>Загрузка тока I_RMS (А) <span id="v-iload">600 А</span></label><input type="range" id="s-iload" min="200" max="900" step="20" value="600"></div>
+        </div>
+        <canvas class="plot" id="c-derate"></canvas>
+        <div class="equation" id="eq-derate">I_max(pu) = 0,860 (86,0 %) → S_доп = 542,0 кВА | При 600 А: P_LL 2,83 → 3,82 кВт (+8 701 кВт·ч/год)</div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Задача 3. Искажение напряжения шин K_U(h) и THD_U на Z_h</h2></div>
+        <div class="plot-controls">
+          <div class="ctrl"><label>Напряжение КЗ u_к (%) <span id="v-uk">5,5 %</span></label><input type="range" id="s-uk" min="4.0" max="8.0" step="0.5" value="5.5"></div>
+          <div class="ctrl"><label>Порог ГОСТ 32144 (0,4 / 6–25 кВ) <span id="v-glim">8,0 %</span></label><input type="range" id="s-glim" min="5.0" max="12.0" step="1.0" value="8.0"></div>
+        </div>
+        <canvas class="plot" id="c-thdu"></canvas>
+        <div class="equation" id="eq-thdu">X₁ = 13,72 мОм | h=5: U₅=12,01 В (5,20 % > 5 % IEEE) | THD_U = 8,39 % (> 8,0 % ГОСТ 32144!)</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-h"><h2>Сравнение методов подавления гармоник в 0,4 кВ</h2></div>
+        <table class="acad">
+          <thead><tr><th>Метод</th><th>THD_I</th><th>Плюсы</th><th>Ограничения</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Дроссель 3–5 % / DC</strong></td><td>25–35 %</td><td>Дёшево, просто, защита моста</td><td>ΔU 2–4 %, редко укладывается в IEEE 519</td></tr>
+            <tr><td><strong>12-пульс (Δ/Y+Δ)</strong></td><td>8–12 %</td><td>Подавляет 5-ю и 7-ю гармоники</td><td>Дорогой фазосдвигающий тр-р</td></tr>
+            <tr><td><strong>Пассивный LC-фильтр</strong></td><td>5–10 %</td><td>Одновременно компенсирует Q</td><td>Риск резонанса с сетью и УКРМ</td></tr>
+            <tr><td><strong>Активный фильтр (АФГ)</strong></td><td>&lt; 5 %</td><td>Динамически гасит спектр и cos φ</td><td>Высокий CAPEX и тепловыделение</td></tr>
+            <tr><td><strong>Привод AFE (IGBT+LCL)</strong></td><td><strong>2–4 %</strong></td><td>Чистый синус, PF ≈ 1, рекуперация</td><td>Дороже 6-пульс, нужен LCL-фильтр</td></tr>
+            <tr><td><strong>Тр-р K-4 / K-13</strong></td><td>не снижает</td><td>Термостойкость, нейтраль 200 %</td><td>Не убирает THD_U на шинах</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Чек-лист диагностики и защиты от гармоник</h2></div>
+        <ol class="check-list">
+          <li><strong>Только True RMS:</strong> обычные клещи среднего значения занижают импульсный ток на 15–40 %.</li>
+          <li><strong>Класс A измерений:</strong> приёмочный замер по ГОСТ 30804.4.30 ведётся 7 суток (1008 интервалов по 10 мин).</li>
+          <li><strong>Не путайте 5 % и 8 %:</strong> в ГОСТ 32144-2013 для 0,4 кВ норма THD_U = 8 % (предел 12 %); 5 % — это сети 6–25 кВ или отдельная гармоника в IEEE 519.</li>
+          <li><strong>Нормировка K-фактора:</strong> по IEEE C57.110-2018 всегда делите на `I_RMS²`, а не на `I₁²`, и считайте по самой загруженной фазе.</li>
+          <li><strong>Правило Монтзингера:</strong> каждые +6…+8 °C перегрева «горячей точки» обмотки сокращают ресурс изоляции вдвое.</li>
+          <li><strong>Насосная 3×75 кВт (400 А):</strong> при пределе `TDD ≤ 8 %` 6-пульс (43,95 %) и 12-пульс (12,47 %) не проходят — нужен AFE (2,69 %) или АФГ.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Главный тезис и безопасность работ</h2></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> высшие гармоники нельзя оценивать по одной цифре амперметра. Контролируйте <strong>True RMS</strong>, сравнивайте <strong>THD_U</strong> с 8 % по <strong>ГОСТ 32144-2013 (Изм. № 1)</strong> и <strong>TDD</strong> по <strong>IEEE 519-2022</strong>, а трансформатор проверяйте по <strong>K-фактору (F_HL)</strong> и дерейтингу <strong>IEEE C57.110-2018</strong>.
+        </div>
+        <div class="safety-box">
+          <strong>Предупреждение о безопасности:</strong> все измерения токов и качества электроэнергии в щитах 0,4 кВ и РУ трансформатора (подключение анализаторов, клещей True RMS, тепловизионный контроль) выполняются только квалифицированным электротехническим персоналом по <strong>ПОТЭЭ (Приказ Минтруда РФ № 903н)</strong> с применением СИЗ; монтаж дросселей, фильтров и переключение отпаек — исключительно при снятом напряжении.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2>Нормативная и научная база (актуализация 2026 г.)</h2></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ 32144-2013</strong> (с Изм. № 1, введ. с 01.11.2024) — Нормы качества электроэнергии.</li>
+          <li><strong>ГОСТ 30804.4.30-2013</strong> / <strong>ГОСТ 30804.4.7-2013</strong> — Методы измерений гармоник (класс A).</li>
+          <li><strong>IEEE Std 519-2022</strong> — Harmonic Control in Electric Power Systems (THD_V, TDD).</li>
+          <li><strong>IEEE Std C57.110-2018</strong> — Transformer Capability under Nonsinusoidal Loads (F_HL, K-factor).</li>
+          <li>Thango B.A., Bokoro P.N. (2022). Stray Load Loss Valuation in Transformers. <em>Energies</em>, 15(7). <a href="https://doi.org/10.3390/en15072333" target="_blank" rel="noopener">DOI: 10.3390/en15072333</a></li>
+          <li>León-Martínez V. et al. (2023). Load Losses Caused by Harmonic Currents. <em>Environments</em>, 10(10). <a href="https://doi.org/10.3390/environments10100177" target="_blank" rel="noopener">DOI: 10.3390/environments10100177</a></li>
+          <li>Iqbal M.N. et al. (2021). Harmonic emission by LED lamps. <em>Electrical Engineering</em>, 103(3). <a href="https://doi.org/10.1007/s00202-020-01175-4" target="_blank" rel="noopener">DOI: 10.1007/s00202-020-01175-4</a></li>
+          <li>Hernandez J. et al. (2022). Harmonic Distortion by LED Lamps. <em>ICHQP</em>. <a href="https://doi.org/10.1109/ICHQP53011.2022.9808589" target="_blank" rel="noopener">DOI: 10.1109/ICHQP53011.2022.9808589</a></li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик курса:</strong> в <em>Лекции 64</em> мы завершили блок BIM; здесь разобрали природу гармоник и K-фактор трансформатора; в <em>Лекции 66</em> разберём перегрузку нулевого проводника 3-й гармоникой (правило √3 ≈ 173 % и предел 300 %).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const fmt = (v, d=2) => Number(v).toFixed(d).replace('.', ',');
+  const fmtInt = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    preset: 't2',
+    isOil: true,
+    mitig: 'none',
+    i1: 548,
+    h: { 3: 32, 5: 25, 7: 15, 9: 8, 11: 6, 13: 4, 17: 0, 19: 0 },
+    pf1: 0.97,
+    pecR: 0.10,
+    sNom: 630,
+    iLoad: 600,
+    uK: 5.5,
+    gLim: 8.0
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+      drawAllPlots();
+    });
+  });
+
+  function applyPreset(name) {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    state.mitig = 'none';
+    if (name === 't1') {
+      state.i1 = 100;
+      state.h = { 3: 0, 5: 35, 7: 22, 9: 0, 11: 11, 13: 8, 17: 5, 19: 3.5 };
+    } else if (name === 't2') {
+      state.i1 = 548;
+      state.h = { 3: 32, 5: 25, 7: 15, 9: 8, 11: 6, 13: 4, 17: 0, 19: 0 };
+    } else if (name === 't3') {
+      state.i1 = 500;
+      state.h = { 3: 0, 5: 35, 7: 22, 9: 0, 11: 11, 13: 8, 17: 0, 19: 0 };
+    } else if (name === 'afe') {
+      state.i1 = 400; state.mitig = 'afe';
+      state.h = { 3: 0, 5: 1.8, 7: 1.4, 9: 0, 11: 1.0, 13: 0.8, 17: 0.5, 19: 0.4 };
+    }
+    syncInputs();
+    updateAll();
+  }
+
+  function syncInputs() {
+    $('s-i1').value = state.i1;
+    $('s-h3').value = state.h[3];
+    $('s-h5').value = state.h[5];
+    $('s-h7').value = state.h[7];
+    $('s-h11').value = state.h[11];
+    $('s-h13').value = state.h[13];
+    $('btn-oil').classList.toggle('active', state.isOil);
+    $('btn-dry').classList.toggle('active', !state.isOil);
+    $('btn-m0').classList.toggle('active', state.mitig === 'none');
+    $('btn-m12').classList.toggle('active', state.mitig === '12p');
+    $('btn-mafe').classList.toggle('active', state.mitig === 'afe');
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  $('btn-oil').addEventListener('click', () => { state.isOil = true; syncInputs(); updateAll(); });
+  $('btn-dry').addEventListener('click', () => { state.isOil = false; syncInputs(); updateAll(); });
+  $('btn-m0').addEventListener('click', () => { state.mitig = 'none'; syncInputs(); updateAll(); });
+  $('btn-m12').addEventListener('click', () => {
+    state.mitig = '12p'; state.h = { 3: 0, 5: 3.5, 7: 2.5, 9: 0, 11: 9.0, 13: 7.0, 17: 1.5, 19: 1.0 };
+    syncInputs(); updateAll();
+  });
+  $('btn-mafe').addEventListener('click', () => {
+    state.mitig = 'afe'; state.h = { 3: 0, 5: 1.8, 7: 1.4, 9: 0, 11: 1.0, 13: 0.8, 17: 0.5, 19: 0.4 };
+    syncInputs(); updateAll();
+  });
+
+  const bindR = (id, fn) => $(id).addEventListener('input', (e) => { fn(parseFloat(e.target.value)); updateAll(); });
+  bindR('s-i1', v => state.i1 = v);
+  bindR('s-h3', v => state.h[3] = v);
+  bindR('s-h5', v => state.h[5] = v);
+  bindR('s-h7', v => state.h[7] = v);
+  bindR('s-h11', v => state.h[11] = v);
+  bindR('s-h13', v => state.h[13] = v);
+  bindR('s-pf1', v => state.pf1 = v);
+  bindR('s-pec', v => state.pecR = v);
+  bindR('s-snom', v => state.sNom = v);
+  bindR('s-iload', v => state.iLoad = v);
+  bindR('s-uk', v => state.uK = v);
+  bindR('s-glim', v => state.gLim = v);
+
+  function calc() {
+    const orders = [3, 5, 7, 9, 11, 13, 17, 19];
+    let sumSqRel = 1.0, sumH2 = 1.0, sumH08 = 1.0;
+    orders.forEach(h => {
+      const r = (state.h[h] || 0) / 100;
+      sumSqRel += r * r;
+      sumH2 += r * r * h * h;
+      sumH08 += r * r * Math.pow(h, 0.8);
+    });
+    const thdI = Math.sqrt(Math.max(0, sumSqRel - 1)) * 100;
+    const iRms = state.i1 * Math.sqrt(sumSqRel);
+    const df = 1 / Math.sqrt(sumSqRel);
+    const pf = state.pf1 * df;
+    const kFac = sumH2 / sumSqRel;
+    const fStr = sumH08 / sumSqRel;
+    const pOsl = state.isOil ? 0.05 : 0.0;
+    const iMaxPu = Math.sqrt((1 + state.pecR + pOsl) / (1 + kFac * state.pecR + fStr * pOsl));
+    const sDop = state.sNom * iMaxPu;
+
+    // Transformer impedance at 400 V
+    const i2Nom = state.sNom * 1000 / (Math.sqrt(3) * 400);
+    const z1 = (state.uK / 100) * (400 * 400 / (state.sNom * 1000)); // Ohm
+    const pK = 6500 * (state.sNom / 630);
+    const r1 = pK / (3 * i2Nom * i2Nom);
+    const x1 = Math.sqrt(Math.max(1e-9, z1 * z1 - r1 * r1));
+    const uPh = 400 / Math.sqrt(3);
+
+    let sumUhSq = 0;
+    const kuMap = {};
+    let maxKu = 0, maxKuH = 5;
+    orders.forEach(h => {
+      const ih = state.i1 * (state.h[h] || 0) / 100;
+      const zh = Math.hypot(r1, h * x1);
+      const uh = ih * zh;
+      const ku = (uh / uPh) * 100;
+      kuMap[h] = { uh, ku, zh };
+      sumUhSq += uh * uh;
+      if (ku > maxKu) { maxKu = ku; maxKuH = h; }
+    });
+    const thdU = Math.sqrt(sumUhSq) / uPh * 100;
+
+    return { orders, thdI, iRms, df, pf, kFac, fStr, pOsl, iMaxPu, sDop, r1, x1, uPh, kuMap, thdU, maxKu, maxKuH, i2Nom, pK };
+  }
+
+  function updateSVG(c) {
+    $('v-i1').textContent = fmt(state.i1, 0) + ' А';
+    $('v-h3').textContent = fmt(state.h[3], 0) + ' %';
+    $('v-h5').textContent = fmt(state.h[5], 0) + ' %';
+    $('v-h7').textContent = fmt(state.h[7], 0) + ' %';
+    $('v-h11').textContent = fmt(state.h[11], 0) + ' %';
+    $('v-h13').textContent = fmt(state.h[13], 0) + ' %';
+    $('v-pf1').textContent = fmt(state.pf1, 2);
+    $('v-pec').textContent = fmt(state.pecR, 2);
+    $('v-snom').textContent = fmt(state.sNom, 0) + ' кВА';
+    $('v-iload').textContent = fmt(state.iLoad, 0) + ' А';
+    $('v-uk').textContent = fmt(state.uK, 1) + ' %';
+    $('v-glim').textContent = fmt(state.gLim, 1) + ' %';
+
+    $('svg-sub').textContent = 'ТМГ-' + state.sNom + '/10/0,4 | u_к=' + fmt(state.uK,1) + ' % | X₁=' + fmt(c.x1*1000,2) + ' мОм';
+    $('txt-tr-k').textContent = 'K = F_HL = ' + fmt(c.kFac, 2);
+    $('txt-tr-s').textContent = 'S_доп = ' + fmt(c.sDop, 1) + ' кВА';
+    $('txt-tr-pec').textContent = 'Вихр. P_EC × ' + fmt(c.kFac, 2);
+
+    const kHot = c.kFac > 6, kWarn = c.kFac > 2.5;
+    $('tr-box').setAttribute('fill', kHot ? '#FCECEC' : kWarn ? '#FDF3E3' : '#E9F3EC');
+    $('tr-box').setAttribute('stroke', kHot ? '#9B1C1C' : kWarn ? '#8A530B' : '#1D5B37');
+    $('txt-tr-k').setAttribute('fill', kHot ? '#9B1C1C' : kWarn ? '#8A530B' : '#1D5B37');
+
+    const uBad = c.thdU > state.gLim || c.maxKu > 5.0;
+    $('pcc-box').setAttribute('fill', uBad ? '#FCECEC' : '#E9F3EC');
+    $('pcc-box').setAttribute('stroke', uBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-pcc-u').setAttribute('fill', uBad ? '#9B1C1C' : '#1D5B37');
+    $('txt-pcc-u').textContent = 'THD_U = ' + fmt(c.thdU, 2) + ' %';
+    $('txt-pcc-lim').textContent = 'Норма: ≤ ' + fmt(state.gLim, 1) + ' %';
+
+    $('flt-box').setAttribute('stroke-dasharray', state.mitig === 'none' ? '4 3' : 'none');
+    $('flt-box').setAttribute('fill', state.mitig === 'none' ? '#FAF9F5' : '#E9F3EC');
+    $('flt-box').setAttribute('stroke', state.mitig === 'none' ? '#9C9486' : '#1D5B37');
+    $('txt-flt-2').textContent = state.mitig === 'none' ? 'нет' : state.mitig === '12p' ? '12-пульс' : 'AFE + LCL';
+
+    $('txt-ld-i1').textContent = 'I₁ = ' + fmt(state.i1, 1) + ' А';
+    $('txt-ld-irms').textContent = 'I_RMS = ' + fmt(c.iRms, 1) + ' А';
+    $('txt-ld-thd').textContent = 'THD_I = ' + fmt(c.thdI, 2) + ' %';
+    $('txt-ld-pf').textContent = 'PF = ' + fmt(c.pf, 3) + ' (DF=' + fmt(c.df, 3) + ')';
+
+    $('m1-v').textContent = fmt(c.thdI, 2) + ' %';
+    $('m1-s').textContent = 'I_RMS = ' + fmt(c.iRms, 1) + ' А';
+    $('m2-v').textContent = fmt(c.kFac, 2);
+    $('m2-s').textContent = 'F_HL-STR = ' + fmt(c.fStr, 2);
+    $('m3-v').textContent = fmt(c.sDop, 1) + ' кВА';
+    $('m3-s').textContent = fmt(c.iMaxPu * 100, 1) + ' % (−' + fmt(state.sNom - c.sDop, 1) + ' кВА)';
+    $('m4-v').textContent = fmt(c.thdU, 2) + ' %';
+    $('m4-s').textContent = 'макс. h=' + c.maxKuH + ': ' + fmt(c.maxKu, 2) + ' %';
+
+    const pill = $('g-status'), verd = $('g-verdict');
+    if (uBad) {
+      pill.className = 'status-pill st-danger';
+      pill.textContent = 'THD_U = ' + fmt(c.thdU,2) + ' % (СБОЙ)';
+      verd.className = 'verdict v-danger';
+      verd.textContent = 'Нарушение качества напряжения на шинах 0,4 кВ: THD_U = ' + fmt(c.thdU,2) + ' % (макс. гармоника h=' + c.maxKuH + ': ' + fmt(c.maxKu,2) + ' % > 5 % IEEE 519-2022). K-фактор = ' + fmt(c.kFac,2) + ', допустимая мощность ТМГ падает до ' + fmt(c.sDop,1) + ' кВА.';
+    } else if (kWarn) {
+      pill.className = 'status-pill st-warn';
+      pill.textContent = 'K-ФАКТОР: ' + fmt(c.kFac,2);
+      verd.className = 'verdict v-warn';
+      verd.textContent = 'Искажение тока THD_I = ' + fmt(c.thdI,2) + ' % создаёт K-фактор ' + fmt(c.kFac,2) + '. По IEEE C57.110-2018 допустимая мощность трансформатора падает с ' + state.sNom + ' до ' + fmt(c.sDop,1) + ' кВА (потеря ' + fmt(state.sNom - c.sDop,1) + ' кВА). Рекомендуется K-трансформатор, дроссель или АФГ.';
+    } else {
+      pill.className = 'status-pill st-ok';
+      pill.textContent = 'НОРМА (THD_I ' + fmt(c.thdI,1) + ' %)';
+      verd.className = 'verdict v-ok';
+      verd.textContent = 'Гармонический состав в норме: THD_I = ' + fmt(c.thdI,2) + ' %, K = ' + fmt(c.kFac,2) + ', дерейтинг практически отсутствует (S_доп = ' + fmt(c.sDop,1) + ' кВА), THD_U = ' + fmt(c.thdU,2) + ' % с запасом укладывается в ГОСТ 32144-2013 и IEEE 519-2022.';
+    }
+  }
+
+  function setupCanvas(id) {
+    const c = $(id);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(300, rect.width || 560), h = 260;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawWavePlot(c) {
+    const { ctx, w, h } = setupCanvas('c-wave');
+    const pad = { l: 48, r: 18, t: 20, b: 32 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const midY = pad.t + ph / 2;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(w - pad.r, midY); ctx.stroke();
+
+    const pts = 240;
+    let maxVal = 1.45;
+    const ys = [], y1s = [];
+    for (let i = 0; i <= pts; i++) {
+      const th = (i / pts) * Math.PI * 2;
+      const v1 = Math.SQRT2 * Math.sin(th);
+      let v = v1;
+      c.orders.forEach(ho => {
+        const r = (state.h[ho] || 0) / 100;
+        const sign = (ho % 4 === 1) ? -1 : 1;
+        v += sign * Math.SQRT2 * r * Math.sin(ho * th);
+      });
+      ys.push(v); y1s.push(v1);
+      if (Math.abs(v) > maxVal) maxVal = Math.abs(v);
+    }
+
+    // Fundamental sine
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    y1s.forEach((v, i) => {
+      const x = pad.l + (i / pts) * pw;
+      const y = midY - (v / (maxVal * 1.1)) * (ph / 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Distorted current
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ys.forEach((v, i) => {
+      const x = pad.l + (i / pts) * pw;
+      const y = midY - (v / (maxVal * 1.1)) * (ph / 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    ['0 мс', '5 мс', '10 мс', '15 мс', '20 мс'].forEach((t, i) => {
+      ctx.fillText(t, pad.l + (i / 4) * pw, h - 10);
+    });
+    ctx.fillStyle = '#9B1C1C'; ctx.textAlign = 'left'; ctx.font = '700 10.5px Consolas,monospace';
+    ctx.fillText('— i(t) искаж.   -- i₁(t) 50 Гц', pad.l + 6, pad.t + 10);
+
+    const heatPct = ((c.iRms / state.i1) ** 2 - 1) * 100;
+    $('eq-wave').textContent = 'I_RMS = ' + fmt(c.iRms,2) + ' А | THD_I = ' + fmt(c.thdI,2) + ' % | DF = ' + fmt(c.df,3) + ' | PF = ' + fmt(c.pf,3) + ' | Рост I²R: +' + fmt(heatPct,2) + ' %';
+  }
+
+  function drawSpecPlot(c) {
+    const { ctx, w, h } = setupCanvas('c-spec');
+    const pad = { l: 46, r: 18, t: 24, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const hs = [1, 3, 5, 7, 9, 11, 13, 17, 19];
+    const sumSq = (c.iRms / state.i1) ** 2;
+    const grpW = pw / hs.length;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph - (i / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    }
+
+    hs.forEach((ho, i) => {
+      const pct = ho === 1 ? 100 : (state.h[ho] || 0);
+      const r = pct / 100;
+      const kPart = (r * r * ho * ho) / sumSq;
+      const cx = pad.l + i * grpW + grpW / 2;
+      const bw = Math.min(18, grpW / 2.6);
+
+      const h1 = (pct / 100) * ph;
+      ctx.fillStyle = ho === 1 ? '#1E3A5F' : '#8A6B3B';
+      ctx.fillRect(cx - bw, pad.t + ph - h1, bw, h1);
+
+      const h2 = Math.min(ph, (kPart / Math.max(3, c.kFac * 0.6)) * ph);
+      ctx.fillStyle = '#9B1C1C';
+      ctx.fillRect(cx + 1, pad.t + ph - h2, bw, h2);
+
+      ctx.fillStyle = '#161A1D'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('h' + ho, cx, h - 16);
+      if (pct > 0 && ho > 1) {
+        ctx.fillStyle = '#3E454D'; ctx.font = '9px Consolas,monospace';
+        ctx.fillText(fmt(pct, 0) + '%', cx - bw / 2, pad.t + ph - h1 - 3);
+      }
+    });
+
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Синий/бронз.: I_h/I₁ (%)   Красный: вклад в K (∝ h²)', pad.l + 4, pad.t - 6);
+    $('eq-spec').textContent = 'K = F_HL = ' + fmt(c.kFac,2) + ' | F_HL-STR = ' + fmt(c.fStr,2) + ' | Вихревые потери в обмотках растут в ' + fmt(c.kFac,2) + '× относительно синусоиды';
+  }
+
+  function drawDeratePlot(c) {
+    const { ctx, w, h } = setupCanvas('c-derate');
+    const pad = { l: 50, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const val = 50 + i * 10;
+      const y = pad.t + ph - ((val - 50) / 50) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(val + '%', pad.l - 6, y + 3);
+    }
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let k = 1; k <= 20; k += 0.5) {
+      const pu = Math.sqrt((1 + state.pecR + c.pOsl) / (1 + k * state.pecR + Math.pow(k, 0.35) * c.pOsl)) * 100;
+      const x = pad.l + ((k - 1) / 19) * pw;
+      const y = pad.t + ph - ((Math.max(50, pu) - 50) / 50) * ph;
+      if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const kCl = Math.min(20, Math.max(1, c.kFac));
+    const xm = pad.l + ((kCl - 1) / 19) * pw;
+    const ym = pad.t + ph - ((Math.max(50, c.iMaxPu * 100) - 50) / 50) * ph;
+    ctx.fillStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.arc(xm, ym, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#161A1D'; ctx.font = '700 10.5px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('K=' + fmt(c.kFac,2) + ' → ' + fmt(c.iMaxPu*100,1) + '% (' + fmt(c.sDop,0) + ' кВА)', Math.min(w - 170, xm + 8), Math.max(pad.t + 14, ym - 6));
+
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'center';
+    [1, 4, 9, 13, 20].forEach(k => ctx.fillText('K-' + k, pad.l + ((k - 1) / 19) * pw, h - 18));
+    ctx.fillStyle = '#161A1D'; ctx.font = '11px Segoe UI,sans-serif';
+    ctx.fillText('K-фактор нагрузки (IEEE Std C57.110-2018)', pad.l + pw / 2, h - 4);
+
+    // Extra losses at iLoad
+    const mult = (state.iLoad / c.i2Nom) ** 2;
+    const pBase = c.pK / (1 + state.pecR + c.pOsl);
+    const pSin = c.pK * mult / 1000;
+    const pHarm = pBase * (1 + c.kFac * state.pecR + c.fStr * c.pOsl) * mult / 1000;
+    const extraKwh = (pHarm - pSin) * 8760;
+    $('eq-derate').textContent = 'I_max=' + fmt(c.iMaxPu*100,1) + ' % (S_доп=' + fmt(c.sDop,1) + ' кВА) | При ' + state.iLoad + ' А: P_LL ' + fmt(pSin,2) + ' → ' + fmt(pHarm,2) + ' кВт (+' + fmtInt(extraKwh) + ' кВт·ч/год)';
+  }
+
+  function drawThduPlot(c) {
+    const { ctx, w, h } = setupCanvas('c-thdu');
+    const pad = { l: 48, r: 20, t: 24, b: 38 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const hs = [3, 5, 7, 9, 11, 13];
+    const maxY = Math.max(10, c.thdU * 1.2, state.gLim + 1);
+
+    ctx.strokeStyle = '#E5E0D5'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + ph - (i / 5) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#6B7280'; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(maxY * i / 5, 1) + '%', pad.l - 6, y + 3);
+    }
+
+    // 5% IEEE individual & gLim ГОСТ lines
+    const y5 = pad.t + ph - (5.0 / maxY) * ph;
+    ctx.strokeStyle = '#8A530B'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y5); ctx.lineTo(w - pad.r, y5); ctx.stroke();
+    const yG = pad.t + ph - (state.gLim / maxY) * ph;
+    ctx.strokeStyle = '#9B1C1C';
+    ctx.beginPath(); ctx.moveTo(pad.l, yG); ctx.lineTo(w - pad.r, yG); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9B1C1C'; ctx.font = '9.5px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('ГОСТ ' + fmt(state.gLim,1) + '%', w - pad.r - 4, yG - 4);
+
+    const items = hs.map(ho => ({ lbl: 'h=' + ho, v: c.kuMap[ho].ku, col: c.kuMap[ho].ku > 5 ? '#9B1C1C' : '#1E3A5F' }));
+    items.push({ lbl: 'THD_U', v: c.thdU, col: c.thdU > state.gLim ? '#9B1C1C' : '#1D5B37' });
+
+    const bw = Math.min(44, pw / 9);
+    const gap = (pw - bw * items.length) / (items.length + 1);
+    items.forEach((b, i) => {
+      const x = pad.l + gap + i * (bw + gap);
+      const bh = Math.min(ph, (b.v / maxY) * ph);
+      const y = pad.t + ph - bh;
+      ctx.fillStyle = b.col;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#161A1D'; ctx.font = '700 9.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(b.v, 2) + '%', x + bw / 2, y - 4);
+      ctx.fillStyle = '#161A1D'; ctx.font = '10.5px Consolas,monospace';
+      ctx.fillText(b.lbl, x + bw / 2, h - 16);
+    });
+
+    $('eq-thdu').textContent = 'X₁=' + fmt(c.x1*1000,2) + ' мОм | Макс. гармоника h=' + c.maxKuH + ': ' + fmt(c.maxKu,2) + ' % (' + (c.maxKu > 5 ? '> 5 % IEEE!' : '≤ 5 %') + ') | THD_U = ' + fmt(c.thdU,2) + ' % (' + (c.thdU > state.gLim ? 'FAIL' : 'PASS') + ')';
+  }
+
+  function drawAllPlots() {
+    const c = calc();
+    drawWavePlot(c);
+    drawSpecPlot(c);
+    drawDeratePlot(c);
+    drawThduPlot(c);
+  }
+
+  function updateAll() {
+    const c = calc();
+    updateSVG(c);
+    drawAllPlots();
+  }
+
+  window.addEventListener('resize', drawAllPlots);
+  updateAll();
+})();
+</script>
+</body>
+</html>

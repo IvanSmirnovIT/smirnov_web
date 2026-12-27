@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лекция № 18 — Старение изоляции кабелей: Аррениус, Монтзингер и мегаомметр</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --paper: #FFFFFF;
+      --paper-alt: #FAF9F5;
+      --header-bg: #15261F;
+      --ink: #1A1D20;
+      --ink-muted: #525860;
+      --ink-light: #767D87;
+      --accent: #15261F;
+      --brass: #8A6B3B;
+      --brass-soft: #F3EDE0;
+      --rule: #DCD6CA;
+      --rule-strong: #BEB6A6;
+      --navy: #1E3A5F;
+      --ok: #1D5B37;
+      --ok-bg: #EFF6F1;
+      --warn: #8A530B;
+      --warn-bg: #FBF5EA;
+      --danger: #9B1C1C;
+      --danger-bg: #FDF2F2;
+      --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Шапка */
+    .topbar {
+      background: var(--header-bg);
+      color: #F6F4EF;
+      border-bottom: 2px solid var(--brass);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-block;
+      color: #F6F4EF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border: 1px solid rgba(246, 244, 239, 0.35);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--brass);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #D2C3A3;
+      font-weight: 600;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+
+    .norm-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .norm-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #EAE4D7;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(210, 195, 163, 0.35);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    /* Основной контейнер */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Титульный блок */
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: 2px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .hero-lead {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+      max-width: 1050px;
+    }
+
+    /* Панель вкладок */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 2px solid var(--rule-strong);
+      margin-bottom: 18px;
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: var(--paper-alt);
+      color: var(--ink-muted);
+      border: 1px solid var(--rule-strong);
+      border-bottom: none;
+      border-radius: 2px 2px 0 0;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      top: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn .sec-num {
+      font-family: var(--font-serif);
+      color: var(--brass);
+      font-weight: 700;
+    }
+
+    .tab-btn:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--paper);
+      color: var(--accent);
+      border-color: var(--rule-strong);
+      border-top: 2px solid var(--accent);
+      border-bottom: 2px solid var(--paper);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Двухколоночная сетка § 1 */
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Чертёжный лист */
+    .fig-frame {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+      overflow: hidden;
+    }
+
+    .fig-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .fig-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+    }
+
+    .status-pill.ok {
+      color: var(--ok);
+      background: var(--ok-bg);
+      border-color: #B9D8C4;
+    }
+
+    .status-pill.warn {
+      color: var(--warn);
+      background: var(--warn-bg);
+      border-color: #E2C693;
+    }
+
+    .status-pill.danger {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #E5B4B4;
+    }
+
+    .svg-wrap {
+      background: #FFFFFF;
+      padding: 8px;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 4 карточки телеметрии */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    .metric-lbl {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .metric-val.ok { color: var(--ok); }
+    .metric-val.warn { color: var(--warn); }
+    .metric-val.danger { color: var(--danger); }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--ink-light);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Правая панель управления */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink);
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 1px;
+    }
+
+    .preset-btn span {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .preset-btn:hover {
+      background: var(--brass-soft);
+      border-color: var(--brass);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .preset-btn.active span {
+      color: #D7E1DC;
+    }
+
+    /* Переключатели (тумблеры) */
+    .toggle-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toggle-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .seg-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .seg-btn.danger-active {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+    }
+
+    /* Вердикт */
+    .verdict {
+      border-radius: 2px;
+      padding: 12px 14px;
+      border: 1px solid var(--rule-strong);
+      border-left: 4px solid var(--accent);
+      background: var(--paper-alt);
+      font-size: 13px;
+      line-height: 1.48;
+    }
+
+    .verdict.ok {
+      background: var(--ok-bg);
+      border-color: #B9D8C4;
+      border-left-color: var(--ok);
+    }
+
+    .verdict.warn {
+      background: var(--warn-bg);
+      border-color: #E2C693;
+      border-left-color: var(--warn);
+    }
+
+    .verdict.danger {
+      background: var(--danger-bg);
+      border-color: #E5B4B4;
+      border-left-color: var(--danger);
+    }
+
+    .verdict-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    /* Раскрывающаяся точная настройка */
+    details.adv-box {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    details.adv-box summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--paper-alt);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.adv-box summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--brass);
+      font-size: 15px;
+    }
+
+    details.adv-box[open] summary {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    details.adv-box[open] summary::after {
+      content: "−";
+    }
+
+    .adv-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Элементы управления ползунками */
+    .ctrl-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .ctrl-name {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    select.acad-select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    /* Академическая формула */
+    .equation {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-left: 3px solid var(--navy);
+      border-radius: 2px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px 20px;
+      margin-bottom: 8px;
+    }
+
+    .eq-formula {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--navy);
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      padding: 8px 12px;
+      border-radius: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eq-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-light);
+      flex-shrink: 0;
+    }
+
+    .eq-legend {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Сетка графиков § 2 и § 3 */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1020px) {
+      .plots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plot-card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plot-head {
+      padding: 10px 14px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .plot-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .plot-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--brass);
+      background: var(--brass-soft);
+      border: 1px solid var(--rule-strong);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+
+    .plot-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-box {
+      width: 100%;
+      height: 300px;
+      border: 1px solid var(--rule);
+      background: #FFFFFF;
+      position: relative;
+    }
+
+    canvas.plot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .plot-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+
+    @media (max-width: 560px) {
+      .plot-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      grid-column: 1 / -1;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip-btn:hover {
+      background: var(--brass-soft);
+      border-color: var(--brass);
+    }
+
+    .plot-summary {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    /* § 4 Справочник */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ref-card {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+    }
+
+    .ref-card.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .ref-card h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--brass);
+    }
+
+    .ref-card h3 {
+      margin: 14px 0 8px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    /* Академическая таблица booktabs */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.acad {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 10px;
+    }
+
+    table.acad thead th {
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--paper-alt);
+      border-bottom: 1.5px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    table.acad tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    table.acad tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Регламент проверки */
+    ol.check-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    ol.check-list li {
+      padding-left: 4px;
+    }
+
+    ol.check-list strong {
+      color: var(--ink);
+    }
+
+    /* Блоки тезиса и безопасности */
+    .thesis-box {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule-strong);
+      border-left: 4px solid var(--brass);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .safety-box {
+      background: var(--danger-bg);
+      border: 1px solid #E5B4B4;
+      border-left: 4px solid var(--danger);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+
+    .safety-box strong {
+      color: var(--danger);
+    }
+
+    .sources-list {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .sources-list li {
+      margin-bottom: 4px;
+    }
+
+    .sources-list code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--navy);
+    }
+
+    .bridges-bar {
+      background: var(--brass-soft);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="back-btn" href="../../education.html">← К списку лекций</a>
+        <div class="brand-block">
+          <span class="brand-kicker">Лекция № 18 · Кабельные линии 0,4 кВ</span>
+          <span class="brand-title">Старение изоляции кабелей: закон Аррениуса, правило Монтзингера и мегаомметр</span>
+        </div>
+      </div>
+      <div class="norm-tags">
+        <span class="norm-tag">ГОСТ 31996-2012</span>
+        <span class="norm-tag">ГОСТ Р 50571.16-2019</span>
+        <span class="norm-tag">ПУЭ-7 гл. 1.8</span>
+        <span class="norm-tag">IEC 60216-1</span>
+        <span class="norm-tag">Приказ № 811</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div class="hero-kicker">Курс «Электроснабжение 0,4 кВ» · Интерактивный расчётно-графический стенд</div>
+      <h1>Тепловая деградация полимерной изоляции и диагностика мегаомметром</h1>
+      <p class="hero-lead">
+        Полимерная изоляция кабеля не ждёт короткого замыкания — её ресурс убывает экспоненциально с ростом температуры жилы по закону Аррениуса и правилу Монтзингера (каждые 8–10 °C сверх нормы делят 30-летний ресурс пополам). Состояние изоляции контролируют мегаомметром с приведением R<sub>из</sub> к 20 °C, оценкой DAR/PI и обязательным отключением УЗИП и электроники.
+      </p>
+    </div>
+
+    <nav class="tabs-bar" role="tablist" aria-label="Разделы стенда">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="0"><span class="sec-num">§ 1</span> Схема ЭМ и разрез кабеля</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="1"><span class="sec-num">§ 2</span> Аррениус, Монтзингер и циклы</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="2"><span class="sec-num">§ 3</span> Мегаомметр, R₂₀ и DAR/PI</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="3"><span class="sec-num">§ 4</span> Справочник и нормы 2026 г.</button>
+    </nav>
+
+    <!-- § 1: Однолинейная схема ЭМ/ЭОМ + Конструктивный разрез кабеля -->
+    <section id="panel-0" class="tab-panel active">
+      <div class="grid-main">
+        <div>
+          <div class="fig-frame">
+            <div class="fig-head">
+              <div class="fig-title">Рис. 18.1 — Однолинейная расчётная схема ЭМ/ЭОМ и конструктивный разрез кабеля (ГОСТ 2.702, 21.613, 31996)</div>
+              <div id="statusPill" class="status-pill ok">НОРМА</div>
+            </div>
+            <div class="svg-wrap">
+              <svg id="mainSvg" viewBox="0 0 940 545" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Однолинейная схема линии 0,4 кВ и конструктивный разрез силового кабеля">
+                <!-- Белое поле и внутренняя рамка листа ГОСТ 2.303-68 -->
+                <rect x="0" y="0" width="940" height="545" fill="#FFFFFF"/>
+                <rect x="8" y="8" width="924" height="529" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="548" y1="8" x2="548" y2="462" stroke="#BEB6A6" stroke-width="1" stroke-dasharray="4 3"/>
+
+                <!-- Заголовки зон листа -->
+                <text x="22" y="28" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#1A1D20">А. Однолинейная расчётная схема ЭМ / ЭОМ (ЩР-0,4 кВ)</text>
+                <text x="562" y="28" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#1A1D20">Б. Конструктивный разрез кабеля и поле θ</text>
+
+                <!-- Сборная шина ЩР-0,4 кВ -->
+                <line x1="26" y1="54" x2="528" y2="54" stroke="#1A1D20" stroke-width="2.8"/>
+                <text x="26" y="47" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">ЩР-0,4 кВ · ~380/220 В, 50 Гц (TN-S)</text>
+
+                <!-- Узел отходящей линии -->
+                <circle cx="135" cy="54" r="3" fill="#1A1D20"/>
+                <line x1="135" y1="54" x2="135" y2="82" stroke="#1A1D20" stroke-width="1.8"/>
+
+                <!-- УЗИП (FV) на отходящей шине с ключом отключения -->
+                <circle cx="335" cy="54" r="3" fill="#1A1D20"/>
+                <line x1="335" y1="54" x2="335" y2="78" stroke="#1A1D20" stroke-width="1.5"/>
+                <!-- Разъединитель УЗИП (QS_FV) -->
+                <line id="svgSpdSwitch" x1="335" y1="78" x2="352" y2="96" stroke="#1D5B37" stroke-width="1.6"/>
+                <line x1="330" y1="78" x2="340" y2="78" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="335" y1="100" x2="335" y2="112" stroke="#1A1D20" stroke-width="1.5"/>
+                <!-- Корпус УЗИП FV -->
+                <rect id="svgSpdBox" x="321" y="112" width="28" height="36" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+                <line x1="326" y1="142" x2="344" y2="118" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="326" y1="142" x2="322" y2="142" stroke="#1A1D20" stroke-width="1.2"/>
+                <text x="335" y="135" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">U</text>
+                <!-- Земля УЗИП -->
+                <line x1="335" y1="148" x2="335" y2="165" stroke="#1D5B37" stroke-width="1.4" stroke-dasharray="6 2 2 2"/>
+                <line x1="324" y1="165" x2="346" y2="165" stroke="#1D5B37" stroke-width="1.4"/>
+                <line x1="328" y1="170" x2="342" y2="170" stroke="#1D5B37" stroke-width="1.4"/>
+                <line x1="332" y1="175" x2="338" y2="175" stroke="#1D5B37" stroke-width="1.4"/>
+                <text x="358" y="118" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">FV1 (УЗИП)</text>
+                <text id="svgSpdState" x="358" y="132" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="600" fill="#1D5B37">Отключён для замера</text>
+                <text x="358" y="146" font-family="Consolas, monospace" font-size="10" fill="#525860">Варистор ≈ 430 В</text>
+
+                <!-- Автоматический выключатель QF1 по ГОСТ 2.755-87 / 2.756-76 -->
+                <!-- Крест × функции силового выключателя на неподвижном контакте -->
+                <line x1="130" y1="77" x2="140" y2="87" stroke="#1A1D20" stroke-width="1.4"/>
+                <line x1="140" y1="77" x2="130" y2="87" stroke="#1A1D20" stroke-width="1.4"/>
+                <!-- Подвижный контакт -->
+                <line x1="135" y1="82" x2="122" y2="112" stroke="#1A1D20" stroke-width="1.8"/>
+                <!-- Продолжение цепи -->
+                <line x1="135" y1="112" x2="135" y2="130" stroke="#1A1D20" stroke-width="1.8"/>
+                <!-- Тепловой расцепитель (прямоугольный выступ ⊓) -->
+                <polyline points="135,130 144,130 144,142 135,142" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+                <!-- Участок между расцепителями -->
+                <line x1="135" y1="142" x2="135" y2="150" stroke="#1A1D20" stroke-width="1.8"/>
+                <!-- Электромагнитный расцепитель (дуга ⊂) -->
+                <path d="M 135 150 A 7 7 0 0 1 135 164" fill="none" stroke="#1A1D20" stroke-width="1.5"/>
+                <!-- Механическая связь привода (штриховая) -->
+                <line x1="128" y1="97" x2="108" y2="97" stroke="#525860" stroke-width="1" stroke-dasharray="3 2"/>
+                <line x1="108" y1="91" x2="108" y2="103" stroke="#1A1D20" stroke-width="1.4"/>
+
+                <!-- Подписи QF1 и контроль температуры клемм -->
+                <text x="155" y="96" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1A1D20">QF1 · C25 (3P)</text>
+                <text x="155" y="110" font-family="Consolas, monospace" font-size="10.5" fill="#525860">Iн = 25 А, Icu = 6 кА</text>
+                <rect id="svgTermBadge" x="154" y="117" width="144" height="22" rx="2" fill="#EFF6F1" stroke="#B9D8C4" stroke-width="1"/>
+                <text id="svgTermText" x="160" y="132" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1D5B37">Клеммы: норма (≤75 °C)</text>
+
+                <!-- Главная кабельная линия вниз и вправо к нагрузке -->
+                <line id="svgCableLine1" x1="135" y1="164" x2="135" y2="245" stroke="#1A1D20" stroke-width="2"/>
+                <!-- Засечка числа жил ГОСТ 2.702-2011 (5 жил) -->
+                <line x1="128" y1="205" x2="142" y2="195" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="145" y="198" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">5</text>
+
+                <!-- Точка подключения мегаомметра (диагностика) -->
+                <circle cx="135" cy="222" r="3" fill="#1E3A5F"/>
+                <line x1="135" y1="222" x2="220" y2="222" stroke="#1E3A5F" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <rect x="220" y="203" width="150" height="38" rx="2" fill="#FAF9F5" stroke="#1E3A5F" stroke-width="1.2"/>
+                <text x="228" y="218" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">Мегаомметр (DC)</text>
+                <text id="svgMeggerRead" x="228" y="233" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">1000 В · R₂₀ = 50,00 МОм</text>
+
+                <!-- Параметры R + jX и телеметрия линии -->
+                <text id="svgCableMark" x="155" y="180" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">ВВГнг(А)-LS 5×4 (Cu)</text>
+                <text id="svgCableZ" x="155" y="194" font-family="Consolas, monospace" font-size="10.5" fill="#525860">L = 45 м · Z = 0,207 + j0,004 Ом</text>
+
+                <!-- Горизонтальный участок к потребителю -->
+                <line id="svgCableLine2" x1="135" y1="245" x2="395" y2="245" stroke="#1A1D20" stroke-width="2"/>
+                <text id="svgLineTelemetry" x="145" y="276" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E3A5F">θж = 70 °C · θоб ≈ 60 °C · Ресурс L = 30,00 лет</text>
+
+                <!-- Потребитель (электроприёмник) -->
+                <rect x="395" y="224" width="128" height="44" rx="2" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="459" y="242" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="700" fill="#1A1D20">ЭП Гр. 1 (0,4 кВ)</text>
+                <text id="svgLoadInfo" x="442" y="258" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#525860">Pр = 12,0 кВт · Iр = 19,2 А</text>
+
+                <!-- Корпус ОПЧ (гребёнка по ГОСТ 2.721-74) -->
+                <line x1="459" y1="268" x2="459" y2="282" stroke="#1D5B37" stroke-width="1.4" stroke-dasharray="6 2 2 2"/>
+                <line x1="446" y1="282" x2="472" y2="282" stroke="#1D5B37" stroke-width="1.4"/>
+                <line x1="449" y1="282" x2="444" y2="289" stroke="#1D5B37" stroke-width="1.2"/>
+                <line x1="456" y1="282" x2="451" y2="289" stroke="#1D5B37" stroke-width="1.2"/>
+                <line x1="463" y1="282" x2="458" y2="289" stroke="#1D5B37" stroke-width="1.2"/>
+                <line x1="470" y1="282" x2="465" y2="289" stroke="#1D5B37" stroke-width="1.2"/>
+                <text x="477" y="286" font-family="Consolas, monospace" font-size="9.5" fill="#1D5B37">PE (ОПЧ)</text>
+
+                <!-- Обязательная таблица под однолинейной схемой (ГОСТ 21.613-2014, Формы 2–3) -->
+                <g transform="translate(22, 304)">
+                  <rect x="0" y="0" width="510" height="146" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+                  <rect x="0" y="0" width="510" height="20" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="8" y="14" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">ТАБЛИЦА РАСЧЁТНЫХ ДАННЫХ ЛИНИИ (ГОСТ 21.613-2014, ФОРМА 2)</text>
+
+                  <!-- Строки таблицы -->
+                  <line x1="0" y1="41" x2="510" y2="41" stroke="#BEB6A6" stroke-width="0.7"/>
+                  <line x1="0" y1="62" x2="510" y2="62" stroke="#BEB6A6" stroke-width="0.7"/>
+                  <line x1="0" y1="83" x2="510" y2="83" stroke="#BEB6A6" stroke-width="0.7"/>
+                  <line x1="0" y1="104" x2="510" y2="104" stroke="#BEB6A6" stroke-width="0.7"/>
+                  <line x1="0" y1="125" x2="510" y2="125" stroke="#BEB6A6" stroke-width="0.7"/>
+                  <line x1="175" y1="20" x2="175" y2="146" stroke="#1A1D20" stroke-width="0.8"/>
+
+                  <text x="8" y="34" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Группа / Потребитель</text>
+                  <text id="tblGroup" x="183" y="34" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">Гр. 1 · Силовая линия в кабельном лотке</text>
+
+                  <text x="8" y="55" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Кабель и способ прокладки</text>
+                  <text id="tblCable" x="183" y="55" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">ВВГнг(А)-LS 5×4 · Лоток (ГОСТ 31996-2012)</text>
+
+                  <text x="8" y="76" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Длина L, м / Фаза</text>
+                  <text id="tblLen" x="183" y="76" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">L = 45 м · L1, L2, L3, N, PE · Z = 0,207 + j0,004 Ом</text>
+
+                  <text x="8" y="97" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Pр, кВт / Iр, А / cos φ</text>
+                  <text id="tblPower" x="183" y="97" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">Pр = 12,0 кВт · Iр = 19,2 А · cos φ = 0,95</text>
+
+                  <text x="8" y="118" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Ресурс L(θ) / Перегрев</text>
+                  <text id="tblLife" x="183" y="118" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">30,00 лет (θж = 70 °C, доп. θ₀ = 70 °C)</text>
+
+                  <text x="8" y="139" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#525860">Мегаомметр R₂₀ / Iут</text>
+                  <text id="tblMeg" x="183" y="139" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">R₂₀ = 50,00 МОм (≥ 0,5 МОм) · Iут = 0,02 мА</text>
+                </g>
+
+                <!-- Зона Б: Конструктивный разрез кабеля (x: 560..920) -->
+                <g transform="translate(740, 200)">
+                  <!-- Тепловое ореольное поле вокруг оболочки -->
+                  <circle id="svgHeatHalo" cx="0" cy="0" r="118" fill="#EFF6F1" stroke="#B9D8C4" stroke-width="1" stroke-dasharray="4 3"/>
+                  <!-- Наружная оболочка кабеля -->
+                  <circle id="svgSheath" cx="0" cy="0" r="102" fill="#3B4148" stroke="#1A1D20" stroke-width="1.6"/>
+                  <!-- Поясная изоляция / заполнение -->
+                  <circle id="svgFiller" cx="0" cy="0" r="85" fill="#E8E4DC" stroke="#525860" stroke-width="1"/>
+
+                  <!-- 5 жил по ГОСТ 33542-2015: L1 кор., L2 чёрн., L3 сер., N гол., PE ж.-зел. -->
+                  <!-- L1 (верх, коричневый #7C4A21) -->
+                  <circle id="insL1" cx="0" cy="-48" r="27" fill="#7C4A21" stroke="#1A1D20" stroke-width="1.2"/>
+                  <circle cx="0" cy="-48" r="14" fill="#C47D3B" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="0" y="-44" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF">L1</text>
+
+                  <!-- L2 (верх-право, чёрный #22262A) -->
+                  <circle id="insL2" cx="46" cy="-15" r="27" fill="#22262A" stroke="#1A1D20" stroke-width="1.2"/>
+                  <circle cx="46" cy="-15" r="14" fill="#C47D3B" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="46" y="-11" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF">L2</text>
+
+                  <!-- L3 (низ-право, серый #5F6770) -->
+                  <circle id="insL3" cx="28" cy="39" r="27" fill="#5F6770" stroke="#1A1D20" stroke-width="1.2"/>
+                  <circle cx="28" cy="39" r="14" fill="#C47D3B" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="28" y="43" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF">L3</text>
+
+                  <!-- N (низ-лево, голубой #1E4E8C) -->
+                  <circle id="insN" cx="-28" cy="39" r="27" fill="#1E4E8C" stroke="#1A1D20" stroke-width="1.2"/>
+                  <circle cx="-28" cy="39" r="14" fill="#C47D3B" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="-28" y="43" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF">N</text>
+
+                  <!-- PE (верх-лево, зелёный #1D5B37 с жёлтой полосой) -->
+                  <circle id="insPE" cx="-46" cy="-15" r="27" fill="#1D5B37" stroke="#1A1D20" stroke-width="1.2"/>
+                  <path d="M -69 -28 A 27 27 0 0 1 -23 -28 L -34 -20 A 14 14 0 0 0 -58 -20 Z" fill="#D4A62A"/>
+                  <circle cx="-46" cy="-15" r="14" fill="#C47D3B" stroke="#1A1D20" stroke-width="1"/>
+                  <text x="-46" y="-11" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PE</text>
+
+                  <!-- Микротрещины деградации изоляции (видны при перегреве) -->
+                  <g id="svgCracks" opacity="0" stroke="#9B1C1C" stroke-width="1.4" fill="none">
+                    <polyline points="14,-60 22,-66 26,-62"/>
+                    <polyline points="-14,-61 -21,-68 -18,-74"/>
+                    <polyline points="62,-22 71,-27 74,-21"/>
+                    <polyline points="42,52 50,59 46,65"/>
+                    <polyline points="-42,50 -52,58 -48,64"/>
+                    <polyline points="0,-75 5,-82 -2,-86"/>
+                  </g>
+
+                  <!-- Центр кабеля: метка полимера -->
+                  <circle cx="0" cy="0" r="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1"/>
+                  <text id="svgPolyShort" x="0" y="4" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">ПВХ</text>
+                </g>
+
+                <!-- Выноски разреза кабеля -->
+                <line x1="740" y1="152" x2="845" y2="76" stroke="#1A1D20" stroke-width="0.9"/>
+                <line x1="845" y1="76" x2="918" y2="76" stroke="#1A1D20" stroke-width="0.9"/>
+                <text id="svgCoreCallout" x="847" y="71" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">Жила: 70 °C</text>
+
+                <line x1="825" y1="145" x2="862" y2="115" stroke="#1A1D20" stroke-width="0.9"/>
+                <line x1="862" y1="115" x2="922" y2="115" stroke="#1A1D20" stroke-width="0.9"/>
+                <text id="svgSheathCallout" x="862" y="110" font-family="Consolas, monospace" font-size="9.5" fill="#525860">Оболочка ≈60 °C</text>
+
+                <!-- Блок состояния полимера под разрезом -->
+                <rect x="562" y="330" width="356" height="120" fill="#FAF9F5" stroke="#BEB6A6" stroke-width="1"/>
+                <text id="svgDegTitle" x="574" y="349" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#1D5B37">Полимер: ПВХ (доп. θ₀ = 70 °C, КЗ 160 °C)</text>
+                <text id="svgDegMech" x="574" y="367" font-family="Segoe UI, sans-serif" font-size="11" fill="#525860">Штатный режим: расчётный ресурс 30,00 лет по ГОСТ 31996-2012.</text>
+
+                <!-- Температурная шкала жилы -->
+                <text x="574" y="389" font-family="Consolas, monospace" font-size="10" fill="#525860">Температурная шкала жилы (0…120 °C):</text>
+                <rect x="574" y="396" width="330" height="14" fill="#FFFFFF" stroke="#BEB6A6" stroke-width="1"/>
+                <rect id="svgTempBar" x="574" y="396" width="192" height="14" fill="#1D5B37"/>
+                <!-- Линия предела ПВХ 70 °C (70/120 * 330 = 192.5) -->
+                <line x1="766.5" y1="392" x2="766.5" y2="414" stroke="#8A530B" stroke-width="1.3" stroke-dasharray="3 2"/>
+                <!-- Линия предела СПЭ 90 °C (90/120 * 330 = 247.5) -->
+                <line x1="821.5" y1="392" x2="821.5" y2="414" stroke="#1E3A5F" stroke-width="1.3" stroke-dasharray="3 2"/>
+                <text x="754" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" fill="#8A530B">70 °C (ПВХ)</text>
+                <text x="834" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="8.6" fill="#1E3A5F">90 °C (СПЭ)</text>
+                <text id="svgTempNote" x="574" y="442" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1A1D20">Запас по температуре: 0 °C · Δθ₁/₂ = 7,71 °C (точн.)</text>
+
+                <!-- Рамка «РАСШИФРОВКА УГО ПО ГОСТ РФ» -->
+                <rect x="18" y="468" width="904" height="60" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+                <text x="28" y="484" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, 2.756-76, 33542-2015)</text>
+
+                <!-- Мини-символ QF -->
+                <line x1="30" y1="496" x2="38" y2="504" stroke="#1A1D20" stroke-width="1.2"/>
+                <line x1="38" y1="496" x2="30" y2="504" stroke="#1A1D20" stroke-width="1.2"/>
+                <polyline points="42,495 48,495 48,505 42,505" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <path d="M 52 495 A 5 5 0 0 1 52 505" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+                <text x="64" y="504" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">QF — автомат (× силовой контакт, ⊓ тепловой, ⊂ электромагнитный)</text>
+
+                <!-- Мини-символ FV -->
+                <rect x="415" y="493" width="16" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+                <text x="423" y="505" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#1A1D20">U</text>
+                <text x="438" y="504" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">FV — УЗИП (отключать при замере мегаомметром!)</text>
+
+                <!-- Цвета жил -->
+                <text x="28" y="521" font-family="Consolas, monospace" font-size="10" fill="#525860">Цвета жил ГОСТ 33542-2015:</text>
+                <rect x="190" y="512" width="12" height="9" fill="#7C4A21"/>
+                <text x="206" y="520" font-family="Consolas, monospace" font-size="10" fill="#1A1D20">L1 (кор.)</text>
+                <rect x="266" y="512" width="12" height="9" fill="#22262A"/>
+                <text x="282" y="520" font-family="Consolas, monospace" font-size="10" fill="#1A1D20">L2 (чёрн.)</text>
+                <rect x="348" y="512" width="12" height="9" fill="#5F6770"/>
+                <text x="364" y="520" font-family="Consolas, monospace" font-size="10" fill="#1A1D20">L3 (сер.)</text>
+                <rect x="426" y="512" width="12" height="9" fill="#1E4E8C"/>
+                <text x="442" y="520" font-family="Consolas, monospace" font-size="10" fill="#1A1D20">N (гол.)</text>
+                <rect x="498" y="512" width="12" height="9" fill="#1D5B37"/>
+                <text x="514" y="520" font-family="Consolas, monospace" font-size="10" fill="#1A1D20">PE (ж.-зел.)</text>
+                <text x="605" y="520" font-family="Consolas, monospace" font-size="10" fill="#525860">Опора: ГОСТ 31996-2012 (L₀ = 30 лет)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-card">
+              <div class="metric-lbl">Ресурс L(θ) (Аррениус)</div>
+              <div id="mLifeArr" class="metric-val ok">30,00 лет</div>
+              <div id="mLifeMont" class="metric-sub">Монтзингер (8 °C): 30,00 лет</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-lbl">Температура жилы θ<sub>ж</sub></div>
+              <div id="mTemp" class="metric-val ok">70 °C</div>
+              <div id="mTempSub" class="metric-sub">Доп. θ₀ = 70 °C · Оболочка ≈60 °C</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-lbl">Приведённое R<sub>20</sub></div>
+              <div id="mR20" class="metric-val ok">50,00 МОм</div>
+              <div id="mR20Sub" class="metric-sub">Замер Rт = 50,00 МОм при 20 °C</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-lbl">Ток утечки I<sub>ут</sub></div>
+              <div id="mIleak" class="metric-val ok">0,02 мА</div>
+              <div id="mIleakSub" class="metric-sub">При Uисп = 1000 В DC</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="card">
+            <h2 class="card-title">Пресеты расчётных задач лекции</h2>
+            <div class="preset-grid">
+              <button class="preset-btn active" data-preset="nominal">
+                <strong>Штатный режим (ПВХ 70 °C)</strong>
+                <span>ВВГнг(А)-LS · L = 30,00 лет · R₂₀ = 50,00 МОм</span>
+              </button>
+              <button class="preset-btn" data-preset="task1_90">
+                <strong>Задача 1: Тесный лоток (90 °C)</strong>
+                <span>ПВХ в пучке · Монтзингер: 5,30 лет (8 °C) / 7,50 лет (10 °C)</span>
+              </button>
+              <button class="preset-btn" data-preset="task1_100">
+                <strong>Задача 1: Летний пик (100 °C)</strong>
+                <span>Перегрев +30 °C · Ресурс 2,23 года (8 °C) / 3,75 года (10 °C)</span>
+              </button>
+              <button class="preset-btn" data-preset="task2_xlpe">
+                <strong>Задача 2: ПВХ vs СПЭ при 85 °C</strong>
+                <span>ПВХ 8,00 лет против СПЭ 47,64 лет (+ контроль клемм)</span>
+              </button>
+              <button class="preset-btn" data-preset="task3_cold">
+                <strong>Задача 3: Мегаомметр (холод 5 °C)</strong>
+                <span>Rт = 1,20 МОм → R₂₀ = 0,60 МОм (вблизи порога 0,5 МОм)</span>
+              </button>
+              <button class="preset-btn" data-preset="error_spd">
+                <strong>Ошибка: Замер с УЗИП (1000 В)</strong>
+                <span>Варистор ≈430 В открыт · ложный пробой и повреждение плат</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Ключевые режимы</h2>
+            <div class="toggle-group">
+              <div class="toggle-row">
+                <span class="toggle-lbl">Материал изоляции (ГОСТ 31996-2012)</span>
+                <div class="seg-btns">
+                  <button id="btnPolyPvc" class="seg-btn active" type="button">ПВХ (70 °C)</button>
+                  <button id="btnPolyXlpe" class="seg-btn" type="button">СПЭ / XLPE (90 °C)</button>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-lbl">Подготовка к мегаомметру</span>
+                <div class="seg-btns">
+                  <button id="btnSpdOff" class="seg-btn active" type="button">УЗИП отключён</button>
+                  <button id="btnSpdOn" class="seg-btn" type="button">УЗИП в цепи (ошибка)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="verdictBox" class="verdict ok">
+            <div id="verdictTitle" class="verdict-title">НОРМА: паспортный тепловой режим и исправная изоляция</div>
+            <div id="verdictText">Температура жилы 70 °C не превышает допустимую для ПВХ (ГОСТ 31996-2012, табл. 14). Приведённое сопротивление R₂₀ = 50,00 МОм многократно выше порога 0,5 МОм (ПУЭ-7, табл. 1.8.34; ГОСТ Р 50571.16-2019).</div>
+          </div>
+
+          <details class="adv-box">
+            <summary>Точная настройка параметров</summary>
+            <div class="adv-body">
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Температура жилы θ<sub>ж</sub></span>
+                  <span id="valCoreTemp" class="ctrl-val">70 °C</span>
+                </div>
+                <input id="slCoreTemp" type="range" min="20" max="115" step="1" value="70">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Энергия активации E<sub>a</sub></span>
+                  <span id="valEa" class="ctrl-val">90 кДж/моль</span>
+                </div>
+                <input id="slEa" type="range" min="70" max="110" step="1" value="90">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Шаг Монтзингера Δθ<sub>1/2</sub></span>
+                  <span id="valDtheta" class="ctrl-val">8,0 °C</span>
+                </div>
+                <input id="slDtheta" type="range" min="6" max="12" step="0.5" value="8">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Измеренное R<sub>T</sub> (мегаомметр)</span>
+                  <span id="valRtMain" class="ctrl-val">50,0 МОм</span>
+                </div>
+                <input id="slRtMain" type="range" min="0.2" max="50" step="0.1" value="50">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Температура кабеля при замере θ<sub>зам</sub></span>
+                  <span id="valMeasTempMain" class="ctrl-val">20 °C</span>
+                </div>
+                <input id="slMeasTempMain" type="range" min="0" max="60" step="1" value="20">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Испытательное напряжение U<sub>исп</sub></span>
+                  <span id="valUtestMain" class="ctrl-val">1000 В</span>
+                </div>
+                <select id="selUtestMain" class="acad-select">
+                  <option value="250">250 В DC (СНН / SELV / PELV ≤ 50 В)</option>
+                  <option value="500">500 В DC (цепи до 500 В, 230/400 В)</option>
+                  <option value="1000" selected>1000 В DC (500–1000 В / кабели 0,66–1 кВ)</option>
+                  <option value="2500">2500 В DC (силовые кабели в эксплуатации)</option>
+                </select>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- § 2: Кривые Аррениуса, Монтзингера и термоциклы Пальмгрена — Майнера -->
+    <section id="panel-1" class="tab-panel">
+      <div class="equation">
+        <div class="eq-grid">
+          <div class="eq-formula">
+            <span>L(T) = L<sub>0</sub> · exp[(E<sub>a</sub> / R) · (1/T − 1/T<sub>0</sub>)]</span>
+            <span class="eq-num">(1.1)</span>
+          </div>
+          <div class="eq-formula">
+            <span>L(θ) = L<sub>0</sub> · 2<sup>−(θ − θ<sub>0</sub>) / Δθ<sub>1/2</sub></sup></span>
+            <span class="eq-num">(1.2)</span>
+          </div>
+          <div class="eq-formula">
+            <span>ΔT<sub>1/2</sub> = R·T<sub>0</sub><sup>2</sup>·ln 2 / (E<sub>a</sub> − R·T<sub>0</sub>·ln 2)</span>
+            <span class="eq-num">(1.3)</span>
+          </div>
+          <div class="eq-formula">
+            <span>D<sub>год</sub> = Σ (t<sub>i</sub> / L(T<sub>i</sub>)), &nbsp; L<sub>эфф</sub> = 1 / D<sub>год</sub></span>
+            <span class="eq-num">(2.1)</span>
+          </div>
+        </div>
+        <div class="eq-legend">
+          <strong>Обозначения:</strong> L<sub>0</sub> = 30 лет — базовый срок службы по ГОСТ 31996-2012; T = θ + 273,15 К; θ<sub>0</sub> = 70 °C (ПВХ) или 90 °C (СПЭ); E<sub>a</sub> — молярная энергия активации (ПВХ: 80–100, СПЭ: 100 кДж/моль); R = 8,314 Дж/(моль·К); Δθ<sub>1/2</sub> — шаг двукратного падения ресурса (8–10 °C); t<sub>i</sub> — доля времени суток в режиме T<sub>i</sub>.
+        </div>
+      </div>
+
+      <div class="plots-grid">
+        <!-- График 1: Аррениус и Монтзингер (Задачи 1 и 2) -->
+        <div class="plot-card">
+          <div class="plot-head">
+            <div class="plot-title">Рис. 18.2 — Кривые ресурса L(θ): ПВХ против СПЭ (Задачи 1 и 2)</div>
+            <span class="plot-tag">IEC 60216-1 · ГОСТ 31996-2012</span>
+          </div>
+          <div class="plot-body">
+            <div class="canvas-box">
+              <canvas id="canvasArrhenius" class="plot"></canvas>
+            </div>
+            <div class="plot-controls">
+              <div class="chip-row">
+                <button class="chip-btn" type="button" data-p2="t1_90">Задача 1: 90 °C (5,30 / 7,50 лет)</button>
+                <button class="chip-btn" type="button" data-p2="t1_100">Задача 1: 100 °C (2,23 / 3,75 г.)</button>
+                <button class="chip-btn" type="button" data-p2="t2_85">Задача 2: 85 °C (8,00 vs 47,64 лет)</button>
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Температура жилы θ</span>
+                  <span id="p2ValTemp" class="ctrl-val">85 °C</span>
+                </div>
+                <input id="p2SlTemp" type="range" min="50" max="110" step="1" value="85">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">E<sub>a</sub> для ПВХ (кДж/моль)</span>
+                  <span id="p2ValEaPvc" class="ctrl-val">90 кДж/моль</span>
+                </div>
+                <input id="p2SlEaPvc" type="range" min="80" max="100" step="1" value="90">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Шаг Монтзингера Δθ<sub>1/2</sub> (ПВХ)</span>
+                  <span id="p2ValDth" class="ctrl-val">8,0 °C</span>
+                </div>
+                <input id="p2SlDth" type="range" min="8" max="10" step="0.5" value="8">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Точный шаг ΔT<sub>1/2</sub> по (1.3)</span>
+                  <span id="p2ValExactDth" class="ctrl-val">7,71 °C</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--ink-muted); padding-top:4px;">
+                  Для СПЭ (100 кДж/моль, 90 °C): ΔT<sub>1/2</sub> = 7,76 °C
+                </div>
+              </div>
+            </div>
+            <div id="p2SummaryArr" class="plot-summary"></div>
+          </div>
+        </div>
+
+        <!-- График 2: Пальмгрен — Майнер (термоциклы зарядки ЭМ) -->
+        <div class="plot-card">
+          <div class="plot-head">
+            <div class="plot-title">Рис. 18.3 — Накопление повреждений по Пальмгрену — Майнеру (2.1)</div>
+            <span class="plot-tag">Пик ЭМ 7–22 кВт · ПВХ Eₐ = 90</span>
+          </div>
+          <div class="plot-body">
+            <div class="canvas-box">
+              <canvas id="canvasMiner" class="plot"></canvas>
+            </div>
+            <div class="plot-controls">
+              <div class="chip-row">
+                <button class="chip-btn" type="button" data-miner="ev_peak">Пример п. 2.3: 3 ч при 95 °C (75,8% износа, 21,36 лет)</button>
+                <button class="chip-btn" type="button" data-miner="heavy_peak">Жёсткий пик: 6 ч при 100 °C</button>
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Длительность пика t<sub>пик</sub></span>
+                  <span id="p2ValTpeak" class="ctrl-val">3,0 ч/сут</span>
+                </div>
+                <input id="p2SlTpeak" type="range" min="0" max="12" step="0.5" value="3">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Температура пика θ<sub>пик</sub></span>
+                  <span id="p2ValThPeak" class="ctrl-val">95 °C</span>
+                </div>
+                <input id="p2SlThPeak" type="range" min="70" max="110" step="1" value="95">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Базовая температура θ<sub>баз</sub></span>
+                  <span id="p2ValThBase" class="ctrl-val">60 °C</span>
+                </div>
+                <input id="p2SlThBase" type="range" min="40" max="70" step="1" value="60">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Среднесуточная θ<sub>ср</sub></span>
+                  <span id="p2ValThAvg" class="ctrl-val">64,4 °C</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--ink-muted); padding-top:4px;">
+                  Расчёт по θ<sub>ср</sub> грубо завышает ресурс!
+                </div>
+              </div>
+            </div>
+            <div id="p2SummaryMiner" class="plot-summary"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 3: Диагностика мегаомметром, R20 и DAR/PI (Задача 3) -->
+    <section id="panel-2" class="tab-panel">
+      <div class="equation">
+        <div class="eq-grid">
+          <div class="eq-formula">
+            <span>R<sub>из</sub>(T) = R<sub>0</sub> · exp(E<sub>σ</sub> / (k<sub>B</sub>·T))</span>
+            <span class="eq-num">(3.1)</span>
+          </div>
+          <div class="eq-formula">
+            <span>R<sub>20</sub> = R<sub>T</sub> · 2<sup>(θ − 20) / Δθ<sub>R</sub></sup></span>
+            <span class="eq-num">(3.2)</span>
+          </div>
+          <div class="eq-formula">
+            <span>I<sub>ут</sub> = U<sub>исп</sub> / R<sub>из</sub></span>
+            <span class="eq-num">(Ом)</span>
+          </div>
+          <div class="eq-formula">
+            <span>DAR = R<sub>60</sub> / R<sub>15</sub>, &nbsp; PI = R<sub>600</sub> / R<sub>60</sub></span>
+            <span class="eq-num">(3.3)</span>
+          </div>
+        </div>
+        <div class="eq-legend">
+          <strong>Обозначения:</strong> R<sub>T</sub>, R<sub>20</sub> — измеренное при температуре θ [°C] и приведённое к 20 °C сопротивление изоляции [МОм]; Δθ<sub>R</sub> = 10–15 °C (при 15 °C: α<sub>R</sub> ≈ 0,0462 К<sup>−1</sup>); порог R<sub>из</sub> ≥ 0,5 МОм (ПУЭ-7, табл. 1.8.34; ГОСТ Р 50571.16-2019); R<sub>15</sub>, R<sub>60</sub>, R<sub>600</sub> — отсчёты через 15, 60 и 600 с.
+        </div>
+      </div>
+
+      <div class="plots-grid">
+        <!-- График 3: Температурная кривая R_из(θ) и приведение к 20 °C -->
+        <div class="plot-card">
+          <div class="plot-head">
+            <div class="plot-title">Рис. 18.4 — Температурная поправка R<sub>20</sub> и ток утечки (Задача 3)</div>
+            <span class="plot-tag">ПУЭ-7 табл. 1.8.34 · ГОСТ Р 50571.16</span>
+          </div>
+          <div class="plot-body">
+            <div class="canvas-box">
+              <canvas id="canvasMeggerTemp" class="plot"></canvas>
+            </div>
+            <div class="plot-controls">
+              <div class="chip-row">
+                <button class="chip-btn" type="button" data-meg="hot">Горячий: 0,8 МОм при 50 °C → 3,20</button>
+                <button class="chip-btn" type="button" data-meg="cold">Холодный: 1,2 МОм при 5 °C → 0,60</button>
+                <button class="chip-btn" type="button" data-meg="lim1000">Порог 0,5 МОм / 1000 В → 2,00 мА</button>
+                <button class="chip-btn" type="button" data-meg="lim2500">Порог 0,5 МОм / 2500 В → 5,00 мА</button>
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Измеренное R<sub>T</sub></span>
+                  <span id="p3ValRt" class="ctrl-val">0,80 МОм</span>
+                </div>
+                <input id="p3SlRt" type="range" min="0.2" max="5.0" step="0.05" value="0.8">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Температура кабеля θ</span>
+                  <span id="p3ValTemp" class="ctrl-val">50 °C</span>
+                </div>
+                <input id="p3SlTemp" type="range" min="0" max="60" step="1" value="50">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Шаг падения Δθ<sub>R</sub></span>
+                  <span id="p3ValDthR" class="ctrl-val">15 °C</span>
+                </div>
+                <input id="p3SlDthR" type="range" min="10" max="15" step="1" value="15">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Напряжение U<sub>исп</sub></span>
+                  <span id="p3ValU" class="ctrl-val">1000 В</span>
+                </div>
+                <select id="p3SelU" class="acad-select">
+                  <option value="250">250 В DC (СНН ≤ 50 В)</option>
+                  <option value="500">500 В DC (230/400 В)</option>
+                  <option value="1000" selected>1000 В DC (500–1000 В)</option>
+                  <option value="2500">2500 В DC (силовой кабель)</option>
+                </select>
+              </div>
+            </div>
+            <div id="p3SummaryTemp" class="plot-summary"></div>
+          </div>
+        </div>
+
+        <!-- График 4: Кривая R(t), DAR и PI -->
+        <div class="plot-card">
+          <div class="plot-head">
+            <div class="plot-title">Рис. 18.5 — Временная кривая R(t), коэффициент абсорбции DAR и PI</div>
+            <span class="plot-tag">Отсчёты 15 с · 60 с · 600 с</span>
+          </div>
+          <div class="plot-body">
+            <div class="canvas-box">
+              <canvas id="canvasDarPi" class="plot"></canvas>
+            </div>
+            <div class="plot-controls">
+              <div class="chip-row">
+                <button class="chip-btn" type="button" data-dar="dry">Сухая изоляция (DAR ≥ 1,3; PI ≈ 2,6)</button>
+                <button class="chip-btn" type="button" data-dar="wet">Увлажнение / дефект (DAR &lt; 1,2; PI ≈ 1,1)</button>
+                <button class="chip-btn" type="button" data-dar="short_xlpe">Короткий СПЭ 0,4 кВ (оговорка п. 3.2)</button>
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Степень увлажнения / старения</span>
+                  <span id="p3ValMoist" class="ctrl-val">15 %</span>
+                </div>
+                <input id="p3SlMoist" type="range" min="0" max="100" step="1" value="15">
+              </div>
+              <div class="ctrl-item">
+                <div class="ctrl-head">
+                  <span class="ctrl-name">Тип линии (абсорбция)</span>
+                  <span id="p3ValLineType" class="ctrl-val">ПВХ / длинная</span>
+                </div>
+                <select id="p3SelLineType" class="acad-select">
+                  <option value="pvc_long" selected>ПВХ / длинная линия (выраженный Iₐ)</option>
+                  <option value="xlpe_short">Короткий кабель СПЭ 0,4 кВ (малый Iₐ)</option>
+                </select>
+              </div>
+            </div>
+            <div id="p3SummaryDar" class="plot-summary"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 4: Инженерный справочник лекции и нормы 2026 г. -->
+    <section id="panel-3" class="tab-panel">
+      <div class="ref-grid">
+        <!-- Блок 1: Сравнительные таблицы -->
+        <article class="ref-card full-span">
+          <h2>1. Сравнительная таблица полимеров изоляции и норм испытаний мегаомметром</h2>
+          <div class="table-wrap">
+            <table class="acad">
+              <thead>
+                <tr>
+                  <th>Полимер / марка</th>
+                  <th>Доп. θ<sub>0</sub> жилы</th>
+                  <th>Предел при КЗ (≤ 5 с)</th>
+                  <th>Механизм деградации</th>
+                  <th>Внешние признаки</th>
+                  <th>Типичная область</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ПВХ</strong> (ВВГнг(А)-LS)</td>
+                  <td>70 °C</td>
+                  <td>160 °C</td>
+                  <td>Миграция пластификатора + дегидрохлорирование (HCl)</td>
+                  <td>Потемнение, потеря гибкости, трещины</td>
+                  <td>Внутренние сухие линии</td>
+                </tr>
+                <tr>
+                  <td><strong>СПЭ / XLPE</strong> (ПвВГ)</td>
+                  <td>90 °C</td>
+                  <td>250 °C</td>
+                  <td>Расход антиоксидантов, термоокисление, водные/эл. триинги</td>
+                  <td>Мелование, микротрещины, триинги</td>
+                  <td>Тесные трассы, грунт, жаркие зоны</td>
+                </tr>
+                <tr>
+                  <td><strong>Резина / EPR</strong> (КГ)</td>
+                  <td>85–90 °C</td>
+                  <td>200–250 °C</td>
+                  <td>Тепловое отвердение, озонное растрескивание</td>
+                  <td>Сетка мелких поперечных трещин</td>
+                  <td>Подвижные линии, мороз</td>
+                </tr>
+                <tr>
+                  <td><strong>LSZH</strong> (нг(А)-HF)</td>
+                  <td>70 °C / 90 °C</td>
+                  <td>160–250 °C</td>
+                  <td>Огрубение наполненной матрицы (ATH/MDH), влага</td>
+                  <td>Потеря эластичности оболочки</td>
+                  <td>ЦОД, общественные здания</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Испытательные напряжения и коллизия / актуализация нормативов (срез 2026 г.)</h3>
+          <div class="table-wrap">
+            <table class="acad">
+              <thead>
+                <tr>
+                  <th>Номинальное напряжение цепи</th>
+                  <th>U<sub>исп</sub> мегаомметра (DC)</th>
+                  <th>Порог ПУЭ-7 (табл. 1.8.34)</th>
+                  <th>Ориентир ГОСТ Р 50571.16-2019 и статус ПТЭЭП</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>СНН (SELV / PELV, ≤ 50 В AC)</td>
+                  <td><strong>250 В</strong></td>
+                  <td>R<sub>из</sub> ≥ 0,5 МОм</td>
+                  <td>R<sub>из</sub> ≥ 0,5 МОм (при отключённой электронике)</td>
+                </tr>
+                <tr>
+                  <td>До 500 В (вкл. 230/400 В, FELV)</td>
+                  <td><strong>500 В</strong></td>
+                  <td>R<sub>из</sub> ≥ 0,5 МОм</td>
+                  <td>Новая линия: десятки–сотни МОм; минимум 0,5 МОм</td>
+                </tr>
+                <tr>
+                  <td>Свыше 500 до 1000 В</td>
+                  <td><strong>1000 В</strong></td>
+                  <td>R<sub>из</sub> ≥ 0,5 МОм</td>
+                  <td>Новая линия 0,66/1 кВ: R<sub>из</sub> ≫ 1 МОм; силовые кабели в эксплуатации — до 2500 В (ПУЭ-7 п. 1.8.37)</td>
+                </tr>
+                <tr>
+                  <td><em>Статус ПТЭЭП и теплостойкости</em></td>
+                  <td>—</td>
+                  <td>Приказ Минэнерго № 6 (табл. 37) <strong>утратил силу 07.01.2023</strong></td>
+                  <td>Действует <strong>Приказ Минэнерго РФ № 811</strong> (без сводных таблиц норм); материалы — <strong>IEC 60216-1</strong>, системы — <strong>ГОСТ 27905.1-88</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Блок 2: Типовые ошибки и регламент проверки -->
+        <article class="ref-card">
+          <h2>2. Типовые ошибки и регламент проверки на объекте</h2>
+          <ol class="check-list">
+            <li><strong>Отказ от коэффициентов на пучок в лотке:</strong> проверьте раскладку по табл. B.52.14–B.52.17 ГОСТ Р 50571.5.52-2011; выполните тепловизионный контроль оболочки после 2–3 ч под нагрузкой (жила горячее поверхности на 5–15 °C).</li>
+            <li><strong>Оценка износа по среднесуточному току:</strong> при вечерних пиках (зарядки ЭМ 7–22 кВт, инверторы) считайте накопление повреждений по профилю нагрузки Пальмгрена — Майнера (2.1), а не по средней температуре.</li>
+            <li><strong>Игнорирование температуры клемм при переходе на СПЭ:</strong> если жила СПЭ работает выше 70 °C, проверьте паспортный предел клемм автоматов и контакторов (75 °C / 90 °C), иначе слабым звеном станет аппарат.</li>
+            <li><strong>Замер мегаомметром без отключения УЗИП и электроники:</strong> перед подачей 500–1000 В DC обязательно отсоедините УЗИП (варисторы ≈ 430 В), LED-драйверы, ИБП, диммеры, контроллеры и электронные ВДТ/АВДТ.</li>
+            <li><strong>Оценка R<sub>из</sub> без температурной поправки к 20 °C:</strong> пересчитывайте замер по формуле (3.2) с Δθ<sub>R</sub> = 15 °C — на холоде дефектный кабель выглядит исправным, а горячий кажется бракованным.</li>
+            <li><strong>Протоколирование DAR/PI и разрядка кабеля:</strong> фиксируйте U<sub>исп</sub>, θ, R<sub>15</sub>, R<sub>60</sub>, DAR и R<sub>20</sub> (для коротких кабелей СПЭ оценивайте DAR/PI вместе с абсолютным R<sub>из</sub>); после замера обязательно разрядите жилы на землю.</li>
+          </ol>
+        </article>
+
+        <!-- Блок 3: Главный тезис + Безопасность ПОТЭЭ -->
+        <article class="ref-card">
+          <h2>3. Главный инженерный тезис и требования безопасности</h2>
+          <div class="thesis-box">
+            Полимер стареет экспоненциально по закону Аррениуса: каждые 8–10 °C перегрева вдвое режут ресурс (ΔT<sub>1/2</sub> ≈ R·T<sub>0</sub><sup>2</sup>·ln 2 / E<sub>a</sub>). При 85 °C ПВХ служит 8,00 лет, а СПЭ — 47,64 лет. При проверке мегаомметром (R<sub>из</sub> ≥ 0,5 МОм, 250/500/1000 В) отключайте УЗИП и электронику, оценивайте DAR/PI и приводите результат к 20 °C.
+          </div>
+          <div class="safety-box">
+            <strong>Требования безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н; ПТЭЭП, Приказ Минэнерго РФ № 811):</strong><br>
+            Испытательное напряжение мегаомметра 500–2500 В DC опасно для жизни. Измерения выполняются со снятием напряжения, проверкой отсутствия напряжения, наложением переносного заземления и оформлением наряда-допуска (или распоряжения по перечню работ). Перед замером отсоедините УЗИП, электронику и драйверы, убедитесь в отсутствии людей у противоположного конца линии. Не касайтесь жил и щупов во время испытания, а после снятия напряжения обязательно <strong>разрядите кабель на землю</strong> — ёмкость длинной линии удерживает опасный заряд.
+          </div>
+        </article>
+
+        <!-- Блок 4: Нормативно-научная база 2026 г. и мостики -->
+        <article class="ref-card full-span">
+          <h2>4. Нормативно-научная база (срез 2026 г.) и связи в курсе</h2>
+          <ul class="sources-list">
+            <li><strong>ГОСТ 31996-2012</strong> (с Изм. № 1) — силовые кабели с пластмассовой изоляцией на 0,66; 1 и 3 кВ (табл. 14, разд. 10: 70 °C ПВХ / 90 °C СПЭ, срок службы 30 лет).</li>
+            <li><strong>ПУЭ-7</strong> (гл. 1.8, п. 1.8.37, табл. 1.8.34) · <strong>ГОСТ Р 50571.16-2019</strong> (IEC 60364-6:2016) · <strong>ГОСТ Р 50571.5.52-2011</strong> (табл. B.52.14–B.52.17).</li>
+            <li><strong>Приказ Минэнерго России от 12.08.2022 № 811</strong> (ПТЭЭП) · <strong>Приказ Минтруда РФ № 903н</strong> (ПОТЭЭ) · <strong>IEC 60216-1</strong> · <strong>ГОСТ 27905.1-88</strong> · <strong>ГОСТ 21.613-2014</strong> · <strong>ГОСТ 33542-2015</strong>.</li>
+            <li>Csányi G. M., Bal S., Tamus Z. Á. (2020). <em>Dielectric Measurement Based Deducted Quantities to Track Repetitive, Short-Term Thermal Aging of PVC Cable Insulation.</em> Polymers, 12(12), 2809. <code>DOI: 10.3390/polym12122809</code></li>
+            <li>Fabiani D., Suraci S. V. (2021). <em>Broadband Dielectric Spectroscopy: A Viable Technique for Aging Assessment of Low-Voltage Cable Insulation.</em> Polymers, 13(4), 494. <code>DOI: 10.3390/polym13040494</code></li>
+            <li>Bal S., Tamus Z. Á. (2024). <em>A Method for Assessing the Degradation of PVC-Insulated Low-Voltage Distribution Cables Exposed to Short-Term Cyclic Aging.</em> Electronics, 13(6), 1085. <code>DOI: 10.3390/electronics13061085</code></li>
+            <li>AlShaikh Saleh M. et al. (2025). <em>A Review on the Lifetime Estimation Methods of XLPE Power Cables.</em> IEEE Open Journal of Industry Applications. <code>DOI: 10.1109/ojia.2025.3578884</code></li>
+          </ul>
+          <div class="bridges-bar">
+            Опора: Лекция № 17 (Потеря напряжения в линии 0,4 кВ) · Продолжение: Лекция № 19 (Медь и алюминий: жилы, нагрев и контактные соединения)
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const R_GAS = 8.314;
+      const L0_YEARS = 30.0;
+
+      function fmt(val, dec) {
+        if (!Number.isFinite(val)) return '—';
+        return val.toFixed(dec).replace('.', ',');
+      }
+
+      function arrheniusLife(thetaC, theta0C, eaKJ) {
+        const T = thetaC + 273.15;
+        const T0 = theta0C + 273.15;
+        const eaJ = eaKJ * 1000.0;
+        return L0_YEARS * Math.exp((eaJ / R_GAS) * (1.0 / T - 1.0 / T0));
+      }
+
+      function montsingerLife(thetaC, theta0C, dThetaHalf) {
+        return L0_YEARS * Math.pow(2.0, -(thetaC - theta0C) / dThetaHalf);
+      }
+
+      function exactDeltaT(theta0C, eaKJ) {
+        const T0 = theta0C + 273.15;
+        const eaJ = eaKJ * 1000.0;
+        const num = R_GAS * T0 * T0 * Math.LN2;
+        const den = eaJ - R_GAS * T0 * Math.LN2;
+        return num / den;
+      }
+
+      function convertR20(rT, thetaC, dThetaR) {
+        return rT * Math.pow(2.0, (thetaC - 20.0) / dThetaR);
+      }
+
+      function leakageMa(uTestV, rMohm) {
+        if (rMohm <= 0) return Infinity;
+        return uTestV / (rMohm * 1000.0);
+      }
+
+      // Состояние стенда
+      const state = {
+        poly: 'pvc',       // 'pvc' | 'xlpe'
+        spdConnected: false,
+        coreTemp: 70,
+        ea: 90,
+        dThetaHalf: 8.0,
+        rTMain: 50.0,
+        measTempMain: 20,
+        uTestMain: 1000,
+        // § 2
+        p2Temp: 85,
+        p2EaPvc: 90,
+        p2Dth: 8.0,
+        tPeak: 3.0,
+        thPeak: 95,
+        thBase: 60,
+        // § 3
+        p3Rt: 0.8,
+        p3Temp: 50,
+        p3DthR: 15,
+        p3U: 1000,
+        p3Moist: 15,
+        p3LineType: 'pvc_long'
+      };
+
+      // Управление вкладками
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+
+      function switchTab(idx) {
+        tabBtns.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        tabPanels.forEach((p, i) => {
+          p.classList.toggle('active', i === idx);
+        });
+        if (idx === 1) {
+          drawArrheniusPlot();
+          drawMinerPlot();
+        } else if (idx === 2) {
+          drawMeggerTempPlot();
+          drawDarPiPlot();
+        }
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(Number(btn.dataset.tab)));
+      });
+
+      // Настройка HiDPI Canvas
+      function setupCanvas(canvas) {
+        const box = canvas.parentElement;
+        const cssW = Math.max(box.clientWidth, 300);
+        const cssH = Math.max(box.clientHeight, 260);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: cssW, h: cssH };
+      }
+
+      // Обновление § 1 (SVG + телеметрия + вердикт)
+      function updatePanel0() {
+        const isXlpe = state.poly === 'xlpe';
+        const theta0 = isXlpe ? 90 : 70;
+        const thetaSc = isXlpe ? 250 : 160;
+        const cableMark = isXlpe ? 'ПвВГнг(А)-LS 5×4 (Cu, СПЭ)' : 'ВВГнг(А)-LS 5×4 (Cu, ПВХ)';
+        const polyName = isXlpe ? 'СПЭ' : 'ПВХ';
+
+        const lifeArr = arrheniusLife(state.coreTemp, theta0, state.ea);
+        const lifeMont = montsingerLife(state.coreTemp, theta0, state.dThetaHalf);
+        const dTExact = exactDeltaT(theta0, state.ea);
+        const sheathTemp = Math.max(20, state.coreTemp - 10);
+
+        // Сопротивление изоляции при ошибке с УЗИП (варистор ~430 В открывается при 500–2500 В)
+        const spdTriggered = state.spdConnected && state.uTestMain >= 500;
+        const effRt = spdTriggered ? 0.04 : state.rTMain;
+        const r20 = convertR20(effRt, state.measTempMain, 15);
+        const iLeak = leakageMa(state.uTestMain, effRt);
+
+        // Оценка статуса
+        let status = 'ok';
+        let statusText = 'НОРМА';
+        let verdictTitle = 'НОРМА: паспортный тепловой режим и исправная изоляция';
+        let verdictText = '';
+
+        if (spdTriggered) {
+          status = 'danger';
+          statusText = 'АВАРИЯ ЗАМЕРА';
+          verdictTitle = 'НАРУШЕНИЕ: УЗИП не отключён при испытании ' + state.uTestMain + ' В DC';
+          verdictText = 'Варистор УЗИП (порог ≈ 430 В) открыт испытательным напряжением: мегаомметр показывает ложный пробой (' + fmt(effRt, 2) + ' МОм, утечка ' + fmt(iLeak, 2) + ' мА), существует риск повреждения плат и драйверов. Отключите УЗИП и электронику перед замером (ГОСТ Р 50571.16-2019).';
+        } else if (r20 < 0.5) {
+          status = 'danger';
+          statusText = 'НАРУШЕНИЕ НОРМЫ';
+          verdictTitle = 'НАРУШЕНИЕ: сопротивление изоляции ниже порога 0,5 МОм';
+          verdictText = 'Приведённое к 20 °C сопротивление R₂₀ = ' + fmt(r20, 2) + ' МОм ниже минимально допустимого 0,5 МОм (ПУЭ-7, табл. 1.8.34; ГОСТ Р 50571.16-2019). Эксплуатация линии запрещена до выявления и устранения дефекта.';
+        } else if (state.coreTemp > theta0 + 10) {
+          status = 'danger';
+          statusText = 'ПЕРЕГРЕВ ЖИЛЫ';
+          verdictTitle = 'НАРУШЕНИЕ: ускоренное тепловое старение изоляции (' + polyName + ')';
+          verdictText = 'Температура жилы ' + state.coreTemp + ' °C превышает допустимую θ₀ = ' + theta0 + ' °C (ГОСТ 31996-2012, табл. 14) на ' + (state.coreTemp - theta0) + ' °C. Расчётный ресурс сжимается с 30 лет до ' + fmt(lifeArr, 2) + ' лет (Аррениус) / ' + fmt(lifeMont, 2) + ' лет (Монтзингер, ' + fmt(state.dThetaHalf, 1) + ' °C). Проверьте коэффициенты на пучок по ГОСТ Р 50571.5.52-2011.';
+        } else if (state.coreTemp > theta0 || r20 < 0.8 || (isXlpe && state.coreTemp > 75)) {
+          status = 'warn';
+          statusText = 'ГРАНИЧНЫЙ РЕЖИМ';
+          if (isXlpe && state.coreTemp > 75 && state.coreTemp <= 90) {
+            verdictTitle = 'ВНИМАНИЕ: СПЭ в норме (' + fmt(lifeArr, 2) + ' лет), проверьте клеммы QF1!';
+            verdictText = 'Для сшитого полиэтилена ' + state.coreTemp + ' °C лежит ниже паспортного предела 90 °C (ресурс ' + fmt(lifeArr, 2) + ' лет против ' + fmt(arrheniusLife(state.coreTemp, 70, 90), 2) + ' лет у ПВХ). Однако при работе выше 75 °C обязательно проверьте допустимую температуру клемм автомата QF1 (75 °C / 90 °C).';
+          } else if (r20 < 0.8) {
+            verdictTitle = 'ГРАНИЧНЫЙ РЕЖИМ: R₂₀ = ' + fmt(r20, 2) + ' МОм вблизи порога 0,5 МОм';
+            verdictText = 'На холоде (' + state.measTempMain + ' °C) замер Rт = ' + fmt(effRt, 2) + ' МОм выглядит благополучно, но после приведения к 20 °C по формуле (3.2) сопротивление снижается до ' + fmt(r20, 2) + ' МОм. Требуется диагностика DAR/PI и сушка/ревизия линии.';
+          } else {
+            verdictTitle = 'ГРАНИЧНЫЙ РЕЖИМ: небольшой перегрев жилы ' + polyName;
+            verdictText = 'Температура ' + state.coreTemp + ' °C выше θ₀ = ' + theta0 + ' °C (ГОСТ 31996-2012). Ресурс снижен до ' + fmt(lifeArr, 2) + ' лет (Аррениус) / ' + fmt(lifeMont, 2) + ' лет (Монтзингер).';
+          }
+        } else {
+          verdictText = 'Температура жилы ' + state.coreTemp + ' °C не превышает допустимую для ' + polyName + ' (θ₀ = ' + theta0 + ' °C, ГОСТ 31996-2012, табл. 14). Расчётный ресурс ' + fmt(Math.min(lifeArr, 99.9), 2) + ' лет, R₂₀ = ' + fmt(r20, 2) + ' МОм ≥ 0,5 МОм (ПУЭ-7, табл. 1.8.34; ГОСТ Р 50571.16-2019).';
+        }
+
+        // Плашка статуса и вердикт
+        const pill = document.getElementById('statusPill');
+        pill.className = 'status-pill ' + status;
+        pill.textContent = statusText;
+
+        const vBox = document.getElementById('verdictBox');
+        vBox.className = 'verdict ' + status;
+        document.getElementById('verdictTitle').textContent = verdictTitle;
+        document.getElementById('verdictText').textContent = verdictText;
+
+        // Карточки метрик
+        const mLifeArr = document.getElementById('mLifeArr');
+        mLifeArr.textContent = (lifeArr > 99.9 ? '> 99,9' : fmt(lifeArr, 2)) + ' лет';
+        mLifeArr.className = 'metric-val ' + (lifeArr < 10 ? 'danger' : (lifeArr < 25 ? 'warn' : 'ok'));
+        document.getElementById('mLifeMont').textContent = 'Монтзингер (' + fmt(state.dThetaHalf, 1) + ' °C): ' + (lifeMont > 99.9 ? '> 99,9' : fmt(lifeMont, 2)) + ' лет';
+
+        const mTemp = document.getElementById('mTemp');
+        mTemp.textContent = state.coreTemp + ' °C';
+        mTemp.className = 'metric-val ' + (state.coreTemp > theta0 + 10 ? 'danger' : (state.coreTemp > theta0 ? 'warn' : 'ok'));
+        document.getElementById('mTempSub').textContent = 'Доп. θ₀ = ' + theta0 + ' °C · Оболочка ≈' + sheathTemp + ' °C';
+
+        const mR20 = document.getElementById('mR20');
+        mR20.textContent = fmt(r20, 2) + ' МОм';
+        mR20.className = 'metric-val ' + (r20 < 0.5 ? 'danger' : (r20 < 0.8 ? 'warn' : 'ok'));
+        document.getElementById('mR20Sub').textContent = 'Замер Rт = ' + fmt(effRt, 2) + ' МОм при ' + state.measTempMain + ' °C';
+
+        const mIleak = document.getElementById('mIleak');
+        mIleak.textContent = fmt(iLeak, 2) + ' мА';
+        mIleak.className = 'metric-val ' + (iLeak >= 2.0 ? 'danger' : (iLeak >= 1.0 ? 'warn' : 'ok'));
+        document.getElementById('mIleakSub').textContent = 'При Uисп = ' + state.uTestMain + ' В DC';
+
+        // Обновление SVG-схемы и разреза
+        const cableColor = state.coreTemp > theta0 + 10 ? '#9B1C1C' : (state.coreTemp > theta0 ? '#8A530B' : '#1A1D20');
+        document.getElementById('svgCableLine1').setAttribute('stroke', cableColor);
+        document.getElementById('svgCableLine2').setAttribute('stroke', cableColor);
+        document.getElementById('svgCableMark').textContent = cableMark;
+        document.getElementById('svgLineTelemetry').textContent = 'θж = ' + state.coreTemp + ' °C · θоб ≈ ' + sheathTemp + ' °C · Ресурс L = ' + (lifeArr > 99.9 ? '>99,9' : fmt(lifeArr, 2)) + ' лет';
+        document.getElementById('svgMeggerRead').textContent = state.uTestMain + ' В · R₂₀ = ' + fmt(r20, 2) + ' МОм';
+
+        // УЗИП на схеме
+        const spdSwitch = document.getElementById('svgSpdSwitch');
+        const spdBox = document.getElementById('svgSpdBox');
+        const spdState = document.getElementById('svgSpdState');
+        if (state.spdConnected) {
+          spdSwitch.setAttribute('x2', '335');
+          spdSwitch.setAttribute('y2', '100');
+          spdSwitch.setAttribute('stroke', '#9B1C1C');
+          spdBox.setAttribute('fill', spdTriggered ? '#FDF2F2' : '#FBF5EA');
+          spdBox.setAttribute('stroke', '#9B1C1C');
+          spdState.textContent = spdTriggered ? 'ПРОБОЙ ВАРИСТОРА!' : 'Подключён (опасно!)';
+          spdState.setAttribute('fill', '#9B1C1C');
+        } else {
+          spdSwitch.setAttribute('x2', '352');
+          spdSwitch.setAttribute('y2', '96');
+          spdSwitch.setAttribute('stroke', '#1D5B37');
+          spdBox.setAttribute('fill', '#FFFFFF');
+          spdBox.setAttribute('stroke', '#1A1D20');
+          spdState.textContent = 'Отключён для замера';
+          spdState.setAttribute('fill', '#1D5B37');
+        }
+
+        // Контроль клемм QF1
+        const termBadge = document.getElementById('svgTermBadge');
+        const termText = document.getElementById('svgTermText');
+        if (state.coreTemp > 75) {
+          termBadge.setAttribute('fill', '#FBF5EA');
+          termBadge.setAttribute('stroke', '#E2C693');
+          termText.setAttribute('fill', '#8A530B');
+          termText.textContent = 'Проверить клеммы (>75 °C)';
+        } else {
+          termBadge.setAttribute('fill', '#EFF6F1');
+          termBadge.setAttribute('stroke', '#B9D8C4');
+          termText.setAttribute('fill', '#1D5B37');
+          termText.textContent = 'Клеммы: норма (≤75 °C)';
+        }
+
+        // Таблица ГОСТ 21.613-2014
+        document.getElementById('tblCable').textContent = cableMark + ' · Лоток (ГОСТ 31996-2012)';
+        const tblLife = document.getElementById('tblLife');
+        tblLife.textContent = (lifeArr > 99.9 ? '> 99,9' : fmt(lifeArr, 2)) + ' лет (θж = ' + state.coreTemp + ' °C, доп. θ₀ = ' + theta0 + ' °C)';
+        tblLife.setAttribute('fill', state.coreTemp > theta0 + 10 ? '#9B1C1C' : (state.coreTemp > theta0 ? '#8A530B' : '#1D5B37'));
+
+        const tblMeg = document.getElementById('tblMeg');
+        tblMeg.textContent = 'R₂₀ = ' + fmt(r20, 2) + ' МОм (порог 0,5 МОм) · Iут = ' + fmt(iLeak, 2) + ' мА';
+        tblMeg.setAttribute('fill', r20 < 0.5 ? '#9B1C1C' : (r20 < 0.8 ? '#8A530B' : '#1D5B37'));
+
+        // Конструктивный разрез кабеля
+        document.getElementById('svgPolyShort').textContent = polyName;
+        document.getElementById('svgCoreCallout').textContent = 'Жила: ' + state.coreTemp + ' °C';
+        document.getElementById('svgSheathCallout').textContent = 'Оболочка ≈' + sheathTemp + ' °C';
+
+        const halo = document.getElementById('svgHeatHalo');
+        const cracks = document.getElementById('svgCracks');
+        if (state.coreTemp > theta0 + 10) {
+          halo.setAttribute('fill', '#FDF2F2');
+          halo.setAttribute('stroke', '#9B1C1C');
+          cracks.setAttribute('opacity', '1');
+        } else if (state.coreTemp > theta0) {
+          halo.setAttribute('fill', '#FBF5EA');
+          halo.setAttribute('stroke', '#8A530B');
+          cracks.setAttribute('opacity', '0.55');
+        } else {
+          halo.setAttribute('fill', '#EFF6F1');
+          halo.setAttribute('stroke', '#B9D8C4');
+          cracks.setAttribute('opacity', '0');
+        }
+
+        const degTitle = document.getElementById('svgDegTitle');
+        const degMech = document.getElementById('svgDegMech');
+        degTitle.textContent = 'Полимер: ' + polyName + ' (доп. θ₀ = ' + theta0 + ' °C, КЗ ' + thetaSc + ' °C)';
+        if (state.coreTemp > theta0 + 10) {
+          degTitle.setAttribute('fill', '#9B1C1C');
+          degMech.textContent = isXlpe
+            ? 'Ускоренный расход антиоксидантов и термоокисление 3D-сетки СПЭ.'
+            : 'Миграция пластификатора и отщепление HCl — хрупкость и трещины.';
+        } else if (state.coreTemp > theta0) {
+          degTitle.setAttribute('fill', '#8A530B');
+          degMech.textContent = isXlpe
+            ? 'Умеренный перегрев СПЭ: проверьте клеммы и условия охлаждения.'
+            : 'Перегрев ПВХ: ресурс падает в 2 раза на каждые ' + fmt(state.dThetaHalf, 1) + ' °C.';
+        } else {
+          degTitle.setAttribute('fill', '#1D5B37');
+          degMech.textContent = isXlpe
+            ? 'Штатный режим СПЭ: сшитая 3D-сетка без пластификаторов (L ≥ 30 лет).'
+            : 'Штатный режим ПВХ: расчётный ресурс 30,00 лет по ГОСТ 31996-2012.';
+        }
+
+        const barW = Math.max(8, Math.min(330, (state.coreTemp / 120) * 330));
+        const bar = document.getElementById('svgTempBar');
+        bar.setAttribute('width', barW.toFixed(1));
+        bar.setAttribute('fill', state.coreTemp > theta0 + 10 ? '#9B1C1C' : (state.coreTemp > theta0 ? '#8A530B' : '#1D5B37'));
+
+        const margin = theta0 - state.coreTemp;
+        const marginStr = margin >= 0 ? ('Запас: +' + margin + ' °C') : ('Перегрев: +' + Math.abs(margin) + ' °C');
+        document.getElementById('svgTempNote').textContent = marginStr + ' · ΔT₁/₂ = ' + fmt(dTExact, 2) + ' °C (по форм. 1.3)';
+
+        // Кнопки-переключатели и подписи ползунков
+        document.getElementById('btnPolyPvc').className = 'seg-btn' + (!isXlpe ? ' active' : '');
+        document.getElementById('btnPolyXlpe').className = 'seg-btn' + (isXlpe ? ' active' : '');
+        document.getElementById('btnSpdOff').className = 'seg-btn' + (!state.spdConnected ? ' active' : '');
+        document.getElementById('btnSpdOn').className = 'seg-btn' + (state.spdConnected ? ' danger-active' : '');
+
+        document.getElementById('valCoreTemp').textContent = state.coreTemp + ' °C';
+        document.getElementById('valEa').textContent = state.ea + ' кДж/моль';
+        document.getElementById('valDtheta').textContent = fmt(state.dThetaHalf, 1) + ' °C';
+        document.getElementById('valRtMain').textContent = fmt(state.rTMain, 1) + ' МОм';
+        document.getElementById('valMeasTempMain').textContent = state.measTempMain + ' °C';
+        document.getElementById('valUtestMain').textContent = state.uTestMain + ' В';
+
+        document.getElementById('slCoreTemp').value = state.coreTemp;
+        document.getElementById('slEa').value = state.ea;
+        document.getElementById('slDtheta').value = state.dThetaHalf;
+        document.getElementById('slRtMain').value = state.rTMain;
+        document.getElementById('slMeasTempMain').value = state.measTempMain;
+        document.getElementById('selUtestMain').value = String(state.uTestMain);
+      }
+
+      // График 1 (§ 2): Аррениус и Монтзингер (ПВХ vs СПЭ)
+      function drawArrheniusPlot() {
+        const canvas = document.getElementById('canvasArrhenius');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 54, r: 22, t: 24, b: 40 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+
+        const xMin = 50, xMax = 110;
+        const yMin = 0, yMax = 60;
+        const toX = (t) => pad.l + ((t - xMin) / (xMax - xMin)) * pw;
+        const toY = (l) => pad.t + ph - (Math.min(yMax, Math.max(yMin, l)) / yMax) * ph;
+
+        // Сетка
+        ctx.strokeStyle = '#EAE6DC';
+        ctx.lineWidth = 1;
+        for (let t = 50; t <= 110; t += 10) {
+          const x = toX(t);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        }
+        for (let l = 0; l <= 60; l += 10) {
+          const y = toY(l);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        }
+
+        // Оси
+        ctx.strokeStyle = '#1A1D20';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.stroke();
+
+        // Подписи осей
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        for (let t = 50; t <= 110; t += 10) {
+          ctx.fillText(String(t), toX(t), pad.t + ph + 15);
+        }
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Температура жилы θ, °C', pad.l + pw / 2, h - 8);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        for (let l = 0; l <= 60; l += 10) {
+          ctx.fillText(String(l), pad.l - 7, toY(l) + 4);
+        }
+        ctx.save();
+        ctx.translate(15, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Ресурс L(θ), лет', 0, 0);
+        ctx.restore();
+
+        // Штриховая линия норматива L0 = 30 лет
+        const y30 = toY(30);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#1D5B37';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(pad.l, y30); ctx.lineTo(pad.l + pw, y30); ctx.stroke();
+        ctx.fillStyle = '#1D5B37';
+        ctx.font = 'bold 10.5px Consolas, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('L₀ = 30 лет (ГОСТ 31996-2012)', pad.l + pw - 4, y30 - 5);
+
+        // Вертикальные пределы 70 °C (ПВХ) и 90 °C (СПЭ)
+        ctx.strokeStyle = '#8A530B';
+        ctx.beginPath(); ctx.moveTo(toX(70), pad.t); ctx.lineTo(toX(70), pad.t + ph); ctx.stroke();
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.beginPath(); ctx.moveTo(toX(90), pad.t); ctx.lineTo(toX(90), pad.t + ph); ctx.stroke();
+        ctx.restore();
+
+        // Кривая ПВХ (Аррениус)
+        ctx.strokeStyle = '#9B1C1C';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let started = false;
+        for (let t = xMin; t <= xMax; t += 0.5) {
+          const l = arrheniusLife(t, 70, state.p2EaPvc);
+          if (l <= yMax) {
+            const x = toX(t), y = toY(l);
+            if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+          }
+        }
+        ctx.stroke();
+
+        // Кривая ПВХ (Монтзингер, штриховая)
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#8A530B';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        started = false;
+        for (let t = xMin; t <= xMax; t += 0.5) {
+          const l = montsingerLife(t, 70, state.p2Dth);
+          if (l <= yMax) {
+            const x = toX(t), y = toY(l);
+            if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Кривая СПЭ (Аррениус, Ea = 100 кДж/моль, θ0 = 90 °C)
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        started = false;
+        for (let t = xMin; t <= xMax; t += 0.5) {
+          const l = arrheniusLife(t, 90, 100);
+          if (l <= yMax) {
+            const x = toX(t), y = toY(l);
+            if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+          }
+        }
+        ctx.stroke();
+
+        // Текущая вертикаль и живые маркерные точки
+        const curT = state.p2Temp;
+        const lPvcArr = arrheniusLife(curT, 70, state.p2EaPvc);
+        const lPvcMont = montsingerLife(curT, 70, state.p2Dth);
+        const lXlpeArr = arrheniusLife(curT, 90, 100);
+
+        ctx.strokeStyle = '#BEB6A6';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(toX(curT), pad.t); ctx.lineTo(toX(curT), pad.t + ph); ctx.stroke();
+
+        function drawMarker(x, y, color, label, dy) {
+          if (y < pad.t || y > pad.t + ph) return;
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.font = 'bold 10.5px Consolas, monospace';
+          ctx.textAlign = x > pad.l + pw * 0.65 ? 'right' : 'left';
+          const ox = x > pad.l + pw * 0.65 ? -8 : 8;
+          ctx.fillText(label, x + ox, y + dy);
+        }
+
+        if (lPvcArr <= yMax) {
+          drawMarker(toX(curT), toY(lPvcArr), '#9B1C1C', 'ПВХ: ' + fmt(lPvcArr, 2) + ' лет', 14);
+        }
+        if (lXlpeArr <= yMax) {
+          drawMarker(toX(curT), toY(lXlpeArr), '#1E3A5F', 'СПЭ: ' + fmt(lXlpeArr, 2) + ' лет', -8);
+        }
+
+        // Легенда графика
+        ctx.font = '10.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#9B1C1C';
+        ctx.fillText('— ПВХ (Аррениус)', pad.l + 8, pad.t + 14);
+        ctx.fillStyle = '#8A530B';
+        ctx.fillText('--- ПВХ (Монтзингер)', pad.l + 8, pad.t + 28);
+        ctx.fillStyle = '#1E3A5F';
+        ctx.fillText('— СПЭ (Аррениус, 90 °C)', pad.l + 8, pad.t + 42);
+
+        // Обновление подписей и сводки
+        const dTEx = exactDeltaT(70, state.p2EaPvc);
+        document.getElementById('p2ValTemp').textContent = curT + ' °C';
+        document.getElementById('p2ValEaPvc').textContent = state.p2EaPvc + ' кДж/моль';
+        document.getElementById('p2ValDth').textContent = fmt(state.p2Dth, 1) + ' °C';
+        document.getElementById('p2ValExactDth').textContent = fmt(dTEx, 2) + ' °C';
+
+        const lMont8 = montsingerLife(curT, 70, 8);
+        const lMont10 = montsingerLife(curT, 70, 10);
+        document.getElementById('p2SummaryArr').innerHTML =
+          '<strong>При θ = ' + curT + ' °C:</strong> ПВХ (Аррениус, E<sub>a</sub> = ' + state.p2EaPvc + ') = <strong>' + fmt(lPvcArr, 2) + ' лет</strong> · ' +
+          'СПЭ (100 кДж/моль) = <strong>' + (lXlpeArr > 999 ? '> 999' : fmt(lXlpeArr, 2)) + ' лет</strong>.<br>' +
+          'Правило Монтзингера (ПВХ): при Δθ<sub>1/2</sub> = 8 °C → <strong>' + fmt(lMont8, 2) + ' лет</strong>; при 10 °C → <strong>' + fmt(lMont10, 2) + ' лет</strong> (выбрано ' + fmt(state.p2Dth, 1) + ' °C → ' + fmt(lPvcMont, 2) + ' лет).';
+      }
+
+      // График 2 (§ 2): Пальмгрен — Майнер (термоциклы)
+      function drawMinerPlot() {
+        const canvas = document.getElementById('canvasMiner');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 54, r: 22, t: 24, b: 40 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+
+        const xMin = 0, xMax = 12;
+        const yMin = 0, yMax = 80;
+        const toX = (hr) => pad.l + ((hr - xMin) / (xMax - xMin)) * pw;
+        const toY = (l) => pad.t + ph - (Math.min(yMax, Math.max(yMin, l)) / yMax) * ph;
+
+        function calcMiner(tPeakHr) {
+          const fPeak = tPeakHr / 24.0;
+          const fBase = 1.0 - fPeak;
+          const lPeak = arrheniusLife(state.thPeak, 70, 90);
+          const lBase = arrheniusLife(state.thBase, 70, 90);
+          const dPeak = fPeak / lPeak;
+          const dBase = fBase / lBase;
+          const dTot = dPeak + dBase;
+          const lEff = 1.0 / dTot;
+          const sharePeak = dTot > 0 ? (dPeak / dTot) * 100.0 : 0;
+          const thAvg = fPeak * state.thPeak + fBase * state.thBase;
+          const lAvg = arrheniusLife(thAvg, 70, 90);
+          return { lEff, lAvg, sharePeak, thAvg, dTot };
+        }
+
+        // Сетка
+        ctx.strokeStyle = '#EAE6DC';
+        ctx.lineWidth = 1;
+        for (let hr = 0; hr <= 12; hr += 2) {
+          const x = toX(hr);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        }
+        for (let l = 0; l <= 80; l += 20) {
+          const y = toY(l);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        }
+
+        // Оси
+        ctx.strokeStyle = '#1A1D20';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.stroke();
+
+        // Подписи
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        for (let hr = 0; hr <= 12; hr += 2) {
+          ctx.fillText(String(hr), toX(hr), pad.t + ph + 15);
+        }
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Длительность вечернего пика tпик, ч/сут', pad.l + pw / 2, h - 8);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        for (let l = 0; l <= 80; l += 20) {
+          ctx.fillText(String(l), pad.l - 7, toY(l) + 4);
+        }
+        ctx.save();
+        ctx.translate(15, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Эффективный ресурс Lэфф, лет', 0, 0);
+        ctx.restore();
+
+        // Норматив 30 лет
+        const y30 = toY(30);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#1D5B37';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(pad.l, y30); ctx.lineTo(pad.l + pw, y30); ctx.stroke();
+        ctx.fillStyle = '#1D5B37';
+        ctx.font = 'bold 10.5px Consolas, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('L₀ = 30 лет (ГОСТ 31996-2012)', pad.l + pw - 4, y30 - 5);
+        ctx.restore();
+
+        // Кривая ошибочного расчёта по среднесуточной температуре (штриховая)
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#767D87';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let hr = 0; hr <= 12; hr += 0.25) {
+          const r = calcMiner(hr);
+          const x = toX(hr), y = toY(r.lAvg);
+          if (hr === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Кривая Пальмгрена — Майнера L_эфф(t_пик)
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let hr = 0; hr <= 12; hr += 0.25) {
+          const r = calcMiner(hr);
+          const x = toX(hr), y = toY(r.lEff);
+          if (hr === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Живая маркерная точка
+        const cur = calcMiner(state.tPeak);
+        const mx = toX(state.tPeak);
+        const myEff = toY(cur.lEff);
+        const myAvg = toY(cur.lAvg);
+
+        ctx.strokeStyle = '#BEB6A6';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+
+        // Точка по средней температуре
+        ctx.beginPath(); ctx.arc(mx, myAvg, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#767D87'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Точка Пальмгрена — Майнера
+        ctx.beginPath(); ctx.arc(mx, myEff, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = cur.lEff < 30 ? '#9B1C1C' : '#1E3A5F'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+
+        ctx.fillStyle = cur.lEff < 30 ? '#9B1C1C' : '#1E3A5F';
+        ctx.font = 'bold 10.5px Consolas, monospace';
+        ctx.textAlign = mx > pad.l + pw * 0.6 ? 'right' : 'left';
+        const ox = mx > pad.l + pw * 0.6 ? -8 : 8;
+        ctx.fillText('Lэфф = ' + fmt(cur.lEff, 2) + ' лет (пик ' + fmt(cur.sharePeak, 1) + '%)', mx + ox, myEff + 15);
+
+        // Легенда
+        ctx.font = '10.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#1E3A5F';
+        ctx.fillText('— Пальмгрен — Майнер Lэфф', pad.l + pw - 6, pad.t + 14);
+        ctx.fillStyle = '#767D87';
+        ctx.fillText('--- По средней θср (ошибка)', pad.l + pw - 6, pad.t + 28);
+
+        // Подписи и сводка
+        document.getElementById('p2ValTpeak').textContent = fmt(state.tPeak, 1) + ' ч/сут';
+        document.getElementById('p2ValThPeak').textContent = state.thPeak + ' °C';
+        document.getElementById('p2ValThBase').textContent = state.thBase + ' °C';
+        document.getElementById('p2ValThAvg').textContent = fmt(cur.thAvg, 1) + ' °C';
+
+        const pctTime = (state.tPeak / 24.0) * 100.0;
+        document.getElementById('p2SummaryMiner').innerHTML =
+          '<strong>Режим:</strong> ' + fmt(state.tPeak, 1) + ' ч/сут (' + fmt(pctTime, 1) + '% времени) при ' + state.thPeak + ' °C и ' + fmt(24 - state.tPeak, 1) + ' ч при ' + state.thBase + ' °C.<br>' +
+          'Пик формирует <strong>' + fmt(cur.sharePeak, 1) + '%</strong> годового повреждения · Эффективный ресурс L<sub>эфф</sub> = <strong>' + fmt(cur.lEff, 2) + ' лет</strong> (ошибочный расчёт по θ<sub>ср</sub> = ' + fmt(cur.thAvg, 1) + ' °C дал бы ' + fmt(cur.lAvg, 2) + ' лет).';
+      }
+
+      // График 3 (§ 3): Температурная кривая R_из(θ) и приведение к 20 °C
+      function drawMeggerTempPlot() {
+        const canvas = document.getElementById('canvasMeggerTemp');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 54, r: 22, t: 24, b: 40 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+
+        const r20 = convertR20(state.p3Rt, state.p3Temp, state.p3DthR);
+        const yMax = Math.max(5.0, Math.ceil(Math.max(r20, state.p3Rt) * 1.25));
+        const xMin = 0, xMax = 60;
+        const toX = (t) => pad.l + ((t - xMin) / (xMax - xMin)) * pw;
+        const toY = (r) => pad.t + ph - (Math.min(yMax, Math.max(0, r)) / yMax) * ph;
+
+        // Сетка
+        ctx.strokeStyle = '#EAE6DC';
+        ctx.lineWidth = 1;
+        for (let t = 0; t <= 60; t += 10) {
+          const x = toX(t);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        }
+        const yStep = yMax <= 6 ? 1 : (yMax <= 12 ? 2 : 5);
+        for (let r = 0; r <= yMax; r += yStep) {
+          const y = toY(r);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        }
+
+        // Оси
+        ctx.strokeStyle = '#1A1D20';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.stroke();
+
+        // Подписи
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        for (let t = 0; t <= 60; t += 10) {
+          ctx.fillText(String(t), toX(t), pad.t + ph + 15);
+        }
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Температура изоляции θ, °C', pad.l + pw / 2, h - 8);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        for (let r = 0; r <= yMax; r += yStep) {
+          ctx.fillText(fmt(r, 1), pad.l - 7, toY(r) + 4);
+        }
+        ctx.save();
+        ctx.translate(15, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Сопротивление Rиз, МОм', 0, 0);
+        ctx.restore();
+
+        // Штриховая линия порога 0,5 МОм
+        const yLim = toY(0.5);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#9B1C1C';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(pad.l + pw, yLim); ctx.stroke();
+        ctx.fillStyle = '#9B1C1C';
+        ctx.font = 'bold 10.5px Consolas, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('Порог Rиз ≥ 0,5 МОм (ПУЭ-7 / ГОСТ Р 50571.16)', pad.l + pw - 4, yLim - 5);
+
+        // Вертикаль 20 °C
+        ctx.strokeStyle = '#1D5B37';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(toX(20), pad.t); ctx.lineTo(toX(20), pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#1D5B37';
+        ctx.textAlign = 'left';
+        ctx.fillText('θ = 20 °C', toX(20) + 4, pad.t + 12);
+        ctx.restore();
+
+        // Экспоненциальная кривая R(θ)
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let started = false;
+        for (let t = xMin; t <= xMax; t += 0.5) {
+          const rVal = r20 * Math.pow(2.0, -(t - 20.0) / state.p3DthR);
+          if (rVal <= yMax) {
+            const x = toX(t), y = toY(rVal);
+            if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+          }
+        }
+        ctx.stroke();
+
+        // Точка замера (θ, R_T) и приведённая точка (20 °C, R_20)
+        const mx = toX(state.p3Temp), my = toY(state.p3Rt);
+        const x20 = toX(20), y20 = toY(r20);
+
+        ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#8A530B'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = '#8A530B';
+        ctx.font = 'bold 10.5px Consolas, monospace';
+        ctx.textAlign = mx > pad.l + pw * 0.65 ? 'right' : 'left';
+        ctx.fillText('Замер: ' + fmt(state.p3Rt, 2) + ' МОм', mx + (mx > pad.l + pw * 0.65 ? -8 : 8), my - 8);
+
+        ctx.beginPath(); ctx.arc(x20, y20, 5.2, 0, Math.PI * 2);
+        const col20 = r20 < 0.5 ? '#9B1C1C' : (r20 < 0.8 ? '#8A530B' : '#1D5B37');
+        ctx.fillStyle = col20; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = col20;
+        ctx.textAlign = 'left';
+        ctx.fillText('R₂₀ = ' + fmt(r20, 2) + ' МОм', x20 + 8, y20 + 4);
+
+        // Обновление подписей и сводки
+        const iMeas = leakageMa(state.p3U, state.p3Rt);
+        const iAt20 = leakageMa(state.p3U, r20);
+        document.getElementById('p3ValRt').textContent = fmt(state.p3Rt, 2) + ' МОм';
+        document.getElementById('p3ValTemp').textContent = state.p3Temp + ' °C';
+        document.getElementById('p3ValDthR').textContent = state.p3DthR + ' °C';
+        document.getElementById('p3ValU').textContent = state.p3U + ' В';
+
+        const verdictStr = r20 < 0.5
+          ? 'НИЖЕ НОРМЫ (< 0,5 МОм)'
+          : (r20 < 0.8 ? 'ВБЛИЗИ ПОРОГА 0,5 МОм (требуется контроль)' : 'В НОРМЕ (≥ 0,5 МОм)');
+        document.getElementById('p3SummaryTemp').innerHTML =
+          '<strong>Приведение к 20 °C (Δθ<sub>R</sub> = ' + state.p3DthR + ' °C):</strong> R<sub>20</sub> = <strong>' + fmt(r20, 2) + ' МОм</strong> — ' + verdictStr + '.<br>' +
+          'Ток утечки при U<sub>исп</sub> = ' + state.p3U + ' В: при замере I<sub>ут</sub> = <strong>' + fmt(iMeas, 2) + ' мА</strong> (приведённый к 20 °C: ' + fmt(iAt20, 2) + ' мА).';
+      }
+
+      // График 4 (§ 3): Временная кривая R(t), DAR и PI
+      function drawDarPiPlot() {
+        const canvas = document.getElementById('canvasDarPi');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 54, r: 22, t: 24, b: 40 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+
+        // Физическая модель 3 компонент тока: I(t) = Ic(t) + Ia(t) + Ig
+        const m = state.p3Moist / 100.0; // 0 = сухая, 1 = сильно увлажнена
+        const isShortXlpe = state.p3LineType === 'xlpe_short';
+        const iG = isShortXlpe ? (0.04 + 0.9 * m) : (0.03 + 1.2 * m);
+        const iA0 = isShortXlpe ? 0.08 : 0.85;
+        const iC0 = 1.6;
+        const U = 1000.0;
+
+        function rOfT(tSec) {
+          const iC = iC0 * Math.exp(-tSec / 2.2);
+          const iA = iA0 * Math.pow(Math.max(tSec, 1) / 10.0, -0.58);
+          const iTot = iC + iA + iG; // мА -> R в МОм = U / (iTot * 1000)
+          return (U / (iTot * 1000.0)) * 50.0; // масштабировано к характерным МОм
+        }
+
+        const r15 = rOfT(15);
+        const r60 = rOfT(60);
+        const r600 = rOfT(600);
+        const dar = r60 / r15;
+        const pi = r600 / r60;
+
+        const xMin = 0, xMax = 600;
+        const yMax = Math.max(5.0, Math.ceil(r600 * 1.25));
+        const toX = (s) => pad.l + ((s - xMin) / (xMax - xMin)) * pw;
+        const toY = (r) => pad.t + ph - (Math.min(yMax, Math.max(0, r)) / yMax) * ph;
+
+        // Сетка
+        ctx.strokeStyle = '#EAE6DC';
+        ctx.lineWidth = 1;
+        [0, 100, 200, 300, 400, 500, 600].forEach((s) => {
+          const x = toX(s);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        });
+        for (let i = 0; i <= 5; i++) {
+          const y = toY((yMax / 5) * i);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        }
+
+        // Оси
+        ctx.strokeStyle = '#1A1D20';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.stroke();
+
+        // Подписи осей
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        ctx.textAlign = 'center';
+        [0, 100, 200, 300, 400, 500, 600].forEach((s) => {
+          ctx.fillText(String(s), toX(s), pad.t + ph + 15);
+        });
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Время испытания мегаомметром t, с', pad.l + pw / 2, h - 8);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#525860';
+        ctx.font = '11px Consolas, monospace';
+        for (let i = 0; i <= 5; i++) {
+          const val = (yMax / 5) * i;
+          ctx.fillText(fmt(val, 1), pad.l - 7, toY(val) + 4);
+        }
+        ctx.save();
+        ctx.translate(15, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1D20';
+        ctx.font = '11.5px Segoe UI, sans-serif';
+        ctx.fillText('Отсчёт R(t), МОм', 0, 0);
+        ctx.restore();
+
+        // Штриховая линия ориентира R_15 * 1,3 (критерий DAR ≥ 1,3)
+        const yDarOk = toY(r15 * 1.3);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#1D5B37';
+        ctx.lineWidth = 1.2;
+        if (yDarOk >= pad.t && yDarOk <= pad.t + ph) {
+          ctx.beginPath(); ctx.moveTo(pad.l, yDarOk); ctx.lineTo(pad.l + pw, yDarOk); ctx.stroke();
+          ctx.fillStyle = '#1D5B37';
+          ctx.font = 'bold 10px Consolas, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText('Уровень 1,3·R₁₅ (критерий DAR ≥ 1,3)', pad.l + pw - 4, yDarOk - 4);
+        }
+        ctx.restore();
+
+        // Кривая R(t)
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let s = 2; s <= 600; s += 3) {
+          const x = toX(s), y = toY(rOfT(s));
+          if (s === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Маркеры R15, R60, R600
+        const pts = [
+          { t: 15, r: r15, lbl: 'R₁₅', col: '#8A530B', dx: 6, dy: 14 },
+          { t: 60, r: r60, lbl: 'R₆₀', col: '#1E3A5F', dx: 8, dy: -8 },
+          { t: 600, r: r600, lbl: 'R₆₀₀', col: '#1D5B37', dx: -8, dy: -8 }
+        ];
+        pts.forEach((p) => {
+          const x = toX(p.t), y = toY(p.r);
+          ctx.beginPath(); ctx.arc(x, y, 4.8, 0, Math.PI * 2);
+          ctx.fillStyle = p.col; ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = p.col;
+          ctx.font = 'bold 10.5px Consolas, monospace';
+          ctx.textAlign = p.t === 600 ? 'right' : 'left';
+          ctx.fillText(p.lbl + ' = ' + fmt(p.r, 1), x + p.dx, y + p.dy);
+        });
+
+        // Подписи и сводка
+        document.getElementById('p3ValMoist').textContent = state.p3Moist + ' %';
+        document.getElementById('p3ValLineType').textContent = isShortXlpe ? 'Короткий СПЭ' : 'ПВХ / длинная';
+
+        let darVerdict = dar >= 1.3 ? 'сухая изоляция (DAR ≥ 1,3)' : (dar < 1.2 ? 'признак увлажнения (DAR < 1,2)' : 'переходная зона (1,2–1,3)');
+        let piVerdict = pi >= 2.0 ? 'хорошее состояние (PI ≥ 2,0)' : (pi >= 1.5 ? 'наблюдение (1,5–2,0)' : 'плохое / дефект (PI < 1,5)');
+        const caveat = isShortXlpe
+          ? ' <em>Оговорка п. 3.2:</em> на коротких кабелях СПЭ 0,4 кВ малый ток абсорбции даёт DAR/PI ≈ 1,0–1,2 даже при исправной изоляции — оценивайте вместе с абсолютным R<sub>из</sub>.'
+          : '';
+        document.getElementById('p3SummaryDar').innerHTML =
+          '<strong>DAR = R<sub>60</sub>/R<sub>15</sub> = ' + fmt(dar, 2) + '</strong> (' + darVerdict + ') · ' +
+          '<strong>PI = R<sub>600</sub>/R<sub>60</sub> = ' + fmt(pi, 2) + '</strong> (' + piVerdict + ').' + caveat;
+      }
+
+      // Пресеты § 1
+      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+      function applyPreset(name) {
+        presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+        if (name === 'nominal') {
+          state.poly = 'pvc'; state.spdConnected = false; state.coreTemp = 70; state.ea = 90; state.dThetaHalf = 8.0;
+          state.rTMain = 50.0; state.measTempMain = 20; state.uTestMain = 1000;
+        } else if (name === 'task1_90') {
+          state.poly = 'pvc'; state.spdConnected = false; state.coreTemp = 90; state.ea = 90; state.dThetaHalf = 8.0;
+          state.rTMain = 18.0; state.measTempMain = 35; state.uTestMain = 1000;
+        } else if (name === 'task1_100') {
+          state.poly = 'pvc'; state.spdConnected = false; state.coreTemp = 100; state.ea = 90; state.dThetaHalf = 8.0;
+          state.rTMain = 10.0; state.measTempMain = 40; state.uTestMain = 1000;
+        } else if (name === 'task2_xlpe') {
+          state.poly = 'xlpe'; state.spdConnected = false; state.coreTemp = 85; state.ea = 100; state.dThetaHalf = 8.0;
+          state.rTMain = 40.0; state.measTempMain = 25; state.uTestMain = 1000;
+        } else if (name === 'task3_cold') {
+          state.poly = 'pvc'; state.spdConnected = false; state.coreTemp = 55; state.ea = 90; state.dThetaHalf = 8.0;
+          state.rTMain = 1.2; state.measTempMain = 5; state.uTestMain = 1000;
+        } else if (name === 'error_spd') {
+          state.poly = 'pvc'; state.spdConnected = true; state.coreTemp = 70; state.ea = 90; state.dThetaHalf = 8.0;
+          state.rTMain = 50.0; state.measTempMain = 20; state.uTestMain = 1000;
+        }
+        updatePanel0();
+      }
+
+      presetBtns.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+      // Тумблеры § 1
+      document.getElementById('btnPolyPvc').addEventListener('click', () => {
+        state.poly = 'pvc';
+        state.ea = 90;
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        updatePanel0();
+      });
+      document.getElementById('btnPolyXlpe').addEventListener('click', () => {
+        state.poly = 'xlpe';
+        state.ea = 100;
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        updatePanel0();
+      });
+      document.getElementById('btnSpdOff').addEventListener('click', () => {
+        state.spdConnected = false;
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        updatePanel0();
+      });
+      document.getElementById('btnSpdOn').addEventListener('click', () => {
+        state.spdConnected = true;
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        updatePanel0();
+      });
+
+      // Ползунки § 1
+      document.getElementById('slCoreTemp').addEventListener('input', (e) => {
+        state.coreTemp = Number(e.target.value);
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        updatePanel0();
+      });
+      document.getElementById('slEa').addEventListener('input', (e) => {
+        state.ea = Number(e.target.value);
+        updatePanel0();
+      });
+      document.getElementById('slDtheta').addEventListener('input', (e) => {
+        state.dThetaHalf = Number(e.target.value);
+        updatePanel0();
+      });
+      document.getElementById('slRtMain').addEventListener('input', (e) => {
+        state.rTMain = Number(e.target.value);
+        updatePanel0();
+      });
+      document.getElementById('slMeasTempMain').addEventListener('input', (e) => {
+        state.measTempMain = Number(e.target.value);
+        updatePanel0();
+      });
+      document.getElementById('selUtestMain').addEventListener('change', (e) => {
+        state.uTestMain = Number(e.target.value);
+        updatePanel0();
+      });
+
+      // Элементы управления § 2
+      document.getElementById('p2SlTemp').addEventListener('input', (e) => {
+        state.p2Temp = Number(e.target.value);
+        drawArrheniusPlot();
+      });
+      document.getElementById('p2SlEaPvc').addEventListener('input', (e) => {
+        state.p2EaPvc = Number(e.target.value);
+        drawArrheniusPlot();
+      });
+      document.getElementById('p2SlDth').addEventListener('input', (e) => {
+        state.p2Dth = Number(e.target.value);
+        drawArrheniusPlot();
+      });
+
+      document.querySelectorAll('[data-p2]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.p2;
+          if (k === 't1_90') { state.p2Temp = 90; state.p2EaPvc = 90; state.p2Dth = 8.0; }
+          if (k === 't1_100') { state.p2Temp = 100; state.p2EaPvc = 90; state.p2Dth = 8.0; }
+          if (k === 't2_85') { state.p2Temp = 85; state.p2EaPvc = 90; state.p2Dth = 8.0; }
+          document.getElementById('p2SlTemp').value = state.p2Temp;
+          document.getElementById('p2SlEaPvc').value = state.p2EaPvc;
+          document.getElementById('p2SlDth').value = state.p2Dth;
+          drawArrheniusPlot();
+        });
+      });
+
+      document.getElementById('p2SlTpeak').addEventListener('input', (e) => {
+        state.tPeak = Number(e.target.value);
+        drawMinerPlot();
+      });
+      document.getElementById('p2SlThPeak').addEventListener('input', (e) => {
+        state.thPeak = Number(e.target.value);
+        drawMinerPlot();
+      });
+      document.getElementById('p2SlThBase').addEventListener('input', (e) => {
+        state.thBase = Number(e.target.value);
+        drawMinerPlot();
+      });
+
+      document.querySelectorAll('[data-miner]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.miner === 'ev_peak') {
+            state.tPeak = 3.0; state.thPeak = 95; state.thBase = 60;
+          } else {
+            state.tPeak = 6.0; state.thPeak = 100; state.thBase = 65;
+          }
+          document.getElementById('p2SlTpeak').value = state.tPeak;
+          document.getElementById('p2SlThPeak').value = state.thPeak;
+          document.getElementById('p2SlThBase').value = state.thBase;
+          drawMinerPlot();
+        });
+      });
+
+      // Элементы управления § 3
+      document.getElementById('p3SlRt').addEventListener('input', (e) => {
+        state.p3Rt = Number(e.target.value);
+        drawMeggerTempPlot();
+      });
+      document.getElementById('p3SlTemp').addEventListener('input', (e) => {
+        state.p3Temp = Number(e.target.value);
+        drawMeggerTempPlot();
+      });
+      document.getElementById('p3SlDthR').addEventListener('input', (e) => {
+        state.p3DthR = Number(e.target.value);
+        drawMeggerTempPlot();
+      });
+      document.getElementById('p3SelU').addEventListener('change', (e) => {
+        state.p3U = Number(e.target.value);
+        drawMeggerTempPlot();
+      });
+
+      document.querySelectorAll('[data-meg]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.meg;
+          if (k === 'hot') { state.p3Rt = 0.8; state.p3Temp = 50; state.p3DthR = 15; state.p3U = 1000; }
+          if (k === 'cold') { state.p3Rt = 1.2; state.p3Temp = 5; state.p3DthR = 15; state.p3U = 1000; }
+          if (k === 'lim1000') { state.p3Rt = 0.5; state.p3Temp = 20; state.p3DthR = 15; state.p3U = 1000; }
+          if (k === 'lim2500') { state.p3Rt = 0.5; state.p3Temp = 20; state.p3DthR = 15; state.p3U = 2500; }
+          document.getElementById('p3SlRt').value = state.p3Rt;
+          document.getElementById('p3SlTemp').value = state.p3Temp;
+          document.getElementById('p3SlDthR').value = state.p3DthR;
+          document.getElementById('p3SelU').value = String(state.p3U);
+          drawMeggerTempPlot();
+        });
+      });
+
+      document.getElementById('p3SlMoist').addEventListener('input', (e) => {
+        state.p3Moist = Number(e.target.value);
+        drawDarPiPlot();
+      });
+      document.getElementById('p3SelLineType').addEventListener('change', (e) => {
+        state.p3LineType = e.target.value;
+        drawDarPiPlot();
+      });
+
+      document.querySelectorAll('[data-dar]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.dar;
+          if (k === 'dry') { state.p3Moist = 10; state.p3LineType = 'pvc_long'; }
+          if (k === 'wet') { state.p3Moist = 80; state.p3LineType = 'pvc_long'; }
+          if (k === 'short_xlpe') { state.p3Moist = 10; state.p3LineType = 'xlpe_short'; }
+          document.getElementById('p3SlMoist').value = state.p3Moist;
+          document.getElementById('p3SelLineType').value = state.p3LineType;
+          drawDarPiPlot();
+        });
+      });
+
+      // Перерисовка при ресайзе окна
+      window.addEventListener('resize', () => {
+        if (tabPanels[1].classList.contains('active')) {
+          drawArrheniusPlot();
+          drawMinerPlot();
+        } else if (tabPanels[2].classList.contains('active')) {
+          drawMeggerTempPlot();
+          drawDarPiPlot();
+        }
+      });
+
+      // Первичная инициализация
+      updatePanel0();
+    })();
+  </script>
+</body>
+</html>

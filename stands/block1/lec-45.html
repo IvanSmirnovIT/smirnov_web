@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 45. Миф о селективности модульных автоматов — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.view-switch{display:inline-flex;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.view-btn{padding:4px 10px;border:none;background:var(--paper-alt);color:var(--ink-muted);font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;}
+.view-btn.active{background:var(--accent);color:#FFFFFF;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 45</div>
+        <h1 class="brand-title">Миф о селективности модульных автоматов: почему C16 и C32 срабатывают одновременно</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 60898-1-2020</span>
+      <span class="norm-tag">ГОСТ IEC 60947-2-2021 (Прил. A)</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+      <span class="norm-tag">ПУЭ-7 гл. 3.1</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. Каскад ЭМ / схема Э3 пары D1 → D2</button>
+    <button class="tab-btn" data-tab="1">§ 2. ВТХ lg t(lg I) и зоны B / C / D</button>
+    <button class="tab-btn" data-tab="2">§ 3. Цена выбора D40 и связка gG 63/80 А + C16</button>
+    <button class="tab-btn" data-tab="3">§ 4. Сравнение 6 методов, проверки и нормативы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Вертикальный каскад ЭМ и многолинейная схема Э3 (перегрузка vs КЗ)</h2>
+      <p>Наглядное сравнение работы пары <code>D1 → D2</code> при перегрузке (<code>28 А</code>) и коротком замыкании (<code>1 200 А</code>, <code>1,5 / 3,0 кА</code>) по ГОСТ IEC 60898-1-2020 и ГОСТ IEC 60947-2-2021 Прил. A.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <div class="view-switch">
+            <button class="view-btn active" id="vbtn-em">Вертикальный каскад ЭМ</button>
+            <button class="view-btn" id="vbtn-e3">Многолинейная схема Э3</button>
+          </div>
+          <span class="status-pill danger" id="pill-main">НЕСЕЛЕКТИВНО (ОБА ОТКЛЮЧИЛИСЬ)</span>
+        </div>
+
+        <div class="svg-wrap">
+          <!-- View 1: Vertical cascade EM -->
+          <svg id="svg-em" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Вертикальный каскад селективности ЭМ">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">ВЕРТИКАЛЬНЫЙ КАСКАД ЭМ: КООРДИНАЦИЯ АППАРАТОВ D1 → D2</text>
+            <text id="em-tag" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">C32 → C16 · Ток КЗ = 1 200 А</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Вводная шина -->
+            <line x1="80" y1="58" x2="360" y2="58" stroke="#1A1D20" stroke-width="3.2"/>
+            <text x="220" y="51" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">Питающая сеть 230 В (50 Гц)</text>
+
+            <!-- Ступень 1: D1 (ввод) -->
+            <line x1="220" y1="58" x2="220" y2="88" stroke="#7C4A21" stroke-width="2.4"/>
+            <rect id="em-d1-box" x="148" y="88" width="144" height="58" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.8"/>
+            <text id="em-d1-lbl" x="220" y="108" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#15261F">D1: QF1 (C32)</text>
+            <text id="em-d1-zone" x="220" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#525860">Iэм = 160–320 А</text>
+            <text id="em-d1-st" x="220" y="139" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">ОТКЛЮЧЁН (37,5·In)</text>
+
+            <!-- Групповая шина щита -->
+            <line x1="220" y1="146" x2="220" y2="176" stroke="#7C4A21" stroke-width="2.4"/>
+            <line x1="110" y1="176" x2="360" y2="176" stroke="#1A1D20" stroke-width="3"/>
+            <text x="115" y="169" font-family="Consolas,monospace" font-size="9.5" fill="#525860">Шина ЩК</text>
+
+            <!-- Соседняя исправная группа (гаснет при неселективности!) -->
+            <line x1="330" y1="176" x2="330" y2="210" stroke="#7C4A21" stroke-width="1.8"/>
+            <rect id="em-ok-box" x="296" y="210" width="96" height="40" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="344" y="227" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1A1D20">Свет (B10)</text>
+            <text id="em-ok-st" x="344" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">ПОГАС!</text>
+
+            <!-- Ступень 2: D2 (аварийная группа) -->
+            <line x1="170" y1="176" x2="170" y2="204" stroke="#7C4A21" stroke-width="2.4"/>
+            <rect id="em-d2-box" x="98" y="204" width="144" height="58" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.8"/>
+            <text id="em-d2-lbl" x="170" y="224" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#15261F">D2: QF2 (C16)</text>
+            <text id="em-d2-zone" x="170" y="240" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#525860">Iэм = 80–160 А</text>
+            <text id="em-d2-st" x="170" y="255" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D5B37">ОТКЛЮЧЁН (75,0·In)</text>
+
+            <!-- Точка аварии -->
+            <line x1="170" y1="262" x2="170" y2="288" stroke="#9B1C1C" stroke-width="2.2"/>
+            <circle cx="170" cy="288" r="5" fill="#9B1C1C"/>
+            <text id="em-fault-lbl" x="236" y="292" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#9B1C1C">Авария: I = 1 200 А</text>
+
+            <!-- Правая панель: диаграмма перекрытия зон -->
+            <rect x="424" y="54" width="376" height="236" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="612" y="74" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">ОСЬ ТОКОВ: ПЕРЕКРЫТИЕ ЗОН D2 И D1</text>
+
+            <!-- Ось токов (логарифмическая схематика) -->
+            <line x1="444" y1="196" x2="782" y2="196" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="444" y="212" font-family="Consolas,monospace" font-size="9.5" fill="#525860">20 А</text>
+            <text x="530" y="212" font-family="Consolas,monospace" font-size="9.5" fill="#525860">80 А</text>
+            <text x="588" y="212" font-family="Consolas,monospace" font-size="9.5" fill="#525860">160 А</text>
+            <text x="652" y="212" font-family="Consolas,monospace" font-size="9.5" fill="#525860">400 А</text>
+            <text x="748" y="212" font-family="Consolas,monospace" font-size="9.5" fill="#525860">3 000 А</text>
+
+            <!-- Зона D2 -->
+            <rect id="em-bar-d2" x="530" y="102" width="58" height="22" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.5"/>
+            <text id="em-bar-d2-t" x="559" y="117" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1D5B37">D2: 80–160</text>
+            <!-- Зона D1 -->
+            <rect id="em-bar-d1" x="588" y="138" width="58" height="22" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.5"/>
+            <text id="em-bar-d1-t" x="617" y="153" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">D1: 160–320</text>
+
+            <!-- Вертикальный маркер тока аварии -->
+            <line id="em-cur-line" x1="720" y1="86" x2="720" y2="196" stroke="#9B1C1C" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle id="em-cur-dot" cx="720" cy="196" r="5" fill="#9B1C1C"/>
+            <text id="em-cur-txt" x="720" y="232" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#9B1C1C">I = 1 200 А &gt; Is</text>
+            <text id="em-is-txt" x="612" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#1E3A5F">Предел селективности Is ≈ 500–800 А</text>
+            <text id="em-en-txt" x="612" y="276" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#525860">I²t(10 мс) = 14 400 А²·с · I²t(огр) ≈ 3 600 А²·с</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, 2.728-74, 33542-2015)</text>
+
+            <line x1="34" y1="346" x2="42" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="42" y1="346" x2="34" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <polyline points="46,348 46,354 53,354 53,348" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M 60 348 A 4 4 0 1 1 60 355" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="72" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">QF — модульный автомат (×, ⊓ тепл., ⊂ эл.-магн.)</text>
+            <rect x="34" y="370" width="24" height="12" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="34" y1="376" x2="58" y2="376" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="72" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">FU — плавкий предохранитель gG (63 / 80 А)</text>
+
+            <rect x="344" y="344" width="22" height="12" fill="#EFF6F1" stroke="#1D5B37" stroke-width="1.4"/>
+            <text x="374" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Аппарат отработал селективно / питание сохранено</text>
+            <rect x="344" y="370" width="22" height="12" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.4"/>
+            <text x="374" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">Ложное / одновременное отключение ввода D1</text>
+          </svg>
+
+          <!-- View 2: Multi-line E3 -->
+          <svg id="svg-e3" viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" style="display:none;" role="img" aria-label="Многолинейная принципиальная схема Э3 пары D1 и D2">
+            <rect x="0" y="0" width="820" height="426" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="410" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="20" y="28" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#15261F">МНОГОЛИНЕЙНАЯ ПРИНЦИПИАЛЬНАЯ СХЕМА Э3 (L / N / PE, 230 В)</text>
+            <text id="e3-tag" x="800" y="28" text-anchor="end" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#1E3A5F">D1 → D2 · ГОСТ 2.755-87</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#DCD6CA" stroke-width="1"/>
+
+            <!-- Проводники L, N, PE -->
+            <line x1="40" y1="104" x2="180" y2="104" stroke="#7C4A21" stroke-width="2.4"/>
+            <text x="54" y="94" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#7C4A21">L1 (230 В)</text>
+            <line x1="40" y1="196" x2="730" y2="196" stroke="#1E4E8C" stroke-width="2.0"/>
+            <text x="54" y="186" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1E4E8C">N</text>
+            <line x1="40" y1="246" x2="730" y2="246" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="8 2.5 2 2.5"/>
+            <text x="54" y="236" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#1D5B37">PE</text>
+
+            <!-- D1: QF1 или FU1 -->
+            <g id="e3-d1-qf">
+              <line x1="176" y1="100" x2="184" y2="108" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="184" y1="100" x2="176" y2="108" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="180" y1="104" x2="216" y2="88" stroke="#1A1D20" stroke-width="2"/>
+              <polyline points="186,118 186,128 197,128 197,118" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+              <path d="M 212 118 A 6 6 0 1 1 212 129" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+            </g>
+            <g id="e3-d1-fu" style="display:none;">
+              <rect x="180" y="94" width="40" height="20" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="180" y1="104" x2="220" y2="104" stroke="#1A1D20" stroke-width="1.6"/>
+            </g>
+            <text id="e3-d1-lbl" x="200" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">D1: C32</text>
+
+            <!-- Между D1 и D2 -->
+            <line x1="216" y1="104" x2="400" y2="104" stroke="#7C4A21" stroke-width="2.4"/>
+
+            <!-- D2: QF2 (C16/B16) -->
+            <line x1="396" y1="100" x2="404" y2="108" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="404" y1="100" x2="396" y2="108" stroke="#1A1D20" stroke-width="1.6"/>
+            <line x1="400" y1="104" x2="436" y2="88" stroke="#1A1D20" stroke-width="2"/>
+            <polyline points="406,118 406,128 417,128 417,118" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+            <path d="M 432 118 A 6 6 0 1 1 432 129" fill="none" stroke="#1A1D20" stroke-width="1.4"/>
+            <text id="e3-d2-lbl" x="420" y="74" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#15261F">D2: C16</text>
+
+            <!-- Кабель до нагрузки и КЗ L-N -->
+            <line x1="436" y1="104" x2="700" y2="104" stroke="#7C4A21" stroke-width="2.4"/>
+            <line x1="660" y1="104" x2="660" y2="196" stroke="#9B1C1C" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="660" cy="104" r="4.5" fill="#9B1C1C"/>
+            <circle cx="660" cy="196" r="4.5" fill="#9B1C1C"/>
+            <polyline points="672,132 660,150 674,150 662,170" fill="none" stroke="#9B1C1C" stroke-width="2.2"/>
+            <text id="e3-ikz-lbl" x="720" y="154" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">I = 1 200 А</text>
+
+            <!-- Пояснение сквозного тока -->
+            <rect x="20" y="264" width="780" height="32" fill="#FAF9F5" stroke="#DCD6CA" stroke-width="1"/>
+            <text id="e3-note" x="410" y="284" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#15261F">Оба аппарата D1 и D2 включены последовательно: сквозь них проходит один и тот же мгновенный ток i(t)</text>
+
+            <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ -->
+            <rect x="20" y="308" width="780" height="98" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.1"/>
+            <line x1="20" y1="328" x2="800" y2="328" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="30" y="322" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.702-2011, 2.755-87, 33542-2015)</text>
+            <line x1="34" y1="346" x2="42" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <line x1="42" y1="346" x2="34" y2="354" stroke="#1A1D20" stroke-width="1.4"/>
+            <polyline points="46,348 46,354 53,354 53,348" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <path d="M 60 348 A 4 4 0 1 1 60 355" fill="none" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="72" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">QF — автомат (×, ⊓ тепловой, ⊂ электромагнитный)</text>
+            <rect x="34" y="370" width="24" height="12" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.3"/>
+            <line x1="34" y1="376" x2="58" y2="376" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="72" y="380" font-family="sans-serif" font-size="10.5" fill="#1A1D20">FU — плавкий предохранитель gG</text>
+            <line x1="420" y1="350" x2="450" y2="350" stroke="#7C4A21" stroke-width="2.4"/>
+            <text x="458" y="354" font-family="sans-serif" font-size="10.5" fill="#1A1D20">L1 — фаза (коричневый); N — синий; PE — штрихпунктир</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric" id="m-ik">
+            <div class="metric-lbl">Ток аварии I</div>
+            <div class="metric-val" id="v-ik">1 200 А</div>
+            <div class="metric-sub" id="v-mode">Короткое замыкание</div>
+          </div>
+          <div class="metric" id="m-d2">
+            <div class="metric-lbl">Нижний D2</div>
+            <div class="metric-val" id="v-d2">C16 (75,0·In)</div>
+            <div class="metric-sub" id="v-d2-z">Iэм = 80–160 А</div>
+          </div>
+          <div class="metric danger" id="m-d1">
+            <div class="metric-lbl">Верхний D1</div>
+            <div class="metric-val" id="v-d1">C32 (37,5·In)</div>
+            <div class="metric-sub" id="v-d1-z">Iэм = 160–320 А</div>
+          </div>
+          <div class="metric danger" id="m-sel">
+            <div class="metric-lbl">Координация</div>
+            <div class="metric-val" id="v-sel">НЕСЕЛЕКТИВНО</div>
+            <div class="metric-sub" id="v-is">Is ≈ 500–800 А</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задачи Лекции 45 и управление</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Инженерные сценарии (1 клик)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="t1_kz">
+              Задача 1. C32 → C16 при КЗ 1 200 А (квартирный щит)
+              <small>C16: 75,0·In, C32: 37,5·In → оба в мгновенной зоне, свет гаснет!</small>
+            </button>
+            <button class="preset-btn" data-preset="t1_ovl">
+              Та же пара C32 → C16 при перегрузке 28 А (2 обогревателя)
+              <small>C16 &gt; 23,2 А (1,45·In), C32 &lt; 36,16 А (1,13·In) → СЕЛЕКТИВНО</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_g63_15">
+              Задача 3а. Предохранитель gG 63 А → C16 при 1 500 А
+              <small>I²tпл = 10 500 &gt; I²tоткл = 5 800 А²·с (запас 1,81×) → СЕЛЕКТИВНО</small>
+            </button>
+            <button class="preset-btn" data-preset="t3_g63_30">
+              Задача 3б. gG 63 А → C16 при 3 000 А (вставка плавится!)
+              <small>10 500 &lt; 15 500 А²·с (0,68×) → замените на gG 80 А (22 000, 1,42×)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Аппарат на вводе D1</div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-c32">Автомат C32</button>
+            <button class="tgl-btn" id="btn-g80">Предохр. gG 80 А</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl">Ток в аварийной цепи I</div>
+          <input type="range" id="rng-i" min="20" max="3500" step="10" value="1200">
+          <div class="ctrl-lbl" style="margin-top:4px;"><span>Текущее значение</span><span class="ctrl-val" id="lbl-i">1 200 А</span></div>
+        </div>
+
+        <div class="verdict danger" id="verdict-box">
+          <strong>Одновременное отключение C16 и C32 (неселективно)</strong>
+          Ток КЗ 1 200 А превышает верхние границы обоих электромагнитных расцепителей (160 А и 320 А). Ударник C32 срывает защёлку за первые миллисекунды.
+        </div>
+
+        <details class="adv-box">
+          <summary>Выбор пары D1 / D2 (B16, C16, C32, C40, D40, gG 63/80)</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Верхний аппарат D1</span><span class="ctrl-val" id="lbl-d1">C32</span></div>
+              <select id="sel-d1">
+                <option value="C32" selected>C32 (160–320 А)</option>
+                <option value="C40">C40 (200–400 А)</option>
+                <option value="D40">D40 (400–800 А)</option>
+                <option value="gG63">Предохр. gG 63 А (I²tпл = 10 500)</option>
+                <option value="gG80">Предохр. gG 80 А (I²tпл = 22 000)</option>
+              </select>
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Нижний аппарат D2</span><span class="ctrl-val" id="lbl-d2">C16</span></div>
+              <select id="sel-d2">
+                <option value="C16" selected>C16 (80–160 А)</option>
+                <option value="B16">B16 (48–80 А)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Логарифмические ВТХ lg t(lg I) и стыковка зон B / C / D</h2>
+      <p>Почему тепловые ветви <code>C16</code> и <code>C32</code> расходятся (кратность <code>≥ 1,6×</code>), а электромагнитные полки <code>~10 мс</code> сливаются на <code>160 А</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>1. Время-токовые характеристики ВТХ lg t(lg I): C16 vs C32</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-vtc"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ток аварии I (маркер на ВТХ)</span><span class="ctrl-val" id="p2-i-val">1 200 А</span></div>
+            <input type="range" id="p2-rng-i" min="20" max="2000" step="10" value="1200">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Верхний аппарат</span><span class="ctrl-val" id="p2-d1-val">C32</span></div>
+            <select id="p2-sel-d1">
+              <option value="C32" selected>C32 (перекрытие на 160 А)</option>
+              <option value="C40">C40 (зазор до 200 А)</option>
+              <option value="D40">D40 (зазор до 400 А)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p2-eq-vtc">При I = 1 200 А: оба автомата на горизонтальной полке ~10 мс → одновременное срабатывание!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Полосы электромагнитного расцепления B16 / C16 / C32 / C40 / D40</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-bands"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Пробный ток КЗ Iкз</span><span class="ctrl-val" id="p2-bi-val">160 А</span></div>
+            <input type="range" id="p2-rng-bi" min="40" max="1000" step="10" value="160">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Зазор B16 → C40 / D40</span><span class="ctrl-val">2,50× / 5,00×</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);">C16 (80–160 А) и C32 (160–320 А) стыкуются впритык!</div>
+          </div>
+        </div>
+        <div class="equation">Тепловой зазор: In,в / In,н ≥ 1,45 / 1,13 = 1,283 (практика ≥ 1,6×) — работает ТОЛЬКО при перегрузке</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Цена выбора D40 (Задача 2) и энергетическая селективность gG + C16 (Задача 3)</h2>
+      <p>Предельное сопротивление петли <code>Zmax</code> при <code>0,95·230 В = 218,5 В</code> и сравнение интеграла Джоуля <code>(I²t)откл,C16 &lt; (I²t)пл,gG</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>3. Предельная петля Zmax для B16, C40, D40 (Задача 2)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-zmax"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Фактическая петля сети Zпетли</span><span class="ctrl-val" id="p3-z-val">0,45 Ом</span></div>
+            <input type="range" id="p3-rng-z" min="0.10" max="1.20" step="0.01" value="0.45">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Проверка D40 (Zmax = 0,273 Ом)</span><span class="ctrl-val" id="p3-d40-st">НЕ ПРОХОДИТ</span></div>
+            <div style="font-size:12px;color:var(--ink-muted);" id="p3-z-note">При Z = 0,45 Ом: C40 проходит (≤ 0,546), D40 отказывает!</div>
+          </div>
+        </div>
+        <div class="equation">Zmax(0,95·230 В): B16 = 2,731 Ом · C40 = 0,546 Ом · D40 = 0,273 Ом (вдвое жёстче C40!)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Энергетическая селективность gG 63 / 80 А + C16 (Задача 3)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-i2t"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Ожидаемый ток КЗ Iкз</span><span class="ctrl-val" id="p3-ik-val">3,0 кА</span></div>
+            <input type="range" id="p3-rng-ik" min="0.5" max="4.5" step="0.1" value="3.0">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Номинал плавкой вставки gG</span><span class="ctrl-val" id="p3-gg-val">gG 63 А (10 500)</span></div>
+            <select id="p3-sel-gg">
+              <option value="63" selected>gG 63 А (I²tпл = 10 500 А²·с)</option>
+              <option value="80">gG 80 А (I²tпл = 22 000 А²·с)</option>
+            </select>
+          </div>
+        </div>
+        <div class="equation" id="p3-eq-i2t">Iкз = 3,0 кА: C16 ≈ 15 500 А²·с &gt; gG 63 А (10 500, запас 0,68× — вставка плавится!)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Сравнение 6 методов селективности, проверки на объекте и нормативы 2026 г.</h2>
+      <p>Практическое руководство по чтению таблиц координации по ГОСТ IEC 60947-2-2021 (Приложение A).</p>
+    </div>
+
+    <div class="ref-grid">
+      <article class="card">
+        <div class="card-title"><span>Сравнительная таблица методов и аппаратов селективной защиты (0,4 кВ)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Связка / метод</th>
+              <th>Принцип работы</th>
+              <th>Типичный предел Is</th>
+              <th>Плюсы</th>
+              <th>Ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>MCB + MCB (C16 + C32)</td><td>Токовая (перегрузка) + слабая энерг.</td><td class="num">0,3 – 0,8 кА</td><td>Минимальная цена, компактность</td><td>Нет выдержки; при КЗ в щите выбивают оба</td></tr>
+            <tr><td>MCB + B/D (B16 + D40)</td><td>Разведение порогов отсечки</td><td class="num">0,5 – 1,5 кА</td><td>Зазор 80–400 А на малых ТКЗ</td><td>D40 требует Zпетли ≤ 0,273 Ом</td></tr>
+            <tr><td>MCB + селективный SMCB</td><td>Доп. токовый путь / задержка</td><td class="num">3 – 25 кА (полная)</td><td>Полная селективность перед MCB</td><td>Цена в 5–10× выше обычного АВ</td></tr>
+            <tr><td>MCB + MCCB (литой корпус)</td><td>Энергетическая + больший порог</td><td class="num">1,5 – 10 кА</td><td>Хорошая координация, уставки Ir/Ii</td><td>Габариты, подбор пар одного бренда</td></tr>
+            <tr><td>MCB + предохранитель gG</td><td>Энергетическая (I²tоткл &lt; I²tпл)</td><td class="num">3 – 20 кА</td><td>Дёшево, без механики и защёлок</td><td>Одноразовость вставок</td></tr>
+            <tr><td>ACB/MCCB с tsd или ZSI</td><td>Временная / логическая</td><td class="num">Полная (до Icw)</td><td>Точная координация на ГРЩ</td><td>Высокая цена, пусконаладка ZSI</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Порядок инженерных проверок и типовые ошибки</span></div>
+        <ol class="check-list">
+          <li><strong>Не верьте правилу «номинал вдвое больше = селективность при КЗ»:</strong> <code>C16 + C32</code> селективны при перегрузке (<code>28 А</code>), но при КЗ <code>1 200 А</code> оба выбивают одновременно.</li>
+          <li><strong>На вводе квартиры ставьте выключатель нагрузки (рубильник):</strong> если вводной кабель уже защищён автоматом/предохранителем в этажном щите, рубильник в квартире исключает дублирование и потерю селективности.</li>
+          <li><strong>Не используйте D40 как «костыль» для селективности:</strong> при <code>Zпетли = 0,45 Ом</code> автомат <code>D40</code> не пройдёт проверку <code>0,4 с</code> (требуется <code>≤ 0,273 Ом</code>).</li>
+          <li><strong>Читайте фирменные таблицы координации по Приложению A ГОСТ IEC 60947-2-2021:</strong> проверяйте конкретную цифру <code>Is</code> (или <code>T</code> — полная селективность) против расчётного ТКЗ в точке установки <code>D2</code>.</li>
+          <li><strong>Учитывайте токи КЗ в новых ЖК и автономные источники:</strong> у щита с шинопроводом ТКЗ достигает <code>2,5–6 кА</code> (выше <code>Is</code> модульников), а ИБП/инверторы ограничивают ток до <code>1,2–2·In</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Главный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Итоговая формула лекции:</strong> разница номиналов <code>C16</code> и <code>C32</code> вдвое гарантирует селективность только при перегрузке. Реальную селективность при КЗ определяют по пределу селективности <code>Is</code> из таблиц испытаний производителя (<code>ГОСТ IEC 60947-2-2021</code>, Прил. A) и критерию <code>(I²t)откл,н &lt; (I²t)ср,в</code>.
+        </div>
+        <div class="safety-box">
+          <strong>Требования электробезопасности (ПОТЭЭ, Приказ Минтруда России № 903н):</strong> все работы в распределительных щитах, измерение петли «фаза-ноль» и замена защитных аппаратов выполняются только квалифицированным электротехническим персоналом при снятом напряжении с проверкой его отсутствия и соблюдением мер защиты от дуговой вспышки.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-title"><span>Актуальная нормативная и научная база (декабрь 2026 г.)</span></div>
+        <ol class="bib-list">
+          <li><strong>ГОСТ IEC 60898-1-2020.</strong> Автоматические выключатели для защиты от сверхтоков бытового и аналогичного назначения (зоны <code>B/C/D</code>, <code>1,13 / 1,45·In</code>).</li>
+          <li><strong>ГОСТ IEC 60947-2-2021.</strong> Аппаратура распределения и управления низковольтная. Часть 2. Автоматические выключатели. Приложение A (обязательное — предел <code>Is</code>).</li>
+          <li><strong>ГОСТ Р 50571.4.41-2022</strong> (время <code>0,4 с</code>); <strong>ГОСТ Р 50571.4.43-2012</strong> (<code>I²t ≤ k²S²</code>); <strong>ПУЭ-7</strong> (пп. 3.1.4–3.1.18); <strong>СП 256.1325800.2016</strong> (с Изм. № 9 от 25.12.2025).</li>
+          <li>Kapustsinski A. Yu., Kanstantsinava S. V. (2021). Methods of Current Limitation in Low Voltage (up to 1 kV) Electric Networks. <em>ENERGETIKA</em>, 64(6), 492–504. DOI: 10.21122/1029-7448-2021-64-6-492-504.</li>
+          <li>Rozegnał B., Albrechtowicz P., Cisek P. (2021). A Novel Low Voltage Selective Circuit Breaker with Additional Current Path. <em>Energies</em>, 14(23), 8179. DOI: 10.3390/en14238179.</li>
+          <li>Szulborski M., Łapczyński S., Kolimas Ł. (2022). Increasing Magnetic Blow-Out Force by Using Ferromagnetic Side Plates inside MCB. <em>Energies</em>, 15(8), 2776. DOI: 10.3390/en15082776.</li>
+          <li>D’Antona G. et al. (2024). Magnetic Sensor Array for Electric Arc Reconstruction in Circuit Breakers. <em>Sensors</em>, 24(17), 5779. DOI: 10.3390/s24175779.</li>
+        </ol>
+        <div class="bridge">
+          <strong>Мостик в Лекцию 46:</strong> далее разберём четыре настоящих механизма промышленной селективности в 0,4 кВ — токовый, временной (категория <code>B</code> с <code>Icw</code>), энергетический и логический (<code>ZSI</code>).
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const D1_MAP = {
+    C32:  { lbl: 'C32',  in: 32, lo: 160, hi: 320, isLim: 650,  isFuse: false },
+    C40:  { lbl: 'C40',  in: 40, lo: 200, hi: 400, isLim: 800,  isFuse: false },
+    D40:  { lbl: 'D40',  in: 40, lo: 400, hi: 800, isLim: 1200, isFuse: false },
+    gG63: { lbl: 'gG 63 А', in: 63, lo: 0, hi: 0, i2tMelt: 10500, isLim: 2100, isFuse: true },
+    gG80: { lbl: 'gG 80 А', in: 80, lo: 0, hi: 0, i2tMelt: 22000, isLim: 3700, isFuse: true }
+  };
+  const D2_MAP = {
+    C16: { lbl: 'C16', in: 16, lo: 80, hi: 160 },
+    B16: { lbl: 'B16', in: 16, lo: 48, hi: 80  }
+  };
+
+  // Approximate C16 class 3 total let-through I2t(I_kA): 1.5 kA -> 5800, 3.0 kA -> 15500
+  function c16LetThrough(iA){
+    const ik = iA / 1000;
+    return 3200 * Math.pow(Math.max(0.1, ik), 1.43);
+  }
+
+  const state = {
+    d1: 'C32',
+    d2: 'C16',
+    iFault: 1200
+  };
+
+  function fmt(v, d){
+    const dec = d === undefined ? 1 : d;
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+  function fmtInt(v){
+    return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach((p, i) => p.classList.toggle('active', String(i) === idx));
+      renderPlots();
+    });
+  });
+
+  // View switch EM / E3
+  document.getElementById('vbtn-em').addEventListener('click', () => {
+    document.getElementById('vbtn-em').classList.add('active');
+    document.getElementById('vbtn-e3').classList.remove('active');
+    document.getElementById('svg-em').style.display = '';
+    document.getElementById('svg-e3').style.display = 'none';
+  });
+  document.getElementById('vbtn-e3').addEventListener('click', () => {
+    document.getElementById('vbtn-e3').classList.add('active');
+    document.getElementById('vbtn-em').classList.remove('active');
+    document.getElementById('svg-e3').style.display = '';
+    document.getElementById('svg-em').style.display = 'none';
+  });
+
+  function updateScheme(){
+    const d1 = D1_MAP[state.d1];
+    const d2 = D2_MAP[state.d2];
+    const I = state.iFault;
+    const isOvl = I < d2.lo;
+
+    let d1Trips = false;
+    let ratioText = '';
+    let isText = '';
+    if(isOvl){
+      d1Trips = I >= 1.45 * d1.in;
+      ratioText = fmt(I / d1.in, 2) + '·In';
+      isText = 'Перегрузка (тепл. зона)';
+    } else if(d1.isFuse){
+      const i2tC16 = c16LetThrough(I);
+      d1Trips = i2tC16 >= d1.i2tMelt;
+      ratioText = 'запас ' + fmt(d1.i2tMelt / i2tC16, 2) + '×';
+      isText = 'I²tпл = ' + fmtInt(d1.i2tMelt) + ' А²·с';
+    } else {
+      d1Trips = I >= d1.lo && I > d1.isLim || I >= d1.hi;
+      if(I >= d1.lo && I < d1.hi) d1Trips = true; // risk zone
+      ratioText = fmt(I / d1.in, 1) + '·In';
+      isText = 'Is ≈ ' + fmtInt(d1.isLim) + ' А';
+    }
+
+    const selective = !d1Trips;
+
+    // EM SVG updates
+    document.getElementById('em-tag').textContent = d1.lbl + ' → ' + d2.lbl + ' · I = ' + fmtInt(I) + ' А';
+    document.getElementById('em-d1-lbl').textContent = (d1.isFuse ? 'D1: FU1 (' : 'D1: QF1 (') + d1.lbl + ')';
+    document.getElementById('em-d1-zone').textContent = d1.isFuse ? ('I²tпл = ' + fmtInt(d1.i2tMelt) + ' А²·с') : ('Iэм = ' + d1.lo + '–' + d1.hi + ' А');
+    document.getElementById('em-d1-st').textContent = selective ? 'В РАБОТЕ (' + ratioText + ')' : 'ОТКЛЮЧЁН (' + ratioText + ')';
+    document.getElementById('em-d1-st').setAttribute('fill', selective ? '#1D5B37' : '#9B1C1C');
+    document.getElementById('em-d1-box').setAttribute('fill', selective ? '#EFF6F1' : '#FDF2F2');
+    document.getElementById('em-d1-box').setAttribute('stroke', selective ? '#1D5B37' : '#9B1C1C');
+
+    document.getElementById('em-ok-box').setAttribute('fill', selective ? '#EFF6F1' : '#FDF2F2');
+    document.getElementById('em-ok-box').setAttribute('stroke', selective ? '#1D5B37' : '#9B1C1C');
+    document.getElementById('em-ok-st').textContent = selective ? 'РАБОТАЕТ' : 'ПОГАС!';
+    document.getElementById('em-ok-st').setAttribute('fill', selective ? '#1D5B37' : '#9B1C1C');
+
+    document.getElementById('em-d2-lbl').textContent = 'D2: QF2 (' + d2.lbl + ')';
+    document.getElementById('em-d2-zone').textContent = 'Iэм = ' + d2.lo + '–' + d2.hi + ' А';
+    document.getElementById('em-d2-st').textContent = (I >= 1.45 * d2.in ? 'ОТКЛЮЧЁН (' : 'НОРМА (') + fmt(I / d2.in, 1) + '·In)';
+    document.getElementById('em-fault-lbl').textContent = (isOvl ? 'Перегрузка: ' : 'КЗ: ') + fmtInt(I) + ' А';
+
+    // Log axis x mapping [20..3500] -> [444..782]
+    const mapX = val => 444 + ((Math.log10(Math.max(20, Math.min(3500, val))) - Math.log10(20)) / (Math.log10(3500) - Math.log10(20))) * 338;
+    const cx = mapX(I);
+    document.getElementById('em-cur-line').setAttribute('x1', cx);
+    document.getElementById('em-cur-line').setAttribute('x2', cx);
+    document.getElementById('em-cur-dot').setAttribute('cx', cx);
+    document.getElementById('em-cur-txt').setAttribute('x', Math.min(735, Math.max(495, cx)));
+    document.getElementById('em-cur-txt').textContent = 'I = ' + fmtInt(I) + ' А (' + (selective ? 'селективно' : 'выбивает оба!') + ')';
+    document.getElementById('em-cur-txt').setAttribute('fill', selective ? '#1D5B37' : '#9B1C1C');
+    document.getElementById('em-is-txt').textContent = isText;
+
+    const i2t10 = I * I * 0.01;
+    const i2tOgr = d1.isFuse ? c16LetThrough(I) : (I * I * 0.005 * 0.5);
+    document.getElementById('em-en-txt').textContent =
+      'I²t(10 мс) = ' + fmtInt(i2t10) + ' А²·с · I²t(откл D2) ≈ ' + fmtInt(i2tOgr) + ' А²·с';
+
+    // E3 SVG updates
+    document.getElementById('e3-d1-qf').style.display = d1.isFuse ? 'none' : '';
+    document.getElementById('e3-d1-fu').style.display = d1.isFuse ? '' : 'none';
+    document.getElementById('e3-d1-lbl').textContent = 'D1: ' + d1.lbl;
+    document.getElementById('e3-d2-lbl').textContent = 'D2: ' + d2.lbl;
+    document.getElementById('e3-ikz-lbl').textContent = 'I = ' + fmtInt(I) + ' А';
+
+    // Metrics
+    document.getElementById('v-ik').textContent = fmtInt(I) + ' А';
+    document.getElementById('v-mode').textContent = isOvl ? 'Тепловая перегрузка' : 'Короткое замыкание';
+    document.getElementById('v-d2').textContent = d2.lbl + ' (' + fmt(I / d2.in, 1) + '·In)';
+    document.getElementById('v-d2-z').textContent = 'Iэм = ' + d2.lo + '–' + d2.hi + ' А';
+    document.getElementById('v-d1').textContent = d1.lbl + ' (' + ratioText + ')';
+    document.getElementById('v-d1-z').textContent = d1.isFuse ? ('I²tпл = ' + fmtInt(d1.i2tMelt)) : ('Iэм = ' + d1.lo + '–' + d1.hi + ' А');
+    document.getElementById('v-sel').textContent = selective ? 'СЕЛЕКТИВНО' : 'НЕСЕЛЕКТИВНО';
+    document.getElementById('v-is').textContent = isText;
+
+    const pill = document.getElementById('pill-main');
+    const mD1 = document.getElementById('m-d1');
+    const mSel = document.getElementById('m-sel');
+    const verd = document.getElementById('verdict-box');
+    pill.className = 'status-pill' + (selective ? '' : ' danger');
+    mD1.className = 'metric ' + (selective ? 'ok' : 'danger');
+    mSel.className = 'metric ' + (selective ? 'ok' : 'danger');
+    verd.className = 'verdict' + (selective ? '' : ' danger');
+
+    if(selective){
+      pill.textContent = 'СЕЛЕКТИВНО (ТОЛЬКО D2)';
+      verd.innerHTML = '<strong>Селективность обеспечена: отключился только ' + d2.lbl + '</strong>' +
+        (isOvl ? ('При перегрузке ' + fmtInt(I) + ' А тепловые зоны не пересекаются (запас ' + fmt(d1.in / d2.in, 2) + '×).') :
+        (d1.isFuse ? ('Интеграл отключения ' + d2.lbl + ' (' + fmtInt(c16LetThrough(I)) + ' А²·с) меньше порога плавления ' + d1.lbl + ' (' + fmtInt(d1.i2tMelt) + ' А²·с).') :
+        ('Ток КЗ ниже порога электромагнитного расцепителя ' + d1.lbl + '.')));
+    } else {
+      pill.textContent = 'НЕСЕЛЕКТИВНО (ОБА ОТКЛЮЧИЛИСЬ)';
+      verd.innerHTML = '<strong>Одновременное срабатывание ' + d2.lbl + ' и ' + d1.lbl + '</strong>' +
+        (d1.isFuse ? ('Энергия отключения ' + d2.lbl + ' (' + fmtInt(c16LetThrough(I)) + ' А²·с) превышает порог плавления ' + d1.lbl + ' (' + fmtInt(d1.i2tMelt) + ' А²·с). Перейдите на gG 80 А.') :
+        ('Ток ' + fmtInt(I) + ' А попадает в зону мгновенного срабатывания обоих автоматов. Поставьте на ввод рубильник, предохранитель gG или селективный аппарат по Прил. A ГОСТ IEC 60947-2-2021.'));
+    }
+
+    // Sync controls
+    document.getElementById('btn-c32').classList.toggle('active', state.d1 === 'C32');
+    document.getElementById('btn-g80').classList.toggle('active', state.d1 === 'gG80');
+    document.getElementById('rng-i').value = String(I);
+    document.getElementById('lbl-i').textContent = fmtInt(I) + ' А';
+    document.getElementById('sel-d1').value = state.d1;
+    document.getElementById('lbl-d1').textContent = d1.lbl;
+    document.getElementById('sel-d2').value = state.d2;
+    document.getElementById('lbl-d2').textContent = d2.lbl;
+  }
+
+  const presets = {
+    t1_kz:     { d1: 'C32',  d2: 'C16', iFault: 1200 },
+    t1_ovl:    { d1: 'C32',  d2: 'C16', iFault: 28   },
+    t3_g63_15: { d1: 'gG63', d2: 'C16', iFault: 1500 },
+    t3_g63_30: { d1: 'gG63', d2: 'C16', iFault: 3000 }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      Object.assign(state, presets[btn.dataset.preset]);
+      updateScheme();
+    });
+  });
+
+  document.getElementById('btn-c32').addEventListener('click', () => { state.d1 = 'C32'; updateScheme(); });
+  document.getElementById('btn-g80').addEventListener('click', () => { state.d1 = 'gG80'; updateScheme(); });
+  document.getElementById('rng-i').addEventListener('input', e => { state.iFault = Number(e.target.value); updateScheme(); });
+  document.getElementById('sel-d1').addEventListener('change', e => { state.d1 = e.target.value; updateScheme(); });
+  document.getElementById('sel-d2').addEventListener('change', e => { state.d2 = e.target.value; updateScheme(); });
+
+  function setupCanvas(id){
+    const cv = document.getElementById(id);
+    if(!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    if(rect.width === 0 || rect.height === 0) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  // Plot 1: Log-log VTC lg t(lg I)
+  function drawVtcPlot(){
+    const c = setupCanvas('cv-vtc');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const iMark = Number(document.getElementById('p2-rng-i').value);
+    const d1Key = document.getElementById('p2-sel-d1').value;
+    const d1 = D1_MAP[d1Key];
+    const minLgI = 1, maxLgI = 3.5; // 10 .. 3162 A
+    const minLgT = -2.3, maxLgT = 3.6; // 0.005 .. 4000 s
+
+    const xOf = I => pad.l + ((Math.log10(I) - minLgI) / (maxLgI - minLgI)) * pw;
+    const yOf = t => pad.t + ph - ((Math.log10(t) - minLgT) / (maxLgT - minLgT)) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    [0.01, 0.1, 1, 10, 100, 1000].forEach(t => {
+      const y = yOf(t);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(t < 1 ? fmt(t, t === 0.01 ? 2 : 1) + ' с' : t + ' с', pad.l - 5, y + 3);
+    });
+    [10, 30, 100, 300, 1000, 3000].forEach(I => {
+      const x = xOf(I);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(String(I), x, h - 22);
+    });
+
+    function drawCurve(inA, loA, hiA, col){
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let started = false;
+      for(let lg = 1.05; lg <= 3.5; lg += 0.02){
+        const I = Math.pow(10, lg);
+        if(I < 1.13 * inA) continue;
+        let t;
+        if(I >= hiA) t = 0.01;
+        else if(I >= loA) t = 0.01 + (hiA - I) / (hiA - loA) * 0.02;
+        else {
+          const k = I / inA;
+          t = Math.min(3600, 35 / Math.pow(Math.max(0.15, k - 1.08), 2.1));
+        }
+        const x = xOf(I), y = yOf(Math.max(0.006, t));
+        if(!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    drawCurve(16, 80, 160, '#1D5B37');
+    drawCurve(d1.in, d1.lo, d1.hi, '#9B1C1C');
+
+    // Marker
+    const mx = xOf(iMark);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke(); ctx.restore();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ток в цепи I, А (логарифмическая шкала)', pad.l + pw / 2, h - 6);
+
+    ctx.fillStyle = '#1D5B37'; ctx.fillRect(pad.l + 8, 7, 12, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.textAlign = 'left'; ctx.fillText('C16 (нижний)', pad.l + 24, 12);
+    ctx.fillStyle = '#9B1C1C'; ctx.fillRect(pad.l + 122, 7, 12, 3);
+    ctx.fillStyle = '#1A1D20'; ctx.fillText(d1.lbl + ' (верхний)', pad.l + 138, 12);
+
+    document.getElementById('p2-i-val').textContent = fmtInt(iMark) + ' А';
+    document.getElementById('p2-d1-val').textContent = d1.lbl;
+    document.getElementById('p2-eq-vtc').textContent =
+      iMark < 80 ? ('При I = ' + fmtInt(iMark) + ' А (перегрузка): тепловые ветви разделены → селективно.') :
+      (iMark < d1.lo ? ('При I = ' + fmtInt(iMark) + ' А: C16 в мгновенной зоне, ' + d1.lbl + ' ещё на тепловой ветви → селективно.') :
+      ('При I = ' + fmtInt(iMark) + ' А: оба аппарата на полке ~10 мс → риск одновременного отключения!'));
+  }
+
+  // Plot 2: Electromagnetic bands
+  function drawBandsPlot(){
+    const c = setupCanvas('cv-bands');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 56, r: 16, t: 20, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const bi = Number(document.getElementById('p2-rng-bi').value);
+    const items = [
+      { lbl: 'B16', lo: 48,  hi: 80,  col: '#1D5B37' },
+      { lbl: 'C16', lo: 80,  hi: 160, col: '#1E3A5F' },
+      { lbl: 'C32', lo: 160, hi: 320, col: '#8A530B' },
+      { lbl: 'C40', lo: 200, hi: 400, col: '#8A6B3B' },
+      { lbl: 'D40', lo: 400, hi: 800, col: '#9B1C1C' }
+    ];
+    const maxI = 1000;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let i = 0; i <= 1000; i += 200){
+      const x = pad.l + (i / maxI) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(String(i), x, h - 22);
+    }
+
+    const rowH = ph / items.length;
+    items.forEach((it, idx) => {
+      const y = pad.t + idx * rowH + rowH * 0.22;
+      const bh = rowH * 0.56;
+      const x1 = pad.l + (it.lo / maxI) * pw;
+      const x2 = pad.l + (it.hi / maxI) * pw;
+      ctx.fillStyle = it.col;
+      ctx.globalAlpha = 0.22;
+      ctx.fillRect(x1, y, x2 - x1, bh);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = it.col; ctx.lineWidth = 1.8;
+      ctx.strokeRect(x1, y, x2 - x1, bh);
+
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(it.lbl, pad.l - 8, y + bh * 0.68);
+      ctx.fillStyle = it.col; ctx.textAlign = 'left'; ctx.font = '10px Consolas,monospace';
+      ctx.fillText(it.lo + '–' + it.hi + ' А', x2 + 6, y + bh * 0.68);
+    });
+
+    const mx = pad.l + (bi / maxI) * pw;
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ток мгновенного расцепления, А (ГОСТ IEC 60898-1-2020)', pad.l + pw / 2, h - 6);
+    document.getElementById('p2-bi-val').textContent = fmtInt(bi) + ' А';
+  }
+
+  // Plot 3: Zmax bars for B16, C40, D40 (Task 2)
+  function drawZmaxPlot(){
+    const c = setupCanvas('cv-zmax');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 54, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const zFact = Number(document.getElementById('p3-rng-z').value);
+    const items = [
+      { lbl: 'B16 (80 А)',  z: 2.731, col: '#1D5B37' },
+      { lbl: 'C40 (400 А)', z: 0.546, col: '#1E3A5F' },
+      { lbl: 'D40 (800 А)', z: 0.273, col: '#9B1C1C' }
+    ];
+    const maxZ = 3.0;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let z = 0; z <= 3.0; z += 0.5){
+      const y = pad.t + ph - (z / maxZ) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(z, 1) + ' Ом', pad.l - 6, y + 4);
+    }
+
+    const gW = pw / 3;
+    const bW = Math.min(54, gW * 0.48);
+    items.forEach((it, idx) => {
+      const cx = pad.l + idx * gW + gW / 2;
+      const bh = (it.z / maxZ) * ph;
+      ctx.fillStyle = it.col;
+      ctx.fillRect(cx - bW / 2, pad.t + ph - bh, bW, bh);
+      ctx.fillStyle = '#1A1D20'; ctx.font = '700 11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(it.z, 3) + ' Ом', cx, pad.t + ph - bh - 6);
+      ctx.fillText(it.lbl, cx, h - 20);
+    });
+
+    // Fact Z line
+    const yf = pad.t + ph - (Math.min(maxZ, zFact) / maxZ) * ph;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#8A530B'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yf); ctx.lineTo(w - pad.r, yf); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#8A530B'; ctx.textAlign = 'right'; ctx.font = '700 11px Consolas,monospace';
+    ctx.fillText('Факт. Zпетли = ' + fmt(zFact, 2) + ' Ом', w - pad.r - 4, yf - 5);
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    document.getElementById('p3-z-val').textContent = fmt(zFact, 2) + ' Ом';
+    const d40Ok = zFact <= 0.273;
+    document.getElementById('p3-d40-st').textContent = d40Ok ? 'ПРОХОДИТ' : 'НЕ ПРОХОДИТ';
+    document.getElementById('p3-z-note').textContent =
+      'При Z = ' + fmt(zFact, 2) + ' Ом: C40 ' + (zFact <= 0.546 ? 'проходит' : 'НЕ проходит') + ', D40 ' + (d40Ok ? 'проходит' : 'отказывает (≤ 0,273 Ом)!');
+  }
+
+  // Plot 4: Energetic selectivity gG 63 / 80 vs C16 (Task 3)
+  function drawI2tPlot(){
+    const c = setupCanvas('cv-i2t');
+    if(!c) return;
+    const { ctx, w, h } = c;
+    const pad = { l: 58, r: 16, t: 24, b: 40 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.clearRect(0, 0, w, h);
+
+    const ik = Number(document.getElementById('p3-rng-ik').value);
+    const gg = Number(document.getElementById('p3-sel-gg').value);
+    const melt = gg === 63 ? 10500 : 22000;
+    const maxI = 4.5;
+    const maxE = 32000;
+
+    ctx.strokeStyle = '#E8E3D9'; ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas,monospace'; ctx.fillStyle = '#525860';
+    for(let e = 0; e <= 30000; e += 6000){
+      const y = pad.t + ph - (e / maxE) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(fmt(e / 1000, 0) + ' кА²·с', pad.l - 5, y + 4);
+    }
+    for(let i = 0; i <= 4.5; i += 0.5){
+      const x = pad.l + (i / maxI) * pw;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(fmt(i, 1), x, h - 22);
+    }
+
+    // Cable 1.5 mm2 Cu PVC limit = 29 756
+    const yCab = pad.t + ph - (29756 / maxE) * ph;
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#767D87'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yCab); ctx.lineTo(w - pad.r, yCab); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#525860'; ctx.textAlign = 'right'; ctx.fillText('Кабель 1,5 мм² Cu PVC (29,8 кА²·с)', w - pad.r - 4, yCab - 3);
+
+    // gG 63 and gG 80 melting lines
+    [
+      { val: 10500, lbl: 'gG 63 А (10,5 кА²·с)', col: '#8A530B' },
+      { val: 22000, lbl: 'gG 80 А (22,0 кА²·с)', col: '#1D5B37' }
+    ].forEach(ln => {
+      const y = pad.t + ph - (ln.val / maxE) * ph;
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = ln.col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = ln.col; ctx.textAlign = 'left'; ctx.fillText(ln.lbl, pad.l + 6, y - 4);
+    });
+
+    // C16 let-through curve
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let i = 0.2; i <= maxI; i += 0.1){
+      const e = c16LetThrough(i * 1000);
+      const x = pad.l + (i / maxI) * pw;
+      const y = pad.t + ph - (Math.min(maxE, e) / maxE) * ph;
+      if(i === 0.2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const curE = c16LetThrough(ik * 1000);
+    const mx = pad.l + (ik / maxI) * pw;
+    const my = pad.t + ph - (Math.min(maxE, curE) / maxE) * ph;
+    ctx.fillStyle = curE < melt ? '#1D5B37' : '#9B1C1C';
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(w - pad.r, pad.t + ph); ctx.stroke();
+
+    ctx.fillStyle = '#525860'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ожидаемый ток короткого замыкания Iкз, кА', pad.l + pw / 2, h - 6);
+
+    const kMarg = melt / curE;
+    document.getElementById('p3-ik-val').textContent = fmt(ik, 1) + ' кА';
+    document.getElementById('p3-gg-val').textContent = 'gG ' + gg + ' А (' + fmtInt(melt) + ')';
+    document.getElementById('p3-eq-i2t').textContent =
+      'Iкз = ' + fmt(ik, 1) + ' кА: C16 ≈ ' + fmtInt(curE) + ' А²·с ' + (curE < melt ? '<' : '>') +
+      ' gG ' + gg + ' А (' + fmtInt(melt) + ', запас ' + fmt(kMarg, 2) + '× — ' + (curE < melt ? 'СЕЛЕКТИВНО' : 'ВСТАВКА ПЛАВИТСЯ!') + ')';
+  }
+
+  function renderPlots(){
+    drawVtcPlot();
+    drawBandsPlot();
+    drawZmaxPlot();
+    drawI2tPlot();
+  }
+
+  document.getElementById('p2-rng-i').addEventListener('input', drawVtcPlot);
+  document.getElementById('p2-sel-d1').addEventListener('change', drawVtcPlot);
+  document.getElementById('p2-rng-bi').addEventListener('input', drawBandsPlot);
+  document.getElementById('p3-rng-z').addEventListener('input', drawZmaxPlot);
+  document.getElementById('p3-rng-ik').addEventListener('input', drawI2tPlot);
+  document.getElementById('p3-sel-gg').addEventListener('change', drawI2tPlot);
+  window.addEventListener('resize', renderPlots);
+
+  updateScheme();
+  renderPlots();
+})();
+</script>
+</body>
+</html>

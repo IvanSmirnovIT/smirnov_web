@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 26 — Как работает УЗО (ВДТ) изнутри | Интерактивный стенд 0,4 кВ</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --paper: #FFFFFF;
+    --paper-alt: #FAF9F5;
+    --header-bg: #15261F;
+    --ink: #1A1D20;
+    --ink-muted: #525860;
+    --ink-light: #767D87;
+    --accent: #15261F;
+    --brass: #8A6B3B;
+    --brass-soft: #F3EDE0;
+    --rule: #DCD6CA;
+    --rule-strong: #BEB6A6;
+    --navy: #1E3A5F;
+    --ok: #1D5B37;
+    --ok-bg: #EFF6F1;
+    --warn: #8A530B;
+    --warn-bg: #FBF5EA;
+    --danger: #9B1C1C;
+    --danger-bg: #FDF2F2;
+    --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+    --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-mono: "Consolas", "JetBrains Mono", "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--header-bg);
+    color: #F6F4EF;
+    border-bottom: 2px solid var(--brass);
+    padding: 12px 24px;
+  }
+  .topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    display: inline-block;
+    color: #F6F4EF;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border: 1px solid rgba(246, 244, 239, 0.35);
+    border-radius: 2px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--brass);
+  }
+  .brand-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #D5C29E;
+  }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .norm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .norm-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #EAE4D7;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(213, 194, 158, 0.35);
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+
+  /* Page container */
+  .wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+  }
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brass);
+    margin-bottom: 4px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .hero-lead {
+    color: var(--ink-muted);
+    font-size: 14px;
+    max-width: 1050px;
+  }
+
+  /* Tabs bar */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 2px solid var(--rule-strong);
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--paper-alt);
+    color: var(--ink-muted);
+    border: 1px solid var(--rule);
+    border-bottom: none;
+    border-radius: 2px 2px 0 0;
+    padding: 9px 16px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    top: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn .sec-num {
+    font-family: var(--font-serif);
+    color: var(--brass);
+    margin-right: 6px;
+  }
+  .tab-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .tab-btn.active {
+    background: var(--paper);
+    color: var(--accent);
+    border-color: var(--rule-strong);
+    border-top: 2px solid var(--accent);
+    border-bottom: 2px solid var(--paper);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Grid layout */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .grid-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Cards & frames */
+  .card, .fig-frame {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(26, 29, 32, 0.04);
+  }
+  .card { padding: 16px 18px; }
+  .card + .card { margin-top: 14px; }
+
+  .fig-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .fig-title {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    text-transform: uppercase;
+  }
+  .status-ok { color: var(--ok); background: var(--ok-bg); border-color: #B9D9C5; }
+  .status-warn { color: var(--warn); background: var(--warn-bg); border-color: #E3CB9F; }
+  .status-danger { color: var(--danger); background: var(--danger-bg); border-color: #E5B4B4; }
+
+  .svg-wrap {
+    background: #FFFFFF;
+    padding: 10px;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .svg-node { cursor: pointer; }
+  .svg-node:hover .node-hl { stroke: var(--brass); stroke-width: 2; }
+
+  /* Inspector */
+  .inspector {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--navy);
+    border-radius: 2px;
+  }
+  .inspector-title {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .inspector-body {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* Metrics strip */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .metric-card {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 10px 12px;
+  }
+  .metric-label {
+    font-size: 11.5px;
+    color: var(--ink-light);
+    margin-bottom: 3px;
+  }
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .metric-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Controls */
+  .block-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .presets {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .preset-btn {
+    text-align: left;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 8px 11px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .preset-btn:hover { background: var(--brass-soft); border-color: var(--brass); }
+  .preset-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  .preset-btn small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.8;
+    margin-top: 1px;
+  }
+
+  .seg-group {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .seg-btn {
+    flex: 1;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 7px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .action-btn {
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .action-btn:hover { background: var(--brass-soft); }
+  .action-btn.primary {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .action-btn.primary:hover { background: #213A2F; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .toggle-row input { width: 15px; height: 15px; accent-color: var(--danger); cursor: pointer; }
+
+  /* Verdict box */
+  .verdict {
+    padding: 12px 14px;
+    border-radius: 2px;
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--ok);
+    background: var(--ok-bg);
+    margin: 12px 0;
+  }
+  .verdict.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .verdict.danger { border-left-color: var(--danger); background: var(--danger-bg); }
+  .verdict-head {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .verdict p { font-size: 13px; color: var(--ink); }
+
+  /* Progressive disclosure */
+  details.adv-box {
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: var(--paper-alt);
+    margin-top: 10px;
+  }
+  details.adv-box summary {
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink);
+    user-select: none;
+  }
+  .adv-body {
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  /* Range sliders */
+  .ctrl-row {
+    margin-bottom: 10px;
+  }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .ctrl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .ctrl-label { color: var(--ink-muted); font-weight: 500; }
+  .ctrl-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--navy);
+    cursor: pointer;
+  }
+  select.ctrl-select {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: var(--paper);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* Canvas plots */
+  .plot-wrap {
+    background: #FFFFFF;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+  canvas.plot {
+    display: block;
+    width: 100%;
+    height: 310px;
+  }
+
+  /* Equations */
+  .equation {
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--brass);
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin: 10px 0 12px;
+  }
+  .eq-math {
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .eq-note {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Academic booktabs tables */
+  table.acad {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 10px 0 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.acad thead tr {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper-alt);
+  }
+  table.acad th {
+    text-align: left;
+    padding: 8px 10px;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  table.acad td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    color: var(--ink);
+  }
+  table.acad tbody tr:last-child td {
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  /* Reference § 4 */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .ref-full { grid-column: 1 / -1; }
+  ol.check-list {
+    padding-left: 20px;
+  }
+  ol.check-list li {
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  ol.check-list li strong { color: var(--accent); }
+
+  .thesis-box {
+    background: var(--brass-soft);
+    border: 1px solid #D3C3A3;
+    border-left: 4px solid var(--brass);
+    border-radius: 2px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .safety-box {
+    background: var(--danger-bg);
+    border: 1px solid #E5B4B4;
+    border-left: 4px solid var(--danger);
+    border-radius: 2px;
+    padding: 12px 15px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .safety-box strong { color: var(--danger); }
+
+  .src-list {
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .src-list li { margin-bottom: 5px; }
+  .src-list a { color: var(--navy); text-decoration: underline; }
+
+  .bridge-bar {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .inline-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 10px 12px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+
+  .kv-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    padding: 8px 10px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+
+  @media (max-width: 1020px) {
+    .grid-main, .grid-two, .ref-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 14px 12px 36px; }
+    .inline-controls { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Электроснабжение 0,4 кВ · Блок III · Аппараты защиты</div>
+        <div class="brand-title">Лекция № 26. Как работает УЗО (ВДТ) изнутри</div>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ IEC 61008-1-2020</span>
+      <span class="norm-tag">СП 256 Изм. № 9 (2026)</span>
+      <span class="norm-tag">ГОСТ Р 70646.1-2023</span>
+      <span class="norm-tag">ГОСТ IEC 62423-2013</span>
+      <span class="norm-tag">ГОСТ Р 50571.4.41-2022</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-kicker">Интерактивное расчётно-графическое приложение · Срез нормативов 2026 г.</div>
+    <h1>Внутреннее устройство ВДТ (УЗО): ТТНП, поляризованное реле, VD против VI и ослепление DC</h1>
+    <p class="hero-lead">
+      Выключатель дифференциального тока <strong>ВДТ (УЗО)</strong> не ограничивает ток через человека до 30 мА: оно взвешивает баланс токов по первому закону Кирхгофа внутри тороидального трансформатора ТТНП, сбрасывает предварительно взведённую пружину слабым импульсом поляризованного реле и спасает за счёт быстрого времени отключения (≤ 40 мс при 5·I<sub>Δn</sub>).
+    </p>
+  </div>
+
+  <nav class="tabs-bar" role="tablist" aria-label="Разделы стенда">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="0"><span class="sec-num">§ 1</span>Схема Э3 ВДТ (УЗО)</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="1"><span class="sec-num">§ 2</span>Времена, AC-1…AC-4 и ТЕСТ</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="2"><span class="sec-num">§ 3</span>Перекос фаз и DC-насыщение</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="3"><span class="sec-num">§ 4</span>Справочник и нормы 2026</button>
+  </nav>
+
+  <!-- ==================== § 1: Схема Э3 ВДТ (УЗО) ==================== -->
+  <section id="panel-0" class="panel active" role="tabpanel">
+    <div class="grid-main">
+      <div>
+        <div class="fig-frame">
+          <div class="fig-header">
+            <div class="fig-title">Принципиальная многолинейная схема Э3 внутреннего устройства ВДТ (УЗО) QD1 (ГОСТ 2.702, 2.755, 2.756)</div>
+            <span id="statusPill" class="status-pill status-ok">НОРМА · ЗАМКНУТ</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="rcdSvg" viewBox="0 0 860 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Принципиальная схема Э3 внутреннего устройства ВДТ">
+              <defs>
+                <marker id="arrBrown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C4A21"/>
+                </marker>
+                <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1E4E8C"/>
+                </marker>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9B1C1C"/>
+                </marker>
+                <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1E3A5F"/>
+                </marker>
+              </defs>
+
+              <!-- Белое поле и внутренняя рамка чертежа ГОСТ 2.303-68 -->
+              <rect x="6" y="6" width="848" height="548" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+
+              <!-- Граница корпуса ВДТ (QD1) -->
+              <rect x="115" y="34" width="445" height="360" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1" stroke-dasharray="7 4"/>
+              <text x="125" y="52" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#15261F">QD1 — ВДТ (УЗО) 40 А / 30 мА</text>
+              <text id="svgModeTag" x="322" y="52" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1E3A5F">ТИП A · ЭЛЕКТРОМЕХАНИКА (VD)</text>
+
+              <!-- Вводные шины слева (230 В, 50 Гц) -->
+              <text x="20" y="70" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#525860">Ввод 230 В</text>
+              <text x="20" y="84" font-family="Consolas, monospace" font-size="10.5" fill="#767D87">TN-S / TN-C-S</text>
+
+              <!-- Шина L (коричневый #7C4A21) до контакта -->
+              <line x1="20" y1="120" x2="170" y2="120" stroke="#7C4A21" stroke-width="2.6"/>
+              <text x="22" y="112" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#7C4A21">L</text>
+
+              <!-- Шина N (синий #1E4E8C) до контакта -->
+              <line id="wireNIn1" x1="20" y1="220" x2="72" y2="220" stroke="#1E4E8C" stroke-width="2.6"/>
+              <line id="wireNIn2" x1="94" y1="220" x2="170" y2="220" stroke="#1E4E8C" stroke-width="2.6"/>
+              <line id="wireNBridge" x1="72" y1="220" x2="94" y2="220" stroke="#1E4E8C" stroke-width="2.6"/>
+              <g id="nBreakMark" visibility="hidden">
+                <line x1="72" y1="212" x2="80" y2="228" stroke="#9B1C1C" stroke-width="1.8"/>
+                <line x1="86" y1="212" x2="94" y2="228" stroke="#9B1C1C" stroke-width="1.8"/>
+                <text x="38" y="242" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">ОБРЫВ N</text>
+              </g>
+              <text x="22" y="212" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E4E8C">N</text>
+
+              <!-- Проводник PE (штрихпунктирный зелёный #1D5B37) — ВНЕ корпуса ВДТ и ТТНП! -->
+              <path id="wirePE" d="M 20 422 L 732 422 L 732 280" fill="none" stroke="#1D5B37" stroke-width="2.0" stroke-dasharray="8 2.5 2 2.5"/>
+              <text x="22" y="414" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1D5B37">PE (мимо ТТНП)</text>
+              <!-- Альтернативный ошибочный путь PE через ТТНП (скрыт в норме) -->
+              <path id="wirePEErr" d="M 20 422 L 262 422 L 262 170 L 385 170 L 385 422 L 732 422 L 732 280" fill="none" stroke="#9B1C1C" stroke-width="2.0" stroke-dasharray="6 3" visibility="hidden"/>
+              <text id="peErrLabel" x="268" y="414" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9B1C1C" visibility="hidden">ОШИБКА: PE СКВОЗЬ ТТНП!</text>
+
+              <!-- Узел 1: Силовые контакты QD1 (ГОСТ 2.755-87: косой крест ×, СТРОГО без ⊓ и ⊂) -->
+              <g class="svg-node" data-node="contacts">
+                <rect class="node-hl" x="155" y="96" width="84" height="148" fill="transparent" stroke="transparent"/>
+                <!-- Неподвижные контакты L и N с косым крестом × -->
+                <line x1="166" y1="116" x2="174" y2="124" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="174" y1="116" x2="166" y2="124" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="166" y1="216" x2="174" y2="224" stroke="#1A1D20" stroke-width="1.5"/>
+                <line x1="174" y1="216" x2="166" y2="224" stroke="#1A1D20" stroke-width="1.5"/>
+
+                <!-- Подвижные контакты L и N -->
+                <line id="contactL" x1="170" y1="120" x2="218" y2="120" stroke="#7C4A21" stroke-width="2.2"/>
+                <line id="contactN" x1="170" y1="220" x2="218" y2="220" stroke="#1E4E8C" stroke-width="2.2"/>
+                <circle cx="218" cy="120" r="2.6" fill="#7C4A21"/>
+                <circle cx="218" cy="220" r="2.6" fill="#1E4E8C"/>
+
+                <!-- Механическая связь полюсов и сброса пружины -->
+                <line id="mechLinkVert" x1="194" y1="120" x2="194" y2="310" stroke="#1A1D20" stroke-width="1.0" stroke-dasharray="4 3"/>
+                <text x="160" y="91" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">Контакты ×</text>
+                <text x="152" y="254" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">(без расцеп. I&gt;)</text>
+              </g>
+
+              <!-- Провода L и N после контактов через окно ТТНП к выходу -->
+              <line id="wireLOut" x1="218" y1="120" x2="680" y2="120" stroke="#7C4A21" stroke-width="2.0"/>
+              <line id="wireNOut" x1="218" y1="220" x2="680" y2="220" stroke="#1E4E8C" stroke-width="2.0"/>
+
+              <!-- Точки отвода на кнопку ТЕСТ (до и после ТТНП) -->
+              <circle cx="242" cy="120" r="2.8" fill="#7C4A21"/>
+              <circle cx="430" cy="220" r="2.8" fill="#1E4E8C"/>
+
+              <!-- Узел 2: Тороидальный трансформатор ТТНП + магнитный экран -->
+              <g class="svg-node" data-node="ttnp">
+                <rect class="node-hl" x="285" y="78" width="120" height="190" fill="none" stroke="#767D87" stroke-width="0.9" stroke-dasharray="3 3"/>
+                <text x="292" y="91" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#525860">Магнитный экран</text>
+                <!-- Овал сердечника ТТНП -->
+                <ellipse id="ttnpCore" cx="345" cy="170" rx="34" ry="72" fill="none" stroke="#1A1D20" stroke-width="2.4"/>
+                <ellipse cx="345" cy="170" rx="28" ry="66" fill="none" stroke="#1A1D20" stroke-width="0.9"/>
+                <text x="326" y="174" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1A1D20">ТТНП</text>
+                <!-- Вторичная обмотка w2 внизу тора -->
+                <path d="M 332 241 Q 336 250 340 241 Q 345 250 350 241 Q 354 250 358 241" fill="none" stroke="#1E3A5F" stroke-width="1.6"/>
+                <text x="366" y="256" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E3A5F">w₂</text>
+                <!-- Индикатор магнитных потоков -->
+                <rect x="290" y="138" width="110" height="22" fill="#FFFFFF" fill-opacity="0.9" stroke="none"/>
+                <text id="fluxText" x="345" y="153" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">Φ_L − Φ_N = 0</text>
+              </g>
+
+              <!-- Провода от вторичной обмотки w2 к реле / электронной плате -->
+              <path d="M 332 241 L 332 288 L 310 288" fill="none" stroke="#1E3A5F" stroke-width="1.4"/>
+              <path d="M 358 241 L 358 326 L 310 326" fill="none" stroke="#1E3A5F" stroke-width="1.4"/>
+              <text id="emfLabel" x="365" y="308" font-family="Consolas, monospace" font-size="10.5" fill="#1E3A5F">e₂ = 0,0 мВ</text>
+
+              <!-- Питание L-N для электронного ВДТ (VI) (видно только в режиме VI) -->
+              <g id="viPowerWires" visibility="hidden">
+                <circle cx="268" cy="120" r="2.6" fill="#7C4A21"/>
+                <circle cx="256" cy="220" r="2.6" fill="#1E4E8C"/>
+                <path d="M 268 120 L 268 278" fill="none" stroke="#7C4A21" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <path d="M 256 220 L 256 278" fill="none" stroke="#1E4E8C" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text id="viVoltTag" x="218" y="271" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#1E3A5F">U_LN = 230 В</text>
+              </g>
+
+              <!-- Узел 3: Поляризованное реле (VD) / Электронная плата (VI) -->
+              <g class="svg-node" data-node="relay">
+                <rect id="relayBox" class="node-hl" x="214" y="278" width="96" height="68" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+                <text id="relayTitle" x="262" y="295" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1A1D20">Реле IΔ (VD)</text>
+                <text id="relaySub1" x="262" y="311" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#525860">ПМ + пружина</text>
+                <text id="relaySub2" x="262" y="328" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D5B37">F_уд &gt; F_пр</text>
+                <!-- Штриховая связь от реле к приводу контактов -->
+                <line x1="214" y1="310" x2="194" y2="310" stroke="#1A1D20" stroke-width="1.1" stroke-dasharray="4 3"/>
+                <polygon points="194,306 202,310 194,314" fill="#1A1D20"/>
+              </g>
+
+              <!-- Узел 4: Цепь кнопки ТЕСТ (в обход ТТНП!) с резистором ГОСТ 2.728-74 -->
+              <g class="svg-node" data-node="test">
+                <rect class="node-hl" x="424" y="64" width="124" height="142" fill="transparent" stroke="transparent"/>
+                <!-- Отвод от L до ТТНП -> вверх -> вправо -> R_тест -> SB -> N после ТТНП -->
+                <path id="testWireTop" d="M 242 120 L 242 74 L 460 74 L 460 98" fill="none" stroke="#8A6B3B" stroke-width="1.3"/>
+                <!-- Резистор R_тест (прямоугольник 1:2,5 по ГОСТ 2.728-74) -->
+                <rect x="452" y="98" width="16" height="38" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+                <text id="svgRtestLabel" x="474" y="114" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1A1D20">R_тест</text>
+                <text id="svgRtestVal" x="474" y="128" font-family="Consolas, monospace" font-size="10" fill="#525860">5,1 кОм</text>
+
+                <line x1="460" y1="136" x2="460" y2="154" stroke="#8A6B3B" stroke-width="1.3"/>
+                <!-- Кнопка SB (ТЕСТ) — ГОСТ 2.755-87 без пустых кружков -->
+                <line id="testSwitchBlade" x1="460" y1="154" x2="473" y2="178" stroke="#1A1D20" stroke-width="1.6"/>
+                <line x1="460" y1="180" x2="460" y2="220" stroke="#8A6B3B" stroke-width="1.3"/>
+                <line x1="460" y1="220" x2="430" y2="220" stroke="#8A6B3B" stroke-width="1.3"/>
+                <text x="478" y="168" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#8A6B3B">SB «ТЕСТ»</text>
+                <text id="svgItestVal" x="478" y="182" font-family="Consolas, monospace" font-size="10" fill="#525860">I = 0,0 мА</text>
+              </g>
+
+              <!-- Нагрузка (потребитель) справа -->
+              <g class="svg-node" data-node="load">
+                <rect class="node-hl" x="676" y="102" width="112" height="178" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="732" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#1A1D20">Электроприёмник</text>
+                <text x="732" y="137" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#525860">Класс I (ОПЧ)</text>
+                <!-- Внутренний резистор нагрузки R_н -->
+                <line x1="680" y1="120" x2="704" y2="120" stroke="#7C4A21" stroke-width="1.8"/>
+                <line x1="704" y1="120" x2="704" y2="152" stroke="#7C4A21" stroke-width="1.6"/>
+                <rect x="696" y="152" width="16" height="40" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+                <text x="718" y="176" font-family="Consolas, monospace" font-size="10.5" fill="#1A1D20">Z_н</text>
+                <line x1="704" y1="192" x2="704" y2="220" stroke="#1E4E8C" stroke-width="1.6"/>
+                <line x1="680" y1="220" x2="704" y2="220" stroke="#1E4E8C" stroke-width="1.8"/>
+                <!-- Знак ОПЧ (корпус с косой штриховкой по ГОСТ 2.721-74) -->
+                <line x1="720" y1="280" x2="744" y2="280" stroke="#1D5B37" stroke-width="1.6"/>
+                <line x1="724" y1="280" x2="720" y2="286" stroke="#1D5B37" stroke-width="1.2"/>
+                <line x1="732" y1="280" x2="728" y2="286" stroke="#1D5B37" stroke-width="1.2"/>
+                <line x1="740" y1="280" x2="736" y2="286" stroke="#1D5B37" stroke-width="1.2"/>
+              </g>
+
+              <!-- Контур утечки через человека на землю (I_Δ) -->
+              <g id="faultGroup" visibility="hidden">
+                <circle cx="622" cy="120" r="3" fill="#9B1C1C"/>
+                <path d="M 622 120 L 622 288" fill="none" stroke="#9B1C1C" stroke-width="1.9" stroke-dasharray="6 3"/>
+                <!-- Резисторы R_h и R_пола (ГОСТ 2.728-74) -->
+                <rect x="614" y="288" width="16" height="36" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1.4"/>
+                <text id="svgRhLabel" x="636" y="303" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">R_h = 1000 Ом</text>
+                <text id="svgRfloorLabel" x="636" y="317" font-family="Consolas, monospace" font-size="10" fill="#9B1C1C">R_пола = 200 Ом</text>
+                <line x1="622" y1="324" x2="622" y2="352" stroke="#9B1C1C" stroke-width="1.9"/>
+                <!-- Знак заземлителя ЗУ (ГОСТ 2.721-74: 3 убывающие черты) -->
+                <line x1="608" y1="352" x2="636" y2="352" stroke="#9B1C1C" stroke-width="1.8"/>
+                <line x1="613" y1="357" x2="631" y2="357" stroke="#9B1C1C" stroke-width="1.6"/>
+                <line x1="618" y1="362" x2="626" y2="362" stroke="#9B1C1C" stroke-width="1.4"/>
+                <text id="svgFaultCurr" x="562" y="274" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9B1C1C">I_Δ = 191,7 мА</text>
+              </g>
+
+              <!-- Живые стрелки и значения токов I_L и I_N -->
+              <g id="currArrows">
+                <line id="arrowL" x1="566" y1="108" x2="606" y2="108" stroke="#7C4A21" stroke-width="1.6" marker-end="url(#arrBrown)"/>
+                <text id="svgIL" x="566" y="102" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#7C4A21">I_L = 10,00 А</text>
+
+                <line id="arrowN" x1="606" y1="234" x2="566" y2="234" stroke="#1E4E8C" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+                <text id="svgIN" x="566" y="250" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E4E8C">I_N = 10,00 А</text>
+              </g>
+
+              <!-- РАСШИФРОВКА УГО ПО ГОСТ РФ (обязательная рамка внизу листа) -->
+              <rect x="18" y="454" width="824" height="88" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.1"/>
+              <line x1="18" y1="474" x2="842" y2="474" stroke="#1A1D20" stroke-width="0.9"/>
+              <text x="28" y="468" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.755-87, 2.756-76, 2.728-74, 2.721-74, 33542-2015)</text>
+
+              <!-- Легенда колонка 1 -->
+              <line x1="30" y1="494" x2="48" y2="494" stroke="#1A1D20" stroke-width="1.6"/>
+              <line x1="45" y1="491" x2="51" y2="497" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="51" y1="491" x2="45" y2="497" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="48" y1="494" x2="68" y2="487" stroke="#1A1D20" stroke-width="1.6"/>
+              <text x="76" y="497" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">Контакт ВДТ (× без расцепителей КЗ/перегрузки)</text>
+
+              <ellipse cx="48" cy="522" rx="14" ry="8" fill="none" stroke="#1A1D20" stroke-width="1.6"/>
+              <text x="76" y="526" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">ТТНП — дифференциальный трансформатор</text>
+
+              <!-- Легенда колонка 2 -->
+              <rect x="342" y="488" width="24" height="10" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+              <text x="374" y="497" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">Резистор R (ГОСТ 2.728-74)</text>
+
+              <rect x="342" y="514" width="24" height="16" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+              <text x="354" y="525" text-anchor="middle" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#1A1D20">IΔ</text>
+              <text x="374" y="526" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">Орган диф. тока (реле VD / плата VI)</text>
+
+              <!-- Легенда колонка 3 -->
+              <line x1="602" y1="493" x2="626" y2="493" stroke="#1A1D20" stroke-width="1.5"/>
+              <line x1="606" y1="497" x2="622" y2="497" stroke="#1A1D20" stroke-width="1.3"/>
+              <line x1="610" y1="501" x2="618" y2="501" stroke="#1A1D20" stroke-width="1.1"/>
+              <text x="634" y="497" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">Заземлитель (ЗУ, ГОСТ 2.721)</text>
+
+              <line x1="602" y1="522" x2="626" y2="522" stroke="#1D5B37" stroke-width="1.8" stroke-dasharray="6 2 1.5 2"/>
+              <text x="634" y="526" font-family="Segoe UI, sans-serif" font-size="10.5" fill="#1A1D20">Защитный проводник PE</text>
+            </svg>
+          </div>
+        </div>
+
+        <div id="nodeInspector" class="inspector">
+          <div class="inspector-title">Инспектор узла схемы — нажмите на элемент чертежа</div>
+          <div class="inspector-body">
+            Нажмите на <strong>ТТНП</strong>, <strong>Контакты ×</strong>, <strong>Реле IΔ</strong>, <strong>кнопку SB «ТЕСТ»</strong> или <strong>Электроприёмник</strong>, чтобы увидеть конструктивные требования и физику узла по Лекции № 26.
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">Ток утечки I<sub>Δ</sub></div>
+            <div id="mIdelta" class="metric-val">0,0 мА</div>
+            <div id="mRatio" class="metric-sub">0,00 × I_Δn</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Поток небаланса Φ<sub>Δ</sub></div>
+            <div id="mFlux" class="metric-val">0,00 о.е.</div>
+            <div id="mEmf" class="metric-sub">e₂ = 0,0 мВ</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Сила удержания F<sub>уд</sub></div>
+            <div id="mForce" class="metric-val">1,00 о.е.</div>
+            <div id="mSpring" class="metric-sub">Пружина F_пр = 0,64</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Время отключения t<sub>откл</sub></div>
+            <div id="mTime" class="metric-val">Не откл.</div>
+            <div id="mNorm" class="metric-sub">ГОСТ IEC 61008-1-2020</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая колонка управления -->
+      <aside>
+        <div class="card">
+          <div class="block-title">Сценарии и задачи Лекции № 26</div>
+          <div class="presets" id="presetList">
+            <button class="preset-btn active" data-preset="normal">
+              1. Штатный режим (баланс Кирхгофа)
+              <small>I_L = I_N = 10,0 А · I_Δ = 0 мА · Φ_Δ = 0</small>
+            </button>
+            <button class="preset-btn" data-preset="test">
+              2. Задача 2: Кнопка «ТЕСТ» (R_тест = 5,1 кОм)
+              <small>U = 230 В → I_тест = 45,1 мА (1,50 × I_Δn)</small>
+            </button>
+            <button class="preset-btn" data-preset="touch">
+              3. Задача 3: Касание фазы на влажном полу
+              <small>R_h = 1000 Ом, R_пола = 200 Ом → 191,7 мА (≤ 40 мс)</small>
+            </button>
+            <button class="preset-btn" data-preset="nbreak_vi">
+              4. Авария: Обрыв N + касание (электроника VI)
+              <small>U_LN = 0 В → плата VI обесточена → ОТКАЗ защиты!</small>
+            </button>
+            <button class="preset-btn" data-preset="pe_err">
+              5. Ошибка монтажа: PE сквозь кольцо ТТНП
+              <small>Ток утечки возвращается через окно → ВДТ ослеплено</small>
+            </button>
+          </div>
+
+          <div class="block-title">Исполнение ВДТ и коммутация</div>
+          <div class="seg-group" id="techSwitch">
+            <button class="seg-btn active" data-tech="VD">Электромеханика (VD)</button>
+            <button class="seg-btn" data-tech="VI">Электроника (VI)</button>
+          </div>
+
+          <div class="action-row">
+            <button id="btnTestPress" class="action-btn" type="button">Нажать «ТЕСТ»</button>
+            <button id="btnReset" class="action-btn primary" type="button">Взвести рычаг QD1</button>
+          </div>
+
+          <label class="toggle-row">
+            <span>Обрыв входного нуля N (U<sub>LN</sub> = 0 В)</span>
+            <input type="checkbox" id="chkNBreak">
+          </label>
+
+          <label class="toggle-row">
+            <span>Касание фазы человеком (R<sub>h</sub> + R<sub>пола</sub>)</span>
+            <input type="checkbox" id="chkFault">
+          </label>
+
+          <div id="verdictBox" class="verdict">
+            <div id="verdictHead" class="verdict-head">НОРМА · БАЛАНС КИРХГОФА ВЫПОЛНЕН</div>
+            <p id="verdictText">Токи I_L и I_N равны и направлены встречно. Магнитный поток в ТТНП скомпенсирован (Φ_Δ = 0), поляризованное реле удерживает якорь за счёт постоянного магнита без потребления энергии.</p>
+          </div>
+
+          <details class="adv-box">
+            <summary>Точная настройка параметров цепи</summary>
+            <div class="adv-body">
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Уставка ВДТ I<sub>Δn</sub></span><span id="valIdn" class="ctrl-val">30 мА</span></div>
+                <select id="selIdn" class="ctrl-select">
+                  <option value="10">10 мА (мокрые зоны)</option>
+                  <option value="30" selected>30 мА (конечные линии, СП 256 п. 10.13)</option>
+                  <option value="100">100 мА (противопожарное)</option>
+                  <option value="300">300 мА (вводное, тип S)</option>
+                </select>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Напряжение сети U</span><span id="valU" class="ctrl-val">230,0 В</span></div>
+                <input type="range" id="rngU" min="40" max="260" step="0.5" value="230">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Ток нагрузки I<sub>нагр</sub></span><span id="valIload" class="ctrl-val">10,0 А</span></div>
+                <input type="range" id="rngIload" min="0" max="40" step="0.5" value="10">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Сопротивление пола R<sub>пола</sub></span><span id="valRfloor" class="ctrl-val">200 Ом</span></div>
+                <input type="range" id="rngRfloor" min="0" max="5000" step="50" value="200">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Резистор кнопки ТЕСТ R<sub>тест</sub></span><span id="valRtest" class="ctrl-val">5,1 кОм</span></div>
+                <input type="range" id="rngRtest" min="3.0" max="10.0" step="0.1" value="5.1">
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-head"><span class="ctrl-label">Подмагничивание гладким DC (I<sub>DC</sub>)</span><span id="valIdc1" class="ctrl-val">0,0 мА</span></div>
+                <input type="range" id="rngIdc1" min="0" max="20" step="0.5" value="0">
+              </div>
+              <label class="toggle-row" style="margin-top:8px;margin-bottom:0;">
+                <span>Ошибка монтажа: PE пропущен через ТТНП</span>
+                <input type="checkbox" id="chkPeErr">
+              </label>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== § 2: Времена отключения, AC-1..AC-4 и ТЕСТ ==================== -->
+  <section id="panel-1" class="panel" role="tabpanel">
+    <div class="grid-two">
+      <!-- График 2.1: Зоны ГОСТ Р 70646.1-2023 + ВТХ ВДТ ГОСТ IEC 61008-1-2020 -->
+      <article class="card">
+        <div class="block-title">График 2.1. Зоны AC-1…AC-4 (ГОСТ Р 70646.1-2023) и время отключения ВДТ (Задача 3)</div>
+        <div class="plot-wrap">
+          <canvas id="canvasTimeZones" class="plot" aria-label="Время-токовая диаграмма зон AC-1..AC-4 и пределов ВДТ"></canvas>
+        </div>
+        <div class="inline-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Сопротивление тела R<sub>h</sub></span><span id="valRh2" class="ctrl-val">1000 Ом</span></div>
+            <input type="range" id="rngRh2" min="500" max="3000" step="50" value="1000">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Сопротивление пола R<sub>пола</sub></span><span id="valRf2" class="ctrl-val">200 Ом</span></div>
+            <input type="range" id="rngRf2" min="0" max="5000" step="50" value="200">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Выдержка ВДТ (ГОСТ IEC 61008-1-2020)</span><span id="valDelay2" class="ctrl-val">Общий</span></div>
+            <select id="selDelay2" class="ctrl-select">
+              <option value="G0" selected>Общий тип (без задержки)</option>
+              <option value="GSI">Кратковременная задержка G / SI (≥ 10 мс)</option>
+              <option value="S">Селективный тип S (ввод 100/300 мА)</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Уставка I<sub>Δn</sub></span><span id="valIdn2" class="ctrl-val">30 мА</span></div>
+            <select id="selIdn2" class="ctrl-select">
+              <option value="10">10 мА</option>
+              <option value="30" selected>30 мА</option>
+              <option value="100">100 мА</option>
+              <option value="300">300 мА</option>
+            </select>
+          </div>
+        </div>
+        <div id="task3Summary" class="kv-line"></div>
+        <div class="equation">
+          <div class="eq-math">I<sub>h</sub> = U / (R<sub>h</sub> + R<sub>пола</sub>) = 230 / (1000 + 200) = 191,7 мА &nbsp;⇒&nbsp; I<sub>h</sub> / I<sub>Δn</sub> = 6,39 &gt; 5 &nbsp;⇒&nbsp; t<sub>откл,max</sub> ≤ 0,04 с (40 мс)</div>
+          <div class="eq-note">Задача 3 конспекта: ВДТ не ограничивает ток до 30 мА — оно разрывает цепь быстрее уязвимой фазы зубца T (100–200 мс), уводя точку левее кривой фибрилляции c1 (ГОСТ Р 70646.1-2023).</div>
+        </div>
+      </article>
+
+      <!-- График 2.2: Формула Максвелла (поляризованное реле) + Кнопка ТЕСТ (Задача 2) -->
+      <article class="card">
+        <div class="block-title">График 2.2. Поляризованное реле (формула Максвелла) и ток кнопки «ТЕСТ» (Задача 2)</div>
+        <div class="seg-group" id="plot2ModeSwitch">
+          <button class="seg-btn active" data-p2="test">Задача 2: Ток кнопки «ТЕСТ» I<sub>тест</sub>(U)</button>
+          <button class="seg-btn" data-p2="relay">Реле: Сила удержания F<sub>уд</sub>(Φ<sub>к</sub>)</button>
+        </div>
+        <div class="plot-wrap">
+          <canvas id="canvasRelayTest" class="plot" aria-label="График кнопки ТЕСТ и формулы Максвелла"></canvas>
+        </div>
+        <div class="inline-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Напряжение сети U</span><span id="valU2" class="ctrl-val">230,0 В</span></div>
+            <input type="range" id="rngU2" min="160" max="260" step="0.5" value="230">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Резистор R<sub>тест</sub></span><span id="valRt2" class="ctrl-val">5,1 кОм</span></div>
+            <input type="range" id="rngRt2" min="3.0" max="10.0" step="0.1" value="5.1">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Размагничивающий поток Φ<sub>к</sub> / Φ<sub>пм</sub></span><span id="valPhik" class="ctrl-val">0,20 о.е.</span></div>
+            <input type="range" id="rngPhik" min="0" max="0.55" step="0.01" value="0.20">
+          </div>
+          <div class="ctrl-row" style="display:flex;align-items:flex-end;gap:6px;">
+            <button type="button" class="action-btn" id="btnU195">−15% (195,5 В)</button>
+            <button type="button" class="action-btn" id="btnU230">230 В</button>
+            <button type="button" class="action-btn" id="btnU253">+10% (253 В)</button>
+          </div>
+        </div>
+        <div id="task2Summary" class="kv-line"></div>
+        <div class="equation">
+          <div class="eq-math">I<sub>тест</sub> = U / R<sub>тест</sub> &nbsp;(38,3 / 45,1 / 49,6 мА при 195,5 / 230 / 253 В); &nbsp; F<sub>уд</sub> = (Φ<sub>пм</sub> − Φ<sub>к</sub>)² / (2·μ₀·S<sub>з</sub>) &lt; F<sub>пр</sub></div>
+          <div class="eq-note">Задача 2: резистор 5,1 кОм гарантирует I<sub>тест</sub> &gt; 30 мА даже при просадке −15% (ГОСТ 29322-2014). Квадратичная зависимость Максвелла позволяет сбросить тугую пружину импульсом в милливатты.</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== § 3: Перекос фаз (Задача 1) и насыщение ТТНП (DC) ==================== -->
+  <section id="panel-2" class="panel" role="tabpanel">
+    <div class="grid-two">
+      <!-- График 3.1: Векторная диаграмма 3Ф ВДТ (Задача 1) -->
+      <article class="card">
+        <div class="block-title">График 3.1. Векторная сумма токов в 3Ф ВДТ при перекосе фаз (Задача 1)</div>
+        <div class="plot-wrap">
+          <canvas id="canvasPhasor" class="plot" aria-label="Векторная диаграмма токов трёхфазного ВДТ"></canvas>
+        </div>
+        <div class="inline-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Ток фазы L1 (I<sub>A</sub>, 0°)</span><span id="valIA" class="ctrl-val">16,0 А</span></div>
+            <input type="range" id="rngIA" min="0" max="40" step="0.5" value="16">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Ток фазы L2 (I<sub>B</sub>, −120°)</span><span id="valIB" class="ctrl-val">10,0 А</span></div>
+            <input type="range" id="rngIB" min="0" max="40" step="0.5" value="10">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Ток фазы L3 (I<sub>C</sub>, +120°)</span><span id="valIC" class="ctrl-val">4,0 А</span></div>
+            <input type="range" id="rngIC" min="0" max="40" step="0.5" value="4">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Утечка мимо ТТНП I<sub>ут</sub></span><span id="valIleak3" class="ctrl-val">0,0 мА</span></div>
+            <input type="range" id="rngIleak3" min="0" max="60" step="1" value="0">
+          </div>
+        </div>
+        <div class="action-row" style="margin-bottom:10px;">
+          <button type="button" class="action-btn" id="btnTask1Preset">Задача 1: 16 / 10 / 4 А (I_ут = 0)</button>
+          <button type="button" class="action-btn" id="btnTask1Fault">Добавить утечку 35 мА</button>
+        </div>
+        <div id="task1Summary" class="kv-line"></div>
+        <div class="equation">
+          <div class="eq-math">I̲<sub>A</sub> + I̲<sub>B</sub> + I̲<sub>C</sub> = 16∠0° + 10∠−120° + 4∠120° = (9,00 − j5,20) А &nbsp;⇒&nbsp; |I̲<sub>N</sub>| = 10,39 А (φ<sub>N</sub> = 150,0°)</div>
+          <div class="eq-note">Задача 1: пока нет утечки мимо кольца, |I̲<sub>A</sub> + I̲<sub>B</sub> + I̲<sub>C</sub> + I̲<sub>N</sub>| = 0,000 А — перекос фаз для ТТНП полностью невидим.</div>
+        </div>
+      </article>
+
+      <!-- График 3.2: Насыщение сердечника ТТНП гладким DC -->
+      <article class="card">
+        <div class="block-title">График 3.2. «Ослепление» сердечника ТТНП гладким постоянным током DC</div>
+        <div class="plot-wrap">
+          <canvas id="canvasSat" class="plot" aria-label="Кривая намагничивания B(H) и падение чувствительности при DC"></canvas>
+        </div>
+        <div class="inline-controls">
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Гладкий ток подмагничивания I<sub>DC</sub></span><span id="valIdc3" class="ctrl-val">0,0 мА</span></div>
+            <input type="range" id="rngIdc3" min="0" max="20" step="0.5" value="0">
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">Тип ВДТ (ГОСТ IEC 61008-1 / 62423)</span><span id="valType3" class="ctrl-val">Тип A</span></div>
+            <select id="selType3" class="ctrl-select">
+              <option value="AC">Тип AC (только синусоида 50 Гц)</option>
+              <option value="A" selected>Тип A (AC + пульс. DC, держит до 6 мА DC)</option>
+              <option value="F">Тип F (A + смешанные ВЧ до 1 кГц)</option>
+              <option value="B">Тип B (F + гладкий DC, канал fluxgate)</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row" style="margin-bottom:10px;">
+          <button type="button" class="action-btn" id="btnDc0">I_DC = 0 мА (норма)</button>
+          <button type="button" class="action-btn" id="btnDc6">Порог 6 мА DC</button>
+          <button type="button" class="action-btn" id="btnDc15">15 мА DC (насыщение)</button>
+        </div>
+        <div id="satSummary" class="kv-line"></div>
+        <div class="equation">
+          <div class="eq-math">e₂ = −w₂ · (dΦ<sub>Δ</sub>/dt) ∝ μ<sub>d</sub>(I<sub>DC</sub>) = dB/dH &nbsp;&nbsp;(при I<sub>DC</sub> &gt; 6 мА у типов AC/A сердечник входит в насыщение)</div>
+          <div class="eq-note">По исследованиям Czapp et al. (2020–2022), гладкий DC смещает рабочую точку на пологий участок B(H), резко снижая μ<sub>d</sub> и отклик на переменную утечку 50 Гц.</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== § 4: Справочник и нормы 2026 ==================== -->
+  <section id="panel-3" class="panel" role="tabpanel">
+    <div class="ref-grid">
+      <!-- Блок 1: Сравнительные таблицы -->
+      <article class="card ref-full">
+        <div class="block-title">4.1. Сравнение конструкций (VD / VI), времён отключения и типов ВДТ (срез 2026 г.)</div>
+
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Критерий сравнения</th>
+              <th>Электромеханическое ВДТ (VD, не зависит от U)</th>
+              <th>Электронное ВДТ (VI, зависит от U)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Питание расцепителя</strong></td>
+              <td>Сам ток утечки (ТТНП → поляризованное реле)</td>
+              <td>Внешняя сеть L–N (плата усиления → катушка)</td>
+            </tr>
+            <tr>
+              <td><strong>Обрыв входного N (фаза 230 В)</strong></td>
+              <td><strong>Работает штатно (≤ 40 мс)</strong> при касании фазы человеком</td>
+              <td><strong>ОТКАЗ ЗАЩИТЫ:</strong> плата обесточена (U<sub>LN</sub> = 0 В)</td>
+            </tr>
+            <tr>
+              <td><strong>Просадка сети до 50 В</strong></td>
+              <td><strong>Работает</strong>, пока I<sub>Δ</sub> ≥ I<sub>Δn</sub></td>
+              <td><strong>Отказ / потеря точности</strong> (минимум питания платы ~50–85 В)</td>
+            </tr>
+            <tr>
+              <td><strong>Кнопка «ТЕСТ» при обрыве N</strong></td>
+              <td>Не сработает (цепи ТЕСТ нужно L–N), но реальную утечку отключит</td>
+              <td>Не сработает — и реальную утечку тоже <strong>не отключит</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Тип ВДТ / выдержки</th>
+              <th>Стандарт</th>
+              <th>0,5·I<sub>Δn</sub></th>
+              <th>1·I<sub>Δn</sub></th>
+              <th>2·I<sub>Δn</sub></th>
+              <th>5·I<sub>Δn</sub> / 500 А</th>
+              <th>Форма утечки и область применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Общий (без задержки)</strong></td>
+              <td>ГОСТ IEC 61008-1-2020</td>
+              <td>Не откл.</td>
+              <td>≤ 0,3 с</td>
+              <td>≤ 0,15 с</td>
+              <td>≤ 0,04 с</td>
+              <td>Конечные линии (10 / 30 мА, доп. защита по ГОСТ Р 50571.4.41-2022)</td>
+            </tr>
+            <tr>
+              <td><strong>Кратковр. G / SI / AP-R</strong></td>
+              <td>Поверх 61008-1 (3 кА)</td>
+              <td>Не откл.</td>
+              <td>0,01–0,3 с</td>
+              <td>0,01–0,15 с</td>
+              <td>0,01–0,04 с</td>
+              <td>LED, серверные, импульсные помехи (допустим для 30 мА)</td>
+            </tr>
+            <tr>
+              <td><strong>Селективный S</strong></td>
+              <td>ГОСТ IEC 61008-1-2020</td>
+              <td>Не откл.</td>
+              <td>0,13–0,5 с</td>
+              <td>0,06–0,2 с</td>
+              <td>0,05–0,15 с (0,04–0,15)</td>
+              <td>Вводное противопожарное (100 / 300 мА), селективность с 30 мА</td>
+            </tr>
+            <tr>
+              <td><strong>AC / A / F / B</strong></td>
+              <td>61008-1 / 62423-2013</td>
+              <td colspan="4">Термин «УДТ» исключён с 26.01.2026 (СП 256 Изм. № 9) → строго <strong>ВДТ</strong> и <strong>АВДТ</strong></td>
+              <td>AC: синус 50 Гц; A: + пульс. DC (до 6 мА DC); F: + ВЧ до 1 кГц; B: + гладкий DC</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:12.5px;color:var(--ink-muted);">
+          <strong>Нормативная коллизия и приоритет (384-ФЗ):</strong> ПУЭ-7 (пп. 7.1.71–7.1.86) использует исторический термин «УЗО», тогда как СП 256.1325800.2016 (с Изм. № 9 от 25.12.2025, действует с 26.01.2026) исключил промежуточный термин «УДТ» и предписал строго разделять <strong>ВДТ</strong> (ГОСТ IEC 61008-1-2020) и <strong>АВДТ</strong> (ГОСТ IEC 61009-1-2020). Обязательная доп. защита ≤ 30 мА для конечных цепей закреплена в СП 256 п. 10.13 и ГОСТ Р 50571.4.41-2022 п. 411.3.3.
+        </p>
+      </article>
+
+      <!-- Блок 2: Типовые ошибки и регламент проверки -->
+      <article class="card">
+        <div class="block-title">4.2. Типовые ошибки и регламент проверки на объекте</div>
+        <ol class="check-list">
+          <li><strong>Замер баланса клещами утечки (разрешение 0,1–1 мА):</strong> обхватите одновременно все рабочие проводники (L+N или L1+L2+L3+N) <em>без PE</em>. При перекосе фаз (Задача 1) клещи на одном N покажут 10,39 А, а на пучке L1+L2+L3+N — около 0 мА.</li>
+          <li><strong>Проверка механики кнопкой «ТЕСТ»:</strong> кнопка проверяет лишь сброс магнитной защёлки и пружину (45,1 мА при 230 В), но <em>не проверяет заземление</em>. При отказе отключения под напряжением не удерживайте кнопку (сгорит R<sub>тест</sub>) — замените ВДТ.</li>
+          <li><strong>Инструментальный тест прибором-тестером УЗО по цепи L–PE:</strong> проверьте реальный ток отключения (в коридоре 0,5…1,0·I<sub>Δn</sub>) и время при <strong>5 × I<sub>Δn</sub> (150 мА)</strong> на обеих полуволнах (0° и 180°): норма ≤ 40 мс (обычно 12–28 мс), одновременно подтверждается целостность PE.</li>
+          <li><strong>Контроль маршрута PE и изоляции N:</strong> убедитесь, что PE идёт мимо ТТНП, а рабочий ноль N после ВДТ не соединён с PE или с нулём другого ВДТ.</li>
+          <li><strong>Верификация исполнения VD/VI и типа AC/A/F/B:</strong> для жилых и ответственных щитов отдавайте приоритет электромеханическим ВДТ (VD) типа A (или F/B для инверторов и ЭМ-зарядок).</li>
+        </ol>
+      </article>
+
+      <!-- Блок 3: Главный тезис и требования безопасности (ПОТЭЭ) -->
+      <article class="card">
+        <div class="block-title">4.3. Главный инженерный тезис и безопасность (ПОТЭЭ)</div>
+        <div class="thesis-box">
+          ВДТ (УЗО) — это экранированные весы Кирхгофа в кольце ТТНП с магнитной защёлкой. Оно спасает за счёт быстрого времени отключения (≤ 40 мс при 5·I<sub>Δn</sub> по ГОСТ Р 70646.1-2023), защищает при обрыве нуля в электромеханическом исполнении (VD) и требует соответствия типа (A/F/B) форме утечки и запаса по фону (≤ 1/3·I<sub>Δn</sub>).
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong>
+          все монтажные и коммутационные работы в щите выполняются только квалифицированным электротехническим персоналом при снятом и проверенном отсутствии напряжения с вывешиванием запрещающих плакатов. Измерения клещами утечки и нажатие кнопки «ТЕСТ» выполняются под напряжением с соблюдением безопасных расстояний: клещи накладываются строго на изолированные жилы без касания токоведущих клемм. Запрещено шунтировать или «ремонтировать» ВДТ — неисправный аппарат подлежит немедленной замене. При одновременном касании L и N в изоляции от земли ВДТ не срабатывает, поэтому оно является <em>дополнительной</em>, а не единственной защитой.
+        </div>
+      </article>
+
+      <!-- Блок 4: Нормативно-научная база 2026 г. и мостики -->
+      <article class="card ref-full">
+        <div class="block-title">4.4. Актуальная нормативно-научная база (срез 2026 г.)</div>
+        <ol class="src-list">
+          <li><strong>ГОСТ IEC 61008-1-2020</strong> (введ. с 01.03.2021) — ВДТ без встроенной защиты от сверхтоков (типы AC, A; VD и VI; времена отключения).</li>
+          <li><strong>ГОСТ IEC 61009-1-2020</strong> — АВДТ (дифавтоматы); <strong>ГОСТ IEC 62423-2013</strong> — ВДТ и АВДТ типов F и B.</li>
+          <li><strong>СП 256.1325800.2016</strong> (с Изм. № 9 от 25.12.2025, действует с 26.01.2026) — п. 10.13, строгая терминология ВДТ и АВДТ.</li>
+          <li><strong>ГОСТ Р 50571.4.41-2022</strong> (п. 411.3.3); <strong>ГОСТ Р 70646.1-2023</strong> (NEQ IEC 60479-1:2018 — зоны AC-1…AC-4, R<sub>h</sub> = 1000 Ом); <strong>ГОСТ 29322-2014</strong>; <strong>ПУЭ-7</strong> (пп. 7.1.71–7.1.86).</li>
+          <li>Монаков В. К. <em>Устройства защитного отключения</em>. — М.: Энергоатомиздат; Бессонов Л. А. <em>Теоретические основы электротехники</em>. — М.: Высшая школа.</li>
+          <li>Czapp, S. (2020). Testing Sensitivity of A-Type Residual Current Devices to Earth Fault Currents with Harmonics. <em>Sensors</em>, 20(7), 2044. DOI: <a href="https://doi.org/10.3390/s20072044" target="_blank" rel="noopener">10.3390/s20072044</a></li>
+          <li>Czapp, S., &amp; Tariq, H. (2021). Behavior of Residual Current Devices at Frequencies up to 50 kHz. <em>Energies</em>, 14(6), 1785. DOI: <a href="https://doi.org/10.3390/en14061785" target="_blank" rel="noopener">10.3390/en14061785</a></li>
+          <li>Czapp, S., Tariq, H., &amp; Cieślik, S. (2022). Behavior of Residual Current Devices at Earth Fault Currents with DC Component. <em>Sensors</em>, 22(21), 8382. DOI: <a href="https://doi.org/10.3390/s22218382" target="_blank" rel="noopener">10.3390/s22218382</a></li>
+        </ol>
+        <div class="bridge-bar">
+          Опора: Лекция № 25 (Контактор) · Продолжение: Лекция № 27 (ВДТ против АВДТ и общие нули) · Лекция № 28 (Типы AC/A/F/B и RDC-DD 6 мА DC) · Лекция № 29 (Расчёт фоновых утечек здания по ПУЭ п. 7.1.83)
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    return Number(v).toFixed(d === undefined ? 1 : d).replace('.', ',');
+  }
+
+  /* ==================== Global State ==================== */
+  var state = {
+    tech: "VD",        // "VD" | "VI"
+    idn: 30,           // mA
+    U: 230,            // V
+    Iload: 10,         // A
+    Rh: 1000,          // Ohm
+    Rfloor: 200,       // Ohm
+    Rtest: 5.1,        // kOhm
+    Idc: 0,            // mA
+    nBreak: false,
+    fault: false,
+    peErr: false,
+    testPressed: false,
+    tripped: false,
+
+    // § 2 specific
+    delayType: "G0",   // "G0" | "GSI" | "S"
+    p2Mode: "test",    // "test" | "relay"
+    phik: 0.20,        // o.e.
+
+    // § 3 specific
+    IA: 16,
+    IB: 10,
+    IC: 4,
+    Ileak3: 0,         // mA
+    rcdType3: "A"      // "AC" | "A" | "F" | "B"
+  };
+
+  /* ==================== Tab Navigation ==================== */
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = [
+    document.getElementById("panel-0"),
+    document.getElementById("panel-1"),
+    document.getElementById("panel-2"),
+    document.getElementById("panel-3")
+  ];
+
+  function activateTab(idx) {
+    tabBtns.forEach(function (b, i) {
+      var on = i === idx;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      panels[i].classList.toggle("active", on);
+    });
+    if (idx === 1) {
+      drawTimeZones();
+      drawRelayTest();
+    } else if (idx === 2) {
+      drawPhasor();
+      drawSaturation();
+    }
+  }
+
+  tabBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      activateTab(Number(b.getAttribute("data-tab")));
+    });
+  });
+
+  /* ==================== Physics Engine (§ 1) ==================== */
+  function maxTripTimeMs(ratio, delay) {
+    if (ratio < 0.5) return null; // non-operating zone
+    if (delay === "S") {
+      if (ratio < 1) return 500;
+      if (ratio < 2) return 500;
+      if (ratio < 5) return 200;
+      return 150;
+    }
+    // General or G/SI upper limits per ГОСТ IEC 61008-1-2020
+    if (ratio < 2) return 300;
+    if (ratio < 5) return 150;
+    return 40;
+  }
+
+  function dcSensitivityFactor(Idc, rcdType) {
+    if (rcdType === "B") return 1.0;
+    if (rcdType === "AC") {
+      return 1 / (1 + Math.pow(Idc / 3.2, 2.2));
+    }
+    // Type A / F holds up to 6 mA DC, then degrades sharply
+    if (Idc <= 6) return 1 - 0.12 * (Idc / 6);
+    return 0.88 / (1 + Math.pow((Idc - 6) / 4.5, 2.0));
+  }
+
+  function computePanel1() {
+    var Uln = state.nBreak ? 0 : state.U;
+    var Itest = (state.testPressed && !state.nBreak && !state.tripped)
+      ? (state.U / (state.Rtest * 1000)) * 1000 : 0;
+
+    // Real touch fault L -> human -> earth works even if N is broken!
+    var IfaultReal = state.fault ? (state.U / (state.Rh + state.Rfloor)) * 1000 : 0;
+
+    // If PE goes through TTNP, fault current returning via PE cancels out inside TTNP!
+    var IfaultSeen = (state.fault && state.peErr) ? 0 : IfaultReal;
+    var IdeltaRaw = IfaultSeen + Itest;
+
+    // Effective signal seen by relay considering DC saturation (modeled as Type A in § 1)
+    var muFactor = dcSensitivityFactor(state.Idc, "A");
+    var IdeltaEff = IdeltaRaw * muFactor;
+
+    // Electronic VI fails if U_LN < 50 V (e.g. N break)
+    var viDead = (state.tech === "VI" && Uln < 50);
+
+    var ratio = IdeltaEff / state.idn;
+    // Polarized relay trip threshold ~0.75 * I_dn (inside 0.5..1.0 band)
+    var willTrip = (!viDead) && (ratio >= 0.75);
+
+    if (willTrip) {
+      state.tripped = true;
+    }
+
+    // Currents after contacts state
+    var IL = 0, IN = 0;
+    if (!state.tripped) {
+      var loadCurr = state.nBreak ? 0 : state.Iload;
+      IL = loadCurr + (IfaultReal / 1000);
+      IN = loadCurr;
+    }
+
+    // Maxwell polarized relay normalized force
+    var phikEff = viDead ? 0 : Math.min(0.55, 0.20 * (ratio / 0.75));
+    var fHold = Math.pow(1 - phikEff, 2);
+    var fSpring = 0.64;
+
+    var tMax = maxTripTimeMs(ratio, "G0");
+    var tEst = null;
+    if (willTrip) {
+      if (ratio >= 5) tEst = 22;
+      else if (ratio >= 2) tEst = 48;
+      else tEst = 95;
+    }
+
+    return {
+      Uln: Uln,
+      Itest: Itest,
+      IfaultReal: IfaultReal,
+      IdeltaRaw: IdeltaRaw,
+      IdeltaEff: IdeltaEff,
+      muFactor: muFactor,
+      viDead: viDead,
+      ratio: ratio,
+      willTrip: willTrip,
+      IL: IL,
+      IN: IN,
+      phikEff: phikEff,
+      fHold: fHold,
+      fSpring: fSpring,
+      tMax: tMax,
+      tEst: tEst
+    };
+  }
+
+  function renderPanel1() {
+    var r = computePanel1();
+
+    // Update SVG contacts (open if tripped)
+    var cL = document.getElementById("contactL");
+    var cN = document.getElementById("contactN");
+    if (state.tripped) {
+      cL.setAttribute("x2", "212"); cL.setAttribute("y2", "103");
+      cN.setAttribute("x2", "212"); cN.setAttribute("y2", "203");
+    } else {
+      cL.setAttribute("x2", "218"); cL.setAttribute("y2", "120");
+      cN.setAttribute("x2", "218"); cN.setAttribute("y2", "220");
+    }
+
+    // N break visualization
+    document.getElementById("wireNBridge").setAttribute("visibility", state.nBreak ? "hidden" : "visible");
+    document.getElementById("nBreakMark").setAttribute("visibility", state.nBreak ? "visible" : "hidden");
+
+    // PE error visualization
+    document.getElementById("wirePE").setAttribute("visibility", state.peErr ? "hidden" : "visible");
+    document.getElementById("wirePEErr").setAttribute("visibility", state.peErr ? "visible" : "hidden");
+    document.getElementById("peErrLabel").setAttribute("visibility", state.peErr ? "visible" : "hidden");
+
+    // VD vs VI visual
+    var isVI = state.tech === "VI";
+    document.getElementById("svgModeTag").textContent = isVI
+      ? ("ТИП A · ЭЛЕКТРОНИКА (VI) · " + state.idn + " мА")
+      : ("ТИП A · ЭЛЕКТРОМЕХАНИКА (VD) · " + state.idn + " мА");
+    document.getElementById("viPowerWires").setAttribute("visibility", isVI ? "visible" : "hidden");
+    document.getElementById("viVoltTag").textContent = "U_LN = " + fmt(r.Uln, 0) + " В";
+    document.getElementById("viVoltTag").setAttribute("fill", r.viDead ? "#9B1C1C" : "#1E3A5F");
+
+    document.getElementById("relayTitle").textContent = isVI ? "Плата IΔ (VI)" : "Реле IΔ (VD)";
+    document.getElementById("relaySub1").textContent = isVI ? "Усилитель от L–N" : "ПМ + пружина";
+    var sub2 = document.getElementById("relaySub2");
+    if (r.viDead) {
+      sub2.textContent = "НЕТ ПИТАНИЯ!";
+      sub2.setAttribute("fill", "#9B1C1C");
+    } else if (state.tripped) {
+      sub2.textContent = "СБРОС! F_уд < F_пр";
+      sub2.setAttribute("fill", "#9B1C1C");
+    } else {
+      sub2.textContent = "F_уд > F_пр";
+      sub2.setAttribute("fill", "#1D5B37");
+    }
+
+    // TEST button visuals
+    document.getElementById("svgRtestVal").textContent = fmt(state.Rtest, 1) + " кОм";
+    var sb = document.getElementById("testSwitchBlade");
+    if (state.testPressed) {
+      sb.setAttribute("x2", "460"); sb.setAttribute("y2", "180");
+    } else {
+      sb.setAttribute("x2", "473"); sb.setAttribute("y2", "178");
+    }
+    var itShow = state.testPressed && !state.nBreak ? (state.U / (state.Rtest * 1000)) * 1000 : 0;
+    document.getElementById("svgItestVal").textContent = "I = " + fmt(itShow, 1) + " мА";
+
+    // Fault contour visuals
+    var fg = document.getElementById("faultGroup");
+    fg.setAttribute("visibility", state.fault ? "visible" : "hidden");
+    document.getElementById("svgRhLabel").textContent = "R_h = " + fmt(state.Rh, 0) + " Ом";
+    document.getElementById("svgRfloorLabel").textContent = "R_пола = " + fmt(state.Rfloor, 0) + " Ом";
+    document.getElementById("svgFaultCurr").textContent = state.tripped
+      ? "ЦЕПЬ РАЗОРВАНА (0 мА)"
+      : ("I_h = " + fmt(r.IfaultReal, 1) + " мА");
+
+    // Current arrows (Kirchhoff: zero when tripped!)
+    var hasFlow = !state.tripped && (r.IL > 0.001 || r.IN > 0.001);
+    document.getElementById("arrowL").setAttribute("visibility", hasFlow ? "visible" : "hidden");
+    document.getElementById("arrowN").setAttribute("visibility", (!state.tripped && r.IN > 0.001) ? "visible" : "hidden");
+    document.getElementById("svgIL").textContent = "I_L = " + fmt(r.IL, 2) + " А";
+    document.getElementById("svgIN").textContent = "I_N = " + fmt(r.IN, 2) + " А";
+
+    // Flux & EMF on TTNP
+    var fluxEl = document.getElementById("fluxText");
+    var coreEl = document.getElementById("ttnpCore");
+    var emfEl = document.getElementById("emfLabel");
+    if (r.IdeltaEff > 0.5) {
+      fluxEl.textContent = "Φ_Δ = " + fmt(r.IdeltaEff / state.idn, 2) + " о.е.";
+      fluxEl.setAttribute("fill", "#9B1C1C");
+      coreEl.setAttribute("stroke", "#9B1C1C");
+      emfEl.textContent = "e₂ = " + fmt(18 * (r.IdeltaEff / state.idn), 1) + " мВ";
+    } else {
+      fluxEl.textContent = "Φ_L − Φ_N = 0";
+      fluxEl.setAttribute("fill", "#1D5B37");
+      coreEl.setAttribute("stroke", "#1A1D20");
+      emfEl.textContent = "e₂ = 0,0 мВ";
+    }
+
+    // Metrics
+    document.getElementById("mIdelta").textContent = fmt(r.IdeltaRaw, 1) + " мА";
+    document.getElementById("mRatio").textContent = fmt(r.ratio, 2) + " × I_Δn" + (state.Idc > 0 ? (" (μ_d=" + fmt(r.muFactor, 2) + ")") : "");
+    document.getElementById("mFlux").textContent = fmt(r.IdeltaEff / state.idn, 2) + " о.е.";
+    document.getElementById("mEmf").textContent = "e₂ = " + fmt(18 * (r.IdeltaEff / state.idn), 1) + " мВ";
+    document.getElementById("mForce").textContent = fmt(r.fHold, 2) + " о.е.";
+    document.getElementById("mSpring").textContent = "Пружина F_пр = " + fmt(r.fSpring, 2);
+
+    var mTime = document.getElementById("mTime");
+    var mNorm = document.getElementById("mNorm");
+    if (state.tripped && r.tMax !== null) {
+      mTime.textContent = "≤ " + fmt(r.tMax, 0) + " мс";
+      mNorm.textContent = "Факт ~" + fmt(r.tEst, 0) + " мс (61008-1)";
+    } else if (r.viDead && state.fault) {
+      mTime.textContent = "ОТКАЗ (∞)";
+      mNorm.textContent = "Плата VI обесточена";
+    } else if (state.peErr && state.fault) {
+      mTime.textContent = "ОТКАЗ (∞)";
+      mNorm.textContent = "PE в окне ТТНП";
+    } else {
+      mTime.textContent = "Не откл.";
+      mNorm.textContent = "I_Δ < 0,5·I_Δn";
+    }
+
+    // Status pill & Verdict
+    var pill = document.getElementById("statusPill");
+    var vBox = document.getElementById("verdictBox");
+    var vHead = document.getElementById("verdictHead");
+    var vText = document.getElementById("verdictText");
+
+    pill.className = "status-pill";
+    vBox.className = "verdict";
+
+    if (state.fault && r.viDead && !state.tripped) {
+      pill.classList.add("status-danger");
+      pill.textContent = "АВАРИЯ · ОТКАЗ ЭЛЕКТРОНИКИ VI";
+      vBox.classList.add("danger");
+      vHead.textContent = "СМЕРТЕЛЬНО ОПАСНЫЙ ОТКАЗ (ГОСТ IEC 61008-1-2020, класс VI)";
+      vText.textContent = "При обрыве входного нуля N напряжение питания платы U_LN = 0 В. Через человека на землю идёт ток " + fmt(r.IfaultReal, 1) + " мА, но электронное ВДТ (VI) обесточено и не отключает цепь. Переключите на VD — электромеханика сработает штатно!";
+    } else if (state.fault && state.peErr && !state.tripped) {
+      pill.classList.add("status-danger");
+      pill.textContent = "НАРУШЕНИЕ НОРМЫ · PE В ОКНЕ ТТНП";
+      vBox.classList.add("danger");
+      vHead.textContent = "ГРУБАЯ ОШИБКА МОНТАЖА (ПУЭ-7 п. 1.7.80 / ГОСТ Р 50571.4.41-2022)";
+      vText.textContent = "Защитный проводник PE пропущен сквозь кольцо ТТНП. Ток утечки " + fmt(r.IfaultReal, 1) + " мА возвращается через то же окно, векторная сумма остаётся нулевой (Φ_Δ = 0) — ВДТ не срабатывает.";
+    } else if (state.fault && !state.tripped && state.Idc > 6) {
+      pill.classList.add("status-danger");
+      pill.textContent = "НАРУШЕНИЕ · ОСЛЕПЛЕНИЕ DC";
+      vBox.classList.add("danger");
+      vHead.textContent = "НАСЫЩЕНИЕ СЕРДЕЧНИКА ТТНП ГЛАДКИМ DC (ГОСТ IEC 62423-2013)";
+      vText.textContent = "Подмагничивание I_DC = " + fmt(state.Idc, 1) + " мА (> 6 мА) снизило проницаемость μ_d до " + fmt(r.muFactor * 100, 0) + "%. Эффективный сигнал недостаточен для сброса реле — требуется ВДТ типа B или A + RDC-DD.";
+    } else if (state.tripped) {
+      pill.classList.add("status-ok");
+      pill.textContent = "СРАБОТАЛО · ЦЕПЬ РАЗОРВАНА";
+      vBox.classList.add("ok");
+      if (state.testPressed && !state.fault) {
+        vHead.textContent = "КНОПКА «ТЕСТ» ИСПРАВНА (ЗАДАЧА 2 · ГОСТ IEC 61008-1-2020)";
+        vText.textContent = "Ток I_тест = " + fmt(itShow, 1) + " мА прошёл мимо ТТНП через R_тест = " + fmt(state.Rtest, 1) + " кОм. Поляризованное реле сбросило пружину, контакты QD1 разомкнуты. Помните: кнопка проверяет механику, а не заземление.";
+      } else {
+        vHead.textContent = "ЗАЩИТА СРАБОТАЛА ЗА ≤ " + fmt(r.tMax, 0) + " мс (ЗАДАЧА 3 · ГОСТ Р 70646.1-2023)";
+        vText.textContent = "Ток через человека составил " + fmt(r.IfaultReal, 1) + " мА (" + fmt(r.ratio, 2) + " × I_Δn). " + (state.nBreak ? "Несмотря на обрыв входного нуля N, электромеханическое ВДТ (VD) сработало от самого тока утечки! " : "") + "Отключение за ≤ " + fmt(r.tMax, 0) + " мс уводит точку левее кривой фибрилляции c1.";
+      }
+    } else if (state.nBreak) {
+      pill.classList.add("status-warn");
+      pill.textContent = "ГРАНИЧНЫЙ РЕЖИМ · ОБРЫВ N";
+      vBox.classList.add("warn");
+      vHead.textContent = "ОБРЫВ ВХОДНОГО НУЛЯ N (U_LN = 0 В, ФАЗА ПОД НАПРЯЖЕНИЕМ)";
+      vText.textContent = "Нагрузка обесточена (I_нагр = 0 А), кнопка «ТЕСТ» не сработает. Фазный провод остаётся под напряжением " + fmt(state.U, 0) + " В: при касании фазы электромеханическое VD защитит, а электронное VI откажет.";
+    } else {
+      pill.classList.add("status-ok");
+      pill.textContent = "НОРМА · ЗАМКНУТ";
+      vHead.textContent = "НОРМА · БАЛАНС КИРХГОФА ВЫПОЛНЕН";
+      vText.textContent = "Токи I_L и I_N равны (" + fmt(r.IL, 2) + " А) и направлены встречно. Магнитный поток в ТТНП скомпенсирован (Φ_Δ = 0), поляризованное реле удерживает якорь за счёт постоянного магнита (F_уд > F_пр).";
+    }
+
+    // Sync slider labels
+    document.getElementById("valIdn").textContent = state.idn + " мА";
+    document.getElementById("valU").textContent = fmt(state.U, 1) + " В";
+    document.getElementById("valIload").textContent = fmt(state.Iload, 1) + " А";
+    document.getElementById("valRfloor").textContent = fmt(state.Rfloor, 0) + " Ом";
+    document.getElementById("valRtest").textContent = fmt(state.Rtest, 1) + " кОм";
+    document.getElementById("valIdc1").textContent = fmt(state.Idc, 1) + " мА";
+  }
+
+  /* ==================== Node Inspector (§ 1) ==================== */
+  var nodeDocs = {
+    contacts: {
+      t: "Силовые контакты QD1 (ГОСТ 2.755-87)",
+      b: "На схеме ВДТ контакты обозначаются косым крестом × строго БЕЗ теплового (⊓) и электромагнитного (⊂) расцепителей — ВДТ не защищает от перегрузки и КЗ и работает в паре с автоматом QF. Усилие размыкания даёт заранее взведённая возвратная пружина."
+    },
+    ttnp: {
+      t: "Дифференциальный трансформатор тока ТТНП",
+      b: "Кольцевой сердечник из пермаллоя или нанокристаллической ленты в магнитном экране (защита от полей соседних кабелей КЗ). Проводники L и N строго отцентрированы в окне, вторичная обмотка w₂ намотана равномерно по периметру, а PE проходит строго снаружи."
+    },
+    relay: {
+      t: "Поляризованное реле (VD) / Электронная плата (VI)",
+      b: "В электромеханическом VD постоянный магнит удерживает якорь (F_уд ∝ Φ_рез²). Слабый встречный импульс от w₂ (милливатты) ослабляет поток ниже порога пружины F_пр. В электронном VI сигнал усиливается платой от L–N, которая теряет питание при обрыве нуля."
+    },
+    test: {
+      t: "Цепь кнопки SB «ТЕСТ» и резистор R_тест (ГОСТ 2.728-74)",
+      b: "Резистор 5,1 кОм перебрасывает ток 45,1 мА (при 230 В) мимо одного из полюсов ТТНП, имитируя утечку. Кнопка проверяет механику и отсутствие залипания якоря, но не проверяет заземление PE. При отказе не удерживайте кнопку нажатой."
+    },
+    load: {
+      t: "Электроприёмник класса I и ОПЧ",
+      b: "Открытая проводящая часть (металлический корпус) присоединена к защитному проводнику PE вне кольца ТТНП. При пробое изоляции на корпус ток уходит в PE мимо кольца, создавая небаланс Φ_Δ и мгновенно отключая ВДТ."
+    }
+  };
+
+  document.querySelectorAll(".svg-node").forEach(function (g) {
+    g.addEventListener("click", function () {
+      var k = g.getAttribute("data-node");
+      if (nodeDocs[k]) {
+        document.querySelector("#nodeInspector .inspector-title").textContent = nodeDocs[k].t;
+        document.querySelector("#nodeInspector .inspector-body").textContent = nodeDocs[k].b;
+      }
+    });
+  });
+
+  /* ==================== Presets & Controls (§ 1) ==================== */
+  function setActivePresetBtn(name) {
+    document.querySelectorAll(".preset-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-preset") === name);
+    });
+  }
+
+  function applyPreset(name) {
+    setActivePresetBtn(name);
+    state.tripped = false;
+    state.testPressed = false;
+    state.nBreak = false;
+    state.fault = false;
+    state.peErr = false;
+    state.Idc = 0;
+    state.U = 230;
+    state.idn = 30;
+    state.Rh = 1000;
+    state.Rfloor = 200;
+    state.Rtest = 5.1;
+    state.Iload = 10;
+    state.tech = "VD";
+
+    if (name === "test") {
+      state.testPressed = true;
+    } else if (name === "touch") {
+      state.fault = true;
+    } else if (name === "nbreak_vi") {
+      state.tech = "VI";
+      state.nBreak = true;
+      state.fault = true;
+    } else if (name === "pe_err") {
+      state.peErr = true;
+      state.fault = true;
+    }
+
+    syncInputsFromState();
+    renderPanel1();
+  }
+
+  function syncInputsFromState() {
+    document.querySelectorAll("#techSwitch .seg-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tech") === state.tech);
+    });
+    document.getElementById("chkNBreak").checked = state.nBreak;
+    document.getElementById("chkFault").checked = state.fault;
+    document.getElementById("chkPeErr").checked = state.peErr;
+    document.getElementById("selIdn").value = String(state.idn);
+    document.getElementById("selIdn2").value = String(state.idn);
+    document.getElementById("rngU").value = state.U;
+    document.getElementById("rngU2").value = state.U;
+    document.getElementById("rngIload").value = state.Iload;
+    document.getElementById("rngRfloor").value = state.Rfloor;
+    document.getElementById("rngRf2").value = state.Rfloor;
+    document.getElementById("rngRtest").value = state.Rtest;
+    document.getElementById("rngRt2").value = state.Rtest;
+    document.getElementById("rngIdc1").value = state.Idc;
+    document.getElementById("rngIdc3").value = state.Idc;
+  }
+
+  document.querySelectorAll(".preset-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyPreset(b.getAttribute("data-preset"));
+    });
+  });
+
+  document.querySelectorAll("#techSwitch .seg-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.tech = b.getAttribute("data-tech");
+      state.tripped = false;
+      syncInputsFromState();
+      renderPanel1();
+    });
+  });
+
+  document.getElementById("btnTestPress").addEventListener("click", function () {
+    state.testPressed = true;
+    renderPanel1();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function () {
+    state.tripped = false;
+    state.testPressed = false;
+    renderPanel1();
+  });
+
+  document.getElementById("chkNBreak").addEventListener("change", function (e) {
+    state.nBreak = e.target.checked;
+    state.tripped = false;
+    renderPanel1();
+  });
+
+  document.getElementById("chkFault").addEventListener("change", function (e) {
+    state.fault = e.target.checked;
+    if (!state.fault) state.tripped = false;
+    renderPanel1();
+  });
+
+  document.getElementById("chkPeErr").addEventListener("change", function (e) {
+    state.peErr = e.target.checked;
+    state.tripped = false;
+    renderPanel1();
+  });
+
+  document.getElementById("selIdn").addEventListener("change", function (e) {
+    state.idn = Number(e.target.value);
+    state.tripped = false;
+    document.getElementById("selIdn2").value = e.target.value;
+    renderPanel1();
+  });
+
+  document.getElementById("rngU").addEventListener("input", function (e) {
+    state.U = Number(e.target.value);
+    state.tripped = false;
+    document.getElementById("rngU2").value = state.U;
+    renderPanel1();
+  });
+
+  document.getElementById("rngIload").addEventListener("input", function (e) {
+    state.Iload = Number(e.target.value);
+    renderPanel1();
+  });
+
+  document.getElementById("rngRfloor").addEventListener("input", function (e) {
+    state.Rfloor = Number(e.target.value);
+    state.tripped = false;
+    document.getElementById("rngRf2").value = state.Rfloor;
+    renderPanel1();
+  });
+
+  document.getElementById("rngRtest").addEventListener("input", function (e) {
+    state.Rtest = Number(e.target.value);
+    state.tripped = false;
+    document.getElementById("rngRt2").value = state.Rtest;
+    renderPanel1();
+  });
+
+  document.getElementById("rngIdc1").addEventListener("input", function (e) {
+    state.Idc = Number(e.target.value);
+    state.tripped = false;
+    document.getElementById("rngIdc3").value = state.Idc;
+    renderPanel1();
+  });
+
+  /* ==================== HiDPI Canvas Helper ==================== */
+  function setupCanvas(canvas) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(300, Math.round(rect.width));
+    var h = Math.max(240, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  /* ==================== § 2 — Canvas 2.1: Zones AC-1..AC-4 + RCD Time ==================== */
+  function drawTimeZones() {
+    var c = setupCanvas(document.getElementById("canvasTimeZones"));
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 56, r: 22, t: 22, b: 42 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    // Log scales: I from 0.1 to 10000 mA; t from 10 to 10000 ms
+    var minLogI = -1, maxLogI = 4;
+    var minLogT = 1, maxLogT = 4;
+
+    function xOf(iMa) {
+      var lg = Math.log10(Math.max(0.1, iMa));
+      return pad.l + ((lg - minLogI) / (maxLogI - minLogI)) * pw;
+    }
+    function yOf(tMs) {
+      var lg = Math.log10(Math.max(10, tMs));
+      return pad.t + ph - ((lg - minLogT) / (maxLogT - minLogT)) * ph;
+    }
+
+    // Subtle zone fills
+    // AC-1: <= 0.5 mA
+    ctx.fillStyle = "#EFF6F1";
+    ctx.fillRect(xOf(0.1), pad.t, xOf(0.5) - xOf(0.1), ph);
+
+    // AC-4 danger tint (right of c1 curve)
+    var c1Pts = [
+      [500, 10], [500, 100], [400, 200], [200, 400], [100, 700], [60, 1200], [45, 2000], [40, 5000], [40, 10000]
+    ];
+    ctx.beginPath();
+    ctx.moveTo(xOf(c1Pts[0][0]), yOf(c1Pts[0][1]));
+    for (var i = 1; i < c1Pts.length; i++) ctx.lineTo(xOf(c1Pts[i][0]), yOf(c1Pts[i][1]));
+    ctx.lineTo(xOf(10000), yOf(10000));
+    ctx.lineTo(xOf(10000), yOf(10));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(155, 28, 28, 0.08)";
+    ctx.fill();
+
+    // Grid lines (decades)
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    var iTicks = [0.1, 1, 10, 30, 100, 1000, 10000];
+    var tTicks = [10, 40, 100, 300, 1000, 10000];
+    iTicks.forEach(function (v) {
+      var x = xOf(v);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    });
+    tTicks.forEach(function (v) {
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    });
+
+    // Axes
+    ctx.strokeStyle = "#1A1D20";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Physiological curves a, b, c1 (ГОСТ Р 70646.1-2023)
+    // Curve a: 0.5 mA
+    ctx.strokeStyle = "#1D5B37";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xOf(0.5), yOf(10)); ctx.lineTo(xOf(0.5), yOf(10000)); ctx.stroke();
+
+    // Curve b: ~5 mA long-term, bends right for short times
+    var bPts = [[200, 10], [100, 40], [40, 200], [15, 1000], [5.5, 3000], [5, 10000]];
+    ctx.strokeStyle = "#8A530B";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(bPts[0][0]), yOf(bPts[0][1]));
+    for (var j = 1; j < bPts.length; j++) ctx.lineTo(xOf(bPts[j][0]), yOf(bPts[j][1]));
+    ctx.stroke();
+
+    // Curve c1 (fibrillation threshold)
+    ctx.strokeStyle = "#9B1C1C";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xOf(c1Pts[0][0]), yOf(c1Pts[0][1]));
+    for (var k = 1; k < c1Pts.length; k++) ctx.lineTo(xOf(c1Pts[k][0]), yOf(c1Pts[k][1]));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Zone labels
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillStyle = "#1D5B37"; ctx.fillText("AC-1", xOf(0.14), yOf(4500));
+    ctx.fillStyle = "#525860"; ctx.fillText("AC-2", xOf(1.1), yOf(4500));
+    ctx.fillStyle = "#8A530B"; ctx.fillText("AC-3", xOf(9), yOf(4500));
+    ctx.fillStyle = "#9B1C1C"; ctx.fillText("AC-4 (фибрилляция)", xOf(140), yOf(4500));
+    ctx.font = "10.5px Consolas, monospace";
+    ctx.fillText("c1 (ГОСТ Р 70646.1-2023)", xOf(58), yOf(1900));
+
+    // RCD upper limit step curve (ГОСТ IEC 61008-1-2020)
+    var idn = state.idn;
+    var t1 = state.delayType === "S" ? 500 : 300;
+    var t2 = state.delayType === "S" ? 200 : 150;
+    var t5 = state.delayType === "S" ? 150 : 40;
+
+    // Non-trip vertical dashed line 0.5 * I_dn
+    ctx.strokeStyle = "#767D87";
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xOf(0.5 * idn), yOf(10));
+    ctx.lineTo(xOf(0.5 * idn), yOf(10000));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#525860";
+    ctx.font = "10px Consolas, monospace";
+    ctx.fillText("0,5·I_Δn", xOf(0.5 * idn) + 3, pad.t + 13);
+
+    // Step curve of RCD max trip time
+    ctx.strokeStyle = "#1E3A5F";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(idn), yOf(10000));
+    ctx.lineTo(xOf(idn), yOf(t1));
+    ctx.lineTo(xOf(2 * idn), yOf(t1));
+    ctx.lineTo(xOf(2 * idn), yOf(t2));
+    ctx.lineTo(xOf(5 * idn), yOf(t2));
+    ctx.lineTo(xOf(5 * idn), yOf(t5));
+    ctx.lineTo(xOf(10000), yOf(t5));
+    ctx.stroke();
+
+    // Label RCD limit
+    ctx.fillStyle = "#1E3A5F";
+    ctx.font = "bold 10.5px Consolas, monospace";
+    var dName = state.delayType === "S" ? "Тип S" : (state.delayType === "GSI" ? "Тип G/SI" : "ВДТ общий");
+    ctx.fillText(dName + " ≤ " + t5 + " мс (5·I_Δn)", xOf(5 * idn) + 4, yOf(t5) - 6);
+
+    // Live operating point (Task 3: Ih = U / (Rh + Rfloor))
+    var Ih = (state.U / (state.Rh + state.Rfloor)) * 1000;
+    var ratio = Ih / idn;
+    var tLimit = maxTripTimeMs(ratio, state.delayType);
+    var tPlot = tLimit !== null ? tLimit : 8000;
+
+    var mx = xOf(Math.min(9500, Ih));
+    var my = yOf(Math.max(12, Math.min(9000, tPlot)));
+
+    ctx.beginPath();
+    ctx.arc(mx, my, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = (tLimit !== null && tLimit <= 40) ? "#1D5B37" : (tLimit !== null ? "#8A530B" : "#9B1C1C");
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    // Marker callout
+    var lbl = "I_h = " + fmt(Ih, 1) + " мА" + (tLimit !== null ? (", ≤ " + tLimit + " мс") : " (не откл.)");
+    ctx.font = "bold 11px Consolas, monospace";
+    var tw = ctx.measureText(lbl).width;
+    var lx = Math.min(pad.l + pw - tw - 8, Math.max(pad.l + 6, mx - tw / 2));
+    var ly = my > pad.t + 36 ? my - 14 : my + 22;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(lx - 4, ly - 11, tw + 8, 15);
+    ctx.strokeStyle = "#BEB6A6";
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(lx - 4, ly - 11, tw + 8, 15);
+    ctx.fillStyle = "#1A1D20";
+    ctx.fillText(lbl, lx, ly);
+
+    // Axis ticks & labels
+    ctx.fillStyle = "#525860";
+    ctx.font = "10.5px Consolas, monospace";
+    ctx.textAlign = "center";
+    [0.1, 1, 10, 30, 100, 1000, 10000].forEach(function (v) {
+      ctx.fillText(v < 1 ? fmt(v, 1) : String(v), xOf(v), pad.t + ph + 16);
+    });
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.fillText("Ток через тело / утечки I, мА (лог. шкала)", pad.l + pw / 2, h - 8);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#525860";
+    ctx.font = "10.5px Consolas, monospace";
+    [10, 40, 100, 300, 1000, 10000].forEach(function (v) {
+      ctx.fillText(String(v), pad.l - 6, yOf(v) + 4);
+    });
+    ctx.save();
+    ctx.translate(14, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.fillText("Время отключения t, мс", 0, 0);
+    ctx.restore();
+
+    // Update summary line
+    document.getElementById("valRh2").textContent = fmt(state.Rh, 0) + " Ом";
+    document.getElementById("valRf2").textContent = fmt(state.Rfloor, 0) + " Ом";
+    document.getElementById("valIdn2").textContent = state.idn + " мА";
+    document.getElementById("valDelay2").textContent = dName;
+    document.getElementById("task3Summary").textContent =
+      "U = " + fmt(state.U, 1) + " В · I_h = " + fmt(Ih, 1) + " мА · Кратность = " + fmt(ratio, 2) + " × I_Δn · Предел ГОСТ IEC 61008-1-2020: " +
+      (tLimit !== null ? ("≤ " + tLimit + " мс") : "не отключается (< 0,5·I_Δn)");
+  }
+
+  /* ==================== § 2 — Canvas 2.2: TEST Button (Task 2) / Maxwell Relay ==================== */
+  function drawRelayTest() {
+    var c = setupCanvas(document.getElementById("canvasRelayTest"));
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 56, r: 22, t: 22, b: 42 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    var It230 = (230 / (state.Rtest * 1000)) * 1000;
+    var It195 = (195.5 / (state.Rtest * 1000)) * 1000;
+    var It253 = (253 / (state.Rtest * 1000)) * 1000;
+    var ItCur = (state.U / (state.Rtest * 1000)) * 1000;
+    var Fhold = Math.pow(1 - state.phik, 2);
+
+    document.getElementById("valU2").textContent = fmt(state.U, 1) + " В";
+    document.getElementById("valRt2").textContent = fmt(state.Rtest, 1) + " кОм";
+    document.getElementById("valPhik").textContent = fmt(state.phik, 2) + " о.е.";
+
+    if (state.p2Mode === "test") {
+      var uMin = 150, uMax = 270;
+      var iMin = 0, iMax = 80;
+      function xU(u) { return pad.l + ((u - uMin) / (uMax - uMin)) * pw; }
+      function yI(im) { return pad.t + ph - ((im - iMin) / (iMax - iMin)) * ph; }
+
+      // Grid
+      ctx.strokeStyle = "#EAE6DC";
+      ctx.lineWidth = 1;
+      for (var ug = 160; ug <= 260; ug += 20) {
+        ctx.beginPath(); ctx.moveTo(xU(ug), pad.t); ctx.lineTo(xU(ug), pad.t + ph); ctx.stroke();
+      }
+      for (var ig = 0; ig <= 80; ig += 10) {
+        ctx.beginPath(); ctx.moveTo(pad.l, yI(ig)); ctx.lineTo(pad.l + pw, yI(ig)); ctx.stroke();
+      }
+
+      // Voltage tolerance band -15% (195.5 V) .. +10% (253 V)
+      ctx.fillStyle = "rgba(29, 91, 55, 0.07)";
+      ctx.fillRect(xU(195.5), pad.t, xU(253) - xU(195.5), ph);
+
+      ctx.strokeStyle = "#1D5B37";
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xU(195.5), pad.t); ctx.lineTo(xU(195.5), pad.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xU(253), pad.t); ctx.lineTo(xU(253), pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#1D5B37";
+      ctx.font = "10px Consolas, monospace";
+      ctx.fillText("−15% (195,5 В)", xU(195.5) + 3, pad.t + 13);
+      ctx.fillText("+10%", xU(253) - 28, pad.t + 13);
+
+      // Dashed threshold I_Δn = 30 mA
+      ctx.strokeStyle = "#9B1C1C";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yI(state.idn)); ctx.lineTo(pad.l + pw, yI(state.idn)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#9B1C1C";
+      ctx.font = "bold 10.5px Consolas, monospace";
+      ctx.fillText("Порог I_Δn = " + state.idn + " мА (ГОСТ IEC 61008-1-2020)", pad.l + 6, yI(state.idn) - 5);
+
+      // Curve I_test(U) = U / R_test
+      ctx.strokeStyle = "#1E3A5F";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var u = uMin; u <= uMax; u += 2) {
+        var im = (u / (state.Rtest * 1000)) * 1000;
+        var px = xU(u), py = yI(Math.min(iMax, im));
+        if (u === uMin) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Live marker
+      var mx = xU(Math.max(uMin, Math.min(uMax, state.U)));
+      var my = yI(Math.min(iMax, ItCur));
+      ctx.beginPath();
+      ctx.arc(mx, my, 5, 0, Math.PI * 2);
+      ctx.fillStyle = ItCur >= state.idn ? "#1D5B37" : "#9B1C1C";
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+
+      var lbl = fmt(state.U, 1) + " В → " + fmt(ItCur, 1) + " мА";
+      ctx.font = "bold 11px Consolas, monospace";
+      var tw = ctx.measureText(lbl).width;
+      var lx = Math.min(pad.l + pw - tw - 6, Math.max(pad.l + 6, mx - tw / 2));
+      var ly = my > pad.t + 30 ? my - 12 : my + 20;
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(lx - 3, ly - 11, tw + 6, 15);
+      ctx.fillStyle = "#1A1D20"; ctx.fillText(lbl, lx, ly);
+
+      // Frame & axes
+      ctx.strokeStyle = "#1A1D20"; ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+      ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace"; ctx.textAlign = "center";
+      for (var ut = 160; ut <= 260; ut += 20) ctx.fillText(String(ut), xU(ut), pad.t + ph + 16);
+      ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.fillText("Напряжение сети U, В", pad.l + pw / 2, h - 8);
+
+      ctx.textAlign = "right"; ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace";
+      for (var it = 0; it <= 80; it += 20) ctx.fillText(String(it), pad.l - 6, yI(it) + 4);
+      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.fillText("Тестовый ток I_тест, мА", 0, 0); ctx.restore();
+
+      document.getElementById("task2Summary").textContent =
+        "R_тест = " + fmt(state.Rtest, 1) + " кОм · 195,5 В: " + fmt(It195, 1) + " мА · 230 В: " + fmt(It230, 1) + " мА · 253 В: " + fmt(It253, 1) + " мА";
+    } else {
+      // Maxwell formula mode: F_hold(Phi_k) = (1 - Phi_k)^2 vs F_spring = 0.64
+      var pMin = 0, pMax = 0.55;
+      var fMin = 0, fMax = 1.1;
+      function xP(p) { return pad.l + ((p - pMin) / (pMax - pMin)) * pw; }
+      function yF(f) { return pad.t + ph - ((f - fMin) / (fMax - fMin)) * ph; }
+
+      ctx.strokeStyle = "#EAE6DC"; ctx.lineWidth = 1;
+      for (var pg = 0; pg <= 0.5; pg += 0.1) {
+        ctx.beginPath(); ctx.moveTo(xP(pg), pad.t); ctx.lineTo(xP(pg), pad.t + ph); ctx.stroke();
+      }
+      for (var fg = 0; fg <= 1.0; fg += 0.2) {
+        ctx.beginPath(); ctx.moveTo(pad.l, yF(fg)); ctx.lineTo(pad.l + pw, yF(fg)); ctx.stroke();
+      }
+
+      // Trip zone (Phi_k > 0.20)
+      ctx.fillStyle = "rgba(155, 28, 28, 0.07)";
+      ctx.fillRect(xP(0.20), pad.t, xP(pMax) - xP(0.20), ph);
+
+      // Spring line F_пр = 0.64
+      ctx.strokeStyle = "#9B1C1C"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yF(0.64)); ctx.lineTo(pad.l + pw, yF(0.64)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#9B1C1C"; ctx.font = "bold 10.5px Consolas, monospace";
+      ctx.fillText("Усилие взведённой пружины F_пр = 0,64 о.е.", pad.l + 8, yF(0.64) - 6);
+
+      // Quadratic curve (1 - x)^2
+      ctx.strokeStyle = "#1E3A5F"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (var p = pMin; p <= pMax; p += 0.01) {
+        var f = Math.pow(1 - p, 2);
+        if (p === pMin) ctx.moveTo(xP(p), yF(f)); else ctx.lineTo(xP(p), yF(f));
+      }
+      ctx.stroke();
+
+      // Live marker
+      var mx2 = xP(state.phik);
+      var my2 = yF(Fhold);
+      ctx.beginPath();
+      ctx.arc(mx2, my2, 5, 0, Math.PI * 2);
+      ctx.fillStyle = Fhold < 0.64 ? "#9B1C1C" : "#1D5B37";
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+
+      var lbl2 = "Φ_к = " + fmt(state.phik, 2) + " → F_уд = " + fmt(Fhold, 2) + (Fhold < 0.64 ? " (СБРОС!)" : " (удержание)");
+      ctx.font = "bold 11px Consolas, monospace";
+      var tw2 = ctx.measureText(lbl2).width;
+      var lx2 = Math.min(pad.l + pw - tw2 - 6, Math.max(pad.l + 6, mx2 - tw2 / 2));
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(lx2 - 3, my2 - 22, tw2 + 6, 15);
+      ctx.fillStyle = "#1A1D20"; ctx.fillText(lbl2, lx2, my2 - 11);
+
+      ctx.strokeStyle = "#1A1D20"; ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+      ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace"; ctx.textAlign = "center";
+      for (var pt = 0; pt <= 0.5; pt += 0.1) ctx.fillText(fmt(pt, 1), xP(pt), pad.t + ph + 16);
+      ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.fillText("Размагничивающий поток катушки Φ_к / Φ_пм, о.е.", pad.l + pw / 2, h - 8);
+
+      ctx.textAlign = "right"; ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace";
+      for (var ft = 0; ft <= 1.0; ft += 0.2) ctx.fillText(fmt(ft, 1), pad.l - 6, yF(ft) + 4);
+      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.fillText("Сила удержания F_уд, о.е.", 0, 0); ctx.restore();
+
+      document.getElementById("task2Summary").textContent =
+        "Φ_рез = " + fmt(1 - state.phik, 2) + " о.е. · F_уд = " + fmt(Fhold, 2) + " о.е. · F_пр = 0,64 о.е. · Статус: " + (Fhold < 0.64 ? "Якорь оторван — пружина размыкает контакты" : "Контакты удерживаются постоянным магнитом");
+    }
+  }
+
+  /* ==================== § 3 — Canvas 3.1: 3-Phase Phasor (Task 1) ==================== */
+  function drawPhasor() {
+    var c = setupCanvas(document.getElementById("canvasPhasor"));
+    var ctx = c.ctx, w = c.w, h = c.h;
+
+    var cx = w * 0.50;
+    var cy = h * 0.52;
+    var maxI = Math.max(20, state.IA, state.IB, state.IC) * 1.15;
+    var R = Math.min(w * 0.38, h * 0.40);
+    var scale = R / maxI;
+
+    // Concentric polar circles
+    ctx.strokeStyle = "#EAE6DC";
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1.0].forEach(function (f) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    // Cross axes
+    ctx.beginPath();
+    ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy);
+    ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10);
+    ctx.stroke();
+
+    // Complex vectors: A at 0 deg, B at -120 deg, C at +120 deg
+    var rad = Math.PI / 180;
+    var ax = state.IA * Math.cos(0), ay = state.IA * Math.sin(0);
+    var bx = state.IB * Math.cos(-120 * rad), by = state.IB * Math.sin(-120 * rad);
+    var cxv = state.IC * Math.cos(120 * rad), cyv = state.IC * Math.sin(120 * rad);
+
+    var sumRe = ax + bx + cxv;
+    var sumIm = ay + by + cyv;
+    var INx = -sumRe, INy = -sumIm;
+    var INmag = Math.hypot(INx, INy);
+    var phiN = Math.atan2(INy, INx) / rad;
+
+    function drawVec(vx, vy, color, label, dashed) {
+      var x2 = cx + vx * scale;
+      var y2 = cy - vy * scale;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+      if (dashed) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Arrowhead
+      var ang = Math.atan2(y2 - cy, x2 - cx);
+      if (Math.hypot(x2 - cx, y2 - cy) > 8) {
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 9 * Math.cos(ang - 0.35), y2 - 9 * Math.sin(ang - 0.35));
+        ctx.lineTo(x2 - 9 * Math.cos(ang + 0.35), y2 - 9 * Math.sin(ang + 0.35));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.fillText(label, x2 + (vx >= 0 ? 6 : -68), y2 + (vy >= 0 ? -6 : 14));
+      ctx.restore();
+    }
+
+    drawVec(ax, ay, "#7C4A21", "I_A = " + fmt(state.IA, 1) + " А", false);
+    drawVec(bx, by, "#22262A", "I_B = " + fmt(state.IB, 1) + " А", false);
+    drawVec(cxv, cyv, "#5F6770", "I_C = " + fmt(state.IC, 1) + " А", false);
+    drawVec(INx, INy, "#1E4E8C", "I_N = " + fmt(INmag, 2) + " А", false);
+
+    // Center marker for residual I_Δ
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = state.Ileak3 >= 30 ? "#9B1C1C" : (state.Ileak3 > 0 ? "#8A530B" : "#1D5B37");
+    ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+
+    // Dashed norm box top-left
+    ctx.fillStyle = "#FAF9F5";
+    ctx.fillRect(10, 10, 212, 50);
+    ctx.strokeStyle = "#BEB6A6";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10, 10, 212, 50);
+    ctx.fillStyle = "#1A1D20";
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillText("Сумма в окне ТТНП:", 18, 27);
+    ctx.fillStyle = state.Ileak3 >= 30 ? "#9B1C1C" : "#1D5B37";
+    ctx.fillText("|ΣI| = " + fmt(state.Ileak3 / 1000, 3) + " А (" + fmt(state.Ileak3, 0) + " мА)", 18, 46);
+
+    // Update labels
+    document.getElementById("valIA").textContent = fmt(state.IA, 1) + " А";
+    document.getElementById("valIB").textContent = fmt(state.IB, 1) + " А";
+    document.getElementById("valIC").textContent = fmt(state.IC, 1) + " А";
+    document.getElementById("valIleak3").textContent = fmt(state.Ileak3, 1) + " мА";
+    document.getElementById("task1Summary").textContent =
+      "ΣI_фаз = (" + fmt(sumRe, 2) + (sumIm >= 0 ? " + j" : " − j") + fmt(Math.abs(sumIm), 2) + ") А · |I_N| = " +
+      fmt(INmag, 2) + " А (φ_N = " + fmt(phiN, 1) + "°) · В окне ТТНП: " + fmt(state.Ileak3 / 1000, 3) + " А (" +
+      (state.Ileak3 >= 30 ? "ВДТ срабатывает" : "ВДТ НЕ срабатывает") + ")";
+  }
+
+  /* ==================== § 3 — Canvas 3.2: B(H) Saturation by DC ==================== */
+  function drawSaturation() {
+    var c = setupCanvas(document.getElementById("canvasSat"));
+    var ctx = c.ctx, w = c.w, h = c.h;
+    var pad = { l: 56, r: 22, t: 22, b: 42 };
+    var pw = w - pad.l - pad.r;
+    var ph = h - pad.t - pad.b;
+
+    var xMin = 0, xMax = 20;   // I_DC, mA
+    var yMin = 0, yMax = 1.25; // B / B_sat and mu_d / mu_0
+
+    function xOf(idc) { return pad.l + ((idc - xMin) / (xMax - xMin)) * pw; }
+    function yOf(v) { return pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph; }
+
+    // Grid
+    ctx.strokeStyle = "#EAE6DC"; ctx.lineWidth = 1;
+    for (var xg = 0; xg <= 20; xg += 4) {
+      ctx.beginPath(); ctx.moveTo(xOf(xg), pad.t); ctx.lineTo(xOf(xg), pad.t + ph); ctx.stroke();
+    }
+    for (var yg = 0; yg <= 1.2; yg += 0.2) {
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(yg)); ctx.lineTo(pad.l + pw, yOf(yg)); ctx.stroke();
+    }
+
+    // Saturation danger zone > 6 mA DC
+    ctx.fillStyle = "rgba(155, 28, 28, 0.06)";
+    ctx.fillRect(xOf(6), pad.t, xOf(20) - xOf(6), ph);
+
+    // Dashed norm limit: 6 mA DC (IEC 62423 / RDC-DD)
+    ctx.strokeStyle = "#9B1C1C";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 3]);
+    ctx.beginPath(); ctx.moveTo(xOf(6), pad.t); ctx.lineTo(xOf(6), pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#9B1C1C";
+    ctx.font = "bold 10.5px Consolas, monospace";
+    ctx.fillText("6 мА DC (предел типа A / RDC-DD)", xOf(6) + 5, pad.t + 15);
+
+    // Curve 1: Magnetization B(I_DC) = tanh(I_DC / 5.5)
+    ctx.strokeStyle = "#1E3A5F";
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (var id = 0; id <= 20; id += 0.25) {
+      var bVal = Math.tanh(id / 5.5);
+      if (id === 0) ctx.moveTo(xOf(id), yOf(bVal)); else ctx.lineTo(xOf(id), yOf(bVal));
+    }
+    ctx.stroke();
+
+    // Curve 2: Relative sensitivity mu_d(I_DC) for selected RCD type
+    ctx.strokeStyle = "#8A6B3B";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (var id2 = 0; id2 <= 20; id2 += 0.25) {
+      var mu = dcSensitivityFactor(id2, state.rcdType3);
+      if (id2 === 0) ctx.moveTo(xOf(id2), yOf(mu)); else ctx.lineTo(xOf(id2), yOf(mu));
+    }
+    ctx.stroke();
+
+    // Legend inside plot
+    ctx.font = "bold 10.5px Consolas, monospace";
+    ctx.fillStyle = "#1E3A5F"; ctx.fillText("— B(I_DC) / B_нас", pad.l + 8, pad.t + 16);
+    ctx.fillStyle = "#8A6B3B"; ctx.fillText("— Чувствительность μ_d (" + state.rcdType3 + ")", pad.l + 8, pad.t + 32);
+
+    // Live marker on sensitivity curve
+    var curMu = dcSensitivityFactor(state.Idc, state.rcdType3);
+    var mx = xOf(state.Idc);
+    var my = yOf(curMu);
+    ctx.beginPath();
+    ctx.arc(mx, my, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = curMu < 0.65 ? "#9B1C1C" : (curMu < 0.88 ? "#8A530B" : "#1D5B37");
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+
+    var lbl = "I_DC = " + fmt(state.Idc, 1) + " мА → отклик " + fmt(curMu * 100, 0) + "%";
+    ctx.font = "bold 11px Consolas, monospace";
+    var tw = ctx.measureText(lbl).width;
+    var lx = Math.min(pad.l + pw - tw - 6, Math.max(pad.l + 6, mx - tw / 2));
+    var ly = my > pad.t + 36 ? my - 12 : my + 20;
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(lx - 3, ly - 11, tw + 6, 15);
+    ctx.fillStyle = "#1A1D20"; ctx.fillText(lbl, lx, ly);
+
+    // Frame & axes
+    ctx.strokeStyle = "#1A1D20"; ctx.lineWidth = 1.2;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace"; ctx.textAlign = "center";
+    for (var xt = 0; xt <= 20; xt += 4) ctx.fillText(String(xt), xOf(xt), pad.t + ph + 16);
+    ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.fillText("Гладкий постоянный ток подмагничивания I_DC, мА", pad.l + pw / 2, h - 8);
+
+    ctx.textAlign = "right"; ctx.fillStyle = "#525860"; ctx.font = "10.5px Consolas, monospace";
+    for (var yt = 0; yt <= 1.2; yt += 0.2) ctx.fillText(fmt(yt, 1), pad.l - 6, yOf(yt) + 4);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.fillStyle = "#1A1D20"; ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.fillText("B / B_нас  и  μ_d / μ_0, о.е.", 0, 0); ctx.restore();
+
+    document.getElementById("valIdc3").textContent = fmt(state.Idc, 1) + " мА";
+    document.getElementById("valType3").textContent = "Тип " + state.rcdType3;
+    var verdictSat = state.rcdType3 === "B"
+      ? "Канал fluxgate типа B фиксирует гладкий DC без ослепления (ГОСТ IEC 62423-2013)."
+      : (curMu < 0.65 ? "ОСЛЕПЛЕНИЕ: сердечник в насыщении, переменная утечка 50 Гц не отключает ВДТ!"
+        : (state.Idc > 0 ? "Снижение запаса чувствительности — контролируйте предел 6 мА DC." : "Нормальная рабочая точка на линейном участке B(H)."));
+    document.getElementById("satSummary").textContent =
+      "Тип " + state.rcdType3 + " · I_DC = " + fmt(state.Idc, 1) + " мА · Отклик w₂: " + fmt(curMu * 100, 0) + "% · " + verdictSat;
+  }
+
+  /* ==================== Event Listeners for § 2 & § 3 ==================== */
+  document.getElementById("rngRh2").addEventListener("input", function (e) {
+    state.Rh = Number(e.target.value);
+    drawTimeZones();
+    renderPanel1();
+  });
+  document.getElementById("rngRf2").addEventListener("input", function (e) {
+    state.Rfloor = Number(e.target.value);
+    document.getElementById("rngRfloor").value = state.Rfloor;
+    drawTimeZones();
+    renderPanel1();
+  });
+  document.getElementById("selDelay2").addEventListener("change", function (e) {
+    state.delayType = e.target.value;
+    drawTimeZones();
+  });
+  document.getElementById("selIdn2").addEventListener("change", function (e) {
+    state.idn = Number(e.target.value);
+    document.getElementById("selIdn").value = e.target.value;
+    drawTimeZones();
+    drawRelayTest();
+    renderPanel1();
+  });
+
+  document.querySelectorAll("#plot2ModeSwitch .seg-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.p2Mode = b.getAttribute("data-p2");
+      document.querySelectorAll("#plot2ModeSwitch .seg-btn").forEach(function (x) {
+        x.classList.toggle("active", x === b);
+      });
+      drawRelayTest();
+    });
+  });
+
+  document.getElementById("rngU2").addEventListener("input", function (e) {
+    state.U = Number(e.target.value);
+    document.getElementById("rngU").value = state.U;
+    drawRelayTest();
+    drawTimeZones();
+    renderPanel1();
+  });
+  document.getElementById("rngRt2").addEventListener("input", function (e) {
+    state.Rtest = Number(e.target.value);
+    document.getElementById("rngRtest").value = state.Rtest;
+    drawRelayTest();
+    renderPanel1();
+  });
+  document.getElementById("rngPhik").addEventListener("input", function (e) {
+    state.phik = Number(e.target.value);
+    state.p2Mode = "relay";
+    document.querySelectorAll("#plot2ModeSwitch .seg-btn").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-p2") === "relay");
+    });
+    drawRelayTest();
+  });
+
+  function setVoltagePreset(uVal) {
+    state.U = uVal;
+    state.p2Mode = "test";
+    document.querySelectorAll("#plot2ModeSwitch .seg-btn").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-p2") === "test");
+    });
+    document.getElementById("rngU").value = uVal;
+    document.getElementById("rngU2").value = uVal;
+    drawRelayTest();
+    drawTimeZones();
+    renderPanel1();
+  }
+  document.getElementById("btnU195").addEventListener("click", function () { setVoltagePreset(195.5); });
+  document.getElementById("btnU230").addEventListener("click", function () { setVoltagePreset(230); });
+  document.getElementById("btnU253").addEventListener("click", function () { setVoltagePreset(253); });
+
+  // § 3 controls
+  document.getElementById("rngIA").addEventListener("input", function (e) { state.IA = Number(e.target.value); drawPhasor(); });
+  document.getElementById("rngIB").addEventListener("input", function (e) { state.IB = Number(e.target.value); drawPhasor(); });
+  document.getElementById("rngIC").addEventListener("input", function (e) { state.IC = Number(e.target.value); drawPhasor(); });
+  document.getElementById("rngIleak3").addEventListener("input", function (e) { state.Ileak3 = Number(e.target.value); drawPhasor(); });
+
+  document.getElementById("btnTask1Preset").addEventListener("click", function () {
+    state.IA = 16; state.IB = 10; state.IC = 4; state.Ileak3 = 0;
+    document.getElementById("rngIA").value = 16;
+    document.getElementById("rngIB").value = 10;
+    document.getElementById("rngIC").value = 4;
+    document.getElementById("rngIleak3").value = 0;
+    drawPhasor();
+  });
+  document.getElementById("btnTask1Fault").addEventListener("click", function () {
+    state.Ileak3 = 35;
+    document.getElementById("rngIleak3").value = 35;
+    drawPhasor();
+  });
+
+  document.getElementById("rngIdc3").addEventListener("input", function (e) {
+    state.Idc = Number(e.target.value);
+    document.getElementById("rngIdc1").value = state.Idc;
+    drawSaturation();
+    renderPanel1();
+  });
+  document.getElementById("selType3").addEventListener("change", function (e) {
+    state.rcdType3 = e.target.value;
+    drawSaturation();
+  });
+
+  function setDcPreset(v) {
+    state.Idc = v;
+    document.getElementById("rngIdc3").value = v;
+    document.getElementById("rngIdc1").value = v;
+    drawSaturation();
+    renderPanel1();
+  }
+  document.getElementById("btnDc0").addEventListener("click", function () { setDcPreset(0); });
+  document.getElementById("btnDc6").addEventListener("click", function () { setDcPreset(6); });
+  document.getElementById("btnDc15").addEventListener("click", function () { setDcPreset(15); });
+
+  window.addEventListener("resize", function () {
+    if (panels[1].classList.contains("active")) { drawTimeZones(); drawRelayTest(); }
+    if (panels[2].classList.contains("active")) { drawPhasor(); drawSaturation(); }
+  });
+
+  // Initial render
+  renderPanel1();
+})();
+</script>
+</body>
+</html>

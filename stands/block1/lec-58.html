@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 58. Электромагнитная совместимость (ЭМС) — Электроснабжение 0,4 кВ</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --paper-alt:#FAF9F5;
+  --header-bg:#15261F;
+  --ink:#1A1D20;
+  --ink-muted:#525860;
+  --ink-light:#767D87;
+  --accent:#15261F;
+  --brass:#8A6B3B;
+  --brass-soft:#F3EDE0;
+  --rule:#DCD6CA;
+  --rule-strong:#BEB6A6;
+  --navy:#1E3A5F;
+  --ok:#1D5B37;
+  --ok-bg:#EFF6F1;
+  --warn:#8A530B;
+  --warn-bg:#FBF5EA;
+  --danger:#9B1C1C;
+  --danger-bg:#FDF2F2;
+  --serif:'Georgia','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular','Cascadia Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--header-bg);color:#FFFFFF;border-bottom:3px solid var(--brass);padding:14px 24px;}
+.topbar-inner{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(255,255,255,0.28);border-radius:3px;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);}
+.back-btn:hover{background:rgba(255,255,255,0.14);}
+.brand-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.09em;color:#D7C7A8;font-weight:600;}
+.brand-title{font-family:var(--serif);font-size:19px;font-weight:700;color:#FFFFFF;line-height:1.25;}
+.norm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.norm-tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid rgba(215,199,168,0.45);border-radius:2px;color:#EFE7D6;background:rgba(255,255,255,0.05);}
+.tabs-wrap{background:var(--paper);border-bottom:1px solid var(--rule-strong);position:sticky;top:0;z-index:20;}
+.tabs{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--brass);}
+.main{max-width:1360px;margin:0 auto;padding:20px 24px 36px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-head{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.section-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.section-head p{color:var(--ink-muted);font-size:13.5px;}
+.grid-scheme{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,0.95fr);gap:18px;align-items:start;}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.card-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.status-pill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);}
+.status-pill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+.status-pill.danger{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}
+.svg-wrap{background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:3px;overflow:hidden;}
+.svg-wrap svg{display:block;width:100%;height:auto;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+.metric{background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;}
+.metric-lbl{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.metric-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--ink-light);font-variant-numeric:tabular-nums;}
+.metric.ok .metric-val{color:var(--ok);}
+.metric.warn .metric-val{color:var(--warn);}
+.metric.danger .metric-val{color:var(--danger);}
+.ctrl-group{margin-bottom:12px;}
+.ctrl-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.ctrl-val{font-family:var(--mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.preset-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.preset-btn{text-align:left;padding:8px 10px;background:var(--paper-alt);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink);line-height:1.35;}
+.preset-btn:hover{border-color:var(--brass);}
+.preset-btn.active{background:var(--brass-soft);border-color:var(--brass);font-weight:600;}
+.preset-btn small{display:block;color:var(--ink-muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+.toggle-row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tgl-btn{padding:7px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+.tgl-btn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer;}
+select{width:100%;padding:6px 8px;border:1px solid var(--rule-strong);border-radius:3px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;}
+.verdict{margin-top:12px;padding:11px 12px;border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:2px;font-size:13px;line-height:1.45;}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg);}
+.verdict.danger{border-left-color:var(--danger);background:var(--danger-bg);}
+.verdict strong{display:block;margin-bottom:3px;color:var(--ink);}
+details.adv-box{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-alt);padding:8px 10px;}
+details.adv-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);}
+.adv-inner{margin-top:10px;display:grid;grid-template-columns:1fr;gap:9px;}
+.plot-wrap{width:100%;height:300px;position:relative;background:#FFFFFF;border:1px solid var(--rule);border-radius:3px;}
+canvas.plot{display:block;width:100%;height:100%;}
+.plot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.equation{margin-top:10px;padding:9px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--navy);font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;}
+.ref-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+table.acad{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px;}
+table.acad thead th{text-align:left;padding:8px 10px;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;color:var(--accent);background:var(--paper-alt);}
+table.acad tbody td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+table.acad tbody tr:last-child td{border-bottom:2px solid var(--ink);}
+.num{font-family:var(--mono);white-space:nowrap;}
+ol.check-list{padding-left:20px;display:grid;gap:8px;margin-top:8px;}
+ol.check-list li{line-height:1.5;}
+.thesis-box{padding:14px 16px;background:var(--brass-soft);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;margin-bottom:12px;}
+.safety-box{padding:13px 15px;background:var(--danger-bg);border:1px solid #E5B8B8;border-left:4px solid var(--danger);border-radius:3px;}
+.bib-list{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-top:8px;}
+.bridge{margin-top:12px;padding:10px 12px;background:var(--paper-alt);border:1px solid var(--rule);border-left:3px solid var(--accent);font-size:13px;}
+@media(max-width:980px){
+  .grid-scheme,.grid-2{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .plot-controls{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a class="back-btn" href="../../education.html">← К списку лекций</a>
+      <div>
+        <div class="brand-kicker">Курс «Электроснабжение 0,4 кВ» · Лекция 58</div>
+        <h1 class="brand-title">Электромагнитная совместимость (ЭМС): M·di/dt, C·du/dt и ввод 360°</h1>
+      </div>
+    </div>
+    <div class="norm-tags">
+      <span class="norm-tag">ГОСТ Р 50571.5.52-2011</span>
+      <span class="norm-tag">EN 50174-2</span>
+      <span class="norm-tag">ГОСТ Р 53246-2025</span>
+      <span class="norm-tag">ГОСТ 30804.6.2-2013</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="Разделы стенда">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="0">§ 1. ЭМС-трасса СБ + схема Э3 наводок</button>
+    <button class="tab-btn" data-tab="1">§ 2. Наводки M·di/dt и C·du/dt (Задачи 1–2)</button>
+    <button class="tab-btn" data-tab="2">§ 3. Импеданс хвостика 5 см vs 360° (Задача 3)</button>
+    <button class="tab-btn" data-tab="3">§ 4. Таблица EN 50174-2, экраны и нормы 2026</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- § 1 -->
+  <section class="panel active" id="panel-0">
+    <div class="section-head">
+      <h2>§ 1. Двухъярусная схема Э3 и разрез лотка СБ: индуктивная и ёмкостная связь кабеля ПЧ с RS-485</h2>
+      <p>Ключи <code>IGBT</code> частотного преобразователя создают фронты <code>di/dt = 250 А/мкс</code> и <code>du/dt = 5,4 кВ/мкс</code>. Разнос трасс по <code>EN 50174-2</code> (<code>200 мм</code>), витая пара и ввод экрана на <code>360°</code> подавляют наводку на <code>36–52 дБ</code>.</p>
+    </div>
+
+    <div class="grid-scheme">
+      <div class="card">
+        <div class="card-title">
+          <span>Схема Э3 каналов связи (M, C) и ЭМС-зонирование лотка СБ</span>
+          <span class="status-pill danger" id="pill-main">СБОЙ RS-485: U_diff = 39,22 В</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема Э3 индуктивной и ёмкостной связи и разрез лотка СБ по EN 50174-2">
+            <rect x="0" y="0" width="820" height="430" fill="#FFFFFF"/>
+            <rect x="8" y="8" width="804" height="414" fill="none" stroke="#1A1D20" stroke-width="1.3"/>
+
+            <text x="20" y="20" font-family="Georgia,serif" font-size="11.5" font-weight="700" fill="#15261F">СХЕМА Э3 + РАЗРЕЗ ЛОТКА СБ — КАНАЛЫ НАВОДОК (M·di/dt, C·du/dt) И ВВОД ЭКРАНА</text>
+            <text id="svg-dist-hdr" x="800" y="34" text-anchor="end" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#9B1C1C">d = 10 мм · ХВОСТИК 5 см</text>
+            <line x1="8" y1="36" x2="812" y2="36" stroke="#1A1D20" stroke-width="0.9"/>
+
+            <!-- ЯРУС А: АГРЕССОР — КАБЕЛЬ ПЧ 400 В -->
+            <rect x="20" y="46" width="510" height="106" fill="#FAF9F5" stroke="#7C4A21" stroke-width="1.2"/>
+            <text x="30" y="62" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#7C4A21">ЯРУС А (АГРЕССОР) — КАБЕЛЬ ЧАСТОТНОГО ПРЕОБРАЗОВАТЕЛЯ (ПЧ 400 В, ШИМ IGBT)</text>
+            <rect x="34" y="76" width="96" height="58" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="82" y="100" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">ПЧ (UZ1)</text>
+            <text x="82" y="118" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#9B1C1C">5,4 кВ/мкс</text>
+
+            <line x1="130" y1="105" x2="410" y2="105" stroke="#7C4A21" stroke-width="2.6"/>
+            <text x="270" y="96" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#7C4A21">Параллельная трасса l = 20 м · di/dt = 250 А/мкс</text>
+
+            <rect x="410" y="76" width="106" height="58" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="463" y="100" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#1A1D20">ДВИГАТЕЛЬ M1</text>
+            <text x="463" y="118" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">3~ 400 В</text>
+
+            <!-- ПОЛЕ СВЯЗИ МЕЖДУ ЯРУСАМИ (M и C) -->
+            <line x1="210" y1="105" x2="210" y2="230" stroke="#9B1C1C" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="164" y="160" width="92" height="24" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1"/>
+            <text x="210" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#9B1C1C">M · di/dt</text>
+
+            <line x1="340" y1="105" x2="340" y2="230" stroke="#8A530B" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="294" y="160" width="92" height="24" fill="#FBF5EA" stroke="#8A530B" stroke-width="1"/>
+            <text x="340" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#8A530B">C · du/dt</text>
+
+            <!-- ЯРУС Б: ЖЕРТВА — ШИНА RS-485 -->
+            <rect x="20" y="198" width="510" height="146" fill="#FAF9F5" stroke="#1E3A5F" stroke-width="1.2"/>
+            <text x="30" y="214" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ЯРУС Б (ЖЕРТВА) — ШИНА АВТОМАТИЗАЦИИ RS-485 (ПОРОГ ПРИЁМНИКА 200 мВ)</text>
+
+            <rect x="34" y="230" width="96" height="62" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="82" y="254" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1E3A5F">ПЛК / WB</text>
+            <text x="82" y="272" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#525860">RS-485 A/B</text>
+
+            <line x1="130" y1="248" x2="410" y2="248" stroke="#1E3A5F" stroke-width="1.8"/>
+            <line x1="130" y1="272" x2="410" y2="272" stroke="#8A6B3B" stroke-width="1.8"/>
+            <!-- Терминатор 120 Ом -->
+            <rect x="410" y="242" width="18" height="36" fill="#FFFFFF" stroke="#1A1D20" stroke-width="1.3"/>
+            <text x="466" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1A1D20">R_вх = 120 Ом</text>
+            <text id="svg-uind-lbl" x="270" y="308" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">U_diff = 39,22 В · U_cap = 32,40 В</text>
+            <text id="svg-gland-lbl" x="270" y="328" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Ввод экрана: хвостик 5 см → Z(10 МГц) = 3,14 Ом (+36 дБ хуже!)</text>
+
+            <!-- СПРАВА: РАЗРЕЗ ЛОТКА СБ (EN 50174-2) -->
+            <rect x="546" y="46" width="254" height="298" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.4"/>
+            <text x="673" y="64" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#15261F">РАЗРЕЗ ЛОТКА СБ (EN 50174-2)</text>
+
+            <!-- Профиль стального лотка -->
+            <path d="M566,110 L566,184 L780,184 L780,110" fill="none" stroke="#1A1D20" stroke-width="2.2"/>
+            <!-- Стальная перегородка (переключается) -->
+            <line id="svg-tray-div" x1="673" y1="114" x2="673" y2="184" stroke="#15261F" stroke-width="2.4" style="display:none;"/>
+            <!-- Силовой кабель -->
+            <circle cx="598" cy="166" r="12" fill="#7C4A21" stroke="#1A1D20" stroke-width="1.2"/>
+            <text x="598" y="170" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">ПЧ</text>
+            <!-- Слаботочный кабель (двигается по d) -->
+            <circle id="svg-sig-cab" cx="628" cy="168" r="9" fill="#1E3A5F" stroke="#1A1D20" stroke-width="1.2"/>
+            <text id="svg-sig-txt" x="628" y="171" text-anchor="middle" font-family="Consolas,monospace" font-size="7.5" font-weight="700" fill="#FFFFFF">IT</text>
+
+            <!-- Размерная линия d -->
+            <line x1="598" y1="138" x2="748" y2="138" stroke="#1E3A5F" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text id="svg-d-mm" x="673" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#9B1C1C">d = 10 мм</text>
+
+            <!-- Нижняя карточка СБ: 360° сальник vs хвостик -->
+            <line x1="556" y1="206" x2="790" y2="206" stroke="#DCD6CA" stroke-width="1"/>
+            <text x="673" y="226" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">ЗАЗЕМЛЕНИЕ ЭКРАНА НА КОРПУС</text>
+            <text id="svg-sh-l1" x="562" y="248" font-family="Consolas,monospace" font-size="9.5" fill="#9B1C1C">Хвостик 5 см (L = 50 нГн):</text>
+            <text id="svg-sh-l2" x="562" y="266" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">f_c = 159,2 кГц · 10 МГц: 3,14 Ом</text>
+            <text id="svg-sh-l3" x="562" y="290" font-family="Consolas,monospace" font-size="9.5" fill="#1D5B37">360° ЭМС-сальник (Z = 50 мОм):</text>
+            <text id="svg-sh-l4" x="562" y="308" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Кольцевой контакт · до 100+ МГц</text>
+            <text x="562" y="330" font-family="Consolas,monospace" font-size="8.5" fill="#525860">НЧ аналог: 1 сторона · ВЧ/ПЧ: 2 + СУП</text>
+
+            <!-- Рамка расшифровки УГО по ГОСТ РФ -->
+            <rect x="20" y="356" width="780" height="58" fill="#FAF9F5" stroke="#1A1D20" stroke-width="1.0"/>
+            <text x="30" y="371" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#15261F">РАСШИФРОВКА УГО ПО ГОСТ РФ (ГОСТ 2.728-74, ГОСТ Р 50571.5.52-2011 п. 528.1, EN 50174-2)</text>
+            <text x="30" y="387" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">UZ1 — частотный преобразователь; M1 — асинхронный двигатель; R_вх — прямоугольник терминатора 120 Ом (ГОСТ 2.728-74);</text>
+            <text x="30" y="403" font-family="Consolas,monospace" font-size="9.5" fill="#1A1D20">Пунктирные связи M·di/dt и C·du/dt — индуктивный и ёмкостной каналы паразитной связи; СБ — поперечный разрез лотка.</text>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric danger" id="m-uind">
+            <div class="metric-lbl">Индукт. U_diff (20 м)</div>
+            <div class="metric-val" id="v-uind">39,22 В</div>
+            <div class="metric-sub" id="s-uind">M = 156,9 нГн</div>
+          </div>
+          <div class="metric danger" id="m-ucap">
+            <div class="metric-lbl">Ёмкостн. U_cap (10 м)</div>
+            <div class="metric-val" id="v-ucap">32,40 В</div>
+            <div class="metric-sub" id="s-ucap">I_cap = 270 мА</div>
+          </div>
+          <div class="metric danger" id="m-z">
+            <div class="metric-lbl">Z экрана (10 МГц)</div>
+            <div class="metric-val" id="v-z">3,14 Ом</div>
+            <div class="metric-sub" id="s-z">+36,0 дБ к сальнику</div>
+          </div>
+          <div class="metric" id="m-fc">
+            <div class="metric-lbl">Перегиб f_c</div>
+            <div class="metric-val" id="v-fc">159,2 кГц</div>
+            <div class="metric-sub" id="s-fc">L_pig = 50 нГн</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая панель -->
+      <div class="card">
+        <div class="card-title"><span>Пресеты задач лекции и меры ЭМС</span></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Сценарии из конспекта (Задачи 1–3)</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="close_bad" onclick="applyPreset('close_bad')">
+              Задачи 1–2 (авария): Вплотную d = 10 мм + хвостик 5 см
+              <small>U_diff = 39,22 В · U_cap = 32,40 В (270 мА) · Z = 3,14 Ом!</small>
+            </button>
+            <button class="preset-btn" data-preset="sep_200" onclick="applyPreset('sep_200')">
+              Задачи 1–2 (норма EN 50174-2): Разнос d = 200 мм + 360° сальник
+              <small>U_diff = 0,100 В (в 392× ниже, −51,9 дБ!) · Z = 0,05 Ом</small>
+            </button>
+            <button class="preset-btn" data-preset="shield_div" onclick="applyPreset('shield_div')">
+              Промышленный стандарт: Экран FTP + стальная перегородка (50 мм)
+              <small>Ёмкостная наводка перехвачена экраном (&lt; 0,3 В), 360° ввод</small>
+            </button>
+            <button class="preset-btn" data-preset="pigtail_30" onclick="applyPreset('pigtail_30')">
+              Задача 3: Хвостик 5 см на 30 МГц против 360° сальника
+              <small>Z_pig = 9,42 Ом против 0,05 Ом (+45,5 дБ / в 188,5× хуже!)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Ввод экрана кабеля в шкаф (Задача 3)</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-pig" onclick="setGland('pigtail')">Хвостик 5 см</button>
+            <button class="tgl-btn" id="btn-360" onclick="setGland('gland360')">360° ЭМС-сальник</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-lbl"><span>Экранирование кабеля RS-485</span></div>
+          <div class="toggle-row">
+            <button class="tgl-btn active" id="btn-utp" onclick="setShield(false)">Неэкранир. UTP</button>
+            <button class="tgl-btn" id="btn-stp" onclick="setShield(true)">Экран STP + перег.</button>
+          </div>
+        </div>
+
+        <div class="verdict danger" id="verdict-box">
+          <strong>Срыв связи RS-485 (превышение порога 200 мВ в 196 раз!)</strong>
+          При укладке вплотную (d = 10 мм) индуктивная наводка от ПЧ составляет 39,22 В, ёмкостная — 32,40 В, а хвостик 5 см убивает экран выше 159 кГц. Разнесите трассы на 200 мм и примените 360° сальник.
+        </div>
+
+        <details class="adv-box">
+          <summary>Точная настройка разноса d, длины l и длины хвостика</summary>
+          <div class="adv-inner">
+            <div>
+              <div class="ctrl-lbl"><span>Расстояние между кабелями d</span><span class="ctrl-val" id="val-d">10 мм</span></div>
+              <input type="range" id="rng-d" min="10" max="250" step="10" value="10" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длина параллельной трассы l</span><span class="ctrl-val" id="val-l">20 м</span></div>
+              <input type="range" id="rng-l" min="5" max="40" step="5" value="20" oninput="updateAll()">
+            </div>
+            <div>
+              <div class="ctrl-lbl"><span>Длина хвостика l_pig</span><span class="ctrl-val" id="val-lpig">5 см</span></div>
+              <input type="range" id="rng-lpig" min="1" max="15" step="1" value="5" oninput="updateAll()">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 2 -->
+  <section class="panel" id="panel-1">
+    <div class="section-head">
+      <h2>§ 2. Индуктивная наводка M·di/dt (Задача 1) и ёмкостная наводка C·du/dt (Задача 2)</h2>
+      <p>Как удвоение дистанции снижает дифференциальную индуктивную помеху в 4 раза (<code>1/d²</code>), и почему фронт IGBT <code>5,4 кВ/мкс</code> пробивает через <code>50 пФ</code> током <code>270 мА</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 1: U_diff(d) от расстояния между кабелями (l = 20 м)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-ind"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Разнос трасс d</span><span class="ctrl-val" id="val-d2">10 мм</span></div>
+            <input type="range" id="rng-d2" min="10" max="250" step="10" value="10" oninput="syncD(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Крутизна тока di/dt</span><span class="ctrl-val" id="val-didt">250 А/мкс</span></div>
+            <input type="range" id="rng-didt" min="50" max="400" step="25" value="250" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-ind">
+          d = 10 мм → U_diff = 39,22 В;  d = 200 мм → U_diff = 0,100 В (ослабление 392× / 51,9 дБ). Синфазная через лоток: 100 В!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Задача 2: Ёмкостная помеха U_cap от крутизны du/dt (l = 10 м, 120 Ом)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-cap"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Крутизна фронта ПЧ du/dt</span><span class="ctrl-val" id="val-dudt">5,4 кВ/мкс</span></div>
+            <input type="range" id="rng-dudt" min="0.5" max="10.0" step="0.5" value="5.4" oninput="drawPanel1()">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Погонная ёмкость C' (вплотную 5 / 200 мм: 1)</span><span class="ctrl-val" id="val-cp">5,0 пФ/м</span></div>
+            <input type="range" id="rng-cp" min="0.5" max="8.0" step="0.5" value="5.0" oninput="drawPanel1()">
+          </div>
+        </div>
+        <div class="equation" id="eq-cap">
+          C = 50 пФ (10 м × 5 пФ/м), du/dt = 5,4 кВ/мкс → I_cap = 270,0 мА → U_cap (120 Ом) = 32,40 В (при 200 мм / 1 пФ/м: 6,48 В, −14 дБ).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 3 -->
+  <section class="panel" id="panel-2">
+    <div class="section-head">
+      <h2>§ 3. Импеданс хвостика 5 см против 360° ЭМС-сальника (Задача 3) и скин-эффект фольги</h2>
+      <p>Логарифмическая АЧХ <code>Z_pig(f) = √(R² + (2πfL)²)</code> показывает, почему выше <code>159,2 кГц</code> пятисантиметровая косичка превращает экран в антенну.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Задача 3: Z_pig(f) хвостика против 360° сальника (50 мОм)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-pig"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Длина хвостика l_pig</span><span class="ctrl-val" id="val-lpig2">5 см</span></div>
+            <input type="range" id="rng-lpig2" min="1" max="15" step="1" value="5" oninput="syncLpig(this.value)">
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Контрольная частота (10^k Гц)</span><span class="ctrl-val" id="val-flog">10 МГц</span></div>
+            <input type="range" id="rng-flog" min="2" max="7.5" step="0.5" value="7" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-pig">
+          l_pig = 5 см (L = 50 нГн): f_c = 159,2 кГц · 1 МГц: 0,314 Ом (+16 дБ) · 10 МГц: 3,14 Ом (+36 дБ) · 30 МГц: 9,42 Ом (+45,5 дБ).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Поглощение магнитного поля экраном A_dB = 8,686 · (t / δ)</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="cv-abs"></canvas></div>
+        <div class="plot-controls">
+          <div>
+            <div class="ctrl-lbl"><span>Материал и толщина экрана</span></div>
+            <select id="sel-scr" onchange="drawPanel2()">
+              <option value="al25">Алюминиевая фольга 25 мкм</option>
+              <option value="cu150" selected>Медная оплётка 150 мкм</option>
+              <option value="fe1000">Стальной лоток с крышкой 1,0 мм (μ_r = 200)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ctrl-lbl"><span>Частота помехи (10^k Гц)</span><span class="ctrl-val" id="val-fscr">1 МГц</span></div>
+            <input type="range" id="rng-fscr" min="1.7" max="7" step="0.3" value="6" oninput="drawPanel2()">
+          </div>
+        </div>
+        <div class="equation" id="eq-abs">
+          На 50 Гц фольга 25 мкм даёт 0,02 дБ, оплётка 150 мкм — 0,14 дБ (прозрачны!). На 1 МГц медь 150 мкм даёт 19,7 дБ (δ = 66 мкм).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- § 4 -->
+  <section class="panel" id="panel-3">
+    <div class="section-head">
+      <h2>§ 4. Матрица разноса EN 50174-2, правила заземления экранов и нормы 2026 г.</h2>
+      <p>Миллиметры разделения силовых и информационных трасс, выбор схемы заземления экрана и чек-лист ЭМС.</p>
+    </div>
+
+    <div class="ref-grid">
+      <div class="card">
+        <div class="card-title"><span>1. Таблица минимальных расстояний разноса трасс (EN 50174-2)</span></div>
+        <table class="acad">
+          <thead>
+            <tr>
+              <th>Сочетание кабелей (силовой + информационный)</th>
+              <th>Без / пластик. перегородка</th>
+              <th>Алюминиевая перегородка</th>
+              <th>Стальная перегородка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Неэкранир. силовой + Неэкранир. ИТ (UTP)</strong></td><td class="num"><strong>200 мм</strong></td><td class="num">100 мм</td><td class="num">50 мм</td></tr>
+            <tr><td><strong>Неэкранир. силовой + Экранир. ИТ (FTP/STP)</strong></td><td class="num"><strong>50 мм</strong></td><td class="num">20 мм</td><td class="num">5 мм</td></tr>
+            <tr><td><strong>Экранир. силовой + Неэкранир. ИТ (UTP)</strong></td><td class="num"><strong>30 мм</strong></td><td class="num">10 мм</td><td class="num">2 мм</td></tr>
+            <tr><td><strong>Экранир. силовой + Экранир. ИТ (FTP/STP)</strong></td><td class="num"><strong>0 мм</strong></td><td class="num">0 мм</td><td class="num">0 мм</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2. Типовые ошибки монтажа и практический регламент проверки ЭМС</span></div>
+        <ol class="check-list">
+          <li><strong>Проверка разноса и пересечений:</strong> рулеткой проверить зазор <code>200 мм</code> между неэкранированными кабелями (или <code>50 мм</code> со стальной перегородкой) и пересечение строго под <code>90°</code>.</li>
+          <li><strong>Инспекция заделки экранов:</strong> исключить «хвостики» (<code>pigtail &gt; 1–1,5 см</code>) на кабелях ПЧ и высокоскоростных шинах — применять <code>360°</code> ЭМС-сальники или клипсы <code>SKL</code> на неокрашенной панели.</li>
+          <li><strong>Выбор схемы заземления экрана:</strong> НЧ-аналог (<code>4–20 мА</code>) без СУП — с 1 стороны; кабели ПЧ, <code>Profibus / Ethernet / CAN</code> — с 2 сторон <code>360°</code> при наличии параллельной шины СУП (<code>10–16 мм²</code>).</li>
+          <li><strong>Сохранение скрутки витой пары:</strong> расплетать пары только на последние <code>10–15 мм</code> у клемм (не разводить жилы по разным сторонам короба).</li>
+          <li><strong>Подавление на источнике:</strong> проверять наличие сетевого RFI-фильтра на вводе ПЧ и выходного <code>du/dt</code>-дросселя на длинных моторных кабелях.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3. Главный инженерный тезис и требования безопасности</span></div>
+        <div class="thesis-box">
+          <strong>Главный тезис лекции:</strong> помеха идёт через <code>M·di/dt</code> и <code>C·du/dt</code>. Защиту строят в 4 шага: 1) разнос по <code>EN 50174-2</code>; 2) витая пара до клемм; 3) заземление экрана по частоте (1 сторона на НЧ, 2 стороны + СУП на ВЧ и ПЧ); 4) ввод экрана на <code>360°</code> без «хвостиков».
+        </div>
+        <div class="safety-box">
+          <strong>Требование безопасности (ПОТЭЭ, Приказ Минтруда РФ № 903н):</strong> перекладку кабелей, подключение экранов, перемычек СУП и ЭМС-сальников в шкафах ПЧ выполняет квалифицированный персонал при снятом напряжении. После отключения ПЧ обязательно выждать время разряда конденсаторов звена постоянного тока (обычно <code>5–15 минут</code> по паспорту ПЧ).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. Нормативная и научная база (срез декабрь 2026 г.)</span></div>
+        <ul class="bib-list">
+          <li><strong>ГОСТ Р 50571.5.52-2011</strong> (п. 528.1), <strong>EN 50174-2</strong>, <strong>ГОСТ Р 53246-2025</strong> (введён с 01.02.2026), <strong>ГОСТ 30804.6.2-2013</strong> (помехоустойчивость), <strong>ГОСТ IEC 61000-6-3-2016</strong> (эмиссия), <strong>IEC 61000-5-2</strong>.</li>
+          <li>Cai R., Yang S. (2022). Analysis and Calculation of Crosstalk for Twisted Communication Cables. <em>Energies</em>, 15(10), 3501. DOI: <code>10.3390/en15103501</code></li>
+          <li>Gong Z. et al. (2023). Shielding Grounding Optimization Method for Spaceborne Multi-Cable. <em>Applied Sciences</em>, 13(6), 3389. DOI: <code>10.3390/app13063389</code></li>
+          <li>Ren Y. et al. (2025). Research on Crosstalk Calculation Methods of Installed Cables. <em>Electronics</em>, 14(23), 4640. DOI: <code>10.3390/electronics14234640</code></li>
+        </ul>
+        <div class="bridge">
+          <strong>Опора:</strong> Лекция № 57 (щит с автоматизацией KNX/WB) · <strong>Продолжение:</strong> Лекция № 59 (выбор реле, актуаторов и снабберы) и Лекция № 70 (скин-эффект).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let st = { d:10, l:20, lPig:5, gland:'pigtail', shielded:false };
+
+function fmt(v, d=2){ return Number(v).toFixed(d).replace('.', ','); }
+
+function applyPreset(id){
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+  if (id === 'close_bad'){
+    st = { d:10, l:20, lPig:5, gland:'pigtail', shielded:false };
+  } else if (id === 'sep_200'){
+    st = { d:200, l:20, lPig:5, gland:'gland360', shielded:false };
+  } else if (id === 'shield_div'){
+    st = { d:50, l:20, lPig:5, gland:'gland360', shielded:true };
+  } else if (id === 'pigtail_30'){
+    st = { d:10, l:20, lPig:5, gland:'pigtail', shielded:false };
+    document.getElementById('rng-flog').value = '7.5';
+  }
+  document.getElementById('rng-d').value = st.d;
+  document.getElementById('rng-d2').value = st.d;
+  document.getElementById('rng-l').value = st.l;
+  document.getElementById('rng-lpig').value = st.lPig;
+  document.getElementById('rng-lpig2').value = st.lPig;
+  document.getElementById('btn-pig').classList.toggle('active', st.gland === 'pigtail');
+  document.getElementById('btn-360').classList.toggle('active', st.gland === 'gland360');
+  document.getElementById('btn-utp').classList.toggle('active', !st.shielded);
+  document.getElementById('btn-stp').classList.toggle('active', st.shielded);
+  updateAll();
+}
+
+function setGland(g){
+  st.gland = g;
+  document.getElementById('btn-pig').classList.toggle('active', g === 'pigtail');
+  document.getElementById('btn-360').classList.toggle('active', g === 'gland360');
+  updateAll();
+}
+function setShield(s){
+  st.shielded = s;
+  document.getElementById('btn-utp').classList.toggle('active', !s);
+  document.getElementById('btn-stp').classList.toggle('active', s);
+  updateAll();
+}
+function syncD(v){ document.getElementById('rng-d').value = v; document.getElementById('rng-d2').value = v; updateAll(); }
+function syncLpig(v){ document.getElementById('rng-lpig').value = v; document.getElementById('rng-lpig2').value = v; updateAll(); }
+
+function updateAll(){
+  st.d = Number(document.getElementById('rng-d').value);
+  st.l = Number(document.getElementById('rng-l').value);
+  st.lPig = Number(document.getElementById('rng-lpig').value);
+
+  document.getElementById('val-d').textContent = st.d + ' мм';
+  document.getElementById('val-d2').textContent = st.d + ' мм';
+  document.getElementById('val-l').textContent = st.l + ' м';
+  document.getElementById('val-lpig').textContent = st.lPig + ' см';
+  document.getElementById('val-lpig2').textContent = st.lPig + ' см';
+
+  const dM = st.d / 1000, sM = 0.002;
+  const Mp = 2e-7 * Math.log(1 + (sM * sM) / (dM * dM)); // Гн/м
+  const M = Mp * st.l;
+  const uIndRaw = M * 2.5e8;
+  const uInd = st.shielded ? uIndRaw * 0.15 : uIndRaw;
+
+  const cPrime = st.d <= 20 ? 5.0 : Math.max(0.8, 5.0 * (20 / st.d));
+  const iCapMa = (cPrime * st.l * 1e-12) * 5.4e9 * 1000;
+  const uCap = (st.shielded ? iCapMa * 0.01 : iCapMa) * 1e-3 * 120;
+
+  const lPigH = st.lPig * 1e-8; // 10 нГн/см
+  const fcKhz = (0.05 / (2 * Math.PI * lPigH)) / 1000;
+  const z10 = st.gland === 'gland360' ? 0.05 : Math.hypot(0.01, 2 * Math.PI * 10e6 * lPigH);
+  const dbDiff = 20 * Math.log10(z10 / 0.05);
+
+  // SVG
+  const sigX = 622 + ((st.d - 10) / 240) * 130;
+  document.getElementById('svg-sig-cab').setAttribute('cx', sigX.toFixed(1));
+  document.getElementById('svg-sig-txt').setAttribute('x', sigX.toFixed(1));
+  document.getElementById('svg-tray-div').style.display = st.shielded ? 'inline' : 'none';
+  document.getElementById('svg-d-mm').textContent = `d = ${st.d} мм`;
+  document.getElementById('svg-d-mm').setAttribute('fill', (st.d < 200 && !st.shielded) ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-dist-hdr').textContent = `d = ${st.d} мм · ${st.gland === 'gland360' ? '360° САЛЬНИК' : 'ХВОСТИК ' + st.lPig + ' см'}`;
+  document.getElementById('svg-dist-hdr').setAttribute('fill', (uInd > 0.5 || uCap > 1 || st.gland === 'pigtail') ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-uind-lbl').textContent = `U_diff = ${fmt(uInd,2)} В · U_cap = ${fmt(uCap,2)} В`;
+  document.getElementById('svg-uind-lbl').setAttribute('fill', (uInd > 0.5 || uCap > 1) ? '#9B1C1C' : '#1D5B37');
+  document.getElementById('svg-gland-lbl').textContent = st.gland === 'gland360'
+    ? 'Ввод экрана: 360° ЭМС-сальник → Z = 0,05 Ом (норма до 100+ МГц)'
+    : `Ввод экрана: хвостик ${st.lPig} см → Z(10 МГц) = ${fmt(z10,2)} Ом (+${fmt(dbDiff,1)} дБ хуже!)`;
+  document.getElementById('svg-gland-lbl').setAttribute('fill', st.gland === 'gland360' ? '#1D5B37' : '#9B1C1C');
+
+  // Метрики
+  document.getElementById('v-uind').textContent = fmt(uInd, 2) + ' В';
+  document.getElementById('s-uind').textContent = `M = ${fmt(M*1e9,1)} нГн`;
+  document.getElementById('m-uind').className = 'metric ' + (uInd > 0.5 ? 'danger' : (uInd > 0.2 ? 'warn' : 'ok'));
+
+  document.getElementById('v-ucap').textContent = fmt(uCap, 2) + ' В';
+  document.getElementById('s-ucap').textContent = st.shielded ? 'перехвачен экраном' : `I_cap = ${fmt(iCapMa,1)} мА`;
+  document.getElementById('m-ucap').className = 'metric ' + (uCap > 1.0 ? 'danger' : (uCap > 0.2 ? 'warn' : 'ok'));
+
+  document.getElementById('v-z').textContent = fmt(z10, 2) + ' Ом';
+  document.getElementById('s-z').textContent = st.gland === 'gland360' ? '360° ЭМС-сальник' : `+${fmt(dbDiff,1)} дБ к сальнику`;
+  document.getElementById('m-z').className = 'metric ' + (st.gland === 'gland360' ? 'ok' : 'danger');
+
+  document.getElementById('v-fc').textContent = fmt(fcKhz, 1) + ' кГц';
+  document.getElementById('s-fc').textContent = `L_pig = ${st.lPig * 10} нГн`;
+
+  const pill = document.getElementById('pill-main');
+  const verd = document.getElementById('verdict-box');
+  if (uInd > 0.5 || uCap > 1.0 || st.gland === 'pigtail'){
+    pill.className = 'status-pill danger';
+    pill.textContent = `РИСК СБОЯ ЭМС: U_diff = ${fmt(uInd,2)} В`;
+    verd.className = 'verdict danger';
+    verd.innerHTML = `<strong>Нарушение требований ЭМС (EN 50174-2, IEC 61000-5-2)</strong>Индуктивная наводка <b>${fmt(uInd,2)} В</b>, ёмкостная <b>${fmt(uCap,2)} В</b>, импеданс ввода на 10 МГц <b>${fmt(z10,2)} Ом</b>. Разнесите трассы на 200 мм (или 50 мм со стальной перегородкой и экраном STP) и используйте 360° сальник.`;
+  } else {
+    pill.className = 'status-pill';
+    pill.textContent = `НОРМА ЭМС: U_diff = ${fmt(uInd,2)} В`;
+    verd.className = 'verdict';
+    verd.innerHTML = `<strong>Нормативный режим ЭМС (EN 50174-2, ГОСТ 30804.6.2-2013)</strong>Наводки подавлены ниже порога сбоя шины RS-485, а 360° ЭМС-сальник удерживает импеданс заделки экрана на уровне 0,05 Ом.`;
+  }
+
+  drawPanel1();
+  drawPanel2();
+}
+
+function setupCanvas(id){
+  const cv = document.getElementById(id);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.parentElement.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawPanel1(){
+  // График 1: U_diff(d)
+  {
+    const { ctx, w, h } = setupCanvas('cv-ind');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const didt = Number(document.getElementById('rng-didt').value);
+    document.getElementById('val-didt').textContent = didt + ' А/мкс';
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = d => pad.l + ((d - 10) / 240) * pw;
+    const yOf = lg => pad.t + ph - ((lg + 1.5) / 3.5) * ph; // log10(U) от 0,03 В до 100 В
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [10, 50, 100, 150, 200, 250].forEach(d => {
+      const x = xOf(d); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(d + ' мм', x, pad.t + ph + 16);
+    });
+    [-1, 0, 1, 2].forEach(lg => {
+      const y = yOf(lg); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(lg < 0 ? '0,1 В' : Math.pow(10, lg) + ' В', pad.l - 6, y + 4);
+    });
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Порог RS-485 0,2 В
+    const yThr = yOf(Math.log10(0.2));
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yThr); ctx.lineTo(pad.l + pw, yThr); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillText('Порог приёмника RS-485 (0,2 В)', pad.l + pw - 4, yThr - 4);
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let d = 10; d <= 250; d += 4){
+      const u = 2e-7 * Math.log(1 + (0.002*0.002)/((d/1000)*(d/1000))) * st.l * (didt * 1e6);
+      const x = xOf(d), y = Math.max(pad.t, Math.min(pad.t + ph, yOf(Math.log10(Math.max(0.03, u)))));
+      if (d === 10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const uCur = 2e-7 * Math.log(1 + (0.002*0.002)/((st.d/1000)*(st.d/1000))) * st.l * (didt * 1e6);
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(xOf(st.d), Math.max(pad.t, yOf(Math.log10(Math.max(0.03, uCur)))), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-ind').innerHTML =
+      `d = ${st.d} мм, l = ${st.l} м, di/dt = ${didt} А/мкс → U_diff = <b>${fmt(uCur,2)} В</b> (шкала log₁₀). Переход 10 → 200 мм снижает помеху в 392 раза!`;
+  }
+
+  // График 2: Ёмкостная помеха U_cap(du/dt)
+  {
+    const { ctx, w, h } = setupCanvas('cv-cap');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const dudt = Number(document.getElementById('rng-dudt').value);
+    const cp = Number(document.getElementById('rng-cp').value);
+    document.getElementById('val-dudt').textContent = fmt(dudt, 1) + ' кВ/мкс';
+    document.getElementById('val-cp').textContent = fmt(cp, 1) + ' пФ/м';
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = du => pad.l + (du / 10) * pw;
+    const yOf = u => pad.t + ph - (Math.min(u, 60) / 60) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    for (let du = 0; du <= 10; du += 2){
+      const x = xOf(du); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(du + ' кВ/мкс', x, pad.t + ph + 16);
+    }
+    for (let u = 0; u <= 60; u += 12){
+      const y = yOf(u); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '11px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(u + ' В', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // Линия без экрана (cp) и с разносом 1 пФ/м
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(0));
+    ctx.lineTo(xOf(10), yOf((cp * 10 * 1e-12) * 10e9 * 120));
+    ctx.stroke();
+
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(0));
+    ctx.lineTo(xOf(10), yOf((1.0 * 10 * 1e-12) * 10e9 * 120));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const iMa = (cp * 10 * 1e-12) * (dudt * 1e9) * 1000;
+    const uV = (iMa * 1e-3) * 120;
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(xOf(dudt), yOf(uV), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-cap').innerHTML =
+      `C = ${fmt(cp*10,0)} пФ (10 м), du/dt = ${fmt(dudt,1)} кВ/мкс → I_cap = <b>${fmt(iMa,1)} мА</b> → U_cap (120 Ом) = <b>${fmt(uV,2)} В</b>.`;
+  }
+}
+
+function drawPanel2(){
+  // График 3: Z_pig(f) хвостика
+  {
+    const { ctx, w, h } = setupCanvas('cv-pig');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const fLog = Number(document.getElementById('rng-flog').value);
+    const fHz = Math.pow(10, fLog);
+    document.getElementById('val-flog').textContent = fHz >= 1e6 ? fmt(fHz/1e6, 1) + ' МГц' : (fHz >= 1e3 ? fmt(fHz/1e3, 0) + ' кГц' : Math.round(fHz) + ' Гц');
+
+    const lPigH = st.lPig * 1e-8;
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = lgf => pad.l + ((lgf - 2) / 5.5) * pw;
+    const yOf = lgz => pad.t + ph - ((lgz + 2.2) / 3.5) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [2, 3, 4, 5, 6, 7].forEach(lg => {
+      const x = xOf(lg); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lg >= 6 ? Math.pow(10, lg-6)+' МГц' : (lg >= 3 ? Math.pow(10, lg-3)+' кГц' : '100 Гц'), x, pad.t + ph + 16);
+    });
+    [-2, -1, 0, 1].forEach(lg => {
+      const y = yOf(lg); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(Math.pow(10, lg).toString().replace('.', ',') + ' Ом', pad.l - 6, y + 4);
+    });
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    // 360° сальник 0,05 Ом
+    const yG = yOf(Math.log10(0.05));
+    ctx.strokeStyle = '#1D5B37'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yG); ctx.lineTo(pad.l + pw, yG); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1D5B37'; ctx.font = 'bold 10px Consolas,monospace'; ctx.textAlign = 'left';
+    ctx.fillText('360° ЭМС-сальник (0,05 Ом)', pad.l + 6, yG - 5);
+
+    ctx.strokeStyle = '#9B1C1C'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let lg = 2; lg <= 7.5; lg += 0.1){
+      const f = Math.pow(10, lg);
+      const z = Math.hypot(0.01, 2 * Math.PI * f * lPigH);
+      const x = xOf(lg), y = Math.max(pad.t, Math.min(pad.t + ph, yOf(Math.log10(z))));
+      if (lg === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const zCur = Math.hypot(0.01, 2 * Math.PI * fHz * lPigH);
+    const db = 20 * Math.log10(zCur / 0.05);
+    ctx.fillStyle = '#15261F'; ctx.beginPath(); ctx.arc(xOf(fLog), Math.max(pad.t, yOf(Math.log10(zCur))), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-pig').innerHTML =
+      `Хвостик ${st.lPig} см (${st.lPig*10} нГн) на ${document.getElementById('val-flog').textContent}: Z = <b>${fmt(zCur,3)} Ом</b> (${db >= 0 ? '+' : ''}${fmt(db,1)} дБ к 360° сальнику 0,05 Ом).`;
+  }
+
+  // График 4: Поглощение экрана A_dB(f)
+  {
+    const { ctx, w, h } = setupCanvas('cv-abs');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+    const scr = document.getElementById('sel-scr').value;
+    const fLog = Number(document.getElementById('rng-fscr').value);
+    const fHz = Math.pow(10, fLog);
+    document.getElementById('val-fscr').textContent = fHz >= 1e6 ? fmt(fHz/1e6, 1) + ' МГц' : (fHz >= 1e3 ? fmt(fHz/1e3, 0) + ' кГц' : Math.round(fHz) + ' Гц');
+
+    const cfg = scr === 'al25' ? { rho:2.82e-8, mur:1, t:25e-6 } : (scr === 'cu150' ? { rho:1.72e-8, mur:1, t:150e-6 } : { rho:1.5e-7, mur:200, t:1e-3 });
+    const absDb = f => {
+      const d = Math.sqrt(cfg.rho / (Math.PI * f * 4 * Math.PI * 1e-7 * cfg.mur));
+      return { d, a: 8.686 * (cfg.t / d) };
+    };
+
+    const pad = { l:52, r:20, t:22, b:40 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xOf = lg => pad.l + ((lg - 1.7) / 5.3) * pw;
+    const yOf = a => pad.t + ph - (Math.min(a, 60) / 60) * ph;
+
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1;
+    [2, 3, 4, 5, 6, 7].forEach(lg => {
+      const x = xOf(lg); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lg >= 6 ? Math.pow(10, lg-6)+' МГц' : (lg >= 3 ? Math.pow(10, lg-3)+' кГц' : '100 Гц'), x, pad.t + ph + 16);
+    });
+    for (let a = 0; a <= 60; a += 15){
+      const y = yOf(a); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#767D87'; ctx.font = '10.5px Consolas,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(a + ' дБ', pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#1A1D20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+
+    ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let lg = 1.7; lg <= 7.0; lg += 0.1){
+      const res = absDb(Math.pow(10, lg));
+      const x = xOf(lg), y = yOf(res.a);
+      if (lg === 1.7) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const cur = absDb(fHz);
+    ctx.fillStyle = '#9B1C1C'; ctx.beginPath(); ctx.arc(xOf(fLog), yOf(cur.a), 5, 0, Math.PI*2); ctx.fill();
+
+    document.getElementById('eq-abs').innerHTML =
+      `На ${document.getElementById('val-fscr').textContent}: скин-слой δ = <b>${fmt(cur.d*1000,3)} мм</b>, поглощение A = <b>${fmt(cur.a,2)} дБ</b> (на 50 Гц фольга 25 мкм даёт лишь 0,02 дБ!).`;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    drawPanel1();
+    drawPanel2();
+  });
+});
+window.addEventListener('resize', () => { drawPanel1(); drawPanel2(); });
+updateAll();
+</script>
+</body>
+</html>
