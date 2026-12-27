@@ -254,6 +254,7 @@ function switchTab(tab) {
     else if (tab === 'faq') renderFaqTab();
     else if (tab === 'videos') renderVideosTab();
     else if (tab === 'courses') renderCoursesTab();
+    else if (tab === 'leads') renderLeadsTab();
     else if (tab === 'users') renderUsersTab();
     else if (tab === 'contacts') renderContactsTab();
     else host.innerHTML = '<p class="adm-muted">Раздел не найден. Обновите страницу (Ctrl+F5).</p>';
@@ -2437,6 +2438,212 @@ async function deleteSupabaseUser(userId, label) {
     setStatus('Пользователь удалён', 'ok');
     showToast('Пользователь удалён');
     renderUsersListHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+// ==================== 10. ЗАЯВКИ (SUPABASE CRM) ====================
+let leadsCache = { items: [], statusFilter: 'all', query: '' };
+
+const LEAD_STATUS_LABELS = {
+  new: 'Новая',
+  in_progress: 'В работе',
+  done: 'Завершена',
+  archived: 'Архив'
+};
+
+async function renderLeadsTab() {
+  const host = document.getElementById('admMain');
+  const cfg = getSbAdminCfg();
+
+  if (!cfg.key) {
+    host.innerHTML = `
+      <div class="adm-head-row">
+        <div>
+          <h2>Заявки с сайта</h2>
+          <p class="adm-muted">Заявки из конструктора ТЗ (<code>contact.html</code>), сохранённые в Supabase.</p>
+        </div>
+      </div>
+      <div class="adm-subcard">
+        <p class="adm-muted" style="margin-bottom:14px;">
+          Для чтения и смены статусов заявок подключите секретный ключ Supabase (<code>service_role</code> / <code>sb_secret_...</code>) — тот же, что используется во вкладке «Пользователи».
+        </p>
+        <button class="btn" type="button" onclick="switchTab('users')">Подключить ключ Supabase во вкладке «Пользователи» →</button>
+      </div>
+    `;
+    return;
+  }
+
+  host.innerHTML = '<p class="adm-muted">Загружаю заявки из Supabase...</p>';
+  try {
+    setStatus('Загрузка заявок...', 'busy');
+    const rows = await sbAdminRequest('/rest/v1/project_leads?select=*&order=created_at.desc&limit=200');
+    leadsCache.items = Array.isArray(rows) ? rows : [];
+    setStatus('Заявки загружены', 'ok');
+    renderLeadsViewHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    host.innerHTML = `
+      <div class="adm-head-row">
+        <div><h2>Заявки с сайта</h2></div>
+        <button class="btn outline sm" type="button" onclick="renderLeadsTab()">↻ Повторить</button>
+      </div>
+      <div class="adm-subcard">
+        <p style="color:#ff7b72;margin-bottom:10px;">${escapeHtml(e.message)}</p>
+        <p class="adm-muted">
+          Если таблица <code>project_leads</code> ещё не создана, откройте <strong>Supabase Dashboard → SQL Editor</strong> и выполните SQL-скрипт из файла <code>supabase/project_leads.sql</code> (инструкция в <code>supabase/README_SETUP.md</code>).
+        </p>
+      </div>
+    `;
+  }
+}
+
+function setLeadsStatusFilter(st) {
+  leadsCache.statusFilter = st || 'all';
+  renderLeadsViewHtml();
+}
+
+function filterLeadsQuery(q) {
+  leadsCache.query = String(q || '');
+  renderLeadsCardsOnly();
+}
+
+function renderLeadsViewHtml() {
+  const host = document.getElementById('admMain');
+  const all = leadsCache.items || [];
+  const cntNew = all.filter(x => x.status === 'new').length;
+  const cntWork = all.filter(x => x.status === 'in_progress').length;
+  const cntDone = all.filter(x => x.status === 'done').length;
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div>
+        <h2>Заявки с сайта (${all.length})</h2>
+        <p class="adm-muted">Все обращения из конструктора ТЗ на странице контактов.</p>
+      </div>
+      <div class="adm-inline-actions">
+        <button class="btn outline sm" type="button" onclick="renderLeadsTab()">↻ Обновить</button>
+      </div>
+    </div>
+
+    <div class="adm-stats-grid">
+      <div class="adm-stat-card"><span class="adm-stat-val">${all.length}</span><span class="adm-stat-label">Всего заявок</span></div>
+      <div class="adm-stat-card"><span class="adm-stat-val" style="color:#E0BE8B;">${cntNew}</span><span class="adm-stat-label">Новых</span></div>
+      <div class="adm-stat-card"><span class="adm-stat-val" style="color:#58A6FF;">${cntWork}</span><span class="adm-stat-label">В работе</span></div>
+      <div class="adm-stat-card"><span class="adm-stat-val" style="color:#3FB950;">${cntDone}</span><span class="adm-stat-label">Завершено</span></div>
+    </div>
+
+    <div class="adm-subcard" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+      <div class="adm-inline-actions" style="flex-wrap:wrap;">
+        ${['all', 'new', 'in_progress', 'done', 'archived'].map(st => {
+          const label = st === 'all' ? 'Все' : (LEAD_STATUS_LABELS[st] || st);
+          const active = leadsCache.statusFilter === st ? 'btn sm' : 'btn outline sm';
+          return `<button type="button" class="${active}" onclick="setLeadsStatusFilter('${st}')">${label}</button>`;
+        }).join('')}
+      </div>
+      <input class="adm-input" style="max-width:280px;" type="search" placeholder="Поиск по имени, контакту, объекту..." value="${escapeHtml(leadsCache.query)}" oninput="filterLeadsQuery(this.value)">
+    </div>
+
+    <div id="admLeadsListHost"></div>
+  `;
+  renderLeadsCardsOnly();
+}
+
+function renderLeadsCardsOnly() {
+  const host = document.getElementById('admLeadsListHost');
+  if (!host) return;
+  const q = (leadsCache.query || '').trim().toLowerCase();
+  const st = leadsCache.statusFilter || 'all';
+
+  const list = (leadsCache.items || []).filter(item => {
+    if (st !== 'all' && item.status !== st) return false;
+    if (!q) return true;
+    const hay = [item.client_name, item.client_contact, item.obj_type, item.note, item.cad, (item.sections || []).join(' ')].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!list.length) {
+    host.innerHTML = '<div class="adm-subcard"><p class="adm-muted">Заявок по выбранному фильтру пока нет.</p></div>';
+    return;
+  }
+
+  host.innerHTML = list.map(item => {
+    const dt = item.created_at ? new Date(item.created_at).toLocaleString('ru-RU') : '—';
+    const secs = Array.isArray(item.sections) ? item.sections.join(', ') : '';
+    const stLabel = LEAD_STATUS_LABELS[item.status] || item.status || 'Новая';
+    return `
+      <div class="adm-subcard" style="margin-bottom:12px;">
+        <div class="adm-head-row" style="margin-bottom:10px;">
+          <div>
+            <strong>${escapeHtml(item.client_name || 'Без имени')}</strong>
+            <span style="color:#E0BE8B;margin-left:10px;font-family:monospace;">${escapeHtml(item.client_contact || '—')}</span>
+            <span class="adm-badge" style="margin-left:8px;">${escapeHtml(stLabel)}</span>
+          </div>
+          <span class="adm-muted" style="font-size:12px;">${escapeHtml(dt)}</span>
+        </div>
+
+        <div class="adm-item-meta" style="margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+          <span>Объект: <strong>${escapeHtml(item.obj_type || '—')}</strong></span>
+          <span>Разделы: <strong>${escapeHtml(secs || '—')}</strong></span>
+          <span>Площадь: <strong>${escapeHtml(item.area || '—')}</strong></span>
+          <span>Мощность: <strong>${escapeHtml(item.power || '—')}</strong></span>
+          <span>Среда: <strong>${escapeHtml(item.cad || '—')}</strong></span>
+        </div>
+
+        ${item.note ? `<p style="font-size:13px;color:#c9d1d9;margin-bottom:10px;"><strong>Задачи:</strong> ${escapeHtml(item.note)}</p>` : ''}
+
+        <div class="adm-inline-actions" style="flex-wrap:wrap;justify-content:space-between;">
+          <div class="adm-inline-actions">
+            <select class="adm-input" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="updateLeadStatus('${escapeHtml(item.id)}', this.value)">
+              ${Object.entries(LEAD_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${item.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+            <button class="btn outline sm" type="button" onclick="copyLeadMessage('${escapeHtml(item.id)}')">Скопировать ТЗ</button>
+          </div>
+          <button class="adm-danger-btn" type="button" onclick="deleteLead('${escapeHtml(item.id)}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function updateLeadStatus(id, nextStatus) {
+  try {
+    setStatus('Обновляю статус...', 'busy');
+    await sbAdminRequest(`/rest/v1/project_leads?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: nextStatus })
+    });
+    const row = (leadsCache.items || []).find(x => x.id === id);
+    if (row) row.status = nextStatus;
+    setStatus('Статус обновлён', 'ok');
+    showToast('Статус заявки обновлён');
+    renderLeadsViewHtml();
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+function copyLeadMessage(id) {
+  const row = (leadsCache.items || []).find(x => x.id === id);
+  if (!row) return;
+  const text = row.message || [row.client_name, row.client_contact, row.obj_type, row.note].filter(Boolean).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('Текст заявки скопирован'));
+  }
+}
+
+async function deleteLead(id) {
+  if (!confirm('Удалить эту заявку из базы?')) return;
+  try {
+    setStatus('Удаляю заявку...', 'busy');
+    await sbAdminRequest(`/rest/v1/project_leads?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    leadsCache.items = (leadsCache.items || []).filter(x => x.id !== id);
+    setStatus('Заявка удалена', 'ok');
+    showToast('Заявка удалена');
+    renderLeadsViewHtml();
   } catch (e) {
     setStatus(e.message, 'err');
     alert(e.message);

@@ -466,11 +466,25 @@
             </div>
             <div class="preview-monograph" id="orderPreview"></div>
 
-            <div class="btn-row">
-              <button class="btn" type="button" onclick="sendOrderTelegram()">Отправить в Telegram →</button>
-              <button class="btn outline" type="button" onclick="copyOrderText()">Скопировать заявку</button>
-              <button class="btn outline sm" type="button" onclick="sendOrderEmail()">Почта (Email) ↗</button>
+            <div class="cnt-two-col" style="margin-top:14px;margin-bottom:12px;">
+              <div>
+                <label class="field-label" for="clientNameInput">Ваше имя</label>
+                <input class="input-editorial" id="clientNameInput" type="text" placeholder="Алексей / Студия АР" autocomplete="name">
+              </div>
+              <div>
+                <label class="field-label" for="clientContactInput">Телефон, @Telegram или Email *</label>
+                <input class="input-editorial" id="clientContactInput" type="text" placeholder="+7 (999) 000-00-00 или @username" autocomplete="tel">
+              </div>
             </div>
+            <input type="text" id="companyWebsiteHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" aria-hidden="true">
+
+            <div class="btn-row">
+              <button class="btn" id="btnSubmitLead" type="button" onclick="submitOrderToBackend()">Отправить заявку с сайта →</button>
+              <button class="btn outline" type="button" onclick="sendOrderTelegram()">Написать в Telegram</button>
+              <button class="btn outline sm" type="button" onclick="copyOrderText()">Скопировать</button>
+              <button class="btn outline sm" type="button" onclick="sendOrderEmail()">Email ↗</button>
+            </div>
+            <div id="leadSubmitStatus" style="display:none;margin-top:12px;padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.5;"></div>
           </div>
         </div>
       </div>
@@ -796,6 +810,139 @@ function updateOrderPreview() {
 
 function copyOrderText() {
   copyTextFallback(buildOrderMessage()).then(() => showToast('Текст технического задания скопирован в буфер'));
+}
+
+async function submitOrderToBackend() {
+  const nameEl = document.getElementById('clientNameInput');
+  const contactEl = document.getElementById('clientContactInput');
+  const hpEl = document.getElementById('companyWebsiteHp');
+  const btn = document.getElementById('btnSubmitLead');
+  const statusEl = document.getElementById('leadSubmitStatus');
+
+  const clientName = nameEl ? nameEl.value.trim() : '';
+  const clientContact = contactEl ? contactEl.value.trim() : '';
+
+  if (clientContact.length < 3) {
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.style.background = 'rgba(224,108,117,0.12)';
+      statusEl.style.border = '1px solid rgba(224,108,117,0.38)';
+      statusEl.style.color = '#FFB4BA';
+      statusEl.textContent = 'Укажите телефон, @Telegram или email, чтобы инженер мог ответить вам.';
+    }
+    if (contactEl) contactEl.focus();
+    return;
+  }
+
+  const cfg = window.SMIRNOV_AUTH_CONFIG || {};
+  const sbUrl = (cfg.url || '').replace(/\/+$/, '');
+  const sbKey = cfg.key || '';
+  if (!sbUrl || !sbKey) {
+    sendOrderTelegram();
+    return;
+  }
+
+  const est = computeEngineeringEstimate();
+  const payload = {
+    client_name: clientName,
+    client_contact: clientContact,
+    obj_type: orderState.objType,
+    sections: orderState.sections.slice(),
+    cad: orderState.cad,
+    area: (document.getElementById('areaInput').value || '').trim(),
+    power: (document.getElementById('powerInput').value || '').trim(),
+    stage: orderState.stage,
+    note: (document.getElementById('noteInput').value || '').trim(),
+    summary: est.formatHeadline,
+    message: buildOrderMessage(),
+    source_url: window.location.href,
+    companyWebsiteHp: hpEl ? hpEl.value : ''
+  };
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Отправляю заявку...';
+  }
+  if (statusEl) statusEl.style.display = 'none';
+
+  try {
+    let saved = false;
+    let leadId = '';
+
+    // 1. Попытка через Supabase Edge Function (БД + мгновенное уведомление в Telegram)
+    try {
+      const fnRes = await fetch(sbUrl + '/functions/v1/submit-lead', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': sbKey,
+          'Authorization': 'Bearer ' + sbKey
+        },
+        body: JSON.stringify(payload)
+      });
+      if (fnRes.ok) {
+        const data = await fnRes.json();
+        if (data && data.ok) {
+          saved = true;
+          leadId = data.id ? String(data.id).slice(0, 8) : '';
+        }
+      }
+    } catch (e) {}
+
+    // 2. Резервная прямая запись в таблицу public.project_leads (если Edge Function ещё не развёрнута)
+    if (!saved) {
+      const restBody = {
+        client_name: payload.client_name,
+        client_contact: payload.client_contact,
+        obj_type: payload.obj_type,
+        sections: payload.sections,
+        cad: payload.cad,
+        area: payload.area,
+        power: payload.power,
+        stage: payload.stage,
+        note: payload.note,
+        summary: payload.summary,
+        message: payload.message,
+        source_url: payload.source_url
+      };
+      const dbRes = await fetch(sbUrl + '/rest/v1/project_leads', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': sbKey,
+          'Authorization': 'Bearer ' + sbKey,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(restBody)
+      });
+      if (!dbRes.ok) {
+        throw new Error('Сервер заявок временно недоступен (' + dbRes.status + ')');
+      }
+      saved = true;
+    }
+
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.style.background = 'rgba(63,185,80,0.12)';
+      statusEl.style.border = '1px solid rgba(63,185,80,0.38)';
+      statusEl.style.color = '#7EE787';
+      statusEl.textContent = 'Заявка' + (leadId ? ' #' + leadId : '') + ' принята и сохранена. Инженер свяжется с вами по контакту: ' + clientContact + '.';
+    }
+    showToast('Заявка успешно отправлена');
+    if (btn) btn.textContent = 'Заявка отправлена ✓';
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.style.background = 'rgba(200,162,106,0.12)';
+      statusEl.style.border = '1px solid rgba(200,162,106,0.38)';
+      statusEl.style.color = '#E0BE8B';
+      statusEl.textContent = 'Не удалось сохранить заявку автоматически — нажмите «Написать в Telegram» или «Скопировать», текст ТЗ уже готов.';
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Отправить заявку с сайта →';
+    }
+  }
 }
 
 function sendOrderTelegram() {
