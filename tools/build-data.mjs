@@ -59,6 +59,11 @@ function buildSiteData() {
     '// Не редактируйте его вручную — меняйте тексты в админке или в файлах content/data/*.json.',
     ''
   ];
+  const courseParts = [
+    '// ВНИМАНИЕ: файл создаётся автоматически командой "node tools/build-data.mjs" из content/data/course-04kv.json.',
+    '// Подключается только на education.html, чтобы не перегружать главную и портфолио.',
+    ''
+  ];
   for (const { name, file, wrap } of DATA_MAP) {
     const full = path.join(dataDir, file);
     if (!fs.existsSync(full)) throw new Error(`Не найден файл данных: content/data/${file}`);
@@ -67,9 +72,15 @@ function buildSiteData() {
     if (wrap && !Array.isArray(value)) throw new Error(`В файле content/data/${file} нет списка "items"`);
     if (!wrap && (typeof value !== 'object' || Array.isArray(value))) throw new Error(`content/data/${file} должен содержать объект`);
     value = normalizeUploads(value);
-    parts.push(`const ${name} = ${JSON.stringify(value, null, 2)};`, '');
+    const line = `const ${name} = ${JSON.stringify(value)};`;
+    if (name === 'COURSE_04KV') {
+      courseParts.push(line, '');
+    } else {
+      parts.push(line, '');
+    }
   }
   fs.writeFileSync(path.join(root, 'assets', 'site-data.js'), parts.join('\n'), 'utf8');
+  fs.writeFileSync(path.join(root, 'assets', 'course-04kv-data.js'), courseParts.join('\n'), 'utf8');
 }
 
 function slugFromFile(file) {
