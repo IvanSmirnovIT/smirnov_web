@@ -22,6 +22,7 @@ export const DATA_MAP = [
   { name: 'RESEARCH_DIRECTIONS', file: 'research-directions.json', wrap: true },
   { name: 'MONOGRAPH_PARTS', file: 'monograph.json', wrap: true },
   { name: 'RESEARCH_ARTICLES', file: 'articles.json', wrap: true },
+  { name: 'RESEARCH_LIBRARY', file: 'library.json', wrap: true },
   { name: 'BLOCK1_STANDS', file: 'block1-stands.json', wrap: true },
   { name: 'BLOCK1_ROADMAP', file: 'block1-roadmap.json', wrap: true },
   { name: 'BLOCK2_STANDS', file: 'block2-stands.json', wrap: true },
@@ -229,7 +230,7 @@ function buildBlogPostsHtml(posts) {
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229"></script>
+<script src="assets/site-data.js?v=20261229b"></script>
 <script src="assets/site-common.js?v=20261229"></script>
 <script>
   initChrome('blog');

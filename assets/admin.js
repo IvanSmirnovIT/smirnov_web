@@ -252,6 +252,7 @@ function switchTab(tab) {
     else if (tab === 'portfolio') renderPortfolioTab();
     else if (tab === 'services') renderServicesTab();
     else if (tab === 'faq') renderFaqTab();
+    else if (tab === 'library') renderLibraryTab();
     else if (tab === 'videos') renderVideosTab();
     else if (tab === 'courses') renderCoursesTab();
     else if (tab === 'leads') renderLeadsTab();
@@ -698,6 +699,9 @@ const TEXT_SECTIONS = [
       { key: 'lead', label: 'Вводный текст', multi: true },
       { key: 'quote', label: 'Цитата в рамке справа', multi: true },
       { key: 'quoteMeta', label: 'Подпись под цитатой' },
+      { key: 'libraryEyebrow', label: 'Надзаголовок раздела «Библиотека»' },
+      { key: 'libraryTitle', label: 'Заголовок раздела «Библиотека»' },
+      { key: 'libraryNote', label: 'Описание раздела «Библиотека»', multi: true },
       { key: 'ctaTitle', label: 'Заголовок блока внизу страницы', multi: true },
       { key: 'ctaDesc', label: 'Текст блока внизу страницы', multi: true }
     ]
@@ -1396,6 +1400,105 @@ async function saveFaq() {
   collectFaqFromDom();
   try {
     await ghSaveJson('content/data/faq.json', dataCache['content/data/faq.json'].data, 'Обновление FAQ');
+  } catch (e) {
+    setStatus(e.message, 'err');
+    alert(e.message);
+  }
+}
+
+// ==================== 5B. ЛИЧНАЯ БИБЛИОТЕКА (НАУКА) ====================
+const LIBRARY_ADMIN_CATS = [
+  { value: 'physics', label: 'Физика и инженерия' },
+  { value: 'algorithms', label: 'Задачи и алгоритмы' },
+  { value: 'arch-data', label: 'Свет, архитектура и визуализация данных' },
+  { value: 'logic', label: 'Логика и метод' }
+];
+
+async function renderLibraryTab(useCache) {
+  const host = document.getElementById('admMain');
+  const { data } = useCache && dataCache['content/data/library.json']
+    ? dataCache['content/data/library.json']
+    : await ghGetJson('content/data/library.json');
+  const items = data.items || [];
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div><h2>Личная библиотека (${items.length})</h2><p class="adm-muted">Книги в разделе «Литература, на которой строится подход» на странице «Наука».</p></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn outline" type="button" onclick="addLibraryItem()">+ Добавить книгу</button>
+        <button class="btn" type="button" onclick="saveLibrary()">Сохранить всё</button>
+      </div>
+    </div>
+    ${items.map((b, i) => `
+      <div class="adm-subcard" data-lib-idx="${i}">
+        <div class="adm-subcard-head">
+          <strong>Книга #${escapeHtml(b.num || String(i + 1).padStart(2, '0'))} · ${escapeHtml(b.title || 'Новая книга')}</strong>
+          <button class="adm-danger-btn" type="button" onclick="removeLibraryItem(${i})">Удалить</button>
+        </div>
+        <div style="display:grid;grid-template-columns:100px 1fr 1fr;gap:12px;">
+          <div class="adm-field"><label class="adm-label">Номер</label><input class="adm-input lb-num" value="${escapeHtml(b.num || String(i + 1).padStart(2, '0'))}"></div>
+          <div class="adm-field">
+            <label class="adm-label">Рубрика</label>
+            <select class="adm-input lb-cat">
+              ${LIBRARY_ADMIN_CATS.map(c => `<option value="${c.value}" ${b.category === c.value ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="adm-field"><label class="adm-label">Метка практики (внизу карточки)</label><input class="adm-input lb-focus" value="${escapeHtml(b.focus || '')}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:12px;">
+          <div class="adm-field"><label class="adm-label">Автор(ы)</label><input class="adm-input lb-author" value="${escapeHtml(b.author || '')}"></div>
+          <div class="adm-field"><label class="adm-label">Название книги</label><input class="adm-input lb-title" value="${escapeHtml(b.title || '')}"></div>
+        </div>
+        <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Роль в инженерном подходе</label><textarea class="adm-textarea lb-note">${escapeHtml(b.note || '')}</textarea></div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function collectLibraryFromDom() {
+  const items = dataCache['content/data/library.json'].data.items;
+  document.querySelectorAll('[data-lib-idx]').forEach(card => {
+    const i = parseInt(card.dataset.libIdx, 10);
+    const cat = card.querySelector('.lb-cat').value;
+    const catObj = LIBRARY_ADMIN_CATS.find(c => c.value === cat) || LIBRARY_ADMIN_CATS[0];
+    items[i].id = items[i].id || ('lib-' + String(i + 1).padStart(2, '0'));
+    items[i].num = card.querySelector('.lb-num').value.trim() || String(i + 1).padStart(2, '0');
+    items[i].category = cat;
+    items[i].categoryLabel = catObj.label;
+    items[i].author = card.querySelector('.lb-author').value.trim();
+    items[i].title = card.querySelector('.lb-title').value.trim();
+    items[i].note = card.querySelector('.lb-note').value.trim();
+    items[i].focus = card.querySelector('.lb-focus').value.trim();
+  });
+}
+
+function addLibraryItem() {
+  collectLibraryFromDom();
+  const items = dataCache['content/data/library.json'].data.items;
+  const nextNum = String(items.length + 1).padStart(2, '0');
+  items.push({
+    id: 'lib-' + nextNum,
+    num: nextNum,
+    category: 'physics',
+    categoryLabel: 'Физика и инженерия',
+    author: '',
+    title: '',
+    note: '',
+    focus: ''
+  });
+  renderLibraryTab(true);
+}
+
+function removeLibraryItem(idx) {
+  collectLibraryFromDom();
+  dataCache['content/data/library.json'].data.items.splice(idx, 1);
+  renderLibraryTab(true);
+}
+
+async function saveLibrary() {
+  collectLibraryFromDom();
+  try {
+    await ghSaveJson('content/data/library.json', dataCache['content/data/library.json'].data, 'Обновление личной библиотеки');
   } catch (e) {
     setStatus(e.message, 'err');
     alert(e.message);
