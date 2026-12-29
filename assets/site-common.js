@@ -86,6 +86,11 @@ function initChrome(activeKey) {
   const footerPhoneHref = footerPhone ? ('tel:' + footerPhone.replace(/[^\d+]/g, '')) : '';
   const footerTg = String(cfgContacts.telegramUsername || 'Smirnov_officiaI').trim().replace(/^@/, '');
   const footerEmail = String(cfgContacts.email || 'kabinet.smirnov@gmail.com').trim();
+  const platformsArr = Array.isArray(cfgContacts.platforms) ? cfgContacts.platforms : [];
+  const ytPlat = platformsArr.find(p => p && p.id === 'youtube');
+  const rtPlat = platformsArr.find(p => p && p.id === 'rutube');
+  const footerYt = String((ytPlat && ytPlat.url) || 'https://www.youtube.com/@smirnovbim').trim();
+  const footerRt = String((rtPlat && rtPlat.url) || 'https://rutube.ru/channel/14786868/').trim();
 
   const footerHost = document.getElementById('siteFooter');
   if (footerHost) {
@@ -108,6 +113,8 @@ function initChrome(activeKey) {
               ${footerPhone ? `<a href="${esc(footerPhoneHref)}">${esc(footerPhone)}</a>` : ''}
               ${footerTg ? `<a href="https://t.me/${encodeURIComponent(footerTg)}" target="_blank" rel="noopener noreferrer">@${esc(footerTg)}</a>` : ''}
               ${footerEmail ? `<a href="mailto:${esc(footerEmail)}">${esc(footerEmail)}</a>` : ''}
+              ${footerYt ? `<a href="${esc(footerYt)}" target="_blank" rel="noopener noreferrer">YouTube @smirnovbim ↗</a>` : ''}
+              ${footerRt ? `<a href="${esc(footerRt)}" target="_blank" rel="noopener noreferrer">RuTube-канал ↗</a>` : ''}
             </div>
             <div class="inline-tags" style="margin-top:14px;">
               <span class="inline-tag">230 / 400 В · 50 Гц</span>
@@ -195,10 +202,10 @@ function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
   const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js?v=20261229e';
+  s1.src = 'assets/auth-config.js?v=20261229f';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261229e';
+    s2.src = 'assets/supabase-auth.js?v=20261229f';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
