@@ -46,12 +46,12 @@ function initChrome(activeKey) {
 
   const ct = (typeof SITE_TEXTS !== 'undefined' && SITE_TEXTS && SITE_TEXTS.common) ? SITE_TEXTS.common : {};
   const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const brandName = esc(ct.brandName || 'Смирнов И. С.');
-  const brandSub = esc(ct.brandSub || 'Инженер-энергетик · BIM MEP · 0,4 кВ');
+  const brandName = esc(ct.brandName || 'Иван Смирнов');
+  const brandSub = esc(ct.brandSub || 'Инженер-проектировщик · ЭОМ 0,4 кВ · BIM MEP');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
   const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
   const footerNotice = esc(ct.footerNotice || 'Справочные материалы, конспекты и таблицы предназначены для практического ознакомления и не заменяют рабочую документацию конкретного объекта.');
-  const footerCopy = esc(ct.footerCopy || '© СМИРНОВ И. С. — ПРОЕКТНАЯ ПРАКТИКА И БАЗА ЗНАНИЙ 0,4 КВ');
+  const footerCopy = esc(ct.footerCopy || '© ИВАН СМИРНОВ — ПРОЕКТНАЯ ПРАКТИКА И БАЗА ЗНАНИЙ 0,4 КВ');
 
   const headerHost = document.getElementById('siteHeader');
   if (headerHost) {

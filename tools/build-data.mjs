@@ -168,7 +168,7 @@ function buildBlogPostsHtml(posts) {
       datePublished: p.date || undefined,
       image: ogImg,
       mainEntityOfPage: pageUrl,
-      author: { '@type': 'Person', name: 'Смирнов И. С.', url: `${SITE}/` }
+      author: { '@type': 'Person', name: 'Иван Смирнов', alternateName: 'Смирнов И. С.', url: `${SITE}/` }
     }).replace(/</g, '\\u003c');
 
     const html = `<!DOCTYPE html>
@@ -178,12 +178,12 @@ function buildBlogPostsHtml(posts) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
 <base href="../">
-<title>${xmlEsc(p.title)} • Смирнов И. С.</title>
+<title>${xmlEsc(p.title)} • Иван Смирнов</title>
 <meta name="description" content="${xmlEsc(desc)}">
 <link rel="canonical" href="${xmlEsc(pageUrl)}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:site_name" content="Смирнов И. С. · BIM MEP и сети 0,4 кВ">
+<meta property="og:site_name" content="Иван Смирнов · BIM MEP и сети 0,4 кВ">
 <meta property="og:title" content="${xmlEsc(p.title)}">
 <meta property="og:description" content="${xmlEsc(desc)}">
 <meta property="og:url" content="${xmlEsc(pageUrl)}">
@@ -229,8 +229,8 @@ function buildBlogPostsHtml(posts) {
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js"></script>
-<script src="assets/site-common.js"></script>
+<script src="assets/site-data.js?v=20261229"></script>
+<script src="assets/site-common.js?v=20261229"></script>
 <script>
   initChrome('blog');
   const cp = document.getElementById('copyPostLink');
