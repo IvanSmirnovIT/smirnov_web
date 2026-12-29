@@ -1449,7 +1449,12 @@ async function renderLibraryTab(useCache) {
           <div class="adm-field"><label class="adm-label">Автор(ы)</label><input class="adm-input lb-author" value="${escapeHtml(b.author || '')}"></div>
           <div class="adm-field"><label class="adm-label">Название книги</label><input class="adm-input lb-title" value="${escapeHtml(b.title || '')}"></div>
         </div>
-        <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Роль в инженерном подходе</label><textarea class="adm-textarea lb-note">${escapeHtml(b.note || '')}</textarea></div>
+        <div class="adm-field"><label class="adm-label">Краткий тезис на карточке</label><textarea class="adm-textarea lb-note" style="min-height:66px;">${escapeHtml(b.note || '')}</textarea></div>
+        <div class="adm-field"><label class="adm-label">Личная рецензия (в модальном окне, абзацы через пустую строку)</label><textarea class="adm-textarea lb-review" style="min-height:110px;">${escapeHtml(b.review || '')}</textarea></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px;">
+          <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Цитата / ключевой принцип из книги</label><input class="adm-input lb-quote" value="${escapeHtml(b.quote || '')}"></div>
+          <div class="adm-field" style="margin-bottom:0;"><label class="adm-label">Источник цитаты</label><input class="adm-input lb-qsrc" value="${escapeHtml(b.quoteSource || '')}"></div>
+        </div>
       </div>
     `).join('')}
   `;
@@ -1469,6 +1474,9 @@ function collectLibraryFromDom() {
     items[i].title = card.querySelector('.lb-title').value.trim();
     items[i].note = card.querySelector('.lb-note').value.trim();
     items[i].focus = card.querySelector('.lb-focus').value.trim();
+    items[i].review = card.querySelector('.lb-review').value.trim();
+    items[i].quote = card.querySelector('.lb-quote').value.trim();
+    items[i].quoteSource = card.querySelector('.lb-qsrc').value.trim();
   });
 }
 

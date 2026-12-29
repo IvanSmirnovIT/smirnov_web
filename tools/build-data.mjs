@@ -230,7 +230,7 @@ function buildBlogPostsHtml(posts) {
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229b"></script>
+<script src="assets/site-data.js?v=20261229c"></script>
 <script src="assets/site-common.js?v=20261229"></script>
 <script>
   initChrome('blog');
