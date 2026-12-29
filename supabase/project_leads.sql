@@ -47,3 +47,8 @@ create policy "Allow public insert project_leads"
   );
 
 -- Чтение, обновление статуса и удаление доступны только через service_role (админка / Edge Function)
+revoke truncate on table public.project_leads from anon, authenticated;
+grant insert on table public.project_leads to anon, authenticated;
+grant select, insert, update, delete on table public.project_leads to service_role;
+
+notify pgrst, 'reload schema';
