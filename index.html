@@ -44,7 +44,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261229f">
+<link rel="stylesheet" href="assets/site.css?v=20261229g">
 <style>
   /* ==================== HOME BESPOKE STYLES ==================== */
   .home-hero {
@@ -1266,7 +1266,7 @@
   }
 
   @media (max-width: 1080px) {
-    .mosaic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 220px; }
+    .mosaic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(220px, auto); }
     .mosaic-tile.tile-hero { grid-column: span 2; grid-row: span 1; min-height: 280px; }
     .mosaic-tile.tile-wide,
     .mosaic-tile.tile-std { grid-column: span 1; }
@@ -1290,10 +1290,24 @@
   }
 
   @media (max-width: 640px) {
-    .mosaic-grid { grid-template-columns: 1fr; grid-auto-rows: 210px; }
+    .mosaic-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 14px; }
+    .mosaic-tile,
     .mosaic-tile.tile-hero,
     .mosaic-tile.tile-wide,
-    .mosaic-tile.tile-std { grid-column: span 1; grid-row: span 1; }
+    .mosaic-tile.tile-std {
+      grid-column: span 1;
+      grid-row: span 1;
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+    .mosaic-badge { max-width: calc(100% - 56px); white-space: normal; }
+    .home-portrait-stage { max-width: 300px; }
+    .dossier-lightbox { padding: 12px; height: 100dvh; }
+    .dossier-lb-top { font-size: 11px; gap: 8px; }
+    .dossier-lb-stage { height: min(58dvh, 480px); }
+    .dossier-lb-nav { width: 38px; height: 38px; font-size: 16px; }
+    .dossier-lb-nav.prev { left: 8px; }
+    .dossier-lb-nav.next { right: 8px; }
     .tech-card.col-7,
     .tech-card.col-5,
     .tech-card.col-4 { grid-column: span 12; }
@@ -1303,6 +1317,14 @@
     .busbar-track { grid-template-columns: 1fr; }
     .knowledge-main { padding: 22px 20px; }
     .knowledge-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 480px) {
+    .home-hero .btn-row .btn { width: 100%; justify-content: center; }
+  }
+
+  @media (max-width: 420px) {
+    .knowledge-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -1817,9 +1839,9 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229f"></script>
-<script src="assets/blog-data.js?v=20261229f"></script>
-<script src="assets/site-common.js?v=20261229f"></script>
+<script src="assets/site-data.js?v=20261229g"></script>
+<script src="assets/blog-data.js?v=20261229g"></script>
+<script src="assets/site-common.js?v=20261229g"></script>
 <script>
 /* ==================== 1. HOME RENDERING (PORTFOLIO_CASES, SERVICES_DATA, PRINCIPLES) ==================== */
 function escHome(s) {
@@ -2150,6 +2172,26 @@ window.addEventListener('keydown', e => {
   }
 });
 
+(function bindDossierSwipe() {
+  const lb = document.getElementById('dossierLightbox');
+  if (!lb) return;
+  let startX = 0;
+  let startY = 0;
+  lb.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (!lb.classList.contains('open') || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepLightbox(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+
 /* ==================== 1B. SCROLL PROGRESS BUSBAR & SECTION RAIL ==================== */
 function initScrollBusbarAndRail() {
   const bar = document.getElementById('scrollBusbar');
@@ -2351,6 +2393,6 @@ function initHeroFieldCanvas() {
   initHeroFieldCanvas();
 })();
 </script>
-<script type="module" src="assets/bim-exploded-viewer.js?v=20261209c"></script>
+<script type="module" src="assets/bim-exploded-viewer.js?v=20261229g"></script>
 </body>
 </html>

@@ -202,10 +202,10 @@ function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
   const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js?v=20261229f';
+  s1.src = 'assets/auth-config.js?v=20261229g';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261229f';
+    s2.src = 'assets/supabase-auth.js?v=20261229g';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
@@ -225,6 +225,14 @@ function applySiteTexts() {
       el.textContent = nextVal;
     }
   });
+}
+
+function closeMobileNav() {
+  const dr = document.getElementById('mobileDrawer');
+  if (!dr || !dr.classList.contains('open')) return;
+  dr.classList.remove('open');
+  const btn = document.getElementById('burgerBtn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 function toggleMobileNav() {
@@ -873,9 +881,18 @@ if (typeof window !== 'undefined') {
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    closeMobileNav();
     closeViewer();
     closeQuickLeadModal();
     if (typeof closeCaseModal === 'function') closeCaseModal();
+  }
+});
+
+document.addEventListener('click', e => {
+  const dr = document.getElementById('mobileDrawer');
+  if (!dr || !dr.classList.contains('open')) return;
+  if (!e.target.closest('#siteHeader') || e.target.closest('#mobileDrawer a.nav-item')) {
+    closeMobileNav();
   }
 });
 

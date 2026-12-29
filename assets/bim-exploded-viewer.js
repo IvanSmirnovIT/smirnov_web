@@ -86,13 +86,14 @@ async function initHeroBim3D(heroSection) {
     const width = bgWrap.clientWidth || window.innerWidth;
     const height = bgWrap.clientHeight || 620;
 
+    const isMobileViewport = window.innerWidth <= 768;
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.15, 400);
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileViewport,
       alpha: true,
       powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.35 : 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
