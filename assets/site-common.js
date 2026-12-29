@@ -81,6 +81,12 @@ function initChrome(activeKey) {
     `;
   }
 
+  const cfgContacts = (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG) ? CONTACT_CONFIG : {};
+  const footerPhone = String(cfgContacts.phone || '+7 (918) 446-83-88').trim();
+  const footerPhoneHref = footerPhone ? ('tel:' + footerPhone.replace(/[^\d+]/g, '')) : '';
+  const footerTg = String(cfgContacts.telegramUsername || 'Smirnov_officiaI').trim().replace(/^@/, '');
+  const footerEmail = String(cfgContacts.email || 'kabinet.smirnov@gmail.com').trim();
+
   const footerHost = document.getElementById('siteFooter');
   if (footerHost) {
     footerHost.className = 'site-footer';
@@ -98,6 +104,11 @@ function initChrome(activeKey) {
             <p class="footer-brand-desc">
               ${footerDesc}
             </p>
+            <div class="footer-direct-contacts">
+              ${footerPhone ? `<a href="${esc(footerPhoneHref)}">${esc(footerPhone)}</a>` : ''}
+              ${footerTg ? `<a href="https://t.me/${encodeURIComponent(footerTg)}" target="_blank" rel="noopener noreferrer">@${esc(footerTg)}</a>` : ''}
+              ${footerEmail ? `<a href="mailto:${esc(footerEmail)}">${esc(footerEmail)}</a>` : ''}
+            </div>
             <div class="inline-tags" style="margin-top:14px;">
               <span class="inline-tag">230 / 400 В · 50 Гц</span>
               <span class="inline-tag">Revit BIM LOD 350</span>
@@ -184,10 +195,10 @@ function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
   const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js?v=20261229d';
+  s1.src = 'assets/auth-config.js?v=20261229e';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261229d';
+    s2.src = 'assets/supabase-auth.js?v=20261229e';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
@@ -607,7 +618,7 @@ async function submitLeadPayload(payload) {
 }
 
 const _qlState = {
-  format: 'Инженер Иван Смирнов (проект и расчёт 0,4 кВ)',
+  format: 'Инженер Иван Смирнов',
   objType: 'Квартира / апартаменты',
   source: '',
   contextLabel: ''
@@ -625,15 +636,11 @@ function ensureQuickLeadModal() {
   wrap.onclick = e => { if (e.target === wrap) closeQuickLeadModal(); };
 
   const cfg = (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG) ? CONTACT_CONFIG : {};
-  const tgUser = (cfg.telegramUsername || '').trim().replace(/^@/, '');
+  const tgUser = (cfg.telegramUsername || 'Smirnov_officiaI').trim().replace(/^@/, '');
   const smUrl = (cfg.smirnovConsultUrl || '').trim() || (tgUser ? ('https://t.me/' + encodeURIComponent(tgUser)) : '');
-  const dirUrl = (cfg.domoticaDirectorUrl || '').trim();
-  const extraLinksHtml = (smUrl || dirUrl)
-    ? `<div class="ql-direct-links">
-        ${smUrl ? `<a class="text-link" href="${esc(smUrl)}" target="_blank" rel="noopener noreferrer">Написать Ивану в Telegram ↗</a>` : ''}
-        ${dirUrl ? `<a class="text-link" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">Ген. директор DOMOTICA ↗</a>` : ''}
-      </div>`
-    : '';
+  const phoneTxt = String(cfg.phone || '+7 (918) 446-83-88').trim();
+  const phoneHref = phoneTxt ? ('tel:' + phoneTxt.replace(/[^\d+]/g, '')) : '';
+  const emailTxt = String(cfg.email || 'kabinet.smirnov@gmail.com').trim();
 
   wrap.innerHTML = `
     <div class="modal-sheet" style="max-width:640px;">
@@ -648,17 +655,15 @@ function ensureQuickLeadModal() {
       <div id="qlContextPill" class="ql-context-pill" style="display:none;"></div>
 
       <div id="qlFormView">
-        <div class="field-block" style="margin-bottom:14px;">
-          <span class="field-label">Формат обращения</span>
-          <div class="ql-format-grid" id="qlFormatGrid">
-            <button type="button" class="ql-format-card active" data-fmt="Инженер Иван Смирнов (проект и расчёт 0,4 кВ)" onclick="selectQuickLeadFormat(this)">
-              <strong>Инженер Иван Смирнов</strong>
-              <span>ЭОМ 0,4 кВ, расчёты и BIM-модель в Revit MEP</span>
-            </button>
-            <button type="button" class="ql-format-card" data-fmt="Команда DOMOTICA (комплексный проект и реализация)" onclick="selectQuickLeadModalFormat(this)">
-              <strong>Совместно с DOMOTICA</strong>
-              <span>Комплексное проектирование, договор и сдача под ключ</span>
-            </button>
+        <div class="ql-engineer-bar">
+          <div>
+            <strong>Иван Смирнов</strong>
+            <span>Инженер-проектировщик ЭОМ 0,4 кВ, АСУЗ, СС, АХП и BIM MEP</span>
+          </div>
+          <div class="ql-contact-pills">
+            ${smUrl ? `<a class="ql-contact-pill" href="${esc(smUrl)}" target="_blank" rel="noopener noreferrer">Telegram @${esc(tgUser)} ↗</a>` : ''}
+            ${phoneTxt ? `<a class="ql-contact-pill" href="${esc(phoneHref)}">${esc(phoneTxt)}</a>` : ''}
+            ${emailTxt ? `<a class="ql-contact-pill" href="mailto:${esc(emailTxt)}">${esc(emailTxt)}</a>` : ''}
           </div>
         </div>
 
@@ -696,7 +701,6 @@ function ensureQuickLeadModal() {
           <button class="btn" id="qlSubmitBtn" type="button" onclick="submitQuickLeadModal()">Отправить заявку напрямую →</button>
           <a class="text-link" href="contact.html">Подробный конструктор ТЗ (7 шагов) →</a>
         </div>
-        ${extraLinksHtml}
       </div>
 
       <div id="qlSuccessView" class="ql-success-box" style="display:none;">
@@ -714,9 +718,9 @@ function ensureQuickLeadModal() {
 }
 
 function selectQuickLeadFormat(btn) {
-  if (!btn) return;
-  _qlState.format = btn.dataset.fmt || _qlState.format;
-  document.querySelectorAll('#qlFormatGrid .ql-format-card').forEach(b => b.classList.toggle('active', b === btn));
+  if (btn && btn.dataset && btn.dataset.fmt) {
+    _qlState.format = btn.dataset.fmt;
+  }
 }
 window.selectQuickLeadModalFormat = selectQuickLeadFormat;
 
