@@ -194,8 +194,8 @@ function buildBlogPostsHtml(posts) {
 <link rel="icon" type="image/png" sizes="192x192" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/blog.css">
+<link rel="stylesheet" href="assets/site.css?v=20261229d">
+<link rel="stylesheet" href="assets/blog.css?v=20261229d">
 </head>
 <body>
 
@@ -215,9 +215,20 @@ function buildBlogPostsHtml(posts) {
         ${coverRel ? `<div class="post-hero-img"><img src="${xmlEsc(coverRel)}" alt="${xmlEsc(p.title)}"></div>` : ''}
         <div class="post-body">${p.body}</div>
         ${(p.tags && p.tags.length) ? `<div class="post-tags">${p.tags.map(t => `<span class="inline-tag">${xmlEsc(t)}</span>`).join('')}</div>` : ''}
+        <div class="portal-cta-card" style="margin:26px 0 18px;" data-spotlight>
+          <div style="max-width:560px;">
+            <span class="eyebrow" style="margin-bottom:6px;">АВТОР · ИВАН СМИРНОВ · ЭОМ И BIM MEP</span>
+            <h3 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin-bottom:4px;">Нужен расчётно обоснованный проект электроснабжения?</h3>
+            <p style="font-size:13px;color:var(--ink-muted);line-height:1.55;">Разработка ЭОМ, АСУЗ, СС и АХП в Autodesk Revit MEP и CAD по ГОСТ Р 21.101 и ПУЭ-7.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn sm" type="button" onclick="openQuickLeadModal({ source: 'Статья блога' })">Заказать проект →</button>
+            <a class="btn outline sm" href="practice.html">Портфолио</a>
+          </div>
+        </div>
         <div class="post-footer-bar">
           <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку на пост</button>
-          <a class="text-link" href="contact.html">Обсудить задачу / ТЗ →</a>
+          <a class="text-link" href="contact.html">Собрать подробное ТЗ →</a>
         </div>
         ${(newer || older) ? `<nav class="post-nav" aria-label="Другие посты">
           ${older ? `<a href="blog/${encodeURIComponent(older.slug)}.html"><small>← Предыдущий</small><span>${xmlEsc(older.title)}</span></a>` : '<div></div>'}
@@ -230,8 +241,8 @@ function buildBlogPostsHtml(posts) {
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229c"></script>
-<script src="assets/site-common.js?v=20261229"></script>
+<script src="assets/site-data.js?v=20261229d"></script>
+<script src="assets/site-common.js?v=20261229d"></script>
 <script>
   initChrome('blog');
   const cp = document.getElementById('copyPostLink');

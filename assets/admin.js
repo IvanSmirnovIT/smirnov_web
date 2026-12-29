@@ -298,8 +298,8 @@ async function renderPostsTab() {
             </div>
           </div>
           <div class="adm-item-actions">
-            <button class="btn outline sm" type="button" onclick="openPostByPath('${escapeHtml(p.path)}')">Редактировать</button>
-            <button class="adm-danger-btn" type="button" onclick="deletePost('${escapeHtml(p.path)}', '${escapeHtml(p.sha)}', '${escapeHtml(p.data.title || p.name)}')">Удалить</button>
+            <button class="btn outline sm" type="button" data-path="${escapeHtml(p.path)}" onclick="openPostByPath(this.dataset.path)">Редактировать</button>
+            <button class="adm-danger-btn" type="button" data-path="${escapeHtml(p.path)}" data-sha="${escapeHtml(p.sha)}" data-title="${escapeHtml(p.data.title || p.name)}" onclick="deletePost(this.dataset.path, this.dataset.sha, this.dataset.title)">Удалить</button>
           </div>
         </div>
       `).join('') : '<div class="adm-subcard"><p class="adm-muted">Пока нет постов. Нажмите «+ Новый пост».</p></div>'}
@@ -2305,7 +2305,7 @@ function renderLocalUsersBlock(localUsers) {
           </div>
         </div>
         <div class="adm-item-actions">
-          <button class="adm-danger-btn" type="button" onclick="deleteLocalFallbackUser('${escapeHtml(u.email)}')">Удалить</button>
+          <button class="adm-danger-btn" type="button" data-email="${escapeHtml(u.email)}" onclick="deleteLocalFallbackUser(this.dataset.email)">Удалить</button>
         </div>
       </div>
     `;
@@ -2391,7 +2391,7 @@ function renderUsersCardsOnly() {
     return;
   }
 
-  wrap.innerHTML = filtered.map(u => {
+  wrap.innerHTML = filtered.map((u, uIdx) => {
     const name = (u.user_metadata && u.user_metadata.full_name) || 'Без имени';
     const confirmed = Boolean(u.email_confirmed_at || u.confirmed_at);
     const devs = getUserDevices(u);
@@ -2408,9 +2408,9 @@ function renderUsersCardsOnly() {
             <span class="adm-badge ice">Устройств: ${devs.length} / 5</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn outline sm" type="button" onclick="togglePassReset('${escapeHtml(u.id)}')">Сменить пароль</button>
-            ${devs.length ? `<button class="btn outline sm" type="button" onclick="clearUserDevices('${escapeHtml(u.id)}')">Сбросить устройства</button>` : ''}
-            <button class="adm-danger-btn" type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}', '${escapeHtml(u.email || u.id)}')">Удалить</button>
+            <button class="btn outline sm" type="button" data-uidx="${uIdx}" onclick="togglePassReset(this.dataset.uidx)">Сменить пароль</button>
+            ${devs.length ? `<button class="btn outline sm" type="button" data-uid="${escapeHtml(u.id)}" onclick="clearUserDevices(this.dataset.uid)">Сбросить устройства</button>` : ''}
+            <button class="adm-danger-btn" type="button" data-uid="${escapeHtml(u.id)}" data-label="${escapeHtml(u.email || u.id)}" onclick="deleteSupabaseUser(this.dataset.uid, this.dataset.label)">Удалить</button>
           </div>
         </div>
 
@@ -2446,29 +2446,29 @@ function renderUsersCardsOnly() {
             <span class="adm-device-chip" title="Добавлено: ${escapeHtml(fmtUserDate(d.addedAt))} · Вход: ${escapeHtml(fmtUserDate(d.lastSeen))}">
               <strong>${escapeHtml(d.label || 'Устройство')}</strong>
               <span>(${escapeHtml(fmtUserDate(d.lastSeen))})</span>
-              <button class="adm-device-del" type="button" title="Отвязать это устройство" onclick="removeUserDevice('${escapeHtml(u.id)}', '${escapeHtml(d.id)}')">×</button>
+              <button class="adm-device-del" type="button" title="Отвязать это устройство" data-uid="${escapeHtml(u.id)}" data-did="${escapeHtml(d.id)}" onclick="removeUserDevice(this.dataset.uid, this.dataset.did)">×</button>
             </span>
           `).join('') : '<span class="adm-muted" style="font-size:12.5px;">Активные устройства ещё не зафиксированы</span>'}
         </div>
 
-        <div class="adm-inline-form" id="passForm_${escapeHtml(u.id)}" style="display:none;">
-          <input class="adm-input" id="newPass_${escapeHtml(u.id)}" type="text" placeholder="Новый пароль (минимум 6 символов)" style="max-width:280px;">
-          <button class="btn sm" type="button" onclick="submitNewUserPassword('${escapeHtml(u.id)}')">Сохранить пароль</button>
-          <button class="btn outline sm" type="button" onclick="togglePassReset('${escapeHtml(u.id)}')">Отмена</button>
+        <div class="adm-inline-form" id="passForm_${uIdx}" style="display:none;">
+          <input class="adm-input" id="newPass_${uIdx}" type="text" placeholder="Новый пароль (минимум 6 символов)" style="max-width:280px;">
+          <button class="btn sm" type="button" data-uid="${escapeHtml(u.id)}" data-uidx="${uIdx}" onclick="submitNewUserPassword(this.dataset.uid, this.dataset.uidx)">Сохранить пароль</button>
+          <button class="btn outline sm" type="button" data-uidx="${uIdx}" onclick="togglePassReset(this.dataset.uidx)">Отмена</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function togglePassReset(userId) {
-  const el = document.getElementById('passForm_' + userId);
+function togglePassReset(uIdx) {
+  const el = document.getElementById('passForm_' + uIdx);
   if (!el) return;
   el.style.display = el.style.display === 'none' ? 'flex' : 'none';
 }
 
-async function submitNewUserPassword(userId) {
-  const inp = document.getElementById('newPass_' + userId);
+async function submitNewUserPassword(userId, uIdx) {
+  const inp = document.getElementById('newPass_' + uIdx);
   const password = inp ? inp.value.trim() : '';
   if (password.length < 6) {
     alert('Пароль должен содержать минимум 6 символов.');
@@ -2482,7 +2482,7 @@ async function submitNewUserPassword(userId) {
     });
     setStatus('Пароль обновлён', 'ok');
     showToast('Новый пароль установлен');
-    togglePassReset(userId);
+    togglePassReset(uIdx);
     if (inp) inp.value = '';
   } catch (e) {
     setStatus(e.message, 'err');
@@ -2565,23 +2565,48 @@ const LEAD_STATUS_LABELS = {
   archived: 'Архив'
 };
 
+function saveSbAdminCfgFromLeads() {
+  const urlEl = document.getElementById('sbAdminUrlLeads');
+  const keyEl = document.getElementById('sbAdminKeyLeads');
+  const url = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+  const serviceKey = (keyEl ? keyEl.value : '').trim();
+  if (!url || !serviceKey) {
+    alert('Укажите URL проекта Supabase и ключ service_role / Secret.');
+    return;
+  }
+  localStorage.setItem(SB_ADMIN_STORE_KEY, JSON.stringify({ url, serviceKey }));
+  showToast('Ключ Supabase сохранён в этом браузере');
+  renderLeadsTab();
+}
+
 async function renderLeadsTab() {
   const host = document.getElementById('admMain');
   const cfg = getSbAdminCfg();
 
-  if (!cfg.key) {
+  if (!cfg.serviceKey) {
     host.innerHTML = `
       <div class="adm-head-row">
         <div>
           <h2>Заявки с сайта</h2>
-          <p class="adm-muted">Заявки из конструктора ТЗ (<code>contact.html</code>), сохранённые в Supabase.</p>
+          <p class="adm-muted">Заявки из формы на сайте и конструктора ТЗ (<code>contact.html</code>), сохранённые в Supabase.</p>
         </div>
       </div>
       <div class="adm-subcard">
+        <div class="adm-subcard-head"><strong>Подключение к Supabase CRM</strong></div>
         <p class="adm-muted" style="margin-bottom:14px;">
-          Для чтения и смены статусов заявок подключите секретный ключ Supabase (<code>service_role</code> / <code>sb_secret_...</code>) — тот же, что используется во вкладке «Пользователи».
+          Для чтения заявок и смены статусов введите секретный ключ <code>service_role</code> (или <code>sb_secret_...</code>) — он сохранится только в вашем браузере.
         </p>
-        <button class="btn" type="button" onclick="switchTab('users')">Подключить ключ Supabase во вкладке «Пользователи» →</button>
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label class="adm-label" for="sbAdminUrlLeads">URL проекта Supabase</label>
+            <input class="adm-input" id="sbAdminUrlLeads" value="${escapeHtml(cfg.url)}">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="sbAdminKeyLeads">Ключ service_role / Secret key</label>
+            <input class="adm-input" id="sbAdminKeyLeads" type="password" placeholder="eyJ... или sb_secret_...">
+          </div>
+        </div>
+        <button class="btn" type="button" onclick="saveSbAdminCfgFromLeads()">Подключить и загрузить заявки</button>
       </div>
     `;
     return;
@@ -2707,12 +2732,12 @@ function renderLeadsCardsOnly() {
 
         <div class="adm-inline-actions" style="flex-wrap:wrap;justify-content:space-between;">
           <div class="adm-inline-actions">
-            <select class="adm-input" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="updateLeadStatus('${escapeHtml(item.id)}', this.value)">
+            <select class="adm-input" style="width:auto;padding:6px 10px;font-size:12.5px;" data-id="${escapeHtml(item.id)}" onchange="updateLeadStatus(this.dataset.id, this.value)">
               ${Object.entries(LEAD_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${item.status === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-            <button class="btn outline sm" type="button" onclick="copyLeadMessage('${escapeHtml(item.id)}')">Скопировать ТЗ</button>
+            <button class="btn outline sm" type="button" data-id="${escapeHtml(item.id)}" onclick="copyLeadMessage(this.dataset.id)">Скопировать ТЗ</button>
           </div>
-          <button class="adm-danger-btn" type="button" onclick="deleteLead('${escapeHtml(item.id)}')">Удалить</button>
+          <button class="adm-danger-btn" type="button" data-id="${escapeHtml(item.id)}" onclick="deleteLead(this.dataset.id)">Удалить</button>
         </div>
       </div>
     `;

@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preload" href="assets/splash-intro.mp4?v=20261209e" as="video" type="video/mp4">
 <link rel="preload" href="assets/models/novogorsk_exploded.glb" as="fetch" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261219b">
+<link rel="stylesheet" href="assets/site.css?v=20261229d">
 <style>
   /* ==================== PRACTICE PAGE BESPOKE WIDGETS ==================== */
   .prac-hero-wrap {
@@ -730,43 +730,6 @@
   </section>
 </main>
 
-<!-- ==================== CONSULTATION MODAL ==================== -->
-<div class="modal-backdrop" id="consultModal" role="dialog" aria-modal="true" aria-labelledby="consultModalTitle" onclick="if(event.target===this)closeConsultModal()">
-  <div class="modal-sheet" style="max-width:860px;">
-    <div class="modal-head">
-      <div>
-        <span class="eyebrow" style="margin-bottom:6px;">ПОЛУЧИТЬ КОНСУЛЬТАЦИЮ И ЗАКАЗАТЬ ПРОЕКТ</span>
-        <h2 class="editorial-h2" id="consultModalTitle">Выберите специалиста для связи</h2>
-      </div>
-      <button class="btn outline sm" type="button" onclick="closeConsultModal()">Закрыть ✕</button>
-    </div>
-
-    <div class="consult-grid">
-      <div class="consult-card">
-        <div>
-          <span class="eyebrow" style="margin-bottom:6px;">ТЕХНИЧЕСКАЯ КОНСУЛЬТАЦИЯ</span>
-          <h4 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin-bottom:8px;">Инженер-энергетик Иван Смирнов</h4>
-          <p style="font-size:13.5px;color:var(--ink-muted);line-height:1.58;">Разбор исходных данных, расчёт нагрузок и защиты 0,4 кВ, BIM-моделирование в Revit MEP и состав разделов ЭОМ, АСУЗ, СС, АХП.</p>
-        </div>
-        <div>
-          <a class="btn" id="btnConsultSmirnov" href="contact.html" style="width:100%;justify-content:center;text-align:center;">Получить консультацию от инженера-энергетика Ивана Смирнова →</a>
-        </div>
-      </div>
-
-      <div class="consult-card accent">
-        <div>
-          <span class="eyebrow" style="margin-bottom:6px;">ЗАКАЗ ПРОЕКТА · DOMOTICA</span>
-          <h4 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin-bottom:8px;">Ген. директор DOMOTICA Баранов М. М.</h4>
-          <p style="font-size:13.5px;color:var(--ink-muted);line-height:1.58;">Заказ проектирования и комплексной реализации объекта совместно с компанией DOMOTICA: сроки, договор и коммерческие условия.</p>
-        </div>
-        <div>
-          <a class="btn copper" id="btnConsultDirector" href="contact.html" style="width:100%;justify-content:center;text-align:center;">Связаться с ген. директором компании DOMOTICA, заказать проект — Барановым М. М. →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ==================== CASE DETAIL MODAL ==================== -->
 <div class="modal-backdrop" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle" onclick="if(event.target===this)closeCaseModal()">
   <div class="modal-sheet">
@@ -798,7 +761,7 @@
 
     <div class="btn-row" style="justify-content:space-between;align-items:center;">
       <span id="caseModalMetric" style="font-family:var(--font-mono,monospace);font-size:11.5px;color:var(--gold-bright,#E0BE8B);"></span>
-      <button class="btn copper" id="caseModalOrderLink" type="button" onclick="closeCaseModal();openConsultModal()">Получить консультацию →</button>
+      <button class="btn copper" id="caseModalOrderLink" type="button" onclick="orderFromCaseModal()">Заказать аналогичный проект →</button>
     </div>
   </div>
 </div>
@@ -817,8 +780,8 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229c"></script>
-<script src="assets/site-common.js?v=20261229"></script>
+<script src="assets/site-data.js?v=20261229d"></script>
+<script src="assets/site-common.js?v=20261229d"></script>
 <script>
 /* ==================== ENVIRONMENT COMPARATOR DATA ==================== */
 const ENV_STACK_DATA = {
@@ -1157,7 +1120,8 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function selectEnvironment(key, btn) {
@@ -1780,7 +1744,7 @@ function renderPortfolio() {
         </div>
         <div class="ledger-actions" style="justify-content:space-between;">
           <button class="btn sm" type="button" onclick="openCaseModal('${escapeHtml(c.id)}')">Паспорт объекта и этапы</button>
-          <button class="text-link" type="button" onclick="openConsultModal()">Получить консультацию →</button>
+          <button class="text-link" type="button" data-title="${escapeHtml(c.title)}" onclick="openQuickLeadModal({ source: 'Портфолио объектов', presetObj: this.dataset.title })">Заказать похожий →</button>
         </div>
       </article>
     `;
@@ -1871,10 +1835,12 @@ function closeCaseLightbox() {
   if (lb) lb.classList.remove('open');
 }
 
+let activeCaseTitle = '';
 function openCaseModal(caseId) {
   if (typeof PORTFOLIO_CASES === 'undefined') return;
   const c = PORTFOLIO_CASES.find(x => x.id === caseId);
   if (!c) return;
+  activeCaseTitle = c.title || '';
   const metric = c.highlightMetric || FALLBACK_CASE_METRICS[c.id] || '';
   document.getElementById('caseModalCode').textContent = c.code + ' · ' + c.area;
   document.getElementById('caseModalTitle').textContent = c.title;
@@ -1931,19 +1897,11 @@ function openCaseModal(caseId) {
   document.getElementById('caseModal').classList.add('open');
 }
 
-function openConsultModal() {
-  const modal = document.getElementById('consultModal');
-  if (modal) modal.classList.add('open');
+function orderFromCaseModal() {
+  const title = activeCaseTitle || 'Объект портфолио';
+  closeCaseModal();
+  openQuickLeadModal({ source: 'Паспорт объекта портфолио', presetObj: title });
 }
-
-function closeConsultModal() {
-  const modal = document.getElementById('consultModal');
-  if (modal) modal.classList.remove('open');
-}
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeConsultModal();
-});
 
 function closeCaseModal() {
   closeCaseLightbox();
@@ -1988,30 +1946,12 @@ function renderFaq() {
   }).join('');
 }
 
-function applyConsultLinks() {
-  if (typeof CONTACT_CONFIG === 'undefined' || !CONTACT_CONFIG) return;
-  const smEl = document.getElementById('btnConsultSmirnov');
-  const dirEl = document.getElementById('btnConsultDirector');
-  const tgFallback = CONTACT_CONFIG.telegramUsername ? ('https://t.me/' + CONTACT_CONFIG.telegramUsername) : '';
-  const smUrl = (CONTACT_CONFIG.smirnovConsultUrl || '').trim() || tgFallback;
-  const dirUrl = (CONTACT_CONFIG.domoticaDirectorUrl || '').trim();
-  if (smEl && smUrl) {
-    smEl.href = smUrl;
-    if (/^https?:\/\//i.test(smUrl)) { smEl.target = '_blank'; smEl.rel = 'noopener'; }
-  }
-  if (dirEl && dirUrl) {
-    dirEl.href = dirUrl;
-    if (/^https?:\/\//i.test(dirUrl)) { dirEl.target = '_blank'; dirEl.rel = 'noopener'; }
-  }
-}
-
 (function initPractice() {
   initChrome('practice');
   renderWorkflow();
   renderServices();
   renderPortfolioShowcase();
   renderFaq();
-  applyConsultLinks();
   if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
   checkStandQueryOnLoad();
 })();

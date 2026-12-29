@@ -31,8 +31,19 @@ create policy "Allow public insert project_leads"
   for insert
   to anon, authenticated
   with check (
-    char_length(trim(coalesce(client_contact, ''))) >= 3
+    status = 'new'
+    and char_length(trim(coalesce(client_contact, ''))) between 3 and 200
+    and char_length(coalesce(client_name, '')) <= 200
+    and char_length(coalesce(obj_type, '')) <= 200
+    and char_length(coalesce(cad, '')) <= 200
+    and char_length(coalesce(area, '')) <= 100
+    and char_length(coalesce(power, '')) <= 100
+    and char_length(coalesce(stage, '')) <= 160
+    and char_length(coalesce(note, '')) <= 2500
+    and char_length(coalesce(summary, '')) <= 500
     and char_length(coalesce(message, '')) <= 8000
+    and char_length(coalesce(source_url, '')) <= 500
+    and coalesce(cardinality(sections), 0) <= 12
   );
 
 -- Чтение, обновление статуса и удаление доступны только через service_role (админка / Edge Function)

@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261229d">
 <style>
   /* ==================== CONTACT & BRIEF BUILDER WIDGETS ==================== */
   .cnt-lead {
@@ -227,6 +227,63 @@
     border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
     background: var(--surface, rgba(20, 26, 38, 0.72));
   }
+  .cnt-send-card {
+    padding: 24px;
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid var(--rule-strong, rgba(200, 162, 106, 0.42));
+    background: linear-gradient(160deg, rgba(200, 162, 106, 0.11) 0%, rgba(16, 22, 34, 0.94) 55%);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+  }
+  .cnt-mode-bar {
+    display: inline-flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+    background: rgba(14, 18, 27, 0.78);
+    margin-bottom: 22px;
+  }
+  .cnt-mode-btn {
+    padding: 9px 16px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted, #9BA4B5);
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .cnt-mode-btn.active {
+    background: rgba(200, 162, 106, 0.16);
+    border-color: var(--rule-strong, rgba(200, 162, 106, 0.38));
+    color: var(--gold-bright, #E0BE8B);
+  }
+  .cnt-preview-details {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.09));
+  }
+  .cnt-preview-details summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold, #C8A26A);
+  }
+  .cnt-preview-details summary::-webkit-details-marker {
+    display: none;
+  }
+  .cnt-preview-details[open] summary {
+    margin-bottom: 10px;
+  }
 
   /* ==================== PLATFORMS & CHANNELS GRID ==================== */
   .cnt-channels-grid {
@@ -368,6 +425,11 @@
         </p>
       </div>
 
+      <div class="cnt-mode-bar" role="tablist" aria-label="Режим заявки">
+        <button class="cnt-mode-btn" id="modeQuickBtn" type="button" role="tab" aria-selected="false" onclick="setContactMode('quick')">Быстрая заявка (30 сек)</button>
+        <button class="cnt-mode-btn active" id="modeFullBtn" type="button" role="tab" aria-selected="true" onclick="setContactMode('full')">Подробное ТЗ (7 шагов)</button>
+      </div>
+
       <div class="cnt-builder-layout">
         <!-- LEFT PANE: FORM CONTROLS -->
         <div class="cnt-builder-pane glass-card" data-spotlight>
@@ -387,6 +449,14 @@
             </div>
           </div>
 
+          <div id="cntQuickHint" style="display:none;padding:14px 16px;border-radius:10px;border:1px solid var(--rule);background:rgba(14,18,27,0.68);font-size:13.5px;color:var(--ink-muted);line-height:1.58;">
+            В быстром режиме достаточно выбрать тип объекта и оставить телефон или <strong>@Telegram</strong> справа — остальные детали (ТУ, мощность и состав разделов) разберём на первой консультации.
+            <div style="margin-top:10px;">
+              <button class="text-link" type="button" onclick="setContactMode('full')">Открыть все 7 параметров ТЗ →</button>
+            </div>
+          </div>
+
+          <div id="cntAdvancedFields">
           <!-- 2. SECTIONS MULTI-SELECT -->
           <div class="field-block">
             <span class="field-label">2. Необходимые разделы (можно выбрать несколько)</span>
@@ -453,22 +523,37 @@
               <button class="cnt-mini-pill" type="button" onclick="appendNoteTag('мастер-выключатель у входа')">+ Мастер-клавиша</button>
             </div>
           </div>
+          </div>
         </div>
 
-        <!-- RIGHT PANE: LIVE ENGINEERING SUMMARY + MONOGRAPH PREVIEW -->
+        <!-- RIGHT PANE: DIRECT SUBMISSION FIRST + LIVE ENGINEERING SUMMARY -->
         <div class="cnt-summary-pane">
-          <div class="cnt-live-card glass-card" data-spotlight id="liveEngineeringCard"></div>
-
-          <div class="cnt-preview-card glass-card" data-spotlight>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-              <span class="field-label" style="margin-bottom:0;">Сформированный текст заявки (Live)</span>
-              <span style="font-family:var(--font-mono,monospace);font-size:10.5px;color:var(--ink-dim,#687387);">Готов к отправке</span>
+          <div class="cnt-send-card glass-card" data-spotlight>
+            <div class="cnt-live-head" style="margin-bottom:12px;padding-bottom:12px;">
+              <span class="field-label" style="margin-bottom:0;">Прямая отправка заявки инженеру</span>
+              <span class="cnt-live-badge"><span class="cnt-live-dot"></span>Без посредников</span>
             </div>
-            <div class="preview-monograph" id="orderPreview"></div>
 
-            <div class="cnt-two-col" style="margin-top:14px;margin-bottom:12px;">
+            <div class="field-block" style="margin-bottom:12px;">
+              <span class="field-label">Формат работы</span>
+              <div class="chip-row" id="cntFormatGroup">
+                <button class="opt-chip selected" type="button" data-val="Индивидуально (Иван Смирнов)" onclick="selectSingleOption('workFormat', 'Индивидуально (Иван Смирнов)', this)">Иван Смирнов</button>
+                <button class="opt-chip" type="button" data-val="Совместно с DOMOTICA" onclick="selectSingleOption('workFormat', 'Совместно с DOMOTICA', this)">Команда DOMOTICA</button>
+              </div>
+            </div>
+
+            <div class="field-block" style="margin-bottom:12px;">
+              <span class="field-label">Удобный канал ответа</span>
+              <div class="chip-row" id="cntChannelGroup">
+                <button class="opt-chip selected" type="button" data-val="Telegram" onclick="selectSingleOption('replyChannel', 'Telegram', this)">Telegram</button>
+                <button class="opt-chip" type="button" data-val="Звонок / WhatsApp" onclick="selectSingleOption('replyChannel', 'Звонок / WhatsApp', this)">Звонок / WhatsApp</button>
+                <button class="opt-chip" type="button" data-val="Email" onclick="selectSingleOption('replyChannel', 'Email', this)">Email</button>
+              </div>
+            </div>
+
+            <div class="cnt-two-col" style="margin-bottom:12px;">
               <div>
-                <label class="field-label" for="clientNameInput">Ваше имя</label>
+                <label class="field-label" for="clientNameInput">Ваше имя / бюро</label>
                 <input class="input-editorial" id="clientNameInput" type="text" placeholder="Алексей / Студия АР" autocomplete="name">
               </div>
               <div>
@@ -476,16 +561,31 @@
                 <input class="input-editorial" id="clientContactInput" type="text" placeholder="+7 (999) 000-00-00 или @username" autocomplete="tel">
               </div>
             </div>
+
+            <div class="field-block" style="margin-bottom:14px;">
+              <label class="field-label" for="planLinkInput">Ссылка на планировку / дизайн-проект (необязательно)</label>
+              <input class="input-editorial" id="planLinkInput" type="url" placeholder="https://disk.yandex.ru/... или Google Drive" oninput="updateOrderPreview()">
+            </div>
+
             <input type="text" id="companyWebsiteHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" aria-hidden="true">
 
             <div class="btn-row">
-              <button class="btn" id="btnSubmitLead" type="button" onclick="submitOrderToBackend()">Отправить заявку с сайта →</button>
-              <button class="btn outline" type="button" onclick="sendOrderTelegram()">Написать в Telegram</button>
-              <button class="btn outline sm" type="button" onclick="copyOrderText()">Скопировать</button>
-              <button class="btn outline sm" type="button" onclick="sendOrderEmail()">Email ↗</button>
+              <button class="btn" id="btnSubmitLead" type="button" style="flex:1;justify-content:center;" onclick="submitOrderToBackend()">Отправить заявку инженеру →</button>
+              <button class="btn outline sm" type="button" onclick="copyOrderText()">Скопировать ТЗ</button>
+              <span id="cntOptionalDirectBtns" style="display:contents;"></span>
             </div>
             <div id="leadSubmitStatus" style="display:none;margin-top:12px;padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.5;"></div>
+
+            <details class="cnt-preview-details">
+              <summary>
+                <span>Предпросмотр текста ТЗ (Live)</span>
+                <span>Развернуть ▾</span>
+              </summary>
+              <div class="preview-monograph" id="orderPreview"></div>
+            </details>
           </div>
+
+          <div class="cnt-live-card glass-card" data-spotlight id="liveEngineeringCard"></div>
         </div>
       </div>
     </div>
@@ -511,29 +611,46 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261229c"></script>
-<script src="assets/site-common.js?v=20261229"></script>
+<script src="assets/site-data.js?v=20261229d"></script>
+<script src="assets/site-common.js?v=20261229d"></script>
 <script>
 const DEFAULT_ORDER_STATE = {
   objType: 'Квартира / апартаменты',
   cad: 'Autodesk Revit (BIM-модель + чертежи)',
   stage: 'Есть дизайн-проект',
-  sections: ['ЭОМ (Электроснабжение и щит)']
+  sections: ['ЭОМ (Электроснабжение и щит)'],
+  workFormat: 'Индивидуально (Иван Смирнов)',
+  replyChannel: 'Telegram'
 };
 
 const orderState = {
   objType: DEFAULT_ORDER_STATE.objType,
   cad: DEFAULT_ORDER_STATE.cad,
   stage: DEFAULT_ORDER_STATE.stage,
-  sections: DEFAULT_ORDER_STATE.sections.slice()
+  sections: DEFAULT_ORDER_STATE.sections.slice(),
+  workFormat: DEFAULT_ORDER_STATE.workFormat,
+  replyChannel: DEFAULT_ORDER_STATE.replyChannel
 };
+
+function setContactMode(mode) {
+  const isQuick = mode === 'quick';
+  const adv = document.getElementById('cntAdvancedFields');
+  const hint = document.getElementById('cntQuickHint');
+  const bQ = document.getElementById('modeQuickBtn');
+  const bF = document.getElementById('modeFullBtn');
+  if (adv) adv.style.display = isQuick ? 'none' : '';
+  if (hint) hint.style.display = isQuick ? '' : 'none';
+  if (bQ) { bQ.classList.toggle('active', isQuick); bQ.setAttribute('aria-selected', isQuick ? 'true' : 'false'); }
+  if (bF) { bF.classList.toggle('active', !isQuick); bF.setAttribute('aria-selected', !isQuick ? 'true' : 'false'); }
+}
 
 function escapeHtml(str) {
   return String(str == null ? '' : str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function selectSingleOption(field, value, btn) {
@@ -756,19 +873,24 @@ function buildOrderMessage() {
   const area = (document.getElementById('areaInput').value || '').trim();
   const power = (document.getElementById('powerInput').value || '').trim();
   const note = (document.getElementById('noteInput').value || '').trim();
+  const planLinkEl = document.getElementById('planLinkInput');
+  const planLink = planLinkEl ? planLinkEl.value.trim() : '';
   const est = computeEngineeringEstimate();
 
   return [
     'Здравствуйте! Направляю исходные данные для расчёта проекта:',
+    '• Формат работы: ' + orderState.workFormat,
+    '• Предпочтительный способ ответа: ' + orderState.replyChannel,
     '• Тип объекта: ' + orderState.objType,
     '• Разделы: ' + orderState.sections.join(', '),
     '• Среда проектирования: ' + orderState.cad,
     '• Площадь: ' + (area ? area + ' м²' : 'уточняется'),
     '• Выделенная мощность: ' + (power || 'уточняется по ТУ'),
     '• Стадия объекта: ' + orderState.stage,
+    planLink ? ('• Ссылка на планировку / ИРД: ' + planLink) : '',
     '• Особые задачи: ' + (note || 'обсудим на консультации'),
     '• Предварительный вектор: ' + est.formatHeadline
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 function renderLiveEngineeringSummary() {
@@ -815,12 +937,14 @@ function copyOrderText() {
 async function submitOrderToBackend() {
   const nameEl = document.getElementById('clientNameInput');
   const contactEl = document.getElementById('clientContactInput');
+  const planLinkEl = document.getElementById('planLinkInput');
   const hpEl = document.getElementById('companyWebsiteHp');
   const btn = document.getElementById('btnSubmitLead');
   const statusEl = document.getElementById('leadSubmitStatus');
 
   const clientName = nameEl ? nameEl.value.trim() : '';
   const clientContact = contactEl ? contactEl.value.trim() : '';
+  const planLink = planLinkEl ? planLinkEl.value.trim() : '';
 
   if (clientContact.length < 3) {
     if (statusEl) {
@@ -834,15 +958,14 @@ async function submitOrderToBackend() {
     return;
   }
 
-  const cfg = window.SMIRNOV_AUTH_CONFIG || {};
-  const sbUrl = (cfg.url || '').replace(/\/+$/, '');
-  const sbKey = cfg.key || '';
-  if (!sbUrl || !sbKey) {
-    sendOrderTelegram();
-    return;
-  }
-
   const est = computeEngineeringEstimate();
+  const baseNote = (document.getElementById('noteInput').value || '').trim();
+  const fullNote = [
+    baseNote,
+    planLink ? ('Планировка: ' + planLink) : '',
+    'Формат: ' + orderState.workFormat + ', ответ: ' + orderState.replyChannel
+  ].filter(Boolean).join(' · ');
+
   const payload = {
     client_name: clientName,
     client_contact: clientContact,
@@ -852,7 +975,7 @@ async function submitOrderToBackend() {
     area: (document.getElementById('areaInput').value || '').trim(),
     power: (document.getElementById('powerInput').value || '').trim(),
     stage: orderState.stage,
-    note: (document.getElementById('noteInput').value || '').trim(),
+    note: fullNote,
     summary: est.formatHeadline,
     message: buildOrderMessage(),
     source_url: window.location.href,
@@ -866,67 +989,13 @@ async function submitOrderToBackend() {
   if (statusEl) statusEl.style.display = 'none';
 
   try {
-    let saved = false;
-    let leadId = '';
-
-    // 1. Попытка через Supabase Edge Function (БД + мгновенное уведомление в Telegram)
-    try {
-      const fnRes = await fetch(sbUrl + '/functions/v1/submit-lead', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': sbKey,
-          'Authorization': 'Bearer ' + sbKey
-        },
-        body: JSON.stringify(payload)
-      });
-      if (fnRes.ok) {
-        const data = await fnRes.json();
-        if (data && data.ok) {
-          saved = true;
-          leadId = data.id ? String(data.id).slice(0, 8) : '';
-        }
-      }
-    } catch (e) {}
-
-    // 2. Резервная прямая запись в таблицу public.project_leads (если Edge Function ещё не развёрнута)
-    if (!saved) {
-      const restBody = {
-        client_name: payload.client_name,
-        client_contact: payload.client_contact,
-        obj_type: payload.obj_type,
-        sections: payload.sections,
-        cad: payload.cad,
-        area: payload.area,
-        power: payload.power,
-        stage: payload.stage,
-        note: payload.note,
-        summary: payload.summary,
-        message: payload.message,
-        source_url: payload.source_url
-      };
-      const dbRes = await fetch(sbUrl + '/rest/v1/project_leads', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': sbKey,
-          'Authorization': 'Bearer ' + sbKey,
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify(restBody)
-      });
-      if (!dbRes.ok) {
-        throw new Error('Сервер заявок временно недоступен (' + dbRes.status + ')');
-      }
-      saved = true;
-    }
-
+    const res = await window.submitLeadPayload(payload);
     if (statusEl) {
       statusEl.style.display = 'block';
       statusEl.style.background = 'rgba(63,185,80,0.12)';
       statusEl.style.border = '1px solid rgba(63,185,80,0.38)';
       statusEl.style.color = '#7EE787';
-      statusEl.textContent = 'Заявка' + (leadId ? ' #' + leadId : '') + ' принята и сохранена. Инженер свяжется с вами по контакту: ' + clientContact + '.';
+      statusEl.textContent = 'Заявка' + (res.id ? ' #' + res.id : '') + ' принята и сохранена. Инженер ответит вам через ' + orderState.replyChannel + ' (' + clientContact + ').';
     }
     showToast('Заявка успешно отправлена');
     if (btn) btn.textContent = 'Заявка отправлена ✓';
@@ -936,11 +1005,11 @@ async function submitOrderToBackend() {
       statusEl.style.background = 'rgba(200,162,106,0.12)';
       statusEl.style.border = '1px solid rgba(200,162,106,0.38)';
       statusEl.style.color = '#E0BE8B';
-      statusEl.textContent = 'Не удалось сохранить заявку автоматически — нажмите «Написать в Telegram» или «Скопировать», текст ТЗ уже готов.';
+      statusEl.textContent = (err && err.message) ? err.message : 'Не удалось сохранить заявку автоматически — нажмите «Скопировать ТЗ».';
     }
     if (btn) {
       btn.disabled = false;
-      btn.textContent = 'Отправить заявку с сайта →';
+      btn.textContent = 'Отправить заявку инженеру →';
     }
   }
 }
@@ -949,10 +1018,10 @@ function sendOrderTelegram() {
   const text = buildOrderMessage();
   if (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG.telegramUsername && CONTACT_CONFIG.telegramUsername.trim()) {
     const user = CONTACT_CONFIG.telegramUsername.trim().replace(/^@/, '');
-    window.open('https://t.me/' + encodeURIComponent(user) + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    window.open('https://t.me/' + encodeURIComponent(user) + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
     return;
   }
-  copyTextFallback(text).then(() => showToast('Заявка скопирована (укажите telegramUsername в assets/site-data.js для прямого перехода)'));
+  copyTextFallback(text).then(() => showToast('Текст ТЗ скопирован в буфер'));
 }
 
 function sendOrderEmail() {
@@ -963,7 +1032,20 @@ function sendOrderEmail() {
     window.location.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text);
     return;
   }
-  copyTextFallback(text).then(() => showToast('Заявка скопирована (укажите email в assets/site-data.js для прямого открытия почты)'));
+  copyTextFallback(text).then(() => showToast('Текст ТЗ скопирован в буфер'));
+}
+
+function renderOptionalDirectButtons() {
+  const host = document.getElementById('cntOptionalDirectBtns');
+  if (!host || typeof CONTACT_CONFIG === 'undefined' || !CONTACT_CONFIG) return;
+  const btns = [];
+  if (CONTACT_CONFIG.telegramUsername && CONTACT_CONFIG.telegramUsername.trim()) {
+    btns.push('<button class="btn outline sm" type="button" onclick="sendOrderTelegram()">Telegram ↗</button>');
+  }
+  if (CONTACT_CONFIG.email && CONTACT_CONFIG.email.trim()) {
+    btns.push('<button class="btn outline sm" type="button" onclick="sendOrderEmail()">Email ↗</button>');
+  }
+  host.innerHTML = btns.join('');
 }
 
 function getChannelIconSvg(id) {
@@ -992,13 +1074,13 @@ function renderContacts() {
 
     const statusBadge = hasUrl
       ? `<span class="ledger-status ready">Активный канал</span>`
-      : `<span class="ledger-status">${isTg ? 'Прямая заявка' : 'Готовится к запуску'}</span>`;
+      : `<span class="ledger-status ${isTg ? 'ready' : ''}">${isTg ? 'Активный канал' : 'Анонсы на портале'}</span>`;
 
     const footAction = hasUrl
-      ? `<a class="text-link" href="${escapeHtml(effectiveUrl)}" target="_blank" rel="noopener">Открыть площадку ↗</a>`
+      ? `<a class="text-link" href="${escapeHtml(effectiveUrl)}" target="_blank" rel="noopener noreferrer">Открыть площадку ↗</a>`
       : (isTg
-          ? `<button class="text-link" type="button" onclick="document.getElementById('briefBuilder').scrollIntoView({behavior:'smooth'})">Сформировать ТЗ выше ↑</button>`
-          : `<span style="font-family:var(--font-mono,monospace);font-size:11px;color:var(--ink-dim,#687387);">Скоро открытие</span>`);
+          ? `<button class="text-link" type="button" onclick="document.getElementById('briefBuilder').scrollIntoView({behavior:'smooth'})">Оставить заявку онлайн ↑</button>`
+          : `<a class="text-link" href="${p.id === 'habr' ? 'blog.html' : 'education.html'}">${p.id === 'habr' ? 'Читать статьи в Блоге →' : 'Смотреть материалы в Базе знаний →'}</a>`);
 
     return `
       <article class="cnt-channel-card glass-card" data-spotlight>
@@ -1045,6 +1127,7 @@ function renderContacts() {
   initChrome('contact');
   applyPresetFromQuery();
   updateOrderPreview();
+  renderOptionalDirectButtons();
   renderContacts();
   if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
   checkStandQueryOnLoad();

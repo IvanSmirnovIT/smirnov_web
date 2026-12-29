@@ -213,7 +213,12 @@
   }
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function updateHeaderButton() {
@@ -227,10 +232,10 @@
         btn.onclick = () => window.openAuthModal('profile');
         btn.title = 'Личный кабинет: ' + (currentUser.email || '');
       } else {
-        btn.textContent = 'Регистрация';
+        btn.textContent = 'Кабинет';
         btn.classList.remove('logged-in');
-        btn.onclick = () => window.openAuthModal('register');
-        btn.title = 'Войти или зарегистрироваться';
+        btn.onclick = () => window.openAuthModal('login');
+        btn.title = 'Личный кабинет обучения';
       }
     }
     if (mob) {
@@ -320,7 +325,7 @@
                     ${esc(d.label || 'Устройство')}
                     ${isMe ? '<span style="color:var(--gold-bright);margin-left:6px;font-size:11px;">(это устройство)</span>' : ''}
                   </span>
-                  ${!isMe ? `<button type="button" class="btn outline sm" style="padding:3px 8px;font-size:11px;" onclick="window._authRemoveDevice('${esc(d.id)}')">Отвязать</button>` : ''}
+                  ${!isMe ? `<button type="button" class="btn outline sm" style="padding:3px 8px;font-size:11px;" data-dev-id="${esc(d.id)}" onclick="window._authRemoveDevice(this.dataset.devId)">Отвязать</button>` : ''}
                 </div>
               `;
             }).join('')}

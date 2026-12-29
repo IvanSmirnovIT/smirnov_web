@@ -45,7 +45,7 @@ function initChrome(activeKey) {
   const readyCount = getReadyStandsCount();
 
   const ct = (typeof SITE_TEXTS !== 'undefined' && SITE_TEXTS && SITE_TEXTS.common) ? SITE_TEXTS.common : {};
-  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const brandName = esc(ct.brandName || 'Иван Смирнов');
   const brandSub = esc(ct.brandSub || 'Инженер-проектировщик · ЭОМ 0,4 кВ · BIM MEP');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
@@ -63,16 +63,18 @@ function initChrome(activeKey) {
         </a>
         <nav class="nav-menu" aria-label="Основное меню">${linksHtml}</nav>
         <div class="header-right">
-          <button class="header-auth-btn" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
+          <button class="header-order-btn" type="button" onclick="openQuickLeadModal({ source: 'Шапка сайта' })">Заказать проект</button>
+          <button class="header-auth-btn" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal('login')">Кабинет</button>
           <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
         </div>
       </div>
       <div class="mobile-drawer" id="mobileDrawer">
+        <button class="btn sm" type="button" style="width:100%;justify-content:center;" onclick="toggleMobileNav();openQuickLeadModal({ source: 'Мобильное меню' })">Заказать проект →</button>
         ${linksHtml}
         <div class="mobile-drawer-auth" id="mobileDrawerAuth">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
-            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('login')">Войти</button>
+            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('login')">Войти в кабинет</button>
+            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
           </div>
         </div>
       </div>
@@ -182,10 +184,10 @@ function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
   const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js?v=20261208';
+  s1.src = 'assets/auth-config.js?v=20261229d';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261210';
+    s2.src = 'assets/supabase-auth.js?v=20261229d';
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
@@ -527,6 +529,319 @@ function checkStandQueryOnLoad() {
   // Доступ к стендам разрешён только внутри открытых лекций в разделе «Обучение».
 }
 
+function getPublicSupabaseConfig() {
+  const cfg = (typeof window !== 'undefined' && window.SMIRNOV_AUTH_CONFIG) ? window.SMIRNOV_AUTH_CONFIG : {};
+  return {
+    url: String(cfg.url || 'https://jpokxqmxkqhkiikwrjgv.supabase.co').replace(/\/+$/, ''),
+    key: String(cfg.key || 'sb_publishable_GRwBsgoxaVyw_ySyunyYGQ_OMMx4dGZ').trim()
+  };
+}
+
+async function submitLeadPayload(payload) {
+  const cfg = getPublicSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    throw new Error('Конфигурация отправки не загружена.');
+  }
+
+  // 1. Основной канал: Edge Function submit-lead (сохраняет в БД и шлёт уведомление в Telegram)
+  let fnNetworkOr5xx = false;
+  try {
+    const fnRes = await fetch(cfg.url + '/functions/v1/submit-lead', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + cfg.key
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await fnRes.json().catch(() => null);
+    if (fnRes.ok && data && data.ok) {
+      return { ok: true, id: data.id ? String(data.id).slice(0, 8) : '', telegramSent: Boolean(data.telegram_sent) };
+    }
+    if (fnRes.status === 400 || fnRes.status === 413 || fnRes.status === 429) {
+      throw new Error((data && data.error) || 'Проверьте корректность введённых данных.');
+    }
+    fnNetworkOr5xx = true;
+  } catch (err) {
+    if (err && err.message && /Проверьте|Укажите|Слишком много|объём/i.test(err.message)) {
+      throw err;
+    }
+    fnNetworkOr5xx = true;
+  }
+
+  // 2. Резервный канал: прямая запись в public.project_leads (если Edge Function временно недоступна)
+  if (fnNetworkOr5xx) {
+    const restBody = {
+      status: 'new',
+      client_name: String(payload.client_name || '').trim().slice(0, 180),
+      client_contact: String(payload.client_contact || '').trim().slice(0, 200),
+      obj_type: String(payload.obj_type || '').trim().slice(0, 180),
+      sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 12) : [],
+      cad: String(payload.cad || '').trim().slice(0, 180),
+      area: String(payload.area || '').trim().slice(0, 90),
+      power: String(payload.power || '').trim().slice(0, 90),
+      stage: String(payload.stage || '').trim().slice(0, 140),
+      note: String(payload.note || '').trim().slice(0, 2200),
+      summary: String(payload.summary || '').trim().slice(0, 450),
+      message: String(payload.message || '').trim().slice(0, 6000),
+      source_url: String(payload.source_url || '').trim().slice(0, 450)
+    };
+    const dbRes = await fetch(cfg.url + '/rest/v1/project_leads', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + cfg.key,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(restBody)
+    });
+    if (!dbRes.ok) {
+      throw new Error('Сервер заявок временно недоступен (' + dbRes.status + ')');
+    }
+    return { ok: true, id: '', telegramSent: false };
+  }
+
+  throw new Error('Не удалось отправить заявку.');
+}
+
+const _qlState = {
+  format: 'Инженер Иван Смирнов (проект и расчёт 0,4 кВ)',
+  objType: 'Квартира / апартаменты',
+  source: '',
+  contextLabel: ''
+};
+
+function ensureQuickLeadModal() {
+  if (document.getElementById('quickLeadModal')) return;
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const wrap = document.createElement('div');
+  wrap.id = 'quickLeadModal';
+  wrap.className = 'modal-backdrop';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-labelledby', 'qlModalTitle');
+  wrap.onclick = e => { if (e.target === wrap) closeQuickLeadModal(); };
+
+  const cfg = (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG) ? CONTACT_CONFIG : {};
+  const tgUser = (cfg.telegramUsername || '').trim().replace(/^@/, '');
+  const smUrl = (cfg.smirnovConsultUrl || '').trim() || (tgUser ? ('https://t.me/' + encodeURIComponent(tgUser)) : '');
+  const dirUrl = (cfg.domoticaDirectorUrl || '').trim();
+  const extraLinksHtml = (smUrl || dirUrl)
+    ? `<div class="ql-direct-links">
+        ${smUrl ? `<a class="text-link" href="${esc(smUrl)}" target="_blank" rel="noopener noreferrer">Написать Ивану в Telegram ↗</a>` : ''}
+        ${dirUrl ? `<a class="text-link" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">Ген. директор DOMOTICA ↗</a>` : ''}
+      </div>`
+    : '';
+
+  wrap.innerHTML = `
+    <div class="modal-sheet" style="max-width:640px;">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" style="margin-bottom:6px;">ЗАКАЗ ПРОЕКТА И КОНСУЛЬТАЦИЯ</span>
+          <h2 class="editorial-h2" id="qlModalTitle">Заявка инженеру за 30 секунд</h2>
+        </div>
+        <button class="btn outline sm" type="button" onclick="closeQuickLeadModal()">Закрыть ✕</button>
+      </div>
+
+      <div id="qlContextPill" class="ql-context-pill" style="display:none;"></div>
+
+      <div id="qlFormView">
+        <div class="field-block" style="margin-bottom:14px;">
+          <span class="field-label">Формат обращения</span>
+          <div class="ql-format-grid" id="qlFormatGrid">
+            <button type="button" class="ql-format-card active" data-fmt="Инженер Иван Смирнов (проект и расчёт 0,4 кВ)" onclick="selectQuickLeadFormat(this)">
+              <strong>Инженер Иван Смирнов</strong>
+              <span>ЭОМ 0,4 кВ, расчёты и BIM-модель в Revit MEP</span>
+            </button>
+            <button type="button" class="ql-format-card" data-fmt="Команда DOMOTICA (комплексный проект и реализация)" onclick="selectQuickLeadModalFormat(this)">
+              <strong>Совместно с DOMOTICA</strong>
+              <span>Комплексное проектирование, договор и сдача под ключ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-block" style="margin-bottom:14px;">
+          <span class="field-label">Тип объекта</span>
+          <div class="chip-row" id="qlObjGroup">
+            <button class="opt-chip selected" type="button" data-val="Квартира / апартаменты" onclick="selectQuickLeadObj(this)">Квартира / апартаменты</button>
+            <button class="opt-chip" type="button" data-val="Загородный дом / коттедж" onclick="selectQuickLeadObj(this)">Загородный дом</button>
+            <button class="opt-chip" type="button" data-val="Коммерция / Спецобъект" onclick="selectQuickLeadObj(this)">Коммерция / Спецобъект</button>
+            <button class="opt-chip" type="button" data-val="Фасад / АХП" onclick="selectQuickLeadObj(this)">Фасад / АХП</button>
+          </div>
+        </div>
+
+        <div class="cnt-two-col" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="qlName">Ваше имя или бюро</label>
+            <input class="input-editorial" id="qlName" type="text" placeholder="Алексей / Студия АР" autocomplete="name">
+          </div>
+          <div>
+            <label class="field-label" for="qlContact">Телефон, @Telegram или Email *</label>
+            <input class="input-editorial" id="qlContact" type="text" placeholder="+7 (999) 000-00-00 или @username" autocomplete="tel">
+          </div>
+        </div>
+
+        <div class="field-block" style="margin-bottom:16px;">
+          <label class="field-label" for="qlNote">Кратко о задаче или ссылка на планировку (необязательно)</label>
+          <textarea class="input-editorial" id="qlNote" rows="2" style="min-height:68px;resize:vertical;" placeholder="Площадь м², город, нужные разделы (ЭОМ / АСУЗ / СС / АХП) или ссылка на Яндекс.Диск..."></textarea>
+        </div>
+
+        <input type="text" id="qlWebsiteHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" aria-hidden="true">
+
+        <div id="qlError" class="ql-status-msg err" style="display:none;"></div>
+
+        <div class="btn-row" style="justify-content:space-between;align-items:center;">
+          <button class="btn" id="qlSubmitBtn" type="button" onclick="submitQuickLeadModal()">Отправить заявку напрямую →</button>
+          <a class="text-link" href="contact.html">Подробный конструктор ТЗ (7 шагов) →</a>
+        </div>
+        ${extraLinksHtml}
+      </div>
+
+      <div id="qlSuccessView" class="ql-success-box" style="display:none;">
+        <div class="ql-success-badge">✓ Заявка принята</div>
+        <h3 id="qlSuccessTitle">Спасибо! Заявка сохранена и передана инженеру.</h3>
+        <p id="qlSuccessDesc"></p>
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn sm" type="button" onclick="closeQuickLeadModal()">Вернуться на страницу</button>
+          <a class="btn outline sm" href="contact.html">Собрать подробное ТЗ по 7 параметрам →</a>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+}
+
+function selectQuickLeadFormat(btn) {
+  if (!btn) return;
+  _qlState.format = btn.dataset.fmt || _qlState.format;
+  document.querySelectorAll('#qlFormatGrid .ql-format-card').forEach(b => b.classList.toggle('active', b === btn));
+}
+window.selectQuickLeadModalFormat = selectQuickLeadFormat;
+
+function selectQuickLeadObj(btn) {
+  if (!btn) return;
+  _qlState.objType = btn.dataset.val || _qlState.objType;
+  document.querySelectorAll('#qlObjGroup .opt-chip').forEach(b => b.classList.toggle('selected', b === btn));
+}
+
+function openQuickLeadModal(opts) {
+  ensureQuickLeadModal();
+  const o = opts || {};
+  _qlState.source = o.source || '';
+  _qlState.contextLabel = o.presetObj || o.context || '';
+
+  const ctxEl = document.getElementById('qlContextPill');
+  if (ctxEl) {
+    const text = _qlState.contextLabel
+      ? ('Объект / тема: ' + _qlState.contextLabel)
+      : (_qlState.source ? ('Источник: ' + _qlState.source) : '');
+    if (text) {
+      ctxEl.textContent = text;
+      ctxEl.style.display = 'inline-flex';
+    } else {
+      ctxEl.style.display = 'none';
+    }
+  }
+
+  const formView = document.getElementById('qlFormView');
+  const okView = document.getElementById('qlSuccessView');
+  const errEl = document.getElementById('qlError');
+  const btn = document.getElementById('qlSubmitBtn');
+  if (formView) formView.style.display = '';
+  if (okView) okView.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
+  if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку напрямую →'; }
+
+  if (o.objType) {
+    document.querySelectorAll('#qlObjGroup .opt-chip').forEach(b => {
+      const match = (b.dataset.val || '').toLowerCase().includes(String(o.objType).toLowerCase().slice(0, 6));
+      if (match) selectQuickLeadObj(b);
+    });
+  }
+
+  const modal = document.getElementById('quickLeadModal');
+  if (modal) modal.classList.add('open');
+  setTimeout(() => {
+    const c = document.getElementById('qlContact');
+    if (c) c.focus();
+  }, 60);
+}
+
+function closeQuickLeadModal() {
+  const modal = document.getElementById('quickLeadModal');
+  if (modal) modal.classList.remove('open');
+}
+
+async function submitQuickLeadModal() {
+  const nameEl = document.getElementById('qlName');
+  const contactEl = document.getElementById('qlContact');
+  const noteEl = document.getElementById('qlNote');
+  const hpEl = document.getElementById('qlWebsiteHp');
+  const errEl = document.getElementById('qlError');
+  const btn = document.getElementById('qlSubmitBtn');
+
+  const clientName = nameEl ? nameEl.value.trim() : '';
+  const clientContact = contactEl ? contactEl.value.trim() : '';
+  const note = noteEl ? noteEl.value.trim() : '';
+
+  if (clientContact.length < 3) {
+    if (errEl) {
+      errEl.textContent = 'Укажите телефон, @Telegram или email, чтобы инженер мог ответить вам.';
+      errEl.style.display = 'block';
+    }
+    if (contactEl) contactEl.focus();
+    return;
+  }
+
+  if (errEl) errEl.style.display = 'none';
+  if (btn) { btn.disabled = true; btn.textContent = 'Отправляю...'; }
+
+  const fullNote = [_qlState.contextLabel ? ('Интерес: ' + _qlState.contextLabel) : '', note].filter(Boolean).join(' · ');
+  const message = [
+    'Быстрая заявка с сайта smirnovbim.ru',
+    '• Формат: ' + _qlState.format,
+    '• Тип объекта: ' + _qlState.objType,
+    _qlState.source ? ('• Источник: ' + _qlState.source) : '',
+    fullNote ? ('• Задача: ' + fullNote) : ''
+  ].filter(Boolean).join('\n');
+
+  try {
+    const res = await submitLeadPayload({
+      client_name: clientName,
+      client_contact: clientContact,
+      obj_type: _qlState.objType,
+      sections: [],
+      cad: '',
+      area: '',
+      power: '',
+      stage: _qlState.format,
+      note: fullNote,
+      summary: _qlState.source || 'Быстрая заявка с сайта',
+      message,
+      source_url: window.location.href,
+      companyWebsiteHp: hpEl ? hpEl.value : ''
+    });
+
+    const formView = document.getElementById('qlFormView');
+    const okView = document.getElementById('qlSuccessView');
+    const okTitle = document.getElementById('qlSuccessTitle');
+    const okDesc = document.getElementById('qlSuccessDesc');
+    if (formView) formView.style.display = 'none';
+    if (okView) okView.style.display = '';
+    if (okTitle) okTitle.textContent = 'Заявка' + (res.id ? ' #' + res.id : '') + ' принята!';
+    if (okDesc) okDesc.textContent = 'Инженер свяжется с вами по контакту: ' + clientContact + '. Если уже есть планировка или ТУ — можете дополнительно заполнить 7-шаговое ТЗ.';
+    if (typeof showToast === 'function') showToast('Заявка успешно отправлена');
+  } catch (e) {
+    if (errEl) {
+      errEl.textContent = (e && e.message) ? e.message : 'Не удалось отправить заявку. Попробуйте ещё раз.';
+      errEl.style.display = 'block';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку напрямую →'; }
+  }
+}
+
 // Explicit window exports for dynamic inline scripts
 if (typeof window !== 'undefined') {
   window.initVisualEffects = initVisualEffects;
@@ -534,11 +849,21 @@ if (typeof window !== 'undefined') {
   window.toggleAccordion = toggleAccordion;
   window.isUserAuthenticated = window.isUserAuthenticated || (() => false);
   window.getCurrentUser = window.getCurrentUser || (() => null);
+  window.getPublicSupabaseConfig = getPublicSupabaseConfig;
+  window.submitLeadPayload = submitLeadPayload;
+  window.openQuickLeadModal = openQuickLeadModal;
+  window.closeQuickLeadModal = closeQuickLeadModal;
+  window.selectQuickLeadFormat = selectQuickLeadFormat;
+  window.selectQuickLeadObj = selectQuickLeadObj;
+  window.submitQuickLeadModal = submitQuickLeadModal;
+  window.openConsultModal = function (opts) { openQuickLeadModal(opts || { source: 'Кнопка консультации' }); };
+  window.closeConsultModal = closeQuickLeadModal;
 }
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeViewer();
+    closeQuickLeadModal();
     if (typeof closeCaseModal === 'function') closeCaseModal();
   }
 });
