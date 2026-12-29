@@ -2089,56 +2089,37 @@ const SB_LOCAL_USERS_KEY = 'smirnov_local_users_v1';
 let usersCache = { users: [], progressMap: {}, enrollMap: {}, query: '' };
 
 function getSbAdminCfg() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SB_ADMIN_STORE_KEY) || 'null');
-    const defUrl = (window.SMIRNOV_AUTH_CONFIG && window.SMIRNOV_AUTH_CONFIG.url) || 'https://jpokxqmxkqhkiikwrjgv.supabase.co';
-    if (saved && saved.serviceKey) {
-      return { url: (saved.url || defUrl).replace(/\/+$/, ''), serviceKey: saved.serviceKey.trim() };
-    }
-    return { url: defUrl.replace(/\/+$/, ''), serviceKey: '' };
-  } catch (e) {
-    return { url: 'https://jpokxqmxkqhkiikwrjgv.supabase.co', serviceKey: '' };
-  }
-}
-
-function saveSbAdminCfg() {
-  const urlEl = document.getElementById('sbAdminUrl');
-  const keyEl = document.getElementById('sbAdminKey');
-  const url = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
-  const serviceKey = (keyEl ? keyEl.value : '').trim();
-  if (!url || !serviceKey) {
-    alert('Укажите URL проекта Supabase и ключ service_role / Secret.');
-    return;
-  }
-  localStorage.setItem(SB_ADMIN_STORE_KEY, JSON.stringify({ url, serviceKey }));
-  showToast('Ключ Supabase сохранён в этом браузере');
-  renderUsersTab();
-}
-
-function clearSbAdminCfg() {
-  localStorage.removeItem(SB_ADMIN_STORE_KEY);
-  usersCache = { users: [], progressMap: {}, enrollMap: {}, query: '' };
-  renderUsersTab();
+  const defUrl = (window.SMIRNOV_AUTH_CONFIG && window.SMIRNOV_AUTH_CONFIG.url) || 'https://jpokxqmxkqhkiikwrjgv.supabase.co';
+  const defKey = (window.SMIRNOV_AUTH_CONFIG && window.SMIRNOV_AUTH_CONFIG.key) || 'sb_publishable_GRwBsgoxaVyw_ySyunyYGQ_OMMx4dGZ';
+  return { url: defUrl.replace(/\/+$/, ''), pubKey: defKey.trim() };
 }
 
 async function sbAdminRequest(path, opts = {}) {
   const cfg = getSbAdminCfg();
-  if (!cfg.serviceKey) throw new Error('Не задан service_role ключ Supabase');
-  const res = await fetch(cfg.url + path, {
-    ...opts,
+  if (!auth || !auth.token) {
+    throw new Error('Войдите в админ-панель с помощью GitHub Token.');
+  }
+  const method = (opts.method || 'GET').toUpperCase();
+  let bodyObj;
+  if (opts.body !== undefined) {
+    bodyObj = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body;
+  }
+  const res = await fetch(cfg.url + '/functions/v1/admin-proxy', {
+    method: 'POST',
     headers: {
-      'apikey': cfg.serviceKey,
-      'Authorization': 'Bearer ' + cfg.serviceKey,
-      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(opts.headers || {})
-    }
+      'Content-Type': 'application/json',
+      'apikey': cfg.pubKey,
+      'Authorization': 'Bearer ' + cfg.pubKey,
+      'X-GitHub-Token': auth.token
+    },
+    body: JSON.stringify({ path, method, body: bodyObj })
   });
   if (!res.ok) {
-    let msg = `Ошибка Supabase (${res.status})`;
+    let msg = `Ошибка сервера (${res.status})`;
     try {
       const err = await res.json();
-      if (err && (err.msg || err.message || err.error_description)) {
-        msg += ': ' + (err.msg || err.message || err.error_description);
+      if (err && (err.error || err.msg || err.message || err.error_description)) {
+        msg += ': ' + (err.error || err.msg || err.message || err.error_description);
       }
     } catch (e) {}
     throw new Error(msg);
@@ -2186,57 +2167,6 @@ function deleteLocalFallbackUser(email) {
 
 async function renderUsersTab() {
   const host = document.getElementById('admMain');
-  const cfg = getSbAdminCfg();
-
-  if (!cfg.serviceKey) {
-    const localUsers = getLocalFallbackUsers();
-    host.innerHTML = `
-      <div class="adm-head-row">
-        <div>
-          <h2>Пользователи</h2>
-          <p class="adm-muted">Просмотр зарегистрированных аккаунтов, активных устройств, прогресса и удаление пользователей.</p>
-        </div>
-      </div>
-
-      <div class="adm-subcard">
-        <div class="adm-subcard-head"><strong>Подключение к Supabase Auth Admin</strong></div>
-        <p class="adm-muted" style="margin-bottom:14px;">
-          Публичный ключ сайта не имеет права читать список всех пользователей и удалять аккаунты.
-          Чтобы управлять пользователями, введите секретный ключ <code>service_role</code> (или <code>sb_secret_...</code>) — он сохранится <strong>только в вашем браузере</strong> и никогда не попадёт в код сайта.
-        </p>
-        <div class="adm-grid-2">
-          <div class="adm-field">
-            <label class="adm-label" for="sbAdminUrl">URL проекта Supabase</label>
-            <input class="adm-input" id="sbAdminUrl" value="${escapeHtml(cfg.url)}">
-          </div>
-          <div class="adm-field">
-            <label class="adm-label" for="sbAdminKey">Ключ service_role / Secret key</label>
-            <input class="adm-input" id="sbAdminKey" type="password" placeholder="eyJ... или sb_secret_...">
-          </div>
-        </div>
-        <button class="btn" type="button" onclick="saveSbAdminCfg()">Подключить и загрузить пользователей</button>
-
-        <div class="adm-help-box">
-          <strong>Где взять ключ за 10 секунд:</strong>
-          <ol>
-            <li>Откройте <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase Dashboard ↗</a> и выберите свой проект.</li>
-            <li>Перейдите в <strong>Project Settings → API Keys</strong>.</li>
-            <li>Скопируйте ключ <strong>service_role</strong> (или <strong>Secret key</strong>) и вставьте в поле выше.</li>
-          </ol>
-          <p style="margin-top:8px;"><strong>Важно про пароли:</strong> Supabase хранит пароли только в виде необратимого bcrypt-хеша, поэтому готовый пароль существующего пользователя прочитать невозможно — но вы сможете сразу задать ему новый пароль из админки.</p>
-        </div>
-      </div>
-
-      ${localUsers.length ? `
-        <div class="adm-subcard">
-          <div class="adm-subcard-head"><strong>Локальные тестовые пользователи этого браузера (${localUsers.length})</strong></div>
-          <div id="admLocalUsersWrap">${renderLocalUsersBlock(localUsers)}</div>
-        </div>
-      ` : ''}
-    `;
-    return;
-  }
-
   host.innerHTML = '<p class="adm-muted">Загружаю пользователей из Supabase...</p>';
   try {
     setStatus('Загрузка пользователей...', 'busy');
@@ -2283,11 +2213,11 @@ async function renderUsersTab() {
     host.innerHTML = `
       <div class="adm-head-row">
         <div><h2>Пользователи</h2></div>
-        <button class="btn outline sm" type="button" onclick="clearSbAdminCfg()">Сменить ключ Supabase</button>
+        <button class="btn outline sm" type="button" onclick="renderUsersTab()">↻ Повторить</button>
       </div>
       <div class="adm-subcard">
         <p style="color:#ff7b72;margin-bottom:10px;">${escapeHtml(e.message)}</p>
-        <p class="adm-muted">Проверьте, что указан именно <strong>service_role / Secret key</strong> (а не публичный <code>sb_publishable_...</code>).</p>
+        <p class="adm-muted">Доступ к пользователям проверяется автоматически по вашему <strong>GitHub Token</strong> через серверный прокси Supabase.</p>
       </div>
     `;
   }
@@ -2337,7 +2267,6 @@ function renderUsersListHtml() {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn outline sm" type="button" onclick="renderUsersTab()">↻ Обновить</button>
-        <button class="btn outline sm" type="button" onclick="clearSbAdminCfg()">Отключить ключ</button>
       </div>
     </div>
 
@@ -2566,53 +2495,8 @@ const LEAD_STATUS_LABELS = {
   archived: 'Архив'
 };
 
-function saveSbAdminCfgFromLeads() {
-  const urlEl = document.getElementById('sbAdminUrlLeads');
-  const keyEl = document.getElementById('sbAdminKeyLeads');
-  const url = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
-  const serviceKey = (keyEl ? keyEl.value : '').trim();
-  if (!url || !serviceKey) {
-    alert('Укажите URL проекта Supabase и ключ service_role / Secret.');
-    return;
-  }
-  localStorage.setItem(SB_ADMIN_STORE_KEY, JSON.stringify({ url, serviceKey }));
-  showToast('Ключ Supabase сохранён в этом браузере');
-  renderLeadsTab();
-}
-
 async function renderLeadsTab() {
   const host = document.getElementById('admMain');
-  const cfg = getSbAdminCfg();
-
-  if (!cfg.serviceKey) {
-    host.innerHTML = `
-      <div class="adm-head-row">
-        <div>
-          <h2>Заявки с сайта</h2>
-          <p class="adm-muted">Заявки из формы на сайте и конструктора ТЗ (<code>contact.html</code>), сохранённые в Supabase.</p>
-        </div>
-      </div>
-      <div class="adm-subcard">
-        <div class="adm-subcard-head"><strong>Подключение к Supabase CRM</strong></div>
-        <p class="adm-muted" style="margin-bottom:14px;">
-          Для чтения заявок и смены статусов введите секретный ключ <code>service_role</code> (или <code>sb_secret_...</code>) — он сохранится только в вашем браузере.
-        </p>
-        <div class="adm-grid-2">
-          <div class="adm-field">
-            <label class="adm-label" for="sbAdminUrlLeads">URL проекта Supabase</label>
-            <input class="adm-input" id="sbAdminUrlLeads" value="${escapeHtml(cfg.url)}">
-          </div>
-          <div class="adm-field">
-            <label class="adm-label" for="sbAdminKeyLeads">Ключ service_role / Secret key</label>
-            <input class="adm-input" id="sbAdminKeyLeads" type="password" placeholder="eyJ... или sb_secret_...">
-          </div>
-        </div>
-        <button class="btn" type="button" onclick="saveSbAdminCfgFromLeads()">Подключить и загрузить заявки</button>
-      </div>
-    `;
-    return;
-  }
-
   host.innerHTML = '<p class="adm-muted">Загружаю заявки из Supabase...</p>';
   try {
     setStatus('Загрузка заявок...', 'busy');
@@ -2790,6 +2674,8 @@ async function deleteLead(id) {
 // ==================== СТАРТ ====================
 (function initAdmin() {
   try {
+    // Удаляем устаревший ключ Supabase из браузера (теперь работает безопасный серверный admin-proxy)
+    localStorage.removeItem(SB_ADMIN_STORE_KEY);
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (saved && saved.repo && saved.token) {
       auth = saved;
