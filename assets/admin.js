@@ -1715,7 +1715,7 @@ async function renderCoursesTab(useCache) {
             <div class="adm-field">
               <label class="adm-label">Выберите лекцию для редактирования</label>
               <select class="adm-select" onchange="switchAdmLesson(parseInt(this.value,10))">
-                ${lessons.map((l, li) => `<option value="${li}" ${li === admLessonIdx ? 'selected' : ''}>${String(l.num).padStart(2, '0')}. ${escapeHtml(l.title || 'Без названия')} ${l.status === 'ready' ? '(Готова)' : '(В разработке)'}</option>`).join('')}
+                ${lessons.map((l, li) => `<option value="${li}" ${li === admLessonIdx ? 'selected' : ''}>${(l.isIntro || l.num === 0) ? escapeHtml(l.title || 'Введение') : `${String(l.num).padStart(2, '0')}. ${escapeHtml(l.title || 'Без названия')}`} ${l.status === 'ready' ? '(Готова)' : '(В разработке)'}</option>`).join('')}
               </select>
             </div>
             <div class="adm-grid-2">
@@ -1726,7 +1726,7 @@ async function renderCoursesTab(useCache) {
                   <option value="planned" ${curLesson.status !== 'ready' ? 'selected' : ''}>В разработке</option>
                 </select>
               </div>
-              <div class="adm-field"><label class="adm-label">Порядковый номер лекции</label><input class="adm-input" id="lsAdmNum" type="number" min="1" value="${curLesson.num || (admLessonIdx + 1)}"></div>
+              <div class="adm-field"><label class="adm-label">Порядковый номер (0 — для «Введения»)</label><input class="adm-input" id="lsAdmNum" type="number" min="0" value="${Number.isFinite(Number(curLesson.num)) ? Number(curLesson.num) : (admLessonIdx + 1)}"></div>
               <div class="adm-field"><label class="adm-label">Привязка к блоку (модулю)</label>
                 <select class="adm-select" id="lsAdmModule">
                   <option value="">По диапазону номеров блока</option>
@@ -1821,7 +1821,8 @@ function collectAdmProgramFromDom() {
   if (l && t) {
     l.title = t.value.trim();
     l.status = document.getElementById('lsAdmStatus').value;
-    l.num = parseInt(document.getElementById('lsAdmNum').value, 10) || (admLessonIdx + 1);
+    const parsedNum = parseInt(document.getElementById('lsAdmNum').value, 10);
+    l.num = Number.isFinite(parsedNum) ? parsedNum : (admLessonIdx + 1);
     l.moduleId = document.getElementById('lsAdmModule').value || '';
     l.videoUrl = document.getElementById('lsAdmVideoUrl').value.trim();
     l.videoId = document.getElementById('lsAdmVideo').value.trim();

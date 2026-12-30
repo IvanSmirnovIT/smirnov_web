@@ -1091,7 +1091,7 @@
         </div>
 
         <!-- 4. ИНФОРМАЦИОННЫЙ СТЕНД (СТРОГО ПОД ВИДЕОПЛЕЕРОМ) -->
-        <div class="lesson-section-box">
+        <div class="lesson-section-box" id="lsStandSection">
           <h4>3. Интерактивный стенд</h4>
           <div id="lsStandBox"></div>
         </div>
@@ -1112,6 +1112,9 @@
             <button class="btn copper" id="lsNextBtn" type="button" onclick="goNextLesson()" disabled style="opacity:0.45;cursor:not-allowed;">Следующая тема →</button>
           </div>
         </div>
+
+        <!-- НАВИГАЦИЯ ДЛЯ ВВЕДЕНИЯ (БЕЗ ТЕСТА) -->
+        <div class="lesson-section-box" id="lsIntroNavBox" style="display:none;margin-bottom:0;"></div>
       </div>
     </div>
   </section>
@@ -1120,7 +1123,7 @@
 <footer id="siteFooter"></footer>
 
 <script src="assets/site-data.js?v=20261229g"></script>
-<script src="assets/course-04kv-data.js?v=20261229g"></script>
+<script src="assets/course-04kv-data.js?v=20261230a"></script>
 <script src="assets/site-common.js?v=20261229g"></script>
 <script>
 let b1Filter = 'all';
@@ -1811,8 +1814,21 @@ function markLessonPassed(num, courseId) {
   if (typeof window.syncLessonProgressToCloud === 'function') window.syncLessonProgressToCloud(num, cid);
 }
 
+function isIntroLesson(lesson) {
+  return Boolean(lesson && (lesson.isIntro || lesson.allowGuest || lesson.num === 0));
+}
+
+function getIntroLesson(courseId) {
+  const prog = getCourseProgram(courseId || 'course-04kv');
+  return prog.lessons.find(l => isIntroLesson(l) && l.status === 'ready') || null;
+}
+
 function isLessonUnlocked(num, lessons, passedSet) {
-  const readySorted = lessons.filter(x => x.status === 'ready').sort((a, b) => a.num - b.num);
+  const target = lessons.find(x => x.num === num);
+  if (target && isIntroLesson(target)) return target.status === 'ready';
+  const readySorted = lessons
+    .filter(x => x.status === 'ready' && !isIntroLesson(x))
+    .sort((a, b) => a.num - b.num);
   if (!readySorted.length) return false;
   const idx = readySorted.findIndex(x => x.num === num);
   if (idx === -1) return false;
@@ -1822,6 +1838,7 @@ function isLessonUnlocked(num, lessons, passedSet) {
 }
 
 function getModuleForLesson(lesson, modules) {
+  if (isIntroLesson(lesson)) return null;
   if (lesson.moduleId) {
     const byId = modules.find(m => m.id === lesson.moduleId);
     if (byId) return byId;
@@ -1835,6 +1852,7 @@ function getModuleForLesson(lesson, modules) {
 
 function getLessonsForModule(mod, lessons, modules) {
   return lessons.filter(l => {
+    if (isIntroLesson(l)) return false;
     if (l.moduleId) return l.moduleId === mod.id;
     if (typeof mod.fromNum === 'number' && typeof mod.toNum === 'number') {
       return l.num >= mod.fromNum && l.num <= mod.toNum;
@@ -1856,15 +1874,33 @@ function updateEduAuthBanner() {
   }
 }
 
-function requestCourseAccess(courseId, lessonNum) {
-  if (checkEduAuth()) {
-    openCourseView(courseId, 'lessons');
-    if (Number.isFinite(lessonNum) && lessonNum > 0) openLessonPage(lessonNum);
+function openIntroLesson(courseId) {
+  activeCourseId = courseId || 'course-04kv';
+  const intro = getIntroLesson(activeCourseId);
+  if (!intro) {
+    requestCourseAccess(activeCourseId);
     return;
   }
-  pendingAuthOpen = { courseId: courseId || 'course-04kv', lessonNum: lessonNum || null };
+  openLessonPage(intro.num);
+}
+
+function requestCourseAccess(courseId, lessonNum) {
+  const cid = courseId || 'course-04kv';
+  const prog = getCourseProgram(cid);
+  const targetLesson = Number.isFinite(lessonNum) ? prog.lessons.find(x => x.num === lessonNum) : null;
+  if (targetLesson && isIntroLesson(targetLesson)) {
+    activeCourseId = cid;
+    openLessonPage(targetLesson.num);
+    return;
+  }
+  if (checkEduAuth()) {
+    openCourseView(cid, 'lessons');
+    if (Number.isFinite(lessonNum) && lessonNum >= 0) openLessonPage(lessonNum);
+    return;
+  }
+  pendingAuthOpen = { courseId: cid, lessonNum: Number.isFinite(lessonNum) ? lessonNum : null };
   if (typeof window.openAuthModal === 'function') {
-    window.openAuthModal('register', 'Для доступа к курсам, лекциям и тестам необходимо зарегистрироваться или войти в аккаунт.');
+    window.openAuthModal('register', 'Для доступа к основной программе курса, стендам и тестам необходимо зарегистрироваться или войти в аккаунт. Раздел «Введение» доступен без регистрации.');
   }
 }
 
@@ -1877,25 +1913,32 @@ function renderCourses() {
   const list = getCoursesList();
   host.innerHTML = list.map(c => {
     const isOpen = c.status === 'open';
+    const intro = isOpen ? getIntroLesson(c.id) : null;
     const pillCls = isOpen ? 'free' : 'paid';
-    const pillTxt = isOpen ? (authed ? 'Опубликован' : 'Для зарегистрированных') : 'Скоро · В разработке';
+    const pillTxt = isOpen ? (authed ? 'Опубликован' : (intro ? 'Введение открыто' : 'Для зарегистрированных')) : 'Скоро · В разработке';
     const iconSvg = COURSE_ICONS[c.id] || COURSE_ICONS['course-04kv'];
 
     let progressLine = c.priceLabel || (isOpen ? 'Опубликован' : 'В разработке');
     if (isOpen && authed) {
       const prog = getCourseProgram(c.id);
-      const passedCount = getPassedLessons(c.id).length;
-      if (passedCount > 0 && prog.lessons.length) {
-        progressLine = `Ваш прогресс: ${passedCount} из ${prog.lessons.length} лекций`;
+      const regularTotal = prog.lessons.filter(l => !isIntroLesson(l)).length;
+      const passedCount = getPassedLessons(c.id).filter(n => n > 0).length;
+      if (passedCount > 0 && regularTotal) {
+        progressLine = `Ваш прогресс: ${passedCount} из ${regularTotal} тем`;
       }
     } else if (isOpen && !authed) {
-      progressLine = 'Требуется регистрация или вход';
+      progressLine = intro ? 'Введение доступно без регистрации' : 'Требуется регистрация или вход';
     }
 
     const actionHtml = isOpen
       ? (authed
-          ? `<button class="btn sm" type="button" onclick="requestCourseAccess('${escHtml(c.id)}')">${escHtml(c.actionLabel || 'Открыть программу →')}</button>`
-          : `<button class="btn sm" type="button" onclick="requestCourseAccess('${escHtml(c.id)}')">Войти / Регистрация →</button>`)
+          ? `<button class="btn sm" type="button" onclick="openCourseView('${escHtml(c.id)}', 'lessons')">${escHtml(c.actionLabel || 'Открыть программу →')}</button>`
+          : (intro
+              ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+                   <button class="btn sm" type="button" onclick="openIntroLesson('${escHtml(c.id)}')">${escHtml(intro.title || 'Введение')} →</button>
+                   <button class="btn outline sm" type="button" onclick="openCourseView('${escHtml(c.id)}', 'lessons')">Программа</button>
+                 </div>`
+              : `<button class="btn sm" type="button" onclick="requestCourseAccess('${escHtml(c.id)}')">Войти / Регистрация →</button>`))
       : `<span class="course-locked-tag" aria-disabled="true">🔒 Скоро в доступе</span>`;
 
     return `
@@ -1923,7 +1966,12 @@ function renderCourses() {
   host.querySelectorAll('[data-open-course]').forEach(card => {
     card.addEventListener('click', e => {
       if (!e.target.closest('button,a')) {
-        requestCourseAccess(card.getAttribute('data-open-course'));
+        const cid = card.getAttribute('data-open-course');
+        if (checkEduAuth() || getIntroLesson(cid)) {
+          openCourseView(cid, 'lessons');
+        } else {
+          requestCourseAccess(cid);
+        }
       }
     });
   });
@@ -1936,8 +1984,11 @@ function updateUrlState(courseId, lessonNum, hashTab) {
     const u = new URL(window.location.href);
     if (courseId) u.searchParams.set('course', courseId);
     else u.searchParams.delete('course');
-    if (lessonNum) u.searchParams.set('lesson', String(lessonNum));
-    else u.searchParams.delete('lesson');
+    if (lessonNum !== null && lessonNum !== undefined && lessonNum !== '') {
+      u.searchParams.set('lesson', String(lessonNum));
+    } else {
+      u.searchParams.delete('lesson');
+    }
     u.hash = hashTab ? '#' + hashTab : '';
     history.replaceState(null, '', u.toString());
   } catch (e) {}
@@ -1948,13 +1999,15 @@ function openCourse04View(initialTab) {
 }
 
 function openCourseView(courseId, initialTab) {
-  if (!checkEduAuth()) {
-    requestCourseAccess(courseId || 'course-04kv');
+  const cid = courseId || 'course-04kv';
+  if (!checkEduAuth() && !getIntroLesson(cid)) {
+    requestCourseAccess(cid);
     return;
   }
-  activeCourseId = courseId || 'course-04kv';
+  activeCourseId = cid;
   activeLessonNum = null;
   const prog = getCourseProgram(activeCourseId);
+  const regularLessons = prog.lessons.filter(l => !isIntroLesson(l));
 
   document.getElementById('eduMainView').style.display = 'none';
   document.getElementById('lessonPageView').style.display = 'none';
@@ -1968,7 +2021,9 @@ function openCourseView(courseId, initialTab) {
   if (t) t.textContent = prog.title;
   if (d) d.textContent = prog.description;
   if (hint) {
-    hint.textContent = `Раскройте тематический блок, изучите лекцию и сдайте тест (порог — ${prog.passThreshold} из 10) для автоматической отметки и перехода далее.`;
+    hint.textContent = checkEduAuth()
+      ? `Раскройте тематический блок, изучите материал и сдайте тест (порог — ${prog.passThreshold} из 10) для автоматической отметки и перехода далее.`
+      : '«Введение» доступно свободно без регистрации. Для доступа к основным темам, стендам и тестам войдите или зарегистрируйтесь.';
   }
 
   // Показываем расширенные вкладки лаборатории только для курса 0,4 кВ
@@ -1977,19 +2032,19 @@ function openCourseView(courseId, initialTab) {
   if (extraChrome) extraChrome.style.display = prog.is04kv ? '' : 'none';
   if (tabsNav) tabsNav.style.display = prog.is04kv ? '' : 'none';
 
-  // Обновляем счётчики фильтров
-  const readyCount = prog.lessons.filter(l => l.status === 'ready').length;
-  const plannedCount = prog.lessons.length - readyCount;
+  // Обновляем счётчики фильтров (по основным темам без Введения)
+  const readyCount = regularLessons.filter(l => l.status === 'ready').length;
+  const plannedCount = regularLessons.length - readyCount;
   const fAll = document.querySelector('#c04FilterBar [data-c04f="all"]');
   const fReady = document.querySelector('#c04FilterBar [data-c04f="ready"]');
   const fPlan = document.querySelector('#c04FilterBar [data-c04f="planned"]');
-  if (fAll) fAll.textContent = `Все лекции (${prog.lessons.length})`;
+  if (fAll) fAll.textContent = `Все темы (${regularLessons.length})`;
   if (fReady) fReady.textContent = `Готовые (${readyCount})`;
   if (fPlan) fPlan.textContent = `В разработке (${plannedCount})`;
 
-  // По умолчанию раскрываем модуль с первой непройденной готовой лекцией
+  // По умолчанию раскрываем модуль с первой непройденной готовой темой
   const passed = new Set(getPassedLessons(activeCourseId));
-  const nextActive = prog.lessons.find(l => l.status === 'ready' && !passed.has(l.num)) || prog.lessons[0];
+  const nextActive = regularLessons.find(l => l.status === 'ready' && !passed.has(l.num)) || regularLessons[0];
   if (nextActive && Object.keys(openModulesState).filter(k => k.startsWith(activeCourseId + ':')).length === 0) {
     const mod = getModuleForLesson(nextActive, prog.modules);
     if (mod) openModulesState[activeCourseId + ':' + mod.id] = true;
@@ -2043,13 +2098,16 @@ function renderCourseProgram() {
   const host = document.getElementById('c04LessonsList');
   if (!host) return;
   const prog = getCourseProgram(activeCourseId);
+  const authed = checkEduAuth();
   const lessons = prog.lessons;
+  const introLesson = lessons.find(l => isIntroLesson(l) && l.status === 'ready') || null;
+  const regularLessons = lessons.filter(l => !isIntroLesson(l));
   const passed = new Set(getPassedLessons(activeCourseId));
-  const total = lessons.length;
-  const doneCount = lessons.filter(l => passed.has(l.num)).length;
+  const total = regularLessons.length;
+  const doneCount = regularLessons.filter(l => passed.has(l.num)).length;
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
-  document.getElementById('c04ProgressLabel').textContent = `Пройдено ${doneCount} из ${total} лекций`;
+  document.getElementById('c04ProgressLabel').textContent = `Пройдено ${doneCount} из ${total} тем`;
   document.getElementById('c04ProgressPct').textContent = `${pct}%`;
   document.getElementById('c04ProgressFill').style.width = `${pct}%`;
 
@@ -2058,7 +2116,18 @@ function renderCourseProgram() {
     return;
   }
 
-  host.innerHTML = prog.modules.map((mod, mi) => {
+  const showIntro = introLesson && (c04Filter === 'all' || c04Filter === 'ready');
+  const introHtml = showIntro ? `
+    <div style="margin-bottom:14px;">
+      <button class="lesson-row" type="button" style="border-color:rgba(200,162,106,0.44);background:linear-gradient(135deg,rgba(200,162,106,0.12) 0%,rgba(14,18,27,0.88) 100%);" onclick="openLessonPage(${introLesson.num})">
+        <span class="lesson-check-icon open" aria-hidden="true">▶</span>
+        <span class="lesson-title" style="font-weight:600;color:var(--ink);">${escHtml(introLesson.title || 'Введение')}</span>
+        <span class="lesson-state open">${authed ? 'Открыть →' : 'Без регистрации →'}</span>
+      </button>
+    </div>
+  ` : '';
+
+  const modulesHtml = prog.modules.map((mod, mi) => {
     const modLessonsAll = getLessonsForModule(mod, lessons, prog.modules);
     const modLessons = modLessonsAll.filter(l => c04Filter === 'all' || l.status === c04Filter);
     if (!modLessons.length) return '';
@@ -2071,25 +2140,32 @@ function renderCourseProgram() {
 
     const rowsHtml = modLessons.map(l => {
       const isReady = l.status === 'ready';
-      const isPassed = passed.has(l.num);
-      const unlocked = isReady && isLessonUnlocked(l.num, lessons, passed);
+      const isPassed = authed && passed.has(l.num);
+      const unlocked = authed && isReady && isLessonUnlocked(l.num, lessons, passed);
 
       let iconCls = '';
       let iconTxt = '◷';
       let badgeCls = '';
       let badgeTxt = 'В разработке';
+      let clickAttr = 'disabled';
 
       if (isReady) {
-        if (isPassed) {
+        if (!authed) {
+          iconTxt = '🔒';
+          badgeTxt = 'После регистрации';
+          clickAttr = `onclick="requestCourseAccess('${escHtml(activeCourseId)}', ${l.num})"`;
+        } else if (isPassed) {
           iconCls = 'passed';
           iconTxt = '✓';
           badgeCls = 'passed';
           badgeTxt = 'Пройдено';
+          clickAttr = `onclick="openLessonPage(${l.num})"`;
         } else if (unlocked) {
           iconCls = 'open';
           iconTxt = '▶';
           badgeCls = 'open';
           badgeTxt = 'Открыть лекцию →';
+          clickAttr = `onclick="openLessonPage(${l.num})"`;
         } else {
           iconTxt = '🔒';
           badgeTxt = `Откроется после лекции ${String(l.num - 1).padStart(2, '0')}`;
@@ -2097,7 +2173,7 @@ function renderCourseProgram() {
       }
 
       return `
-        <button class="lesson-row ${isPassed ? 'passed' : ''}" type="button" ${unlocked ? `onclick="openLessonPage(${l.num})"` : 'disabled'}>
+        <button class="lesson-row ${isPassed ? 'passed' : ''}" type="button" ${clickAttr}>
           <span class="lesson-check-icon ${iconCls}" aria-hidden="true">${iconTxt}</span>
           <span class="lesson-num">${String(l.num).padStart(2, '0')}</span>
           <span class="lesson-title">${escHtml(l.title)}</span>
@@ -2131,6 +2207,8 @@ function renderCourseProgram() {
       </div>
     `;
   }).join('');
+
+  host.innerHTML = introHtml + modulesHtml;
 }
 
 // ==================== ВСТРОЕННЫЙ ВИДЕОПЛЕЕР ====================
@@ -2183,6 +2261,7 @@ function buildVideoEmbedHtml(lesson) {
   const ytCh = String(((plats.find(p => p && p.id === 'youtube') || {}).url) || 'https://www.youtube.com/@smirnovbim').trim();
   const rtCh = String(((plats.find(p => p && p.id === 'rutube') || {}).url) || 'https://rutube.ru/channel/14786868/').trim();
 
+  const isIntro = isIntroLesson(lesson);
   const playerInner = resolvePlayer(primaryUrl);
   const playerHtml = playerInner
     ? `<div class="lesson-video-player">${playerInner}</div>`
@@ -2190,9 +2269,9 @@ function buildVideoEmbedHtml(lesson) {
       <div class="lesson-video-player">
         <div class="lesson-video-placeholder">
           <div class="lesson-video-placeholder-icon" aria-hidden="true">▶</div>
-          <strong style="color:var(--ink);font-size:16px;">Видеолекция по теме ${String(lesson.num).padStart(2, '0')} готовится к публикации</strong>
+          <strong style="color:var(--ink);font-size:16px;">${isIntro ? 'Вводное видео готовится к публикации' : `Видеолекция по теме ${String(lesson.num).padStart(2, '0')} готовится к публикации`}</strong>
           <p style="font-size:13.5px;color:var(--ink-muted);max-width:520px;line-height:1.55;">
-            Вы можете изучить конспект, открыть интерактивный стенд ниже и пройти тест. Новые видеоразборы публикуются на официальных каналах автора:
+            ${isIntro ? 'Ознакомьтесь с обзором программы выше. Видеоразборы публикуются на официальных каналах автора:' : 'Вы можете изучить конспект, открыть интерактивный стенд ниже и пройти тест. Новые видеоразборы публикуются на официальных каналах автора:'}
           </p>
           <div class="btn-row" style="margin-top:8px;justify-content:center;">
             <a class="btn outline sm" href="${escHtml(ytCh)}" target="_blank" rel="noopener noreferrer">YouTube @smirnovbim ↗</a>
@@ -2215,13 +2294,16 @@ function buildVideoEmbedHtml(lesson) {
 
 // ==================== СТРАНИЦА КОНКРЕТНОЙ ЛЕКЦИИ ====================
 function openLessonPage(num) {
-  if (!checkEduAuth()) {
-    requestCourseAccess(activeCourseId || 'course-04kv', num);
-    return;
-  }
   const prog = getCourseProgram(activeCourseId);
   const l = prog.lessons.find(x => x.num === num);
   if (!l) return;
+
+  const isIntro = isIntroLesson(l);
+  const authed = checkEduAuth();
+  if (!isIntro && !authed) {
+    requestCourseAccess(activeCourseId || 'course-04kv', num);
+    return;
+  }
 
   const passed = new Set(getPassedLessons(activeCourseId));
   if (l.status !== 'ready' || !isLessonUnlocked(l.num, prog.lessons, passed)) {
@@ -2231,6 +2313,7 @@ function openLessonPage(num) {
 
   activeLessonNum = num;
   const mod = getModuleForLesson(l, prog.modules);
+  const regularTotal = prog.lessons.filter(x => !isIntroLesson(x)).length;
 
   document.getElementById('eduMainView').style.display = 'none';
   document.getElementById('course04View').style.display = 'none';
@@ -2238,17 +2321,23 @@ function openLessonPage(num) {
 
   // 1. Заголовок и навигация
   const blockLabel = mod ? `Блок ${String(mod.num || 1).padStart(2, '0')} · ${mod.title}` : prog.title;
-  document.getElementById('lsBreadcrumb').textContent = `${prog.title} · ${blockLabel}`;
-  document.getElementById('lsKicker').textContent = `ЛЕКЦИЯ ${String(l.num).padStart(2, '0')} ИЗ ${prog.lessons.length}`;
+  document.getElementById('lsBreadcrumb').textContent = isIntro
+    ? `${prog.title} · ${l.title}`
+    : `${prog.title} · ${blockLabel}`;
+  document.getElementById('lsKicker').textContent = isIntro
+    ? 'СВОБОДНЫЙ ДОСТУП'
+    : `ЛЕКЦИЯ ${String(l.num).padStart(2, '0')} ИЗ ${regularTotal}`;
   document.getElementById('lsTitle').textContent = l.title;
 
-  const alreadyPassed = passed.has(l.num);
+  const alreadyPassed = !isIntro && passed.has(l.num);
   const badgeEl = document.getElementById('lsStatusBadge');
   badgeEl.className = 'lesson-state ' + (alreadyPassed ? 'passed' : 'open');
-  badgeEl.textContent = alreadyPassed ? '✓ Пройдено' : 'В процессе';
+  badgeEl.textContent = isIntro
+    ? 'Без регистрации'
+    : (alreadyPassed ? '✓ Пройдено' : 'В процессе');
 
   // 2. Краткое содержание (конспект)
-  const summaryRaw = String(l.summary || 'Конспект лекции готовится.').trim();
+  const summaryRaw = String(l.summary || 'Конспект готовится.').trim();
   const paragraphs = summaryRaw.split(/\n+/).map(p => `<p style="margin-bottom:10px;">${escHtml(p)}</p>`).join('');
   document.getElementById('lsSummary').innerHTML = paragraphs;
 
@@ -2259,13 +2348,18 @@ function openLessonPage(num) {
   const standObj = l.standId ? findStandById(l.standId) : null;
   const standHref = String(l.standUrl || (standObj && standObj.url) || '').trim();
   const standTitle = (standObj && standObj.title) ? standObj.title : l.title;
+  const standSec = document.getElementById('lsStandSection');
+
+  if (standSec) {
+    standSec.style.display = (isIntro && !standHref) ? 'none' : '';
+  }
 
   if (standHref) {
     document.getElementById('lsStandBox').innerHTML = `
       <div class="lesson-stand-card">
         <div class="lesson-stand-info">
           <div class="lesson-stand-title">Стенд: ${escHtml(standTitle)}</div>
-          <div class="lesson-stand-sub">Интерактивный информационный стенд по теме лекции. Изучите физику процессов и расчётные зависимости перед прохождением теста.</div>
+          <div class="lesson-stand-sub">Интерактивный информационный стенд по теме. Изучите физику процессов и расчётные зависимости перед прохождением теста.</div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <a class="btn copper" href="${escHtml(standHref)}" target="_blank" rel="noopener">Открыть информационный стенд ↗</a>
@@ -2278,8 +2372,33 @@ function openLessonPage(num) {
     `;
   }
 
-  // 5. Блок тестирования (пошаговый вывод по 1 вопросу, ответы в конце)
+  // 5. Блок тестирования (для Введения без вопросов скрываем и показываем навигацию)
   const qs = Array.isArray(l.questions) ? l.questions : [];
+  const quizSec = document.getElementById('lsQuizSection');
+  const introNavBox = document.getElementById('lsIntroNavBox');
+
+  if (isIntro && !qs.length) {
+    if (quizSec) quizSec.style.display = 'none';
+    if (introNavBox) {
+      introNavBox.style.display = '';
+      introNavBox.innerHTML = `
+        <div class="quiz-footer" style="margin-top:0;padding-top:0;border-top:none;">
+          <button class="btn outline" type="button" onclick="backToCourseProgram()">← К программе курса</button>
+          ${authed
+            ? `<button class="btn copper" type="button" onclick="openLessonPage(1)">Перейти к теме 01 →</button>`
+            : `<button class="btn copper" type="button" onclick="requestCourseAccess('${escHtml(activeCourseId)}', 1)">Зарегистрироваться и открыть курс →</button>`}
+        </div>
+      `;
+    }
+    updateUrlState(activeCourseId, l.num, '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    notifyEffects();
+    return;
+  }
+
+  if (quizSec) quizSec.style.display = '';
+  if (introNavBox) introNavBox.style.display = 'none';
+
   const threshold = Math.min(qs.length, Math.max(1, Number(l.passThreshold || prog.passThreshold || 8)));
   document.getElementById('lsQuizHeading').textContent = `4. Проверка знаний (${qs.length} вопросов)`;
   document.getElementById('lsQuizThresholdBadge').textContent = qs.length
@@ -2606,22 +2725,40 @@ function backToCourseProgram() {
 window.onAuthStateChanged = function (user) {
   updateEduAuthBanner();
   renderCourses();
+  const cView = document.getElementById('course04View');
+  const lView = document.getElementById('lessonPageView');
+  const isCourseOpen = cView && cView.style.display !== 'none';
+  const isLessonOpen = lView && lView.style.display !== 'none';
+
   if (user) {
     if (pendingAuthOpen) {
       const target = pendingAuthOpen;
       pendingAuthOpen = null;
       if (typeof window.closeAuthModal === 'function') window.closeAuthModal();
       openCourseView(target.courseId, 'lessons');
-      if (Number.isFinite(target.lessonNum) && target.lessonNum > 0) {
+      if (Number.isFinite(target.lessonNum) && target.lessonNum >= 0) {
         openLessonPage(target.lessonNum);
       }
+      return;
     }
+    if (isCourseOpen) renderCourseProgram();
+    if (isLessonOpen && activeLessonNum === 0) openLessonPage(0);
   } else {
     pendingAuthOpen = null;
-    const cView = document.getElementById('course04View');
-    const lView = document.getElementById('lessonPageView');
-    if ((cView && cView.style.display !== 'none') || (lView && lView.style.display !== 'none')) {
+    if (isLessonOpen) {
+      const prog = getCourseProgram(activeCourseId);
+      const cur = prog.lessons.find(x => x.num === activeLessonNum);
+      if (cur && isIntroLesson(cur)) {
+        openLessonPage(cur.num);
+        return;
+      }
       closeCourse04View();
+    } else if (isCourseOpen) {
+      if (getIntroLesson(activeCourseId)) {
+        renderCourseProgram();
+      } else {
+        closeCourse04View();
+      }
     }
   }
 };
@@ -2632,23 +2769,31 @@ window.onAuthStateChanged = function (user) {
 
   const params = new URLSearchParams(window.location.search);
   const qCourse = params.get('course');
-  const qLesson = parseInt(params.get('lesson') || '', 10);
+  const qLessonRaw = params.get('lesson');
+  const qLesson = qLessonRaw !== null && qLessonRaw !== '' ? parseInt(qLessonRaw, 10) : NaN;
   const h = (window.location.hash || '').replace('#', '');
 
   if (qCourse) {
     const found = getCoursesList().find(c => c.id === qCourse && c.status === 'open');
     if (found) {
-      if (checkEduAuth()) {
+      const prog = getCourseProgram(found.id);
+      const targetLesson = Number.isFinite(qLesson) ? prog.lessons.find(x => x.num === qLesson) : null;
+      if (targetLesson && isIntroLesson(targetLesson)) {
+        activeCourseId = found.id;
+        openLessonPage(targetLesson.num);
+      } else if (checkEduAuth()) {
         openCourseView(found.id, 'lessons');
-        if (Number.isFinite(qLesson) && qLesson > 0) {
+        if (Number.isFinite(qLesson) && qLesson >= 0) {
           openLessonPage(qLesson);
         }
+      } else if (getIntroLesson(found.id) && !Number.isFinite(qLesson)) {
+        openCourseView(found.id, 'lessons');
       } else {
         pendingAuthOpen = { courseId: found.id, lessonNum: Number.isFinite(qLesson) ? qLesson : null };
       }
     }
   } else if (['lessons', 'block1', 'block2', 'videos', 'lookup'].includes(h)) {
-    if (checkEduAuth()) {
+    if (checkEduAuth() || getIntroLesson('course-04kv')) {
       openCourseView('course-04kv', 'lessons');
     } else {
       pendingAuthOpen = { courseId: 'course-04kv', lessonNum: null };
