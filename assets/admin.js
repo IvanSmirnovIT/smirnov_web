@@ -643,7 +643,7 @@ const TEXT_SECTIONS = [
       { key: 'brandSub', label: 'Подпись под именем в шапке' },
       { key: 'footerSub', label: 'Подпись под именем в подвале' },
       { key: 'footerDesc', label: 'Описание в подвале сайта', multi: true },
-      { key: 'footerNotice', label: 'Текст уведомления «Статус материалов» в подвале', multi: true },
+      { key: 'footerNotice', label: 'Краткий текст блока «Проектирование» в подвале', multi: true },
       { key: 'footerCopy', label: 'Нижняя строка копирайта' }
     ]
   },

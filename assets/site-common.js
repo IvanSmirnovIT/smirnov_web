@@ -50,7 +50,7 @@ function initChrome(activeKey) {
   const brandSub = esc(ct.brandSub || 'Инженер-проектировщик · ЭОМ 0,4 кВ · BIM MEP');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
   const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
-  const footerNotice = esc(ct.footerNotice || 'Справочные материалы, конспекты и таблицы предназначены для практического ознакомления и не заменяют рабочую документацию конкретного объекта.');
+  const footerNotice = esc(ct.footerNotice || 'Рабочая документация стадии «Р» и 3D BIM-моделирование ЭОМ, АСУЗ, СС и АХП в Autodesk Revit MEP, AutoCAD и nanoCAD.');
   const footerCopy = esc(ct.footerCopy || '© ИВАН СМИРНОВ — ПРОЕКТНАЯ ПРАКТИКА И БАЗА ЗНАНИЙ 0,4 КВ');
 
   const headerHost = document.getElementById('siteHeader');
@@ -147,9 +147,9 @@ function initChrome(activeKey) {
           </div>
 
           <div>
-            <span class="footer-col-title">Статус материалов</span>
+            <span class="footer-col-title">Проектирование</span>
             <div class="footer-notice-box">
-              <strong>Учебный материал, не для строительства.</strong> ${footerNotice}
+              ${footerNotice}
             </div>
             <a class="text-link" href="contact.html">Сформировать ТЗ на проект →</a>
           </div>
@@ -157,7 +157,7 @@ function initChrome(activeKey) {
 
         <div class="footer-inner">
           <span>${footerCopy}</span>
-          <span>ЭОМ · АСУЗ · СС · АХП · Учебный материал, не для строительства</span>
+          <span>ЭОМ · АСУЗ · СС · АХП · Autodesk Revit MEP</span>
         </div>
       </div>
     `;
