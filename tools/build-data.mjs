@@ -242,7 +242,7 @@ function buildBlogPostsHtml(posts) {
 <footer id="siteFooter"></footer>
 
 <script src="assets/site-data.js?v=20261229g"></script>
-<script src="assets/site-common.js?v=20261229g"></script>
+<script src="assets/site-common.js?v=20261230b"></script>
 <script>
   initChrome('blog');
   const cp = document.getElementById('copyPostLink');

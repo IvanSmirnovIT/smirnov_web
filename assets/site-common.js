@@ -662,7 +662,7 @@ function ensureQuickLeadModal() {
       <div class="modal-head">
         <div>
           <span class="eyebrow" style="margin-bottom:6px;">ЗАКАЗ ПРОЕКТА И КОНСУЛЬТАЦИЯ</span>
-          <h2 class="editorial-h2" id="qlModalTitle">Заявка инженеру за 30 секунд</h2>
+          <h2 class="editorial-h2" id="qlModalTitle">Заявка инженеру энергетику DOMOTICA</h2>
         </div>
         <button class="btn outline sm" type="button" onclick="closeQuickLeadModal()">Закрыть ✕</button>
       </div>
