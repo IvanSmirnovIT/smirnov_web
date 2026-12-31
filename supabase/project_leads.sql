@@ -1,5 +1,7 @@
--- Таблица заявок из конструктора ТЗ (smirnovbim.ru/contact.html)
--- Выполните этот SQL один раз в Supabase Dashboard -> SQL Editor -> New query
+-- Таблица заявок и технических заданий заказчиков (smirnovbim.ru / contact.html)
+-- Идемпотентный скрипт: безопасно запускать повторно в Supabase Dashboard -> SQL Editor
+
+create extension if not exists pgcrypto;
 
 create table if not exists public.project_leads (
   id uuid primary key default gen_random_uuid(),
@@ -19,20 +21,33 @@ create table if not exists public.project_leads (
   source_url text not null default ''
 );
 
-create index if not exists idx_project_leads_created_at on public.project_leads (created_at desc);
-create index if not exists idx_project_leads_status on public.project_leads (status);
+create index if not exists idx_project_leads_created_at
+  on public.project_leads (created_at desc);
+
+create index if not exists idx_project_leads_status
+  on public.project_leads (status);
+
+create index if not exists idx_project_leads_status_created_at
+  on public.project_leads (status, created_at desc);
 
 alter table public.project_leads enable row level security;
 
--- Публичная форма на сайте может только добавлять новые заявки (INSERT), но не читать чужие
+-- Удаляем любые случайные политики чтения/изменения для публичных ролей
+drop policy if exists "Allow public select project_leads" on public.project_leads;
+drop policy if exists "Allow public update project_leads" on public.project_leads;
+drop policy if exists "Allow public delete project_leads" on public.project_leads;
 drop policy if exists "Allow public insert project_leads" on public.project_leads;
+
+-- Анонимный и авторизованный клиент с сайта может ТОЛЬКО добавить новую валидную заявку (status = 'new'),
+-- но никогда не может выполнять SELECT / UPDATE / DELETE чужих заявок.
 create policy "Allow public insert project_leads"
   on public.project_leads
   for insert
   to anon, authenticated
   with check (
     status = 'new'
-    and char_length(trim(coalesce(client_contact, ''))) between 3 and 200
+    and char_length(btrim(coalesce(client_contact, ''))) between 3 and 200
+    and coalesce(client_contact, '') !~* '(<script|javascript:)'
     and char_length(coalesce(client_name, '')) <= 200
     and char_length(coalesce(obj_type, '')) <= 200
     and char_length(coalesce(cad, '')) <= 200
@@ -46,8 +61,10 @@ create policy "Allow public insert project_leads"
     and coalesce(cardinality(sections), 0) <= 12
   );
 
--- Чтение, обновление статуса и удаление доступны только через service_role (админка / Edge Function)
-revoke truncate on table public.project_leads from anon, authenticated;
+-- Строгая матрица привилегий уровня таблицы (Defense-in-Depth):
+-- у anon и authenticated отзываются SELECT, UPDATE, DELETE, TRUNCATE; остаётся только INSERT.
+-- Полный доступ (чтение/смена статуса/удаление) предоставлен исключительно серверной роли service_role (Edge Function admin-proxy).
+revoke all on table public.project_leads from public, anon, authenticated;
 grant insert on table public.project_leads to anon, authenticated;
 grant select, insert, update, delete on table public.project_leads to service_role;
 

@@ -10,6 +10,9 @@ permissions:
   pages: write
   id-token: write
 
+# Сериализация деплоев без обрыва активной публикации:
+# при серии быстрых сохранений из админки текущий деплой завершается штатно,
+# а последний коммит в очереди гарантированно пересобирает и публикует свежие артефакты.
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -20,22 +23,49 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Получение файлов репозитория
+      - name: Получение актуального состояния ветки main
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
-      - name: Подготовка Node.js
+      - name: Подготовка Node.js 20 LTS
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Сборка данных сайта и блога
+      - name: Генерация site-data.js, blog-data.js, blog/*.html и sitemap.xml
         run: node tools/build-data.mjs
 
-      - name: Подготовка артефакта GitHub Pages
+      - name: Проверка синтаксиса JS и целостности сгенерированных артефактов
+        run: |
+          node --check tools/build-data.mjs
+          node --check assets/site-data.js
+          node --check assets/course-04kv-data.js
+          node --check assets/blog-data.js
+          node --check assets/supabase-auth.js
+          test -s sitemap.xml
+          touch .nojekyll
+
+      - name: Сборка чистого каталога публикации (без серверных исходников и черновиков)
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='_site/' \
+            --exclude='node_modules/' \
+            --exclude='supabase/' \
+            --exclude='tools/' \
+            --exclude='content/' \
+            --exclude='AGENTS.md' \
+            ./ _site/
+
+      - name: Загрузка артефакта GitHub Pages
         uses: actions/upload-pages-artifact@v4
         with:
-          path: "."
+          path: "_site"
 
       - name: Публикация на GitHub Pages
         id: deployment

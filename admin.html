@@ -5,24 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#080A0F">
-<title>Управление сайтом • Иван Смирнов</title>
+<title>Инженерная CMS · Управление порталом • Иван Смирнов</title>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/site.css?v=20261229h">
-<link rel="stylesheet" href="assets/blog.css?v=20261229h">
-<link rel="stylesheet" href="assets/admin.css?v=20261229h">
+<link rel="stylesheet" href="assets/site.css?v=20261231v2">
+<link rel="stylesheet" href="assets/blog.css?v=20261231v2">
+<link rel="stylesheet" href="assets/admin.css?v=20261231v2">
 </head>
 <body>
 
 <div class="adm-shell">
   <header class="adm-topbar">
     <div class="adm-brand">
-      <a class="brand-monogram" href="index.html" title="Перейти на сайт">ИС</a>
+      <button class="adm-menu-toggle" id="admMenuToggle" type="button" style="display:none;" aria-label="Открыть меню разделов" aria-expanded="false" onclick="toggleAdmSidebar()">☰</button>
+      <a class="brand-monogram" href="index.html" title="Перейти на главную страницу">ИС</a>
       <div class="adm-brand-title">
-        Управление сайтом
-        <small id="admRepoLabel">smirnovbim.ru · Редактор</small>
+        Инженерная CMS
+        <small id="admRepoLabel">smirnovbim.ru · Панель управления</small>
       </div>
     </div>
+
+    <div class="adm-conn-bar" id="admConnBar" style="display:none;" aria-label="Статус подключений">
+      <button class="adm-conn-chip" id="admGhChip" type="button" onclick="refreshPortalConnections(true)" title="Проверить статус GitHub API и сборки GitHub Pages">
+        <span class="adm-conn-dot is-idle" id="admGhDot"></span>
+        <span id="admGhText">GitHub: проверка…</span>
+      </button>
+      <button class="adm-conn-chip" id="admSbChip" type="button" onclick="switchTab('leads')" title="Статус подключения к Supabase Admin Proxy">
+        <span class="adm-conn-dot is-idle" id="admSbDot"></span>
+        <span id="admSbText">Supabase: проверка…</span>
+      </button>
+    </div>
+
     <div class="adm-top-actions">
+      <span class="adm-dirty-badge" id="admDirtyBadge" style="display:none;" title="Нажмите Ctrl+S или кнопку «Сохранить», чтобы отправить изменения">
+        <span class="adm-dirty-dot" aria-hidden="true"></span>
+        <span>Есть несохранённые правки</span>
+      </span>
+      <button class="btn sm" id="admQuickSaveBtn" type="button" style="display:none;" onclick="saveActiveContext()" title="Горячая клавиша: Ctrl+S">
+        Сохранить <kbd class="adm-kbd">Ctrl+S</kbd>
+      </button>
       <span class="adm-status" id="admStatus" style="display:none;">Готово</span>
       <a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
       <button class="btn outline sm" id="admLogoutBtn" type="button" style="display:none;" onclick="logoutAdmin()">Выйти</button>
@@ -31,29 +51,41 @@
 
   <!-- Экран входа -->
   <section class="adm-login-wrap" id="loginView">
-    <div class="adm-card">
+    <div class="adm-card adm-login-card">
+      <span class="adm-eyebrow">SMIRNOVBIM.RU · ENGINEERING CMS</span>
       <h1>Вход в админ-панель</h1>
-      <p class="adm-muted">Войдите один раз с помощью ключа доступа GitHub. Браузер запомнит его на этом устройстве.</p>
+      <p class="adm-muted">Управление контентом, публикациями блога, объектами портфолио, заявками заказчиков и пользователями портала.</p>
 
-      <div class="adm-field" style="margin-top:18px;">
+      <div class="adm-field" style="margin-top:20px;">
         <label class="adm-label" for="repoInput">Репозиторий на GitHub</label>
-        <input class="adm-input" id="repoInput" type="text" value="IvanSmirnovIT/smirnov_web">
+        <input class="adm-input" id="repoInput" type="text" value="IvanSmirnovIT/smirnov_web" autocomplete="username">
       </div>
 
       <div class="adm-field">
-        <label class="adm-label" for="tokenInput">Ключ доступа (GitHub Token)</label>
-        <input class="adm-input" id="tokenInput" type="password" placeholder="ghp_... или github_pat_...">
+        <label class="adm-label" for="tokenInput">Персональный ключ доступа (GitHub Personal Access Token)</label>
+        <div class="adm-pass-wrap">
+          <input class="adm-input" id="tokenInput" type="password" placeholder="Вставьте персональный токен доступа GitHub" autocomplete="current-password">
+          <button class="adm-pass-toggle" id="toggleTokenBtn" type="button" onclick="toggleTokenVisibility()">Показать</button>
+        </div>
       </div>
 
-      <button class="btn" id="loginBtn" type="button" onclick="loginAdmin()" style="width:100%;">Войти в редактор</button>
-      <p class="adm-muted" id="loginError" style="color:#ff7b72;margin-top:12px;display:none;"></p>
+      <div class="adm-field">
+        <label class="adm-label" for="storageModeInput">Хранение сессии в браузере</label>
+        <select class="adm-select" id="storageModeInput">
+          <option value="local" selected>Запомнить на этом устройстве (localStorage)</option>
+          <option value="session">Только на текущую сессию до закрытия вкладки (sessionStorage)</option>
+        </select>
+      </div>
+
+      <button class="btn" id="loginBtn" type="button" onclick="loginAdmin()" style="width:100%;">Войти в панель управления</button>
+      <p class="adm-login-error" id="loginError" role="alert" style="display:none;"></p>
 
       <div class="adm-help-box">
-        <strong>Где взять ключ за 30 секунд (нужно сделать 1 раз):</strong>
+        <strong>Как выпустить ключ доступа (требуется один раз):</strong>
         <ol>
-          <li>Откройте готовую страницу создания ключа: <a href="https://github.com/settings/tokens/new?description=SmirnovBIM%20Admin&scopes=repo" target="_blank" rel="noopener">Создать ключ на GitHub ↗</a></li>
-          <li>Внизу страницы нажмите зелёную кнопку <strong>Generate token</strong> (в пункте Expiration можно выбрать <em>No expiration</em>, чтобы не обновлять ключ).</li>
-          <li>Скопируйте полученный ключ и вставьте в поле выше.</li>
+          <li>Откройте страницу создания токена: <a href="https://github.com/settings/tokens/new?description=SmirnovBIM%20Admin&amp;scopes=repo" target="_blank" rel="noopener">Создать ключ на GitHub ↗</a></li>
+          <li>Убедитесь, что отмечено право <strong>repo</strong> (запись в репозиторий), и нажмите <strong>Generate token</strong>.</li>
+          <li>Скопируйте ключ и вставьте в поле выше. Токен хранится только локально в вашем браузере и не передаётся в код репозитория.</li>
         </ol>
       </div>
     </div>
@@ -61,29 +93,101 @@
 
   <!-- Рабочая область -->
   <div class="adm-layout" id="appView" style="display:none;">
-    <aside class="adm-sidebar" aria-label="Разделы админки">
-      <button class="adm-nav-btn active" type="button" data-tab="posts" onclick="switchTab('posts')">📝 Посты блога</button>
-      <button class="adm-nav-btn" type="button" data-tab="texts" onclick="switchTab('texts')">✏️ Тексты страниц</button>
-      <button class="adm-nav-btn" type="button" data-tab="media" onclick="switchTab('media')">🖼 Фото и логотип</button>
-      <button class="adm-nav-btn" type="button" data-tab="portfolio" onclick="switchTab('portfolio')">🏗 Портфолио</button>
-      <button class="adm-nav-btn" type="button" data-tab="services" onclick="switchTab('services')">🛠 Услуги</button>
-      <button class="adm-nav-btn" type="button" data-tab="faq" onclick="switchTab('faq')">❓ Частые вопросы</button>
-      <button class="adm-nav-btn" type="button" data-tab="library" onclick="switchTab('library')">📚 Библиотека</button>
-      <button class="adm-nav-btn" type="button" data-tab="videos" onclick="switchTab('videos')">🎬 Видеолекции</button>
-      <button class="adm-nav-btn" type="button" data-tab="courses" onclick="switchTab('courses')">🎓 Курсы</button>
-      <button class="adm-nav-btn" type="button" data-tab="leads" onclick="switchTab('leads')">📋 Заявки</button>
-      <button class="adm-nav-btn" type="button" data-tab="users" onclick="switchTab('users')">👥 Пользователи</button>
-      <button class="adm-nav-btn" type="button" data-tab="contacts" onclick="switchTab('contacts')">📞 Контакты</button>
+    <div class="adm-sidebar-backdrop" id="admSidebarBackdrop" onclick="closeAdmSidebar()"></div>
+    <aside class="adm-sidebar" id="admSidebar" aria-label="Разделы админ-панели">
+      <div class="adm-nav-group">
+        <div class="adm-nav-group-label">Обзор</div>
+        <button class="adm-nav-btn active" type="button" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span class="adm-nav-label">📊 Сводка портала</span>
+        </button>
+      </div>
+
+      <div class="adm-nav-group">
+        <div class="adm-nav-group-label">Контент и витрина</div>
+        <button class="adm-nav-btn" type="button" data-tab="posts" onclick="switchTab('posts')">
+          <span class="adm-nav-label">📝 Посты блога</span>
+          <span class="adm-nav-count" data-nav-count="posts"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="portfolio" onclick="switchTab('portfolio')">
+          <span class="adm-nav-label">🏗 Портфолио</span>
+          <span class="adm-nav-count" data-nav-count="portfolio"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="services" onclick="switchTab('services')">
+          <span class="adm-nav-label">🛠 Услуги</span>
+          <span class="adm-nav-count" data-nav-count="services"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="faq" onclick="switchTab('faq')">
+          <span class="adm-nav-label">❓ Частые вопросы</span>
+          <span class="adm-nav-count" data-nav-count="faq"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="texts" onclick="switchTab('texts')">
+          <span class="adm-nav-label">✏️ Тексты страниц</span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="media" onclick="switchTab('media')">
+          <span class="adm-nav-label">🖼 Медиатека и сжатие</span>
+          <span class="adm-nav-count" data-nav-count="media"></span>
+        </button>
+      </div>
+
+      <div class="adm-nav-group">
+        <div class="adm-nav-group-label">База знаний и наука</div>
+        <button class="adm-nav-btn" type="button" data-tab="courses" onclick="switchTab('courses')">
+          <span class="adm-nav-label">🎓 Курсы и тесты</span>
+          <span class="adm-nav-count" data-nav-count="courses"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="videos" onclick="switchTab('videos')">
+          <span class="adm-nav-label">🎬 Видеолекции</span>
+          <span class="adm-nav-count" data-nav-count="videos"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="library" onclick="switchTab('library')">
+          <span class="adm-nav-label">📚 Библиотека</span>
+          <span class="adm-nav-count" data-nav-count="library"></span>
+        </button>
+      </div>
+
+      <div class="adm-nav-group">
+        <div class="adm-nav-group-label">CRM и доступ</div>
+        <button class="adm-nav-btn" type="button" data-tab="leads" onclick="switchTab('leads')">
+          <span class="adm-nav-label">📋 Заявки / Лиды</span>
+          <span class="adm-nav-count" data-nav-count="leads"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="users" onclick="switchTab('users')">
+          <span class="adm-nav-label">👥 Пользователи</span>
+          <span class="adm-nav-count" data-nav-count="users"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-tab="contacts" onclick="switchTab('contacts')">
+          <span class="adm-nav-label">📞 Контакты</span>
+        </button>
+      </div>
+
+      <div class="adm-sidebar-hint">
+        <div><kbd class="adm-kbd">Ctrl+S</kbd> — сохранить раздел</div>
+        <div><kbd class="adm-kbd">Esc</kbd> — закрыть модальное окно</div>
+      </div>
     </aside>
 
-    <main class="adm-main" id="admMain"></main>
+    <main class="adm-main" id="admMain" tabindex="-1"></main>
   </div>
 </div>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<!-- Неблокирующие уведомления -->
+<div id="admToastStack" class="adm-toast-stack" aria-live="polite" aria-atomic="false"></div>
+<div id="toast" role="status" aria-live="polite" style="display:none;"></div>
 
-<script src="assets/auth-config.js?v=20261229h"></script>
-<script src="assets/blog-common.js?v=20261229h"></script>
-<script src="assets/admin.js?v=20261230c"></script>
+<!-- Универсальное модальное окно подтверждений и детального просмотра -->
+<div class="adm-modal-backdrop" id="admModalBackdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
+  <div class="adm-modal-card" id="admModalCard">
+    <div class="adm-modal-head">
+      <h3 id="admModalTitle">Подтверждение</h3>
+      <button class="adm-modal-close" type="button" onclick="closeAdmModal(false)" aria-label="Закрыть окно">✕</button>
+    </div>
+    <div class="adm-modal-body" id="admModalBody"></div>
+    <div class="adm-modal-foot" id="admModalFoot"></div>
+  </div>
+</div>
+
+<script src="assets/auth-config.js?v=20261231v2"></script>
+<script src="assets/blog-common.js?v=20261231v2"></script>
+<script src="assets/admin.js?v=20261231v2"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
-// Сборка данных сайта из папки content/ в assets/site-data.js и assets/blog-data.js
-// Запуск: node tools/build-data.mjs   (выполняется автоматически на GitHub при каждом сохранении в админке)
+// Сборка данных сайта из папки content/ в assets/site-data.js, assets/course-04kv-data.js,
+// assets/blog-data.js, статические SEO-страницы blog/*.html и карту сайта sitemap.xml.
+// Запуск: node tools/build-data.mjs (выполняется локально и в GitHub Actions при каждом пуше в main)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +9,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'content', 'data');
 const postsDir = path.join(root, 'content', 'posts');
 
+const SITE = 'https://smirnovbim.ru';
+const ASSET_VERSION = '20261231v2';
+
 // Порядок и соответствие: JS-константа -> файл в content/data
-// wrap: true  — файл хранит массив в поле "items" (так его удобнее редактировать в админке)
+// wrap: true — файл хранит массив в поле "items" (удобно для редактирования в админке)
 export const DATA_MAP = [
   { name: 'CONTACT_CONFIG', file: 'contacts.json', wrap: false },
   { name: 'SITE_TEXTS', file: 'site-texts.json', wrap: false },
@@ -30,8 +34,8 @@ export const DATA_MAP = [
   { name: 'LOOKUP_DOCS', file: 'lookup.json', wrap: true }
 ];
 
-// Админка сохраняет картинки как "/assets/uploads/..." — делаем путь относительным,
-// чтобы сайт работал и в подпапке GitHub Pages (username.github.io/repo/), и при открытии с диска.
+// Админка сохраняет картинки как "/assets/uploads/..." — приводим путь к относительному,
+// чтобы сайт одинаково работал на домене, в подпапке GitHub Pages и локально.
 function normalizeUploads(value) {
   if (typeof value === 'string') {
     return value.replace(/(^|["'(\s=])\/assets\/uploads\//g, '$1assets/uploads/');
@@ -50,7 +54,7 @@ function readJson(file) {
   try {
     return JSON.parse(raw);
   } catch (e) {
-    throw new Error(`Ошибка в файле ${path.relative(root, file)}: ${e.message}`);
+    throw new Error(`Ошибка синтаксиса JSON в файле ${path.relative(root, file)}: ${e.message}`);
   }
 }
 
@@ -70,8 +74,10 @@ function buildSiteData() {
     if (!fs.existsSync(full)) throw new Error(`Не найден файл данных: content/data/${file}`);
     const json = readJson(full);
     let value = wrap ? json.items : json;
-    if (wrap && !Array.isArray(value)) throw new Error(`В файле content/data/${file} нет списка "items"`);
-    if (!wrap && (typeof value !== 'object' || Array.isArray(value))) throw new Error(`content/data/${file} должен содержать объект`);
+    if (wrap && !Array.isArray(value)) throw new Error(`В файле content/data/${file} нет массива "items"`);
+    if (!wrap && (!value || typeof value !== 'object' || Array.isArray(value))) {
+      throw new Error(`content/data/${file} должен содержать JSON-объект`);
+    }
     value = normalizeUploads(value);
     const line = `const ${name} = ${JSON.stringify(value)};`;
     if (name === 'COURSE_04KV') {
@@ -85,14 +91,52 @@ function buildSiteData() {
 }
 
 function slugFromFile(file) {
-  return path.basename(file, '.json').toLowerCase().replace(/[^a-z0-9\-_]+/g, '-').replace(/^-+|-+$/g, '');
+  return path.basename(file, '.json')
+    .replace(/^\d{4}-\d{2}-\d{2}-/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
-const TRANSLIT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+const TRANSLIT = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
+  и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+  с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch',
+  ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya'
+};
 
 function cleanSlug(s) {
-  const latin = String(s || '').trim().toLowerCase().split('').map(ch => (ch in TRANSLIT ? TRANSLIT[ch] : ch)).join('');
-  return latin.replace(/[^a-z0-9\-_]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+  const latin = String(s || '')
+    .trim()
+    .toLowerCase()
+    .split('')
+    .map(ch => (ch in TRANSLIT ? TRANSLIT[ch] : ch))
+    .join('');
+  return latin
+    .replace(/[^a-z0-9\-_]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/, '');
+}
+
+function isValidIsoDate(str) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(str || ''))) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  if (y < 2020 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+}
+
+function fileMtimeIsoDate(filePath, fallbackIso) {
+  try {
+    const stat = fs.statSync(filePath);
+    const iso = stat.mtime.toISOString().slice(0, 10);
+    if (isValidIsoDate(iso)) {
+      return iso > fallbackIso ? fallbackIso : iso;
+    }
+  } catch (_) {}
+  return fallbackIso;
 }
 
 function buildBlogData() {
@@ -101,20 +145,28 @@ function buildBlogData() {
   if (fs.existsSync(postsDir)) {
     for (const f of fs.readdirSync(postsDir).filter(n => n.toLowerCase().endsWith('.json')).sort()) {
       const p = readJson(path.join(postsDir, f));
-      if (!p || !p.title) throw new Error(`У поста content/posts/${f} нет заголовка`);
+      if (!p || !String(p.title || '').trim()) throw new Error(`У поста content/posts/${f} отсутствует заголовок`);
       if (p.draft === true) continue;
-      let slug = cleanSlug(p.slug) || cleanSlug(p.title) || slugFromFile(f) || ('post-' + (posts.length + 1));
+
+      let slug = cleanSlug(p.slug) || slugFromFile(f) || cleanSlug(p.title) || ('post-' + (posts.length + 1));
       while (usedSlugs.has(slug)) slug += '-2';
       usedSlugs.add(slug);
+
+      const rawDate = String(p.date || '').trim().slice(0, 10);
+      const fileDateMatch = f.match(/^(\d{4}-\d{2}-\d{2})-/);
+      const safeDate = isValidIsoDate(rawDate)
+        ? rawDate
+        : (fileDateMatch && isValidIsoDate(fileDateMatch[1]) ? fileDateMatch[1] : new Date().toISOString().slice(0, 10));
+
       posts.push(normalizeUploads({
         slug,
-        title: String(p.title),
-        date: String(p.date || '').slice(0, 10),
-        category: String(p.category || ''),
-        cover: String(p.cover || ''),
-        excerpt: String(p.excerpt || ''),
-        body: String(p.body || ''),
-        tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : []
+        title: String(p.title).trim(),
+        date: safeDate,
+        category: String(p.category || '').trim(),
+        cover: String(p.cover || '').trim(),
+        excerpt: String(p.excerpt || '').trim(),
+        body: String(p.body || '').trim(),
+        tags: Array.isArray(p.tags) ? p.tags.map(t => String(t).trim()).filter(Boolean) : []
       }));
     }
   }
@@ -131,10 +183,26 @@ function buildBlogData() {
 }
 
 function xmlEsc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function serializeJsonLd(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+const MONTHS_RU = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+];
+
 function formatDateRu(iso) {
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return '';
@@ -142,11 +210,71 @@ function formatDateRu(iso) {
 }
 
 function stripTags(html) {
-  return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(html || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&laquo;|&raquo;|&quot;/gi, '"')
+    .replace(/&mdash;|&ndash;/gi, '—')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function computeReadingStats(html) {
+  const plain = stripTags(html);
+  const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+  const minutes = Math.max(1, Math.round(words / 185));
+  return { wordCount: words, readingMinutes: minutes };
+}
+
+// Добавляет стабильные id к заголовкам h2/h3, loading="lazy" к изображениям и формирует оглавление статьи
+function enhancePostBody(rawBody, selfRelUrl) {
+  const toc = [];
+  const usedIds = new Set();
+
+  let html = String(rawBody || '').replace(/<(h[23])(\s[^>]*)?>([\s\S]*?)<\/\1>/gi, (full, tag, attrs = '', inner) => {
+    const level = tag.toLowerCase();
+    const titleText = stripTags(inner);
+    if (!titleText) return full;
+
+    const existingIdMatch = attrs.match(/\bid\s*=\s*["']([^"']+)["']/i);
+    let id = existingIdMatch ? existingIdMatch[1].trim() : '';
+    if (!id) {
+      id = cleanSlug(titleText).slice(0, 48) || ('sec-' + (toc.length + 1));
+    }
+    while (usedIds.has(id)) id += '-' + (toc.length + 1);
+    usedIds.add(id);
+
+    toc.push({ level, id, text: titleText });
+    if (existingIdMatch) return full;
+    return `<${level}${attrs} id="${xmlEsc(id)}">${inner}</${level}>`;
+  });
+
+  // Ленивая загрузка иллюстраций внутри тела статьи
+  html = html.replace(/<img\b(?![^>]*\bloading=)([^>]*)>/gi, '<img loading="lazy" decoding="async"$1>');
+
+  const tocHtml = toc.length >= 2
+    ? `<nav class="post-toc" aria-label="Содержание статьи">
+        <div class="post-toc-title">Содержание разбора</div>
+        <ol class="post-toc-list">
+          ${toc.map(item => `<li class="post-toc-item ${item.level === 'h3' ? 'is-sub' : ''}"><a href="${xmlEsc(selfRelUrl)}#${xmlEsc(item.id)}">${xmlEsc(item.text)}</a></li>`).join('\n          ')}
+        </ol>
+      </nav>`
+    : '';
+
+  return { bodyHtml: html, tocHtml };
+}
+
+function inferContactServicePreset(post) {
+  const hay = `${post.title} ${post.category} ${(post.tags || []).join(' ')}`.toLowerCase();
+  if (/ахп|подсвет|фасад|dialux|свет/.test(hay)) return 'ahp';
+  if (/нку|щит|вру|грщ|автомат|узо|pen/.test(hay)) return 'nku';
+  if (/заземл|молние|суп|дсуп|куп|tt|tn-c-s/.test(hay)) return 'grounding';
+  if (/асуз|автоматизац|knx|умн/.test(hay)) return 'asuz';
+  return 'eom';
 }
 
 function buildBlogPostsHtml(posts) {
-  const SITE = 'https://smirnovbim.ru';
   const blogOutDir = path.join(root, 'blog');
   fs.mkdirSync(blogOutDir, { recursive: true });
   for (const old of fs.readdirSync(blogOutDir)) {
@@ -157,30 +285,104 @@ function buildBlogPostsHtml(posts) {
     const p = posts[i];
     const newer = posts[i - 1];
     const older = posts[i + 1];
-    const desc = p.excerpt || stripTags(p.body).slice(0, 170);
-    const pageUrl = `${SITE}/blog/${encodeURIComponent(p.slug)}.html`;
-    const coverRel = p.cover ? p.cover.replace(/^\/+/, '') : '';
-    const ogImg = coverRel ? `${SITE}/${coverRel}` : `${SITE}/assets/author.jpg`;
-    const ldJson = JSON.stringify({
+
+    const plainText = stripTags(p.body);
+    const desc = (p.excerpt || plainText.slice(0, 170)).trim();
+    const encodedSlug = encodeURIComponent(p.slug);
+    const selfRelUrl = `blog/${encodedSlug}.html`;
+    const pageUrl = `${SITE}/${selfRelUrl}`;
+
+    const coverRel = p.cover && !/^(javascript|data:text)/i.test(p.cover)
+      ? p.cover.replace(/^\/+/, '')
+      : '';
+    const ogImg = coverRel
+      ? (/^https?:\/\//i.test(coverRel) ? coverRel : `${SITE}/${coverRel}`)
+      : `${SITE}/assets/author.jpg`;
+
+    const { wordCount, readingMinutes } = computeReadingStats(p.body);
+    const { bodyHtml, tocHtml } = enhancePostBody(p.body, selfRelUrl);
+    const servicePreset = inferContactServicePreset(p);
+    const contactBriefHref = `contact.html?source=blog&service=${encodeURIComponent(servicePreset)}&post=${encodedSlug}&topic=${encodeURIComponent(p.title)}#briefBuilder`;
+
+    const isoDateTime = isValidIsoDate(p.date) ? `${p.date}T09:00:00+03:00` : undefined;
+    const articleTagsMeta = (p.tags || [])
+      .map(t => `<meta property="article:tag" content="${xmlEsc(t)}">`)
+      .join('\n');
+
+    const ldJson = serializeJsonLd({
       '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: p.title,
-      description: desc,
-      datePublished: p.date || undefined,
-      image: ogImg,
-      mainEntityOfPage: pageUrl,
-      author: { '@type': 'Person', name: 'Иван Смирнов', alternateName: 'Смирнов И. С.', url: `${SITE}/` }
-    }).replace(/</g, '\\u003c');
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          '@id': `${pageUrl}#article`,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': pageUrl
+          },
+          headline: p.title,
+          description: desc,
+          image: [ogImg],
+          datePublished: isoDateTime || p.date || undefined,
+          dateModified: isoDateTime || p.date || undefined,
+          inLanguage: 'ru-RU',
+          articleSection: p.category || 'Инженерная практика',
+          keywords: (p.tags && p.tags.length) ? p.tags.join(', ') : undefined,
+          wordCount: wordCount > 0 ? wordCount : undefined,
+          timeRequired: `PT${readingMinutes}M`,
+          author: {
+            '@type': 'Person',
+            '@id': `${SITE}/#person`,
+            name: 'Иван Смирнов',
+            alternateName: 'Смирнов И. С.',
+            jobTitle: 'Инженер-проектировщик ЭОМ 0,4 кВ и BIM MEP',
+            url: `${SITE}/`
+          },
+          publisher: {
+            '@type': 'Person',
+            '@id': `${SITE}/#person`,
+            name: 'Иван Смирнов',
+            url: `${SITE}/`
+          }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${pageUrl}#breadcrumbs`,
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Главная',
+              item: `${SITE}/`
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Блог',
+              item: `${SITE}/blog.html`
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: p.title,
+              item: pageUrl
+            }
+          ]
+        }
+      ]
+    });
 
     const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080A0F">
 <base href="../">
 <title>${xmlEsc(p.title)} • Иван Смирнов</title>
 <meta name="description" content="${xmlEsc(desc)}">
+<meta name="author" content="Иван Смирнов">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${xmlEsc(pageUrl)}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ru_RU">
@@ -189,50 +391,94 @@ function buildBlogPostsHtml(posts) {
 <meta property="og:description" content="${xmlEsc(desc)}">
 <meta property="og:url" content="${xmlEsc(pageUrl)}">
 <meta property="og:image" content="${xmlEsc(ogImg)}">
+<meta property="og:image:alt" content="${xmlEsc(p.title)}">
+${isoDateTime ? `<meta property="article:published_time" content="${xmlEsc(isoDateTime)}">\n<meta property="article:modified_time" content="${xmlEsc(isoDateTime)}">` : ''}
+<meta property="article:author" content="Иван Смирнов">
+${p.category ? `<meta property="article:section" content="${xmlEsc(p.category)}">` : ''}
+${articleTagsMeta}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${xmlEsc(p.title)}">
+<meta name="twitter:description" content="${xmlEsc(desc)}">
+<meta name="twitter:image" content="${xmlEsc(ogImg)}">
+<meta name="twitter:image:alt" content="${xmlEsc(p.title)}">
 <script type="application/ld+json">${ldJson}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
-<link rel="stylesheet" href="assets/site.css?v=20261229g">
-<link rel="stylesheet" href="assets/blog.css?v=20261229g">
+<style>
+  html,body{background:#080A0F;color:#F3F5F8;margin:0}
+  .site-header{min-height:68px}
+  .post-breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--font-mono,monospace);font-size:11.5px;color:var(--ink-dim,#687387);margin-bottom:16px}
+  .post-breadcrumbs a{color:var(--ink-muted,#9BA4B5);text-decoration:none;transition:color .18s ease}
+  .post-breadcrumbs a:hover{color:var(--gold-bright,#E0BE8B)}
+  .post-breadcrumbs-sep{opacity:.45}
+  .post-reading-time{color:var(--ink-dim,#687387);font-family:var(--font-mono,monospace);font-size:11.5px}
+  .post-toc{margin:20px 0 26px;padding:16px 20px;border-radius:10px;border:1px solid var(--rule,rgba(255,255,255,.09));background:rgba(16,22,33,.66)}
+  .post-toc-title{font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold,#C8A26A);margin-bottom:10px}
+  .post-toc-list{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.45}
+  .post-toc-item.is-sub{margin-left:14px;font-size:12.8px}
+  .post-toc-list a{color:var(--ink-muted,#9BA4B5);text-decoration:none}
+  .post-toc-list a:hover{color:var(--ink,#F3F5F8);text-decoration:underline}
+</style>
+<link rel="stylesheet" href="assets/site.css?v=${ASSET_VERSION}">
+<link rel="stylesheet" href="assets/blog.css?v=${ASSET_VERSION}">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Перейти к тексту статьи</a>
 
 <header id="siteHeader"></header>
 
-<main>
+<main id="mainContent">
   <section class="band">
     <div class="container">
       <article class="post-wrap">
-        <a class="post-back" href="blog.html">← Все посты</a>
-        <div class="post-meta">
-          ${p.category ? `<span class="post-cat">${xmlEsc(p.category)}</span>` : ''}
-          <span>${xmlEsc(formatDateRu(p.date))}</span>
-        </div>
-        <h1 class="post-title">${xmlEsc(p.title)}</h1>
-        ${p.excerpt ? `<p class="post-lead">${xmlEsc(p.excerpt)}</p>` : ''}
-        ${coverRel ? `<div class="post-hero-img"><img src="${xmlEsc(coverRel)}" alt="${xmlEsc(p.title)}"></div>` : ''}
-        <div class="post-body">${p.body}</div>
-        ${(p.tags && p.tags.length) ? `<div class="post-tags">${p.tags.map(t => `<span class="inline-tag">${xmlEsc(t)}</span>`).join('')}</div>` : ''}
-        <div class="portal-cta-card" style="margin:26px 0 18px;" data-spotlight>
-          <div style="max-width:560px;">
-            <span class="eyebrow" style="margin-bottom:6px;">АВТОР · ИВАН СМИРНОВ · ЭОМ И BIM MEP</span>
-            <h3 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin-bottom:4px;">Нужен расчётно обоснованный проект электроснабжения?</h3>
-            <p style="font-size:13px;color:var(--ink-muted);line-height:1.55;">Разработка ЭОМ, АСУЗ, СС и АХП в Autodesk Revit MEP и CAD по ГОСТ Р 21.101 и ПУЭ-7.</p>
+        <nav class="post-breadcrumbs" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span class="post-breadcrumbs-sep" aria-hidden="true">/</span>
+          <a href="blog.html">Блог</a>
+          ${p.category ? `<span class="post-breadcrumbs-sep" aria-hidden="true">/</span><span>${xmlEsc(p.category)}</span>` : ''}
+        </nav>
+
+        <header class="post-header">
+          <div class="post-meta">
+            ${p.category ? `<span class="post-cat">${xmlEsc(p.category)}</span>` : ''}
+            <time datetime="${xmlEsc(p.date)}">${xmlEsc(formatDateRu(p.date))}</time>
+            <span class="post-reading-time" aria-label="Время чтения">· ~${readingMinutes} мин чтения</span>
+          </div>
+          <h1 class="post-title">${xmlEsc(p.title)}</h1>
+          ${p.excerpt ? `<p class="post-lead">${xmlEsc(p.excerpt)}</p>` : ''}
+        </header>
+
+        ${coverRel ? `<figure class="post-hero-img"><img src="${xmlEsc(coverRel)}" alt="${xmlEsc(p.title)}" decoding="async" fetchpriority="high"></figure>` : ''}
+        ${tocHtml}
+        <div class="post-body">${bodyHtml}</div>
+        ${(p.tags && p.tags.length) ? `<div class="post-tags" aria-label="Теги статьи">${p.tags.map(t => `<a class="inline-tag" href="blog.html?tag=${encodeURIComponent(t)}">${xmlEsc(t)}</a>`).join('')}</div>` : ''}
+
+        <aside class="portal-cta-card" style="margin:28px 0 18px;" aria-label="Переход к расчёту проекта" data-spotlight>
+          <div style="max-width:580px;">
+            <span class="eyebrow" style="margin-bottom:6px;">ПРОЕКТНАЯ ПРАКТИКА · ЭОМ 0,4 КВ · НКУ · BIM MEP</span>
+            <h2 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin:0 0 6px;">Нужен проект ЭОМ, расчёт щита НКУ или проверка по нормам?</h2>
+            <p style="font-size:13.2px;color:var(--ink-muted);line-height:1.56;margin:0;">Рабочая документация стадии «Р» и координированная BIM-модель в Autodesk Revit MEP, AutoCAD и nanoCAD по действующим ГОСТ, СП и ПУЭ.</p>
           </div>
           <div class="btn-row">
-            <button class="btn sm" type="button" onclick="openQuickLeadModal({ source: 'Статья блога' })">Заказать проект →</button>
-            <a class="btn outline sm" href="practice.html">Портфолио</a>
+            <a class="btn sm" href="${xmlEsc(contactBriefHref)}">Сформировать ТЗ →</a>
+            <button class="btn outline sm" type="button" id="postQuickLeadBtn" data-post-title="${xmlEsc(p.title)}">Быстрая заявка</button>
+            <a class="btn outline sm" href="practice.html">Паспорта объектов</a>
+          </div>
+        </aside>
+
+        <div class="post-footer-bar">
+          <a class="post-back" href="blog.html" style="margin:0;">← Все статьи блога</a>
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку</button>
+            <a class="text-link" href="${xmlEsc(contactBriefHref)}">Конструктор ТЗ (7 параметров) →</a>
           </div>
         </div>
-        <div class="post-footer-bar">
-          <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку на пост</button>
-          <a class="text-link" href="contact.html">Собрать подробное ТЗ →</a>
-        </div>
-        ${(newer || older) ? `<nav class="post-nav" aria-label="Другие посты">
-          ${older ? `<a href="blog/${encodeURIComponent(older.slug)}.html"><small>← Предыдущий</small><span>${xmlEsc(older.title)}</span></a>` : '<div></div>'}
-          ${newer ? `<a class="next" href="blog/${encodeURIComponent(newer.slug)}.html"><small>Следующий →</small><span>${xmlEsc(newer.title)}</span></a>` : '<div></div>'}
+
+        ${(newer || older) ? `<nav class="post-nav" aria-label="Соседние статьи блога">
+          ${older ? `<a href="blog/${encodeURIComponent(older.slug)}.html"><small>← Предыдущая статья</small><span>${xmlEsc(older.title)}</span></a>` : '<div></div>'}
+          ${newer ? `<a class="next" href="blog/${encodeURIComponent(newer.slug)}.html"><small>Следующая статья →</small><span>${xmlEsc(newer.title)}</span></a>` : '<div></div>'}
         </nav>` : ''}
       </article>
     </div>
@@ -241,12 +487,27 @@ function buildBlogPostsHtml(posts) {
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261230c"></script>
-<script src="assets/site-common.js?v=20261230c"></script>
+<script src="assets/site-data.js?v=${ASSET_VERSION}"></script>
+<script src="assets/site-common.js?v=${ASSET_VERSION}"></script>
 <script>
   initChrome('blog');
-  const cp = document.getElementById('copyPostLink');
-  if (cp) cp.addEventListener('click', () => copyTextFallback(window.location.href).then(() => showToast('Ссылка на пост скопирована')));
+  const cpBtn = document.getElementById('copyPostLink');
+  if (cpBtn) {
+    cpBtn.addEventListener('click', function () {
+      copyTextFallback(window.location.href).then(function () {
+        showToast('Ссылка на статью скопирована');
+      });
+    });
+  }
+  const qlBtn = document.getElementById('postQuickLeadBtn');
+  if (qlBtn) {
+    qlBtn.addEventListener('click', function () {
+      const title = qlBtn.getAttribute('data-post-title') || '';
+      if (typeof openQuickLeadModal === 'function') {
+        openQuickLeadModal({ source: 'Статья блога', context: title });
+      }
+    });
+  }
 </script>
 </body>
 </html>
@@ -256,55 +517,69 @@ function buildBlogPostsHtml(posts) {
 }
 
 function buildSitemap(posts) {
-  const SITE = 'https://smirnovbim.ru';
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [
-    { loc: `${SITE}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
-    { loc: `${SITE}/practice.html`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${SITE}/education.html`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${SITE}/research.html`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
-    { loc: `${SITE}/blog.html`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
-    { loc: `${SITE}/contact.html`, lastmod: today, changefreq: 'monthly', priority: '0.7' }
-  ];
+  const urlMap = new Map();
 
-  // Добавляем готовые интерактивные стенды
+  function addUrl(loc, lastmod, changefreq, priority) {
+    if (!loc || !loc.startsWith(SITE + '/')) return;
+    const safeDate = isValidIsoDate(lastmod) ? (lastmod > today ? today : lastmod) : today;
+    if (!urlMap.has(loc)) {
+      urlMap.set(loc, { loc, lastmod: safeDate, changefreq, priority });
+    }
+  }
+
+  const latestPostDate = (posts.length && isValidIsoDate(posts[0].date)) ? posts[0].date : today;
+
+  // Основные публичные страницы портала (служебные /admin.html и редирект /post.html исключены)
+  addUrl(`${SITE}/`, fileMtimeIsoDate(path.join(root, 'index.html'), today), 'weekly', '1.0');
+  addUrl(`${SITE}/practice.html`, fileMtimeIsoDate(path.join(root, 'practice.html'), today), 'weekly', '0.9');
+  addUrl(`${SITE}/education.html`, fileMtimeIsoDate(path.join(root, 'education.html'), today), 'weekly', '0.9');
+  addUrl(`${SITE}/research.html`, fileMtimeIsoDate(path.join(root, 'research.html'), today), 'monthly', '0.8');
+  addUrl(`${SITE}/blog.html`, latestPostDate > fileMtimeIsoDate(path.join(root, 'blog.html'), today) ? latestPostDate : fileMtimeIsoDate(path.join(root, 'blog.html'), today), 'weekly', '0.8');
+  addUrl(`${SITE}/contact.html`, fileMtimeIsoDate(path.join(root, 'contact.html'), today), 'monthly', '0.8');
+
+  // Готовые интерактивные стенды и конспекты (только реально существующие файлы)
   for (const standFile of ['block1-stands.json', 'block2-stands.json']) {
     const full = path.join(dataDir, standFile);
     if (!fs.existsSync(full)) continue;
     const data = readJson(full);
     for (const item of (data.items || [])) {
-      if (item && item.status === 'ready' && item.url) {
-        urls.push({ loc: `${SITE}/${item.url.replace(/^\/+/, '')}`, lastmod: today, changefreq: 'monthly', priority: '0.75' });
-      }
-      if (item && item.status === 'ready' && item.notesUrl) {
-        urls.push({ loc: `${SITE}/${item.notesUrl.replace(/^\/+/, '')}`, lastmod: today, changefreq: 'monthly', priority: '0.65' });
+      if (!item || item.status !== 'ready') continue;
+      for (const [rawRel, prio] of [[item.url, '0.75'], [item.notesUrl, '0.65']]) {
+        if (!rawRel) continue;
+        const cleanRel = String(rawRel).trim().replace(/^\/+/, '').split(/[?#]/)[0];
+        if (!cleanRel || cleanRel.includes('..')) continue;
+        const diskPath = path.join(root, cleanRel);
+        if (!fs.existsSync(diskPath)) continue;
+        const encodedRel = cleanRel.split('/').map(encodeURIComponent).join('/');
+        addUrl(`${SITE}/${encodedRel}`, fileMtimeIsoDate(diskPath, today), 'monthly', prio);
       }
     }
   }
 
-  // Добавляем все опубликованные посты блога (статические HTML-страницы)
+  // Все опубликованные статьи блога
   for (const p of posts) {
-    urls.push({
-      loc: `${SITE}/blog/${encodeURIComponent(p.slug)}.html`,
-      lastmod: p.date || today,
-      changefreq: 'monthly',
-      priority: '0.75'
-    });
+    addUrl(
+      `${SITE}/blog/${encodeURIComponent(p.slug)}.html`,
+      p.date || today,
+      'monthly',
+      '0.75'
+    );
   }
 
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(u => `  <url><loc>${xmlEsc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`),
+    ...Array.from(urlMap.values()).map(u => `  <url><loc>${xmlEsc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`),
     '</urlset>',
     ''
   ];
   fs.writeFileSync(path.join(root, 'sitemap.xml'), lines.join('\n'), 'utf8');
-  return urls.length;
+  return urlMap.size;
 }
 
 buildSiteData();
 const posts = buildBlogData();
 buildBlogPostsHtml(posts);
 const urlCount = buildSitemap(posts);
-console.log(`Готово: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов в /blog/) и sitemap.xml (${urlCount} URL).`);
+console.log(`Готово [?v=${ASSET_VERSION}]: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов в /blog/) и sitemap.xml (${urlCount} URL).`);

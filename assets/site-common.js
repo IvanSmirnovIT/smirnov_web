@@ -1,8 +1,22 @@
-// Общая навигация, футер, просмотрщик стендов (?stand=...), буфер обмена и визуальные микроэффекты
+// Общая навигация, футер, доступность (WCAG AA), просмотрщик стендов, быстрая заявка и визуальные микроэффекты
 let activeStandId = null;
 let _visualListenersBound = false;
 let _revealObserver = null;
 let _countObserver = null;
+let _queuedAuthModalArgs = null;
+let _lastModalTrigger = null;
+let _lastViewerTrigger = null;
+
+const AUTH_SCRIPT_VERSION = '20261231v2';
+
+function escapeAttrHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function getReadyStandsCount() {
   let total = 0;
@@ -15,11 +29,125 @@ function getReadyStandsCount() {
   return total > 0 ? total : 15;
 }
 
+/**
+ * Читает несекретный локальный кэш сессии для мгновенной спокойной отрисовки
+ * слота «Кабинет» в шапке без скачка текста при фоновой инициализации Supabase.
+ */
+function getInitialAuthHint() {
+  const formatShort = raw => String(raw || '').trim().split(/\s+/)[0].split('@')[0].slice(0, 14);
+  try {
+    const uiHintRaw = localStorage.getItem('smirnov_auth_ui_cache_v1') || localStorage.getItem('smirnov_auth_hint_v1');
+    if (uiHintRaw) {
+      try {
+        const uiObj = JSON.parse(uiHintRaw);
+        if (uiObj && typeof uiObj === 'object') {
+          if (uiObj.loggedOut === true || uiObj.authenticated === false) {
+            return { loggedIn: false, label: 'Кабинет', fullName: '' };
+          }
+          const lbl = formatShort(uiObj.label || uiObj.name || uiObj.fullName || uiObj.email);
+          if (lbl) {
+            return { loggedIn: true, label: lbl, fullName: String(uiObj.fullName || uiObj.name || uiObj.email || lbl) };
+          }
+        }
+      } catch (_) {
+        const plain = formatShort(uiHintRaw);
+        if (plain && plain !== 'guest' && plain !== 'null') {
+          return { loggedIn: true, label: plain, fullName: plain };
+        }
+      }
+    }
+
+    const localSess = JSON.parse(localStorage.getItem('smirnov_local_session_v1') || 'null');
+    if (localSess && localSess.email) {
+      const full = (localSess.user_metadata && localSess.user_metadata.full_name) || localSess.email;
+      const lbl = formatShort(full) || 'Кабинет';
+      return { loggedIn: true, label: lbl, fullName: String(full) };
+    }
+
+    const sbToken = JSON.parse(localStorage.getItem('sb-jpokxqmxkqhkiikwrjgv-auth-token') || 'null');
+    const sbUser = sbToken && (sbToken.user || (sbToken.currentSession && sbToken.currentSession.user));
+    if (sbUser && sbUser.email) {
+      const full = (sbUser.user_metadata && sbUser.user_metadata.full_name) || sbUser.email;
+      const lbl = formatShort(full) || 'Кабинет';
+      return { loggedIn: true, label: lbl, fullName: String(full) };
+    }
+  } catch (_) {}
+
+  return { loggedIn: false, label: 'Кабинет', fullName: '' };
+}
+
+function requestAuthModal(mode, reason) {
+  const targetMode = mode || (getInitialAuthHint().loggedIn ? 'profile' : 'login');
+  if (typeof window.openAuthModal === 'function' && !window.openAuthModal._isStub) {
+    _lastModalTrigger = document.activeElement;
+    window.openAuthModal(targetMode, reason);
+    return;
+  }
+  _lastModalTrigger = document.activeElement;
+  _queuedAuthModalArgs = [targetMode, reason];
+  const btn = document.getElementById('authHeaderBtn');
+  if (btn) btn.setAttribute('aria-busy', 'true');
+  loadAuthScripts();
+}
+
+if (typeof window !== 'undefined' && typeof window.openAuthModal !== 'function') {
+  const stubOpenAuthModal = function (mode, reason) {
+    requestAuthModal(mode, reason);
+  };
+  stubOpenAuthModal._isStub = true;
+  window.openAuthModal = stubOpenAuthModal;
+}
+
+function ensureSkipLinkAndMainLandmark() {
+  const mainEl = document.querySelector('main');
+  let targetId = 'mainContent';
+  if (mainEl) {
+    if (!mainEl.id) {
+      mainEl.id = 'mainContent';
+    } else {
+      targetId = mainEl.id;
+    }
+  }
+
+  let skipEl = document.querySelector('.skip-link');
+  if (!skipEl && document.body) {
+    skipEl = document.createElement('a');
+    skipEl.className = 'skip-link';
+    skipEl.href = '#' + targetId;
+    skipEl.textContent = 'Перейти к основному содержимому';
+    document.body.insertBefore(skipEl, document.body.firstChild);
+  } else if (skipEl && mainEl) {
+    const href = skipEl.getAttribute('href') || '';
+    if (href.startsWith('#') && href.length > 1) {
+      const refId = href.slice(1);
+      if (!document.getElementById(refId) && mainEl.id === 'mainContent') {
+        mainEl.id = refId;
+      }
+    }
+  }
+
+  if (skipEl && !skipEl.dataset.skipBound) {
+    skipEl.dataset.skipBound = '1';
+    skipEl.addEventListener('click', e => {
+      const href = skipEl.getAttribute('href') || '#mainContent';
+      const dest = document.querySelector(href) || document.querySelector('main');
+      if (!dest) return;
+      e.preventDefault();
+      if (!dest.hasAttribute('tabindex')) {
+        dest.setAttribute('tabindex', '-1');
+      }
+      dest.focus({ preventScroll: false });
+    });
+  }
+}
+
 function initChrome(activeKey) {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
     themeMeta.setAttribute('content', '#080A0F');
   }
+
+  ensureSkipLinkAndMainLandmark();
 
   const navItems = [
     { key: 'home', label: 'Главная', href: 'index.html' },
@@ -35,48 +163,65 @@ function initChrome(activeKey) {
     : '';
   const safeLogo = brandLogo && !/^(javascript|data:text)/i.test(brandLogo) ? brandLogo : '';
   const brandMarkHtml = safeLogo
-    ? `<span class="brand-monogram brand-monogram-img" aria-hidden="true"><img src="${safeLogo.replace(/"/g, '&quot;')}" alt=""></span>`
+    ? `<span class="brand-monogram brand-monogram-img" aria-hidden="true"><img src="${safeLogo.replace(/"/g, '&quot;')}" alt="" width="32" height="32" decoding="async"></span>`
     : `<span class="brand-monogram" aria-hidden="true">ИС</span>`;
 
-  const linksHtml = navItems.map(item =>
-    `<a class="nav-item ${item.key === activeKey ? 'active' : ''}" href="${item.href}">${item.label}</a>`
-  ).join('');
-
-  const readyCount = getReadyStandsCount();
+  const linksHtml = navItems.map(item => {
+    const isActive = item.key === activeKey;
+    return `<a class="nav-item${isActive ? ' active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>${item.label}</a>`;
+  }).join('');
 
   const ct = (typeof SITE_TEXTS !== 'undefined' && SITE_TEXTS && SITE_TEXTS.common) ? SITE_TEXTS.common : {};
-  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const esc = escapeAttrHtml;
   const brandName = esc(ct.brandName || 'Иван Смирнов');
-  const brandSub = esc(ct.brandSub || 'Инженер-проектировщик · ЭОМ 0,4 кВ · BIM MEP');
   const footerSub = esc(ct.footerSub || 'ЭОМ · АСУЗ · СС · АХП · BIM MEP');
-  const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
-  const footerNotice = esc(ct.footerNotice || 'Рабочая документация стадии «Р» и 3D BIM-моделирование ЭОМ, АСУЗ, СС и АХП в Autodesk Revit MEP, AutoCAD и nanoCAD.');
+  const footerDesc = esc(ct.footerDesc || 'Расчётно обоснованное проектирование систем электроснабжения 0,4 кВ, щитов НКУ, автоматизации зданий, слаботочных сетей и архитектурной подсветки в Autodesk Revit MEP, AutoCAD и nanoCAD.');
+  const footerNotice = esc(ct.footerNotice || 'Рабочая документация стадии «Р» и 3D BIM-моделирование ЭОМ, НКУ, АСУЗ, СС и АХП в Autodesk Revit MEP, AutoCAD и nanoCAD.');
   const footerCopy = esc(ct.footerCopy || '© ИВАН СМИРНОВ — ПРОЕКТНАЯ ПРАКТИКА И БАЗА ЗНАНИЙ 0,4 КВ');
+
+  const authHint = getInitialAuthHint();
+  const authBtnClass = authHint.loggedIn ? 'header-auth-btn logged-in' : 'header-auth-btn';
+  const authBtnTitle = authHint.loggedIn
+    ? ('Личный кабинет: ' + authHint.fullName)
+    : 'Личный кабинет обучения';
+  const authClickMode = authHint.loggedIn ? 'profile' : 'login';
+
+  const mobileAuthInitialHtml = authHint.loggedIn
+    ? `
+      <div style="font-size:12.5px;color:var(--ink-muted);">Вы вошли как <strong style="color:var(--ink);">${esc(authHint.fullName)}</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn sm" href="education.html" style="flex:1;justify-content:center;">База знаний</a>
+        <button class="btn outline sm" type="button" onclick="if(window._authLogout)window._authLogout();else requestAuthModal('profile');">Кабинет</button>
+      </div>
+    `
+    : `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();requestAuthModal('login')">Войти в кабинет</button>
+        <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();requestAuthModal('register')">Регистрация</button>
+      </div>
+    `;
 
   const headerHost = document.getElementById('siteHeader');
   if (headerHost) {
     headerHost.className = 'site-header';
     headerHost.innerHTML = `
       <div class="container header-inner">
-        <a class="brand-lockup" href="index.html" aria-label="${brandName}">
+        <a class="brand-lockup" href="index.html" aria-label="${brandName} — на главную">
           ${brandMarkHtml}
         </a>
-        <nav class="nav-menu" aria-label="Основное меню">${linksHtml}</nav>
+        <nav class="nav-menu" aria-label="Основная навигация">${linksHtml}</nav>
         <div class="header-right">
           <button class="header-order-btn" type="button" onclick="openQuickLeadModal({ source: 'Шапка сайта' })">Заказать проект</button>
-          <button class="header-auth-btn" id="authHeaderBtn" type="button" onclick="if(window.openAuthModal)openAuthModal('login')">Кабинет</button>
-          <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" onclick="toggleMobileNav()">Разделы</button>
+          <div class="header-auth-slot">
+            <button class="${authBtnClass}" id="authHeaderBtn" type="button" title="${esc(authBtnTitle)}" onclick="requestAuthModal('${authClickMode}')">${esc(authHint.label)}</button>
+          </div>
+          <button class="burger-btn" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Открыть меню разделов" onclick="toggleMobileNav()">Разделы</button>
         </div>
       </div>
-      <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer" id="mobileDrawer" aria-label="Мобильное меню">
         <button class="btn sm" type="button" style="width:100%;justify-content:center;" onclick="toggleMobileNav();openQuickLeadModal({ source: 'Мобильное меню' })">Заказать проект →</button>
         ${linksHtml}
-        <div class="mobile-drawer-auth" id="mobileDrawerAuth">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('login')">Войти в кабинет</button>
-            <button class="btn outline sm" type="button" style="flex:1;justify-content:center;" onclick="toggleMobileNav();if(window.openAuthModal)openAuthModal('register')">Регистрация</button>
-          </div>
-        </div>
+        <div class="mobile-drawer-auth" id="mobileDrawerAuth">${mobileAuthInitialHtml}</div>
       </div>
     `;
   }
@@ -128,9 +273,9 @@ function initChrome(activeKey) {
             <ul class="footer-links">
               <li><a href="index.html">Главная · Услуги и проекты</a></li>
               <li><a href="practice.html">Портфолио и проектная практика</a></li>
-              <li><a href="education.html">Обучение и курсы 0,4 кВ</a></li>
+              <li><a href="education.html">База знаний и курс 0,4 кВ</a></li>
               <li><a href="research.html">Исследования и методика</a></li>
-              <li><a href="blog.html">Блог: новости и статьи</a></li>
+              <li><a href="blog.html">Блог: рабочие разборы</a></li>
               <li><a href="contact.html">Конструктор ТЗ и контакты</a></li>
             </ul>
           </div>
@@ -138,8 +283,8 @@ function initChrome(activeKey) {
           <div>
             <span class="footer-col-title">Инженерная база</span>
             <ul class="footer-links">
-              <li><a href="practice.html#services">Проектирование ЭОМ и АСУЗ</a></li>
-              <li><a href="practice.html#portfolio">Портфолио BIM и CAD объектов</a></li>
+              <li><a href="practice.html#services">Проектирование ЭОМ, НКУ и АСУЗ</a></li>
+              <li><a href="practice.html#portfolio">Паспорта BIM и CAD объектов</a></li>
               <li><a href="education.html">Курс 0,4 кВ: физика и расчёт сетей</a></li>
               <li><a href="research.html">Исследовательские направления и статьи</a></li>
               <li><a href="contact.html">Конструктор ТЗ на проект</a></li>
@@ -157,7 +302,7 @@ function initChrome(activeKey) {
 
         <div class="footer-inner">
           <span>${footerCopy}</span>
-          <span>ЭОМ · АСУЗ · СС · АХП · Autodesk Revit MEP</span>
+          <span>ЭОМ · НКУ · АСУЗ · СС · АХП · Autodesk Revit MEP</span>
         </div>
       </div>
     `;
@@ -168,16 +313,17 @@ function initChrome(activeKey) {
     viewer.id = 'viewer';
     viewer.setAttribute('role', 'dialog');
     viewer.setAttribute('aria-modal', 'true');
+    viewer.setAttribute('aria-labelledby', 'viewerTitle');
     viewer.innerHTML = `
       <div class="viewer-bar">
         <div class="viewer-left">
-          <button class="viewer-btn" type="button" onclick="closeViewer()">← Закрыть стенд</button>
+          <button class="viewer-btn" id="viewerCloseBtn" type="button" onclick="closeViewer()">← Закрыть стенд</button>
           <span class="viewer-btn viewer-badge-pill hide-sm" id="viewerBadge">Стенд</span>
           <div class="viewer-title" id="viewerTitle">Загрузка...</div>
         </div>
         <div style="display:flex;gap:8px;flex-shrink:0;">
           <button class="viewer-btn" type="button" onclick="copyActiveStandLink()">Скопировать ссылку</button>
-          <a class="viewer-btn hide-sm" id="viewerExternal" href="#" target="_blank" rel="noopener">В новой вкладке ↗</a>
+          <a class="viewer-btn hide-sm" id="viewerExternal" href="#" target="_blank" rel="noopener noreferrer">В новой вкладке ↗</a>
         </div>
       </div>
       <iframe id="standFrame" src="about:blank" title="Интерактивный учебный стенд"></iframe>
@@ -190,25 +336,80 @@ function initChrome(activeKey) {
     toast.id = 'toast';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
     document.body.appendChild(toast);
   }
 
   applySiteTexts();
   initVisualEffects();
   loadAuthScripts();
+  guardExistingSplashFailsafe();
+}
+
+let _authConfigPromise = null;
+
+function ensureAuthConfigLoaded() {
+  if (typeof window !== 'undefined' && window.SMIRNOV_AUTH_CONFIG && window.SMIRNOV_AUTH_CONFIG.url && window.SMIRNOV_AUTH_CONFIG.key) {
+    return Promise.resolve(window.SMIRNOV_AUTH_CONFIG);
+  }
+  if (_authConfigPromise) return _authConfigPromise;
+
+  _authConfigPromise = new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve((typeof window !== 'undefined' && window.SMIRNOV_AUTH_CONFIG) || null);
+    };
+    const timer = setTimeout(finish, 4000);
+    const existing = document.querySelector('script[src*="auth-config.js"]');
+    if (existing) {
+      existing.addEventListener('load', finish, { once: true });
+      existing.addEventListener('error', finish, { once: true });
+      return;
+    }
+    const s1 = document.createElement('script');
+    s1.src = 'assets/auth-config.js?v=' + AUTH_SCRIPT_VERSION;
+    s1.defer = true;
+    s1.onload = finish;
+    s1.onerror = finish;
+    document.head.appendChild(s1);
+  });
+
+  return _authConfigPromise;
 }
 
 function loadAuthScripts() {
   if (window._authScriptsLoaded) return;
   window._authScriptsLoaded = true;
-  const s1 = document.createElement('script');
-  s1.src = 'assets/auth-config.js?v=20261229g';
-  s1.onload = () => {
+
+  const mountSupabaseAuth = () => {
+    if (document.querySelector('script[src*="supabase-auth.js"]')) return;
     const s2 = document.createElement('script');
-    s2.src = 'assets/supabase-auth.js?v=20261229g';
+    s2.src = 'assets/supabase-auth.js?v=' + AUTH_SCRIPT_VERSION;
+    s2.defer = true;
+    s2.onload = () => {
+      const btn = document.getElementById('authHeaderBtn');
+      if (btn) btn.removeAttribute('aria-busy');
+      if (_queuedAuthModalArgs && typeof window.openAuthModal === 'function' && !window.openAuthModal._isStub) {
+        const args = _queuedAuthModalArgs;
+        _queuedAuthModalArgs = null;
+        window.openAuthModal(args[0], args[1]);
+      }
+    };
+    s2.onerror = () => {
+      const btn = document.getElementById('authHeaderBtn');
+      if (btn) btn.removeAttribute('aria-busy');
+      if (_queuedAuthModalArgs) {
+        _queuedAuthModalArgs = null;
+        showToast('Модуль личного кабинета временно недоступен.', 'err');
+      }
+    };
     document.head.appendChild(s2);
   };
-  document.head.appendChild(s1);
+
+  ensureAuthConfigLoaded().then(mountSupabaseAuth);
 }
 
 function applySiteTexts() {
@@ -220,8 +421,9 @@ function applySiteTexts() {
     if (!sec || typeof sec[parts[1]] !== 'string') return;
     const nextVal = sec[parts[1]].trim();
     if (!nextVal) return;
-    const currentNorm = el.textContent.replace(/\s+/g, ' ').trim();
-    if (nextVal !== currentNorm) {
+    const nextNorm = nextVal.replace(/\s+/g, ' ').trim();
+    const currentNorm = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (nextNorm && nextNorm !== currentNorm) {
       el.textContent = nextVal;
     }
   });
@@ -232,7 +434,10 @@ function closeMobileNav() {
   if (!dr || !dr.classList.contains('open')) return;
   dr.classList.remove('open');
   const btn = document.getElementById('burgerBtn');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (btn) {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Открыть меню разделов');
+  }
 }
 
 function toggleMobileNav() {
@@ -242,6 +447,7 @@ function toggleMobileNav() {
   const btn = document.getElementById('burgerBtn');
   if (btn) {
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    btn.setAttribute('aria-label', isOpen ? 'Закрыть меню разделов' : 'Открыть меню разделов');
   }
 }
 
@@ -305,7 +511,7 @@ function animateCounterElement(el) {
     return;
   }
 
-  const duration = 820;
+  const duration = 760;
   const startTime = performance.now();
 
   function tick(now) {
@@ -323,26 +529,43 @@ function animateCounterElement(el) {
   requestAnimationFrame(tick);
 }
 
+function forceRevealAllPending() {
+  document.querySelectorAll('.reveal-pending').forEach(el => {
+    el.classList.remove('reveal-pending');
+    el.classList.add('is-visible');
+    if (_revealObserver) _revealObserver.unobserve(el);
+  });
+}
+
 function initVisualEffects() {
   if (!_visualListenersBound) {
     _visualListenersBound = true;
 
-    let rafId = 0;
-    let lastEvent = null;
+    const hasFinePointer = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    document.addEventListener('mousemove', e => {
-      lastEvent = e;
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        if (!lastEvent || !lastEvent.target || typeof lastEvent.target.closest !== 'function') return;
-        const card = lastEvent.target.closest('[data-spotlight], .ledger-cell, .glass-card, .kpi-card, .pillar-cell');
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', Math.round(lastEvent.clientX - rect.left) + 'px');
-        card.style.setProperty('--my', Math.round(lastEvent.clientY - rect.top) + 'px');
-      });
-    }, { passive: true });
+    if (hasFinePointer && !reducedMotion) {
+      let rafId = 0;
+      let lastEvent = null;
+
+      document.addEventListener('mousemove', e => {
+        lastEvent = e;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (!lastEvent || !lastEvent.target || typeof lastEvent.target.closest !== 'function') return;
+          const card = lastEvent.target.closest('[data-spotlight], .ledger-cell, .glass-card, .kpi-card, .pillar-cell');
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', Math.round(lastEvent.clientX - rect.left) + 'px');
+          card.style.setProperty('--my', Math.round(lastEvent.clientY - rect.top) + 'px');
+        });
+      }, { passive: true });
+    }
+
+    // Гарантированный фолбэк: при любой ошибке скрипта контент никогда не остаётся скрытым
+    window.addEventListener('error', forceRevealAllPending);
+    window.addEventListener('unhandledrejection', forceRevealAllPending);
   }
 
   refreshVisualEffects();
@@ -352,7 +575,7 @@ function refreshVisualEffects() {
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const viewH = window.innerHeight || document.documentElement.clientHeight || 900;
 
-  // 1. Scroll-reveal with immediate above-the-fold visibility & safe fallback
+  // 1. Scroll-reveal с мгновенной видимостью первого экрана и гарантированным фолбэком
   const revealNodes = document.querySelectorAll('[data-reveal]:not([data-reveal-bound])');
   if (revealNodes.length > 0) {
     if (!reducedMotion && typeof IntersectionObserver !== 'undefined') {
@@ -366,7 +589,7 @@ function refreshVisualEffects() {
               _revealObserver.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+        }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
       }
     }
 
@@ -379,7 +602,7 @@ function refreshVisualEffects() {
         return;
       }
       const rect = el.getBoundingClientRect();
-      if (rect.top <= viewH * 0.96) {
+      if (rect.top <= viewH * 0.98) {
         el.classList.remove('reveal-pending');
         el.classList.add('is-visible');
       } else {
@@ -389,7 +612,6 @@ function refreshVisualEffects() {
       }
     });
 
-    // Safe fallback so nothing stays hidden on file://, slow layout, or full-page capture
     if (pendingBatch.length > 0) {
       setTimeout(() => {
         pendingBatch.forEach(el => {
@@ -399,11 +621,11 @@ function refreshVisualEffects() {
             if (_revealObserver) _revealObserver.unobserve(el);
           }
         });
-      }, 850);
+      }, 800);
     }
   }
 
-  // 2. Animated [data-count] numbers
+  // 2. Плавный счётчик чисел [data-count]
   const countNodes = document.querySelectorAll('[data-count]:not([data-count-bound])');
   if (countNodes.length > 0) {
     if (!reducedMotion && typeof IntersectionObserver !== 'undefined' && !_countObserver) {
@@ -472,6 +694,7 @@ function openStand(standId, skipHistory) {
   const viewer = document.getElementById('viewer');
   if (!viewer) return;
 
+  _lastViewerTrigger = document.activeElement;
   activeStandId = item.id;
   const badgeEl = document.getElementById('viewerBadge');
   const titleEl = document.getElementById('viewerTitle');
@@ -485,6 +708,11 @@ function openStand(standId, skipHistory) {
 
   viewer.classList.add('open');
   document.body.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    const closeBtn = document.getElementById('viewerCloseBtn');
+    if (closeBtn) closeBtn.focus();
+  }, 40);
 
   if (!skipHistory) {
     try {
@@ -502,7 +730,9 @@ function closeViewer(skipHistory) {
   viewer.classList.remove('open');
   const frameEl = document.getElementById('standFrame');
   if (frameEl) frameEl.src = 'about:blank';
-  document.body.style.overflow = '';
+  if (!document.querySelector('.modal-backdrop.open')) {
+    document.body.style.overflow = '';
+  }
   activeStandId = null;
 
   if (!skipHistory) {
@@ -512,6 +742,11 @@ function closeViewer(skipHistory) {
       history.replaceState(null, '', u.toString());
     } catch (e) {}
   }
+
+  if (_lastViewerTrigger && typeof _lastViewerTrigger.focus === 'function') {
+    try { _lastViewerTrigger.focus({ preventScroll: true }); } catch (_) {}
+  }
+  _lastViewerTrigger = null;
 }
 
 function copyTextFallback(text) {
@@ -533,17 +768,21 @@ function legacyCopy(text) {
   document.body.removeChild(ta);
 }
 
-function showToast(msg) {
+function showToast(msg, variant) {
   const el = document.getElementById('toast');
   if (!el) return;
   el.textContent = msg;
+  el.classList.remove('ok', 'err');
+  if (variant === 'ok' || variant === 'err') {
+    el.classList.add(variant);
+  }
   el.classList.add('show');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 function copyStandLink(standId) {
-  copyTextFallback(buildStandShareUrl(standId)).then(() => showToast('Ссылка на стенд скопирована'));
+  copyTextFallback(buildStandShareUrl(standId)).then(() => showToast('Ссылка на стенд скопирована', 'ok'));
 }
 
 function copyActiveStandLink() {
@@ -552,24 +791,27 @@ function copyActiveStandLink() {
 }
 
 function checkStandQueryOnLoad() {
-  // Доступ к стендам разрешён только внутри открытых лекций в разделе «Обучение».
+  // Доступ к стендам открывается внутри лекций в разделе «База знаний».
 }
 
 function getPublicSupabaseConfig() {
   const cfg = (typeof window !== 'undefined' && window.SMIRNOV_AUTH_CONFIG) ? window.SMIRNOV_AUTH_CONFIG : {};
   return {
-    url: String(cfg.url || 'https://jpokxqmxkqhkiikwrjgv.supabase.co').replace(/\/+$/, ''),
-    key: String(cfg.key || 'sb_publishable_GRwBsgoxaVyw_ySyunyYGQ_OMMx4dGZ').trim()
+    url: String(cfg.url || '').replace(/\/+$/, ''),
+    key: String(cfg.key || '').trim()
   };
 }
 
 async function submitLeadPayload(payload) {
+  if (typeof window !== 'undefined' && (!window.SMIRNOV_AUTH_CONFIG || !window.SMIRNOV_AUTH_CONFIG.url || !window.SMIRNOV_AUTH_CONFIG.key)) {
+    await ensureAuthConfigLoaded();
+  }
   const cfg = getPublicSupabaseConfig();
   if (!cfg.url || !cfg.key) {
     throw new Error('Конфигурация отправки не загружена.');
   }
 
-  // 1. Основной канал: Edge Function submit-lead (сохраняет в БД и шлёт уведомление в Telegram)
+  // 1. Основной канал: Edge Function submit-lead (сохраняет в БД и отправляет уведомление в Telegram)
   let fnNetworkOr5xx = false;
   try {
     const fnRes = await fetch(cfg.url + '/functions/v1/submit-lead', {
@@ -639,9 +881,20 @@ const _qlState = {
   contextLabel: ''
 };
 
+function updateQuickLeadBriefHref() {
+  const link = document.getElementById('qlFullBriefLink');
+  const linkOk = document.getElementById('qlFullBriefLinkOk');
+  const params = new URLSearchParams();
+  if (_qlState.objType) params.set('type', _qlState.objType);
+  if (_qlState.contextLabel) params.set('context', _qlState.contextLabel);
+  const href = 'contact.html' + (params.toString() ? ('?' + params.toString()) : '');
+  if (link) link.setAttribute('href', href);
+  if (linkOk) linkOk.setAttribute('href', href);
+}
+
 function ensureQuickLeadModal() {
   if (document.getElementById('quickLeadModal')) return;
-  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const esc = escapeAttrHtml;
   const wrap = document.createElement('div');
   wrap.id = 'quickLeadModal';
   wrap.className = 'modal-backdrop';
@@ -662,7 +915,7 @@ function ensureQuickLeadModal() {
       <div class="modal-head">
         <div>
           <span class="eyebrow" style="margin-bottom:6px;">ЗАКАЗ ПРОЕКТА И КОНСУЛЬТАЦИЯ</span>
-          <h2 class="editorial-h2" id="qlModalTitle">Заявка инженеру энергетику DOMOTICA</h2>
+          <h2 class="editorial-h2" id="qlModalTitle">Заявка на расчёт и проектирование</h2>
         </div>
         <button class="btn outline sm" type="button" onclick="closeQuickLeadModal()">Закрыть ✕</button>
       </div>
@@ -673,7 +926,7 @@ function ensureQuickLeadModal() {
         <div class="ql-engineer-bar">
           <div>
             <strong>Иван Смирнов</strong>
-            <span>Инженер-проектировщик ЭОМ 0,4 кВ, АСУЗ, СС, АХП и BIM MEP</span>
+            <span>Инженер-проектировщик ЭОМ 0,4 кВ, НКУ, АСУЗ, СС, АХП и BIM MEP</span>
           </div>
           <div class="ql-contact-pills">
             ${smUrl ? `<a class="ql-contact-pill" href="${esc(smUrl)}" target="_blank" rel="noopener noreferrer">Telegram @${esc(tgUser)} ↗</a>` : ''}
@@ -683,48 +936,48 @@ function ensureQuickLeadModal() {
         </div>
 
         <div class="field-block" style="margin-bottom:14px;">
-          <span class="field-label">Тип объекта</span>
-          <div class="chip-row" id="qlObjGroup">
-            <button class="opt-chip selected" type="button" data-val="Квартира / апартаменты" onclick="selectQuickLeadObj(this)">Квартира / апартаменты</button>
-            <button class="opt-chip" type="button" data-val="Загородный дом / коттедж" onclick="selectQuickLeadObj(this)">Загородный дом</button>
-            <button class="opt-chip" type="button" data-val="Коммерция / Спецобъект" onclick="selectQuickLeadObj(this)">Коммерция / Спецобъект</button>
-            <button class="opt-chip" type="button" data-val="Фасад / АХП" onclick="selectQuickLeadObj(this)">Фасад / АХП</button>
+          <span class="field-label" id="qlObjGroupLabel">Тип объекта</span>
+          <div class="chip-row" id="qlObjGroup" role="group" aria-labelledby="qlObjGroupLabel">
+            <button class="opt-chip selected" type="button" aria-pressed="true" data-val="Квартира / апартаменты" onclick="selectQuickLeadObj(this)">Квартира / апартаменты</button>
+            <button class="opt-chip" type="button" aria-pressed="false" data-val="Загородный дом / коттедж" onclick="selectQuickLeadObj(this)">Загородный дом</button>
+            <button class="opt-chip" type="button" aria-pressed="false" data-val="Коммерция / Спецобъект" onclick="selectQuickLeadObj(this)">Коммерция / Спецобъект</button>
+            <button class="opt-chip" type="button" aria-pressed="false" data-val="НКУ / Фасад АХП / ЗУ" onclick="selectQuickLeadObj(this)">НКУ / АХП / ЗУ</button>
           </div>
         </div>
 
         <div class="cnt-two-col" style="margin-bottom:12px;">
           <div>
-            <label class="field-label" for="qlName">Ваше имя или бюро</label>
-            <input class="input-editorial" id="qlName" type="text" placeholder="Алексей / Студия АР" autocomplete="name">
+            <label class="field-label" for="qlName">Имя или проектное бюро</label>
+            <input class="input-editorial" id="qlName" type="text" placeholder="Алексей / Бюро АР" autocomplete="name">
           </div>
           <div>
             <label class="field-label" for="qlContact">Телефон, @Telegram или Email *</label>
-            <input class="input-editorial" id="qlContact" type="text" placeholder="+7 (999) 000-00-00 или @username" autocomplete="tel">
+            <input class="input-editorial" id="qlContact" type="text" placeholder="+7 (999) 000-00-00 или @username" autocomplete="tel" required aria-required="true">
           </div>
         </div>
 
         <div class="field-block" style="margin-bottom:16px;">
-          <label class="field-label" for="qlNote">Кратко о задаче или ссылка на планировку (необязательно)</label>
-          <textarea class="input-editorial" id="qlNote" rows="2" style="min-height:68px;resize:vertical;" placeholder="Площадь м², город, нужные разделы (ЭОМ / АСУЗ / СС / АХП) или ссылка на Яндекс.Диск..."></textarea>
+          <label class="field-label" for="qlNote">Исходные данные или ссылка на планировку (необязательно)</label>
+          <textarea class="input-editorial" id="qlNote" rows="2" style="min-height:68px;resize:vertical;" placeholder="Площадь м², выделенная мощность кВт, нужные разделы (ЭОМ / НКУ / АСУЗ / СС / АХП) или ссылка на архив..."></textarea>
         </div>
 
         <input type="text" id="qlWebsiteHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;width:1px;height:1px;" aria-hidden="true">
 
-        <div id="qlError" class="ql-status-msg err" style="display:none;"></div>
+        <div id="qlError" class="ql-status-msg err" role="alert" style="display:none;"></div>
 
         <div class="btn-row" style="justify-content:space-between;align-items:center;">
-          <button class="btn" id="qlSubmitBtn" type="button" onclick="submitQuickLeadModal()">Отправить заявку напрямую →</button>
-          <a class="text-link" href="contact.html">Подробный конструктор ТЗ (7 шагов) →</a>
+          <button class="btn" id="qlSubmitBtn" type="button" onclick="submitQuickLeadModal()">Отправить заявку инженеру →</button>
+          <a class="text-link" id="qlFullBriefLink" href="contact.html">Подробный конструктор ТЗ (7 параметров) →</a>
         </div>
       </div>
 
-      <div id="qlSuccessView" class="ql-success-box" style="display:none;">
+      <div id="qlSuccessView" class="ql-success-box" style="display:none;" role="status" aria-live="polite">
         <div class="ql-success-badge">✓ Заявка принята</div>
-        <h3 id="qlSuccessTitle">Спасибо! Заявка сохранена и передана инженеру.</h3>
+        <h3 id="qlSuccessTitle">Заявка сохранена и передана инженеру.</h3>
         <p id="qlSuccessDesc"></p>
         <div class="btn-row" style="margin-top:16px;">
           <button class="btn sm" type="button" onclick="closeQuickLeadModal()">Вернуться на страницу</button>
-          <a class="btn outline sm" href="contact.html">Собрать подробное ТЗ по 7 параметрам →</a>
+          <a class="btn outline sm" id="qlFullBriefLinkOk" href="contact.html">Заполнить подробное ТЗ по 7 параметрам →</a>
         </div>
       </div>
     </div>
@@ -742,19 +995,25 @@ window.selectQuickLeadModalFormat = selectQuickLeadFormat;
 function selectQuickLeadObj(btn) {
   if (!btn) return;
   _qlState.objType = btn.dataset.val || _qlState.objType;
-  document.querySelectorAll('#qlObjGroup .opt-chip').forEach(b => b.classList.toggle('selected', b === btn));
+  document.querySelectorAll('#qlObjGroup .opt-chip').forEach(b => {
+    const isSel = b === btn;
+    b.classList.toggle('selected', isSel);
+    b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+  });
+  updateQuickLeadBriefHref();
 }
 
 function openQuickLeadModal(opts) {
   ensureQuickLeadModal();
+  _lastModalTrigger = document.activeElement;
   const o = opts || {};
   _qlState.source = o.source || '';
-  _qlState.contextLabel = o.presetObj || o.context || '';
+  _qlState.contextLabel = o.presetObj || o.context || o.title || o.service || '';
 
   const ctxEl = document.getElementById('qlContextPill');
   if (ctxEl) {
     const text = _qlState.contextLabel
-      ? ('Объект / тема: ' + _qlState.contextLabel)
+      ? ('Объект / раздел: ' + _qlState.contextLabel)
       : (_qlState.source ? ('Источник: ' + _qlState.source) : '');
     if (text) {
       ctxEl.textContent = text;
@@ -768,29 +1027,49 @@ function openQuickLeadModal(opts) {
   const okView = document.getElementById('qlSuccessView');
   const errEl = document.getElementById('qlError');
   const btn = document.getElementById('qlSubmitBtn');
+  const contactEl = document.getElementById('qlContact');
   if (formView) formView.style.display = '';
   if (okView) okView.style.display = 'none';
   if (errEl) errEl.style.display = 'none';
-  if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку напрямую →'; }
+  if (contactEl) contactEl.removeAttribute('aria-invalid');
+  if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку инженеру →'; }
 
-  if (o.objType) {
+  const rawObj = o.objType || o.type || o.section || '';
+  if (rawObj) {
+    const needle = String(rawObj).toLowerCase();
     document.querySelectorAll('#qlObjGroup .opt-chip').forEach(b => {
-      const match = (b.dataset.val || '').toLowerCase().includes(String(o.objType).toLowerCase().slice(0, 6));
+      const val = (b.dataset.val || '').toLowerCase();
+      const match = val.includes(needle.slice(0, 6)) ||
+        (/нку|щит|ахп|фасад|молн|зазем|ahp|nku|ground/i.test(needle) && /нку|ахп/i.test(val)) ||
+        (/дом|коттедж|резиденц/i.test(needle) && /загородный/i.test(val)) ||
+        (/спец|пром|коммер|жк|мкд|special/i.test(needle) && /коммерция/i.test(val));
       if (match) selectQuickLeadObj(b);
     });
   }
+  updateQuickLeadBriefHref();
 
   const modal = document.getElementById('quickLeadModal');
-  if (modal) modal.classList.add('open');
+  if (modal) {
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+  }
   setTimeout(() => {
     const c = document.getElementById('qlContact');
     if (c) c.focus();
-  }, 60);
+  }, 50);
 }
 
 function closeQuickLeadModal() {
   const modal = document.getElementById('quickLeadModal');
-  if (modal) modal.classList.remove('open');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  if (!document.querySelector('.modal-backdrop.open')) {
+    document.body.classList.remove('modal-open');
+  }
+  if (_lastModalTrigger && typeof _lastModalTrigger.focus === 'function') {
+    try { _lastModalTrigger.focus({ preventScroll: true }); } catch (_) {}
+  }
+  _lastModalTrigger = null;
 }
 
 async function submitQuickLeadModal() {
@@ -807,15 +1086,19 @@ async function submitQuickLeadModal() {
 
   if (clientContact.length < 3) {
     if (errEl) {
-      errEl.textContent = 'Укажите телефон, @Telegram или email, чтобы инженер мог ответить вам.';
+      errEl.textContent = 'Укажите телефон, @Telegram или email для обратной связи.';
       errEl.style.display = 'block';
     }
-    if (contactEl) contactEl.focus();
+    if (contactEl) {
+      contactEl.setAttribute('aria-invalid', 'true');
+      contactEl.focus();
+    }
     return;
   }
 
+  if (contactEl) contactEl.removeAttribute('aria-invalid');
   if (errEl) errEl.style.display = 'none';
-  if (btn) { btn.disabled = true; btn.textContent = 'Отправляю...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
 
   const fullNote = [_qlState.contextLabel ? ('Интерес: ' + _qlState.contextLabel) : '', note].filter(Boolean).join(' · ');
   const message = [
@@ -849,24 +1132,151 @@ async function submitQuickLeadModal() {
     const okDesc = document.getElementById('qlSuccessDesc');
     if (formView) formView.style.display = 'none';
     if (okView) okView.style.display = '';
-    if (okTitle) okTitle.textContent = 'Заявка' + (res.id ? ' #' + res.id : '') + ' принята!';
-    if (okDesc) okDesc.textContent = 'Инженер свяжется с вами по контакту: ' + clientContact + '. Если уже есть планировка или ТУ — можете дополнительно заполнить 7-шаговое ТЗ.';
-    if (typeof showToast === 'function') showToast('Заявка успешно отправлена');
+    if (okTitle) okTitle.textContent = 'Заявка' + (res.id ? ' #' + res.id : '') + ' принята';
+    if (okDesc) okDesc.textContent = 'Инженер свяжется с вами по контакту: ' + clientContact + '. При наличии планировки или технических условий вы можете дополнительно заполнить подробное ТЗ.';
+    showToast('Заявка отправлена инженеру', 'ok');
   } catch (e) {
     if (errEl) {
-      errEl.textContent = (e && e.message) ? e.message : 'Не удалось отправить заявку. Попробуйте ещё раз.';
+      errEl.textContent = (e && e.message) ? e.message : 'Не удалось отправить заявку. Проверьте подключение и повторите попытку.';
       errEl.style.display = 'block';
     }
-    if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку напрямую →'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку инженеру →'; }
   }
 }
 
-// Explicit window exports for dynamic inline scripts
+/* ==================== KEYBOARD ACCESSIBILITY: ESC STACK & MODAL FOCUS TRAP ==================== */
+function getTopmostActiveDialog() {
+  const lightbox = document.querySelector('.case-lightbox.open, .dossier-lightbox.open');
+  if (lightbox) return lightbox;
+  const viewer = document.getElementById('viewer');
+  if (viewer && viewer.classList.contains('open')) return viewer;
+  const openModals = document.querySelectorAll('.modal-backdrop.open');
+  if (openModals.length > 0) return openModals[openModals.length - 1];
+  return null;
+}
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  const selector = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'textarea:not([disabled])',
+    'select:not([disabled])',
+    'iframe',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
+  return Array.from(container.querySelectorAll(selector)).filter(el => {
+    if (el.getAttribute('aria-hidden') === 'true') return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetParent !== null;
+  });
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const caseLb = document.getElementById('caseLightbox');
+    if (caseLb && caseLb.classList.contains('open') && typeof window.closeCaseLightbox === 'function') {
+      e.preventDefault();
+      window.closeCaseLightbox();
+      return;
+    }
+    const viewer = document.getElementById('viewer');
+    if (viewer && viewer.classList.contains('open')) {
+      e.preventDefault();
+      closeViewer();
+      return;
+    }
+    const qlModal = document.getElementById('quickLeadModal');
+    if (qlModal && qlModal.classList.contains('open')) {
+      e.preventDefault();
+      closeQuickLeadModal();
+      return;
+    }
+    const authModal = document.getElementById('authModal');
+    if (authModal && authModal.classList.contains('open') && typeof window.closeAuthModal === 'function') {
+      e.preventDefault();
+      window.closeAuthModal();
+      return;
+    }
+    const caseModal = document.getElementById('caseModal');
+    if (caseModal && caseModal.classList.contains('open') && typeof window.closeCaseModal === 'function') {
+      e.preventDefault();
+      window.closeCaseModal();
+      return;
+    }
+    const dr = document.getElementById('mobileDrawer');
+    if (dr && dr.classList.contains('open')) {
+      e.preventDefault();
+      closeMobileNav();
+      const burger = document.getElementById('burgerBtn');
+      if (burger) burger.focus();
+    }
+    return;
+  }
+
+  if (e.key === 'Tab') {
+    const activeDialog = getTopmostActiveDialog();
+    if (!activeDialog) return;
+    const focusables = getFocusableElements(activeDialog);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !activeDialog.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !activeDialog.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+document.addEventListener('click', e => {
+  const dr = document.getElementById('mobileDrawer');
+  if (!dr || !dr.classList.contains('open')) return;
+  if (!e.target || typeof e.target.closest !== 'function') return;
+  if (!e.target.closest('#siteHeader') || e.target.closest('#mobileDrawer a.nav-item')) {
+    closeMobileNav();
+  }
+});
+
+window.addEventListener('popstate', () => {
+  closeViewer(true);
+});
+
+/**
+ * Пост-рендерное создание заставки УДАЛЕНО, чтобы исключить позднее всплытие
+ * чёрного экрана поверх уже открытой страницы. Если страница синхронно разместила
+ * #siteSplash в <head>/<body>, обеспечиваем только страховочный таймаут разблокировки.
+ */
+function guardExistingSplashFailsafe() {
+  window.__smirnovSplashStarted = true;
+  const existingSplash = document.getElementById('siteSplash');
+  if (!existingSplash) return;
+
+  setTimeout(() => {
+    const sp = document.getElementById('siteSplash');
+    if (!sp) return;
+    sp.classList.add('is-leaving');
+    document.documentElement.classList.remove('splash-active', 'splash-pending');
+    if (document.body) document.body.classList.remove('splash-active');
+    setTimeout(() => {
+      if (sp.parentNode) sp.parentNode.removeChild(sp);
+    }, 900);
+  }, 6500);
+}
+
+// Явные экспорты в window для inline-обработчиков страниц
 if (typeof window !== 'undefined') {
+  window.initChrome = initChrome;
+  window.requestAuthModal = requestAuthModal;
   window.initVisualEffects = initVisualEffects;
   window.refreshVisualEffects = refreshVisualEffects;
   window.toggleAccordion = toggleAccordion;
-  window.isUserAuthenticated = window.isUserAuthenticated || (() => false);
+  window.isUserAuthenticated = window.isUserAuthenticated || (() => getInitialAuthHint().loggedIn);
   window.getCurrentUser = window.getCurrentUser || (() => null);
   window.getPublicSupabaseConfig = getPublicSupabaseConfig;
   window.submitLeadPayload = submitLeadPayload;
@@ -878,124 +1288,3 @@ if (typeof window !== 'undefined') {
   window.openConsultModal = function (opts) { openQuickLeadModal(opts || { source: 'Кнопка консультации' }); };
   window.closeConsultModal = closeQuickLeadModal;
 }
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeMobileNav();
-    closeViewer();
-    closeQuickLeadModal();
-    if (typeof closeCaseModal === 'function') closeCaseModal();
-  }
-});
-
-document.addEventListener('click', e => {
-  const dr = document.getElementById('mobileDrawer');
-  if (!dr || !dr.classList.contains('open')) return;
-  if (!e.target.closest('#siteHeader') || e.target.closest('#mobileDrawer a.nav-item')) {
-    closeMobileNav();
-  }
-});
-
-window.addEventListener('popstate', () => {
-  closeViewer(true);
-});
-
-/* ==================== VIDEO SPLASH PRELOADER (~3s, NO TEXT) ==================== */
-(function initVideoSplash() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.__smirnovSplashStarted) return;
-  window.__smirnovSplashStarted = true;
-
-  try {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('smirnov_splash_v4') === '1') return;
-    sessionStorage.setItem('smirnov_splash_v4', '1');
-  } catch (_) {}
-
-  const DURATION_MS = 3200;
-  const MAX_WAIT_MS = 6500;
-
-  function mount() {
-    if (!document.body || document.getElementById('siteSplash')) return;
-
-    const splash = document.createElement('div');
-    splash.id = 'siteSplash';
-    splash.className = 'site-splash';
-    splash.setAttribute('role', 'presentation');
-    splash.innerHTML = `
-      <div class="splash-video-stage">
-        <video class="splash-video" src="assets/splash-intro.mp4?v=20261209e" autoplay muted playsinline webkit-playsinline preload="auto"></video>
-      </div>
-    `;
-
-    document.body.classList.add('splash-active');
-    document.body.appendChild(splash);
-
-    const video = splash.querySelector('.splash-video');
-    let closing = false;
-    let started = false;
-    let playTimerId = null;
-    let maxTimerId = null;
-
-    function finishSplash() {
-      if (closing) return;
-      closing = true;
-      clearTimeout(playTimerId);
-      clearTimeout(maxTimerId);
-      splash.classList.add('is-leaving');
-      document.body.classList.remove('splash-active');
-      setTimeout(() => {
-        if (video) {
-          try { video.pause(); } catch (_) {}
-        }
-        if (splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 900);
-    }
-
-    function revealVideo() {
-      if (started || closing) return;
-      started = true;
-      splash.classList.add('is-playing');
-      clearTimeout(playTimerId);
-      playTimerId = setTimeout(finishSplash, DURATION_MS);
-    }
-
-    splash.addEventListener('click', finishSplash);
-
-    if (video) {
-      video.defaultMuted = true;
-      video.muted = true;
-      video.playsInline = true;
-      video.setAttribute('muted', '');
-      video.setAttribute('playsinline', '');
-      video.setAttribute('webkit-playsinline', '');
-
-      video.addEventListener('playing', revealVideo, { once: true });
-      video.addEventListener('loadeddata', revealVideo, { once: true });
-      video.addEventListener('canplay', revealVideo, { once: true });
-      video.addEventListener('ended', finishSplash, { once: true });
-      video.addEventListener('error', finishSplash, { once: true });
-
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // If mobile power-saver blocks autoplay, still show video frame cleanly
-          revealVideo();
-        });
-      }
-      requestAnimationFrame(() => {
-        if (video.readyState >= 2) revealVideo();
-      });
-    } else {
-      playTimerId = setTimeout(finishSplash, DURATION_MS);
-    }
-
-    maxTimerId = setTimeout(finishSplash, MAX_WAIT_MS);
-  }
-
-  if (document.body) {
-    mount();
-  } else {
-    document.addEventListener('DOMContentLoaded', mount, { once: true });
-  }
-})();

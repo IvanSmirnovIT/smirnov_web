@@ -4,19 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080A0F">
-<title>Блог • Иван Смирнов</title>
+<title>Инженерная статья блога 0,4 кВ и BIM MEP • Иван Смирнов</title>
+<meta name="description" content="Инженерные разборы и практические статьи по электроснабжению 0,4 кВ, схемотехнике щитов НКУ, автоматизации АСУЗ и проектированию в Autodesk Revit MEP.">
+<link rel="canonical" href="https://smirnovbim.ru/blog.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Иван Смирнов · Инженерное проектирование ЭОМ и BIM MEP">
+<meta property="og:title" content="Инженерная статья блога 0,4 кВ и BIM MEP • Иван Смирнов">
+<meta property="og:description" content="Прикладные разборы по сетям 230/400 В, щитам НКУ, Revit MEP и нормативам ГОСТ / СП / ПУЭ.">
+<meta property="og:url" content="https://smirnovbim.ru/blog.html">
+<meta property="og:image" content="https://smirnovbim.ru/assets/author.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Инженерная статья блога 0,4 кВ и BIM MEP • Иван Смирнов">
+<meta name="twitter:description" content="Прикладные разборы по сетям 230/400 В, щитам НКУ, Revit MEP и нормативам ГОСТ / СП / ПУЭ.">
+<meta name="twitter:image" content="https://smirnovbim.ru/assets/author.jpg">
+<script type="application/ld+json" id="postStaticJsonLd">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Инженерный блог Ивана Смирнова — статья",
+  "url": "https://smirnovbim.ru/blog.html",
+  "inLanguage": "ru-RU",
+  "author": {
+    "@type": "Person",
+    "name": "Иван Смирнов",
+    "alternateName": "Смирнов И. С.",
+    "url": "https://smirnovbim.ru/"
+  }
+}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/uploads/1796656329779-logo_revit.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/uploads/1796656329779-logo_revit.png">
-<link rel="stylesheet" href="assets/site.css?v=20261229g">
-<link rel="stylesheet" href="assets/blog.css?v=20261229g">
+<link rel="stylesheet" href="assets/site.css?v=20261231v2">
+<link rel="stylesheet" href="assets/blog.css?v=20261231v2">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Перейти к основному содержимому</a>
 
 <header id="siteHeader"></header>
 
-<main>
+<main id="mainContent">
   <section class="band">
     <div class="container">
       <article class="post-wrap" id="postHost"></article>
@@ -26,27 +55,43 @@
 
 <footer id="siteFooter"></footer>
 
-<script src="assets/site-data.js?v=20261230c"></script>
-<script src="assets/blog-data.js?v=20261230c"></script>
-<script src="assets/site-common.js?v=20261230c"></script>
-<script src="assets/blog-common.js?v=20261229g"></script>
+<script src="assets/site-data.js?v=20261231v2"></script>
+<script src="assets/blog-data.js?v=20261231v2"></script>
+<script src="assets/site-common.js?v=20261231v2"></script>
+<script src="assets/blog-common.js?v=20261231v2"></script>
 <script>
+function setMetaContent(selector, attr, key, val) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', val);
+}
+
 function renderPost() {
   const host = document.getElementById('postHost');
-  const slug = new URLSearchParams(window.location.search).get('p') || '';
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('p') || '';
   const posts = getPosts();
   const idx = posts.findIndex(p => p.slug === slug);
-  if (idx >= 0) {
+
+  // Для SEO перенаправляем на статическую страницу статьи в /blog/, если не запрошен прямой режим ?reader=1
+  if (idx >= 0 && !params.has('reader')) {
     window.location.replace('blog/' + encodeURIComponent(posts[idx].slug) + '.html');
     return;
   }
 
   if (idx < 0) {
     host.innerHTML = `
-      <a class="post-back" href="blog.html">← Все посты</a>
-      <h1 class="post-title">Пост не найден</h1>
-      <p class="post-lead">Возможно, он был удалён или ссылка набрана с ошибкой.</p>
-      <a class="btn" href="blog.html">Перейти в блог</a>`;
+      <a class="post-back" href="blog.html">← Ко всем материалам блога</a>
+      <h1 class="post-title">Материал не найден</h1>
+      <p class="post-lead">Возможно, ссылка изменилась или статья перемещена в каталог блога.</p>
+      <div class="btn-row">
+        <a class="btn" href="blog.html">Открыть каталог статей</a>
+        <a class="btn outline" href="contact.html#briefBuilder">Конструктор ТЗ</a>
+      </div>`;
     return;
   }
 
@@ -54,75 +99,80 @@ function renderPost() {
   const newer = posts[idx - 1];
   const older = posts[idx + 1];
   const desc = p.excerpt || makeExcerpt(p.body, 160);
-  const fullUrl = 'https://smirnovbim.ru/post.html?p=' + encodeURIComponent(p.slug);
+  const canonicalUrl = 'https://smirnovbim.ru/blog/' + encodeURIComponent(p.slug) + '.html';
   const coverSrc = safeSrc(p.cover);
   const fullImg = coverSrc ? ('https://smirnovbim.ru/' + coverSrc.replace(/^\/+/, '')) : 'https://smirnovbim.ru/assets/author.jpg';
+  const rt = estimateReadingTime(p);
+  const contactCtaUrl = inferPostContactUrl(p);
 
   document.title = p.title + ' • Иван Смирнов';
-  const addMeta = (attr, key, val) => {
-    const m = document.createElement('meta');
-    m.setAttribute(attr, key);
-    m.content = val;
-    document.head.appendChild(m);
-  };
-  addMeta('name', 'description', desc);
-  addMeta('property', 'og:type', 'article');
-  addMeta('property', 'og:locale', 'ru_RU');
-  addMeta('property', 'og:title', p.title);
-  addMeta('property', 'og:description', desc);
-  addMeta('property', 'og:url', fullUrl);
-  addMeta('property', 'og:image', fullImg);
-  const canon = document.createElement('link');
-  canon.rel = 'canonical';
-  canon.href = fullUrl;
-  document.head.appendChild(canon);
-  const ld = document.createElement('script');
-  ld.type = 'application/ld+json';
-  ld.textContent = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: p.title,
-    description: desc,
-    datePublished: p.date || undefined,
-    image: fullImg,
-    mainEntityOfPage: fullUrl,
-    author: { '@type': 'Person', name: 'Иван Смирнов', alternateName: 'Смирнов И. С.', url: 'https://smirnovbim.ru/' }
-  });
-  document.head.appendChild(ld);
+  setMetaContent('meta[name="description"]', 'name', 'description', desc);
+  setMetaContent('meta[property="og:title"]', 'property', 'og:title', p.title);
+  setMetaContent('meta[property="og:description"]', 'property', 'og:description', desc);
+  setMetaContent('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMetaContent('meta[property="og:image"]', 'property', 'og:image', fullImg);
+  setMetaContent('meta[name="twitter:title"]', 'name', 'twitter:title', p.title);
+  setMetaContent('meta[name="twitter:description"]', 'name', 'twitter:description', desc);
+  setMetaContent('meta[name="twitter:image"]', 'name', 'twitter:image', fullImg);
+
+  const canon = document.head.querySelector('link[rel="canonical"]');
+  if (canon) canon.href = canonicalUrl;
+
+  const ldEl = document.getElementById('postStaticJsonLd');
+  if (ldEl) {
+    ldEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: p.title,
+      description: desc,
+      datePublished: p.date || undefined,
+      wordCount: rt.words || undefined,
+      image: fullImg,
+      mainEntityOfPage: canonicalUrl,
+      author: { '@type': 'Person', name: 'Иван Смирнов', alternateName: 'Смирнов И. С.', url: 'https://smirnovbim.ru/' }
+    });
+  }
+
   host.innerHTML = `
-    <a class="post-back" href="blog.html">← Все посты</a>
+    <a class="post-back" href="blog.html">← Все публикации блога</a>
     <div class="post-meta">
       ${p.category ? `<span class="post-cat">${escapeHtml(p.category)}</span>` : ''}
       <span>${formatDate(p.date)}</span>
+      <span class="post-read-time">${escapeHtml(rt.label)}</span>
     </div>
     <h1 class="post-title">${escapeHtml(p.title)}</h1>
     ${p.excerpt ? `<p class="post-lead">${escapeHtml(p.excerpt)}</p>` : ''}
     ${coverSrc ? `<div class="post-hero-img"><img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(p.title)}"></div>` : ''}
-    <div class="post-body">${p.body}</div>
-    ${(p.tags && p.tags.length) ? `<div class="post-tags">${p.tags.map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-    <div class="portal-cta-card" style="margin:26px 0 18px;" data-spotlight>
-      <div style="max-width:560px;">
-        <span class="eyebrow" style="margin-bottom:6px;">АВТОР · ИВАН СМИРНОВ · ЭОМ И BIM MEP</span>
-        <h3 style="font-family:var(--font-serif);font-weight:400;font-size:20px;margin-bottom:4px;">Нужен расчётно обоснованный проект электроснабжения?</h3>
-        <p style="font-size:13px;color:var(--ink-muted);line-height:1.55;">Разработка ЭОМ, АСУЗ, СС и АХП в Autodesk Revit MEP и CAD по ГОСТ Р 21.101 и ПУЭ-7.</p>
+    <div id="postTocHost" style="display:none;"></div>
+    <div class="post-body" id="postBodyContent">${p.body}</div>
+    ${(p.tags && p.tags.length) ? `<div class="post-tags" aria-label="Теги статьи">${p.tags.map(t => `<a class="post-tag-link" href="blog.html?tag=${encodeURIComponent(t)}">#${escapeHtml(t)}</a>`).join('')}</div>` : ''}
+    <div class="post-eng-cta" data-spotlight>
+      <div style="max-width:540px;">
+        <span class="eyebrow" style="margin-bottom:6px;">ПРОЕКТИРОВАНИЕ ЭОМ · НКУ · АУДИТ ПО НОРМАМ</span>
+        <h3 style="font-family:var(--font-serif);font-weight:400;font-size:21px;margin-bottom:6px;">Нужен проект ЭОМ, схема НКУ или аудит по нормам?</h3>
+        <p style="font-size:13.5px;color:var(--ink-muted);line-height:1.56;">Контекст статьи и профильные разделы автоматически передаются в конструктор технического задания (ГОСТ Р 21.101-2020, СП 256, ГОСТ Р 50571).</p>
       </div>
       <div class="btn-row">
-        <button class="btn sm" type="button" onclick="openQuickLeadModal({ source: 'Статья блога' })">Заказать проект →</button>
-        <a class="btn outline sm" href="practice.html">Портфолио</a>
+        <a class="btn sm" href="${escapeHtml(contactCtaUrl)}">Перейти к формированию ТЗ →</a>
+        <a class="btn outline sm" href="practice.html">Паспорта объектов</a>
       </div>
     </div>
     <div class="post-footer-bar">
-      <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку на пост</button>
-      <a class="text-link" href="contact.html">Собрать подробное ТЗ →</a>
+      <button class="btn outline sm" type="button" id="copyPostLink">Скопировать ссылку на статью</button>
+      <a class="text-link" href="${escapeHtml(contactCtaUrl)}">Рассчитать состав РД по вашему объекту →</a>
     </div>
-    ${(newer || older) ? `<nav class="post-nav" aria-label="Другие посты">
-      ${older ? `<a href="${postUrl(older)}"><small>← Предыдущий</small><span>${escapeHtml(older.title)}</span></a>` : '<div></div>'}
-      ${newer ? `<a class="next" href="${postUrl(newer)}"><small>Следующий →</small><span>${escapeHtml(newer.title)}</span></a>` : '<div></div>'}
+    ${(newer || older) ? `<nav class="post-nav" aria-label="Соседние публикации">
+      ${older ? `<a href="${postUrl(older)}"><small>← Предыдущий разбор</small><span>${escapeHtml(older.title)}</span></a>` : '<div></div>'}
+      ${newer ? `<a class="next" href="${postUrl(newer)}"><small>Следующий разбор →</small><span>${escapeHtml(newer.title)}</span></a>` : '<div></div>'}
     </nav>` : ''}`;
 
+  enhanceArticleDom(document.getElementById('postBodyContent'), document.getElementById('postTocHost'));
+
   document.getElementById('copyPostLink').addEventListener('click', () => {
-    copyTextFallback(window.location.href).then(() => showToast('Ссылка на пост скопирована'));
+    copyTextFallback(canonicalUrl).then(() => showToast('Ссылка на статью скопирована'));
   });
+
+  if (typeof refreshVisualEffects === 'function') refreshVisualEffects();
 }
 
 (function initPost() {
