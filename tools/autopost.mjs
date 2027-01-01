@@ -235,16 +235,60 @@ async function publishPostToTelegram(post) {
   console.log(`✅ Telegram: отправлено "${post.slug}", message_id=${msg.message_id}`);
 }
 
+async function uploadVkWallPhoto(imageUrl) {
+  try {
+    const imgRes = await fetch(imageUrl);
+    if (!imgRes.ok) return '';
+    const buf = await imgRes.arrayBuffer();
+    const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
+    const ext = contentType.includes('png') ? 'png' : contentType.includes('webp') ? 'webp' : 'jpg';
+
+    const uploadServer = await vkCall('photos.getWallUploadServer', { group_id: VK_GROUP_ID });
+    const form = new FormData();
+    form.append('photo', new Blob([buf], { type: contentType }), `cover.${ext}`);
+    const upRes = await fetch(uploadServer.upload_url, { method: 'POST', body: form });
+    const upJson = await upRes.json();
+    if (!upJson.photo || upJson.photo === '[]') return '';
+
+    const saved = await vkCall('photos.saveWallPhoto', {
+      group_id: VK_GROUP_ID,
+      photo: upJson.photo,
+      server: String(upJson.server),
+      hash: upJson.hash
+    });
+    const p = Array.isArray(saved) ? saved[0] : null;
+    return p ? `photo${p.owner_id}_${p.id}` : '';
+  } catch (err) {
+    console.warn(`⚠️ Не удалось загрузить обложку в ВК (${err.message}), публикую текстом...`);
+    return '';
+  }
+}
+
+async function vkWallPostSafe(message, preferredAttachment) {
+  const params = {
+    owner_id: `-${VK_GROUP_ID}`,
+    from_group: '1',
+    message
+  };
+  if (preferredAttachment) params.attachments = preferredAttachment;
+  try {
+    return await vkCall('wall.post', params);
+  } catch (err) {
+    if (preferredAttachment && /link_photo_sizing_rule|100/i.test(err.message)) {
+      console.warn(`⚠️ VK отклонил вложение (${err.message}), повторяю публикацию без attachments...`);
+      delete params.attachments;
+      return await vkCall('wall.post', params);
+    }
+    throw err;
+  }
+}
+
 async function publishPostToVk(post) {
   const adapted = await adaptTextWithGemini(post, 'vk');
   const message = buildVkText(post, adapted);
-  const url = `${SITE}/blog/${post.slug}.html`;
-  const res = await vkCall('wall.post', {
-    owner_id: `-${VK_GROUP_ID}`,
-    from_group: '1',
-    message,
-    attachments: url
-  });
+  const coverUrl = resolveCoverUrl(post.cover);
+  const photoAttachment = coverUrl ? await uploadVkWallPhoto(coverUrl) : '';
+  const res = await vkWallPostSafe(message, photoAttachment);
   console.log(`✅ ВКонтакте: отправлено "${post.slug}", post_id=${res.post_id}`);
 }
 
@@ -363,12 +407,7 @@ async function checkYoutubeFeed(state) {
       console.log(`✅ Telegram: анонс YouTube "${e.title}"`);
     }
     if (hasVkConfig) {
-      await vkCall('wall.post', {
-        owner_id: `-${VK_GROUP_ID}`,
-        from_group: '1',
-        message: `Новое видео на YouTube: ${e.title}\n\n${e.url}`,
-        attachments: e.url
-      });
+      await vkWallPostSafe(`Новое видео на YouTube: ${e.title}\n\n${e.url}`, e.url);
       state.youtube[e.id].vk = true;
       console.log(`✅ ВКонтакте: анонс YouTube "${e.title}"`);
     }
