@@ -2123,6 +2123,18 @@ function renderPostEditor() {
       </div>
     ` : ''}
 
+    <div class="adm-subcard" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;color:var(--gold,#d4af37);">📡 Отправить пост в соцсети:</strong>
+        <button class="btn outline sm" type="button" onclick="dispatchPostToSocial('tg')">✈️ В Telegram</button>
+        <button class="btn outline sm" type="button" onclick="dispatchPostToSocial('vk')">🔵 Во ВКонтакте</button>
+        <button class="btn sm" type="button" onclick="dispatchPostToSocial('all')">🚀 В TG + ВК</button>
+        <button class="btn outline sm" type="button" onclick="copyPostForHabr()">💻 Скопировать для Хабра</button>
+        <a class="btn outline sm" href="https://dzen.ru/profile/editor/smirnovbim" target="_blank" rel="noopener" title="Статьи с сайта подтягиваются в Дзен автоматически через zen-rss.xml">✦ Дзен Студия ↗</a>
+      </div>
+      <span class="adm-muted" style="font-size:12px;">Отправляется последняя сохранённая версия статьи</span>
+    </div>
+
     <div class="adm-studio-bar">
       <div class="adm-view-modes" role="tablist" aria-label="Режим отображения студии">
         <button type="button" class="adm-view-btn ${editingPost.viewMode === 'split' ? 'active' : ''}" onclick="setPostViewMode('split')">◫ Split-view</button>
@@ -3064,6 +3076,69 @@ async function copyPostForHabr() {
     showToast('Markdown для Хабра скопирован', { sub: 'Вставьте в редактор Хабра (Ctrl+V) и выберите хабы' });
   } catch (e) {
     showToast('Не удалось скопировать в буфер обмена', { type: 'err', sub: e.message });
+  }
+}
+
+async function dispatchPostToSocial(platform) {
+  if (!editingPost) return;
+  const payload = collectPostPayloadFromDom();
+  if (!payload || !payload.slug) {
+    showToast('У статьи не указан URL-slug', { type: 'err' });
+    return;
+  }
+  if (editingPost.isNew || !editingPost.path) {
+    showToast('Сначала нажмите «Сохранить и опубликовать», чтобы статья попала на GitHub', { type: 'err' });
+    return;
+  }
+  if (payload.draft) {
+    showToast('Снимите галочку «Черновик» и сохраните статью перед отправкой', { type: 'err' });
+    return;
+  }
+
+  const labelMap = { tg: 'Telegram (@smirnovbim)', vk: 'ВКонтакте («ЭОМ»)', all: 'Telegram + ВКонтакте' };
+  const label = labelMap[platform] || platform;
+  const ok = await confirmModal({
+    title: `Опубликовать в ${label}?`,
+    message: `Статья «${payload.title}» (${payload.slug}) будет отправлена через GitHub Actions в ${label}.`,
+    confirmText: 'Отправить сейчас'
+  });
+  if (!ok) return;
+
+  try {
+    setStatus(`Отправка в ${label}…`, 'busy');
+    const res = await fetch(`https://api.github.com/repos/${auth.repo}/actions/workflows/autopost.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        ref: BRANCH,
+        inputs: {
+          mode: 'publish_slug',
+          slug: payload.slug,
+          platform: platform,
+          send_test_message: false
+        }
+      })
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson && errJson.message) msg = errJson.message;
+      } catch (_) {}
+      throw new Error(msg);
+    }
+    setStatus('Отправлено в очередь GitHub Actions', 'ok');
+    showToast(`Запущена публикация в ${label}`, { sub: 'Пост появится в канале через ~15 секунд' });
+  } catch (e) {
+    setStatus('Ошибка запуска публикации', 'err');
+    showToast(`Не удалось запустить публикацию: ${e.message}`, {
+      type: 'err',
+      sub: 'Проверьте, что у вашего GitHub-токена есть право repo/actions'
+    });
   }
 }
 

@@ -19,6 +19,7 @@ const SITE = 'https://smirnovbim.ru';
 const MODE = (process.argv[2] || process.env.MODE || 'check').trim();
 const SEND_TEST = String(process.env.SEND_TEST_MESSAGE || '').toLowerCase() === 'true';
 const TARGET_SLUG = (process.env.TARGET_SLUG || '').trim();
+const TARGET_PLATFORM = (process.env.TARGET_PLATFORM || 'all').trim().toLowerCase();
 
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
 const TG_CHANNEL_ID = (process.env.TG_CHANNEL_ID || '').trim();
@@ -423,15 +424,22 @@ async function runPublishSlug() {
   if (!post) {
     throw new Error(`Статья со slug "${TARGET_SLUG}" не найдена в content/posts/.`);
   }
-  if (TG_BOT_TOKEN && TG_CHANNEL_ID) {
-    await publishPostToTelegram(post);
-  } else {
-    console.log('⏭ Telegram не настроен.');
+  const wantTg = TARGET_PLATFORM === 'all' || TARGET_PLATFORM === 'tg';
+  const wantVk = TARGET_PLATFORM === 'all' || TARGET_PLATFORM === 'vk';
+
+  if (wantTg) {
+    if (TG_BOT_TOKEN && TG_CHANNEL_ID) {
+      await publishPostToTelegram(post);
+    } else {
+      console.log('⏭ Telegram не настроен.');
+    }
   }
-  if (hasVkConfig) {
-    await publishPostToVk(post);
-  } else {
-    console.log('⏭ ВКонтакте не настроен.');
+  if (wantVk) {
+    if (hasVkConfig) {
+      await publishPostToVk(post);
+    } else {
+      console.log('⏭ ВКонтакте не настроен.');
+    }
   }
 }
 
