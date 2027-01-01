@@ -1048,6 +1048,7 @@ async function switchTab(tab, skipGuard) {
   host.innerHTML = '<div class="adm-subcard"><p class="adm-muted">Загрузка данных раздела…</p></div>';
   try {
     if (tab === 'dashboard') await renderDashboardTab();
+    else if (tab === 'mediahub') await renderMediaHubTab();
     else if (tab === 'posts') await renderPostsTab();
     else if (tab === 'texts') await renderTextsTab();
     else if (tab === 'media') await renderMediaTab();
@@ -1068,6 +1069,311 @@ async function switchTab(tab, skipGuard) {
         <button class="btn outline sm" type="button" onclick="switchTab('${escapeHtml(tab)}', true)">↻ Повторить попытку</button>
       </div>
     `;
+  }
+}
+
+// ==================== 0.5. МЕДИЙНОСТЬ (ПУЛЬТ ПЛОЩАДОК) ====================
+const MEDIA_HUB_PATH = 'content/data/media-hub.json';
+let mediaHubCache = null;
+
+const DEFAULT_MEDIA_HUB_ITEMS = [
+  {
+    id: 'telegram-channel',
+    icon: '✈️',
+    title: 'Telegram-канал (@smirnovbim)',
+    handle: '@smirnovbim',
+    url: 'https://t.me/smirnovbim',
+    studioUrl: 'https://web.telegram.org/a/',
+    studioLabel: 'Telegram Web',
+    status: 'Автопостинг: статьи + YouTube',
+    note: 'Новые статьи сайта и ролики YouTube публикуются автоматически через @smirnovbim_post_bot.'
+  },
+  {
+    id: 'youtube',
+    icon: '▶️',
+    title: 'YouTube (@smirnovbim)',
+    handle: 'UCgciAkrC5RG729tQZUjHa8A',
+    url: 'https://www.youtube.com/@smirnovbim',
+    studioUrl: 'https://studio.youtube.com/channel/UCgciAkrC5RG729tQZUjHa8A',
+    studioLabel: 'Творческая студия',
+    status: 'Автоанонс в TG и ВК (каждый час)',
+    note: 'Видеолекции и разборы сетей 0,4 кВ. При выходе ролика анонс сам улетает в Telegram и ВКонтакте.'
+  },
+  {
+    id: 'vk-group',
+    icon: '🔵',
+    title: 'ВКонтакте — группа «ЭОМ»',
+    handle: 'club244685267',
+    url: 'https://vk.ru/club244685267',
+    studioUrl: 'https://id.vk.ru/about/business/go/accounts/606432/apps/55011454/edit',
+    studioLabel: 'Кабинет VK ID',
+    status: 'Автопостинг: статьи + YouTube',
+    note: 'Новые статьи и видео YouTube публикуются автоматически с автообновлением VK_REFRESH_TOKEN.'
+  },
+  {
+    id: 'dzen',
+    icon: '✦',
+    title: 'Дзен — «СМИРНОВ. Инженер энергетик»',
+    handle: 'dzen.ru/smirnovbim',
+    url: 'https://dzen.ru/smirnovbim',
+    studioUrl: 'https://dzen.ru/profile/editor/smirnovbim',
+    studioLabel: 'Дзен Студия',
+    status: 'RSS-импорт (zen-rss.xml)',
+    note: 'Домен smirnovbim.ru подтверждён, подключена RSS-лента https://smirnovbim.ru/zen-rss.xml.'
+  },
+  {
+    id: 'habr',
+    icon: '💻',
+    title: 'Хабр',
+    handle: 'habr.com',
+    url: 'https://habr.com/ru/feed/',
+    studioUrl: 'https://habr.com/ru/sandbox/start/',
+    studioLabel: 'Написать статью',
+    status: 'Кнопка «📋 Для Хабра» в редакторе',
+    note: 'В редакторе статьи в админке нажмите «📋 Для Хабра», чтобы скопировать готовый Markdown.'
+  },
+  {
+    id: 'rutube',
+    icon: '🎬',
+    title: 'RuTube',
+    handle: 'channel/14786868',
+    url: 'https://rutube.ru/channel/14786868/',
+    studioUrl: 'https://studio.rutube.ru/',
+    studioLabel: 'RuTube Studio',
+    status: 'Резервный видеоархив',
+    note: 'Дублирующий архив видеоразборов и лекций.'
+  },
+  {
+    id: 'telegram-personal',
+    icon: '💬',
+    title: 'Личный Telegram (@Smirnov_officiaI)',
+    handle: '@Smirnov_officiaI',
+    url: 'https://t.me/Smirnov_officiaI',
+    studioUrl: '',
+    studioLabel: '',
+    status: 'Прямая связь с заказчиками',
+    note: 'Контакт для консультаций и приёма заявок по проектированию.'
+  },
+  {
+    id: 'github-autopost',
+    icon: '⚙️',
+    title: 'GitHub · Конвейер автопостинга',
+    handle: 'IvanSmirnovIT/smirnov_web',
+    url: 'https://github.com/IvanSmirnovIT/smirnov_web/actions/workflows/autopost.yml',
+    studioUrl: 'https://github.com/IvanSmirnovIT/smirnov_web/settings/secrets/actions',
+    studioLabel: 'GitHub Secrets',
+    status: 'Активен (GitHub Actions)',
+    note: 'Логи публикаций, ручная проверка подключений (Run workflow → check) и управление секретами.'
+  }
+];
+
+async function copyMediaHubText(text, label) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast(`${label || 'Ссылка'} скопирована`);
+  } catch (e) {
+    showToast('Не удалось скопировать', { type: 'err' });
+  }
+}
+
+async function renderMediaHubTab(forceReload) {
+  const host = document.getElementById('admMain');
+  if (!mediaHubCache || forceReload) {
+    try {
+      const json = await ghGetJson(MEDIA_HUB_PATH);
+      mediaHubCache = Array.isArray(json && json.items) ? json.items : JSON.parse(JSON.stringify(DEFAULT_MEDIA_HUB_ITEMS));
+    } catch (_) {
+      mediaHubCache = JSON.parse(JSON.stringify(DEFAULT_MEDIA_HUB_ITEMS));
+    }
+  }
+  updateNavCount('mediahub', mediaHubCache.length);
+
+  const cardsHtml = mediaHubCache.map((item, idx) => `
+    <div class="adm-subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;margin:0;">
+      <div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px;line-height:1;">${escapeHtml(item.icon || '🌐')}</span>
+            <div>
+              <div style="font-weight:600;font-size:15px;color:var(--text,#f0f2f5);">${escapeHtml(item.title || 'Площадка')}</div>
+              ${item.handle ? `<div class="adm-muted" style="font-size:12px;">${escapeHtml(item.handle)}</div>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn outline sm" type="button" onclick="openMediaHubEditor(${idx})" title="Редактировать" style="padding:4px 8px;">✎</button>
+            <button class="adm-danger-btn" type="button" onclick="deleteMediaHubItem(${idx})" title="Удалить" style="padding:4px 8px;">✕</button>
+          </div>
+        </div>
+        ${item.status ? `<div style="margin-top:10px;"><span class="adm-badge" style="font-size:11.5px;background:rgba(212,175,55,0.14);color:var(--gold,#d4af37);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:999px;">${escapeHtml(item.status)}</span></div>` : ''}
+        ${item.note ? `<p class="adm-muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.45;">${escapeHtml(item.note)}</p>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07);">
+        ${item.url ? `<a class="btn sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Открыть ↗</a>` : ''}
+        ${item.studioUrl ? `<a class="btn outline sm" href="${escapeHtml(item.studioUrl)}" target="_blank" rel="noopener">${escapeHtml(item.studioLabel || 'Студия')} ↗</a>` : ''}
+        ${item.url ? `<button class="btn outline sm" type="button" data-url="${escapeHtml(item.url)}" onclick="copyMediaHubText(this.dataset.url, 'Ссылка')">📋</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  host.innerHTML = `
+    <div class="adm-head-row">
+      <div>
+        <h2>📡 Медийность — все ваши площадки</h2>
+        <p class="adm-muted" style="margin:4px 0 0;font-size:13px;">Быстрый переход во все каналы, студии и конвейер автопостинга в один клик.</p>
+      </div>
+      <div class="adm-inline-actions">
+        <button class="btn outline sm" type="button" onclick="renderMediaHubTab(true)">↻ Обновить</button>
+        <button class="btn sm" type="button" onclick="openMediaHubEditor(-1)">+ Добавить площадку</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-bottom:18px;">
+      ${cardsHtml}
+    </div>
+
+    <div class="adm-subcard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:14px;">🔗 RSS-ленты сайта (для Дзена и агрегаторов)</strong>
+          <div class="adm-muted" style="font-size:12.5px;margin-top:4px;">Генерируются автоматически при каждой публикации статьи на smirnovbim.ru</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn outline sm" href="https://smirnovbim.ru/zen-rss.xml" target="_blank" rel="noopener">zen-rss.xml ↗</a>
+          <button class="btn outline sm" type="button" onclick="copyMediaHubText('https://smirnovbim.ru/zen-rss.xml', 'Ссылка zen-rss.xml')">📋 zen-rss.xml</button>
+          <a class="btn outline sm" href="https://smirnovbim.ru/rss.xml" target="_blank" rel="noopener">rss.xml ↗</a>
+          <button class="btn outline sm" type="button" onclick="copyMediaHubText('https://smirnovbim.ru/rss.xml', 'Ссылка rss.xml')">📋 rss.xml</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openMediaHubEditor(idx) {
+  const isNew = idx < 0;
+  const item = isNew
+    ? { id: `media-${Date.now()}`, icon: '🌐', title: '', handle: '', url: '', studioUrl: '', studioLabel: 'Кабинет', status: '', note: '' }
+    : mediaHubCache[idx];
+
+  const body = `
+    <div style="display:grid;gap:12px;">
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:10px;">
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhIcon">Иконка</label>
+          <input class="adm-input" id="mhIcon" type="text" value="${escapeHtml(item.icon || '🌐')}">
+        </div>
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhTitle">Название площадки *</label>
+          <input class="adm-input" id="mhTitle" type="text" value="${escapeHtml(item.title || '')}" placeholder="Например: Boosty или Telegram-чат">
+        </div>
+      </div>
+      <div class="adm-field" style="margin:0;">
+        <label class="adm-label" for="mhUrl">Основная ссылка *</label>
+        <input class="adm-input" id="mhUrl" type="url" value="${escapeHtml(item.url || '')}" placeholder="https://...">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhStudioUrl">Ссылка на студию / кабинет</label>
+          <input class="adm-input" id="mhStudioUrl" type="url" value="${escapeHtml(item.studioUrl || '')}" placeholder="https://...">
+        </div>
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhStudioLabel">Подпись кнопки кабинета</label>
+          <input class="adm-input" id="mhStudioLabel" type="text" value="${escapeHtml(item.studioLabel || '')}" placeholder="Студия / Кабинет">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhHandle">Ник / ID</label>
+          <input class="adm-input" id="mhHandle" type="text" value="${escapeHtml(item.handle || '')}" placeholder="@smirnovbim">
+        </div>
+        <div class="adm-field" style="margin:0;">
+          <label class="adm-label" for="mhStatus">Статус / автопостинг</label>
+          <input class="adm-input" id="mhStatus" type="text" value="${escapeHtml(item.status || '')}" placeholder="Автопостинг / Ручной">
+        </div>
+      </div>
+      <div class="adm-field" style="margin:0;">
+        <label class="adm-label" for="mhNote">Заметка</label>
+        <textarea class="adm-textarea" id="mhNote" rows="2" placeholder="Краткое описание роли площадки">${escapeHtml(item.note || '')}</textarea>
+      </div>
+    </div>
+  `;
+
+  openAdmModal({
+    title: isNew ? 'Добавить площадку' : `Редактировать: ${item.title}`,
+    html: body,
+    footHtml: `
+      <button class="btn outline sm" type="button" onclick="closeAdmModal(false)">Отмена</button>
+      <button class="btn sm" type="button" id="mhSaveBtn" onclick="saveMediaHubItem(${idx})">Сохранить на GitHub</button>
+    `
+  });
+}
+
+async function saveMediaHubItem(idx) {
+  const isNew = idx < 0;
+  const item = isNew ? {} : (mediaHubCache[idx] || {});
+  const title = (document.getElementById('mhTitle').value || '').trim();
+  const url = (document.getElementById('mhUrl').value || '').trim();
+  if (!title || !url) {
+    showToast('Заполните название и основную ссылку', { type: 'err' });
+    return;
+  }
+  const next = {
+    id: item.id || `media-${Date.now()}`,
+    icon: (document.getElementById('mhIcon').value || '🌐').trim(),
+    title,
+    handle: (document.getElementById('mhHandle').value || '').trim(),
+    url,
+    studioUrl: (document.getElementById('mhStudioUrl').value || '').trim(),
+    studioLabel: (document.getElementById('mhStudioLabel').value || '').trim(),
+    status: (document.getElementById('mhStatus').value || '').trim(),
+    note: (document.getElementById('mhNote').value || '').trim()
+  };
+  const btn = document.getElementById('mhSaveBtn');
+  if (btn) btn.disabled = true;
+  const updated = [...mediaHubCache];
+  if (isNew) updated.push(next);
+  else updated[idx] = next;
+  try {
+    await ghSaveJson(MEDIA_HUB_PATH, { items: updated }, `Медийность: ${isNew ? 'добавлена' : 'обновлена'} площадка ${title}`);
+    mediaHubCache = updated;
+    closeAdmModal(true);
+    showToast('Площадка сохранена');
+    renderMediaHubTab(false);
+  } catch (e) {
+    showToast(e.message || 'Ошибка сохранения', { type: 'err' });
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteMediaHubItem(idx) {
+  const item = mediaHubCache[idx];
+  if (!item) return;
+  const ok = await confirmModal({
+    title: 'Удалить площадку из списка?',
+    message: `Площадка «${item.title}» будет удалена из вкладки «Медийность».`,
+    confirmText: 'Удалить',
+    danger: true
+  });
+  if (!ok) return;
+  const updated = mediaHubCache.filter((_, i) => i !== idx);
+  try {
+    await ghSaveJson(MEDIA_HUB_PATH, { items: updated }, `Медийность: удалена площадка ${item.title}`);
+    mediaHubCache = updated;
+    showToast('Площадка удалена');
+    renderMediaHubTab(false);
+  } catch (e) {
+    showToast(e.message || 'Ошибка удаления', { type: 'err' });
   }
 }
 
