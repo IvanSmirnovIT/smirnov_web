@@ -58,9 +58,28 @@ jobs:
           TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
           VK_TOKEN: ${{ secrets.VK_TOKEN }}
           VK_GROUP_ID: ${{ secrets.VK_GROUP_ID }}
+          VK_CLIENT_ID: ${{ secrets.VK_CLIENT_ID }}
+          VK_DEVICE_ID: ${{ secrets.VK_DEVICE_ID }}
+          VK_REFRESH_TOKEN: ${{ secrets.VK_REFRESH_TOKEN }}
+          VK_REFRESH_OUT_FILE: /tmp/vk_new_refresh_token
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node tools/autopost.mjs
+
+      - name: Обновление VK_REFRESH_TOKEN в GitHub Secrets
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          if [ -s /tmp/vk_new_refresh_token ]; then
+            if [ -n "$GH_TOKEN" ]; then
+              gh secret set VK_REFRESH_TOKEN --repo "${{ github.repository }}" < /tmp/vk_new_refresh_token
+              echo "✅ VK_REFRESH_TOKEN обновлён в GitHub Secrets"
+            else
+              echo "⚠️ VK_REFRESH_TOKEN обновился, но секрет GH_SECRETS_TOKEN не задан — сохранение пропущено"
+            fi
+            rm -f /tmp/vk_new_refresh_token
+          fi
 
       - name: Сохранение состояния публикаций
         if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'

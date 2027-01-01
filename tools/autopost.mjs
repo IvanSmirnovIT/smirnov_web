@@ -7,6 +7,7 @@
 //   publish_slug  — опубликовать конкретную статью по SLUG (даже если она уже в state)
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,10 +22,17 @@ const TARGET_SLUG = (process.env.TARGET_SLUG || '').trim();
 
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
 const TG_CHANNEL_ID = (process.env.TG_CHANNEL_ID || '').trim();
-const VK_TOKEN = (process.env.VK_TOKEN || '').trim();
+let VK_TOKEN = (process.env.VK_TOKEN || '').trim();
 const VK_GROUP_ID = (process.env.VK_GROUP_ID || '').trim().replace(/^-/, '');
+const VK_CLIENT_ID = (process.env.VK_CLIENT_ID || '').trim();
+const VK_DEVICE_ID = (process.env.VK_DEVICE_ID || '').trim();
+const VK_REFRESH_TOKEN = (process.env.VK_REFRESH_TOKEN || '').trim();
+const VK_REFRESH_OUT_FILE = (process.env.VK_REFRESH_OUT_FILE || '').trim();
 const YOUTUBE_CHANNEL_ID = (process.env.YOUTUBE_CHANNEL_ID || '').trim();
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+
+const hasVkConfig = Boolean(VK_GROUP_ID && (VK_TOKEN || (VK_CLIENT_ID && VK_DEVICE_ID && VK_REFRESH_TOKEN)));
+let vkTokenRefreshed = false;
 
 function escapeHtml(s) {
   return String(s || '')
@@ -98,10 +106,40 @@ async function tgCall(method, payload) {
   return json.result;
 }
 
+async function ensureVkAccessToken() {
+  if (vkTokenRefreshed && VK_TOKEN) return VK_TOKEN;
+  if (VK_CLIENT_ID && VK_DEVICE_ID && VK_REFRESH_TOKEN) {
+    const state = crypto.randomBytes(16).toString('hex');
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: VK_REFRESH_TOKEN,
+      client_id: VK_CLIENT_ID,
+      device_id: VK_DEVICE_ID,
+      state
+    });
+    const res = await fetch('https://id.vk.ru/oauth2/auth', { method: 'POST', body });
+    const json = await res.json();
+    if (!json.access_token) {
+      throw new Error(`VK ID refresh_token error: ${json.error || 'unknown'} (${json.error_description || ''})`);
+    }
+    VK_TOKEN = json.access_token;
+    vkTokenRefreshed = true;
+    if (json.refresh_token && VK_REFRESH_OUT_FILE) {
+      fs.writeFileSync(VK_REFRESH_OUT_FILE, json.refresh_token, 'utf8');
+    }
+    return VK_TOKEN;
+  }
+  if (!VK_TOKEN) {
+    throw new Error('Не заданы VK_TOKEN или VK_CLIENT_ID/VK_DEVICE_ID/VK_REFRESH_TOKEN');
+  }
+  return VK_TOKEN;
+}
+
 async function vkCall(method, params) {
+  const token = await ensureVkAccessToken();
   const body = new URLSearchParams({
     ...params,
-    access_token: VK_TOKEN,
+    access_token: token,
     v: '5.199'
   });
   const res = await fetch(`https://api.vk.com/method/${method}`, {
@@ -250,7 +288,7 @@ async function runCheck() {
     }
   }
 
-  if (VK_TOKEN && VK_GROUP_ID) {
+  if (hasVkConfig) {
     try {
       const groups = await vkCall('groups.getById', { group_id: VK_GROUP_ID });
       const g = groups.groups ? groups.groups[0] : groups[0];
@@ -260,7 +298,7 @@ async function runCheck() {
       hasErrors = true;
     }
   } else {
-    console.log('⏭ ВКонтакте: секреты VK_TOKEN / VK_GROUP_ID ещё не настроены (пропущено).');
+    console.log('⏭ ВКонтакте: секреты VK ещё не настроены (пропущено).');
   }
 
   if (YOUTUBE_CHANNEL_ID) {
@@ -323,7 +361,7 @@ async function checkYoutubeFeed(state) {
       state.youtube[e.id].tg = true;
       console.log(`✅ Telegram: анонс YouTube "${e.title}"`);
     }
-    if (VK_TOKEN && VK_GROUP_ID) {
+    if (hasVkConfig) {
       await vkCall('wall.post', {
         owner_id: `-${VK_GROUP_ID}`,
         from_group: '1',
@@ -354,7 +392,7 @@ async function runPublish() {
       postChanged = true;
     }
 
-    if (VK_TOKEN && VK_GROUP_ID && !entry.vk) {
+    if (hasVkConfig && !entry.vk) {
       await publishPostToVk(post);
       entry.vk = true;
       entry.publishedAt = new Date().toISOString();
@@ -390,7 +428,7 @@ async function runPublishSlug() {
   } else {
     console.log('⏭ Telegram не настроен.');
   }
-  if (VK_TOKEN && VK_GROUP_ID) {
+  if (hasVkConfig) {
     await publishPostToVk(post);
   } else {
     console.log('⏭ ВКонтакте не настроен.');
