@@ -1,0 +1,74 @@
+name: Автопостинг в Telegram и ВКонтакте
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "content/posts/*.json"
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Режим запуска"
+        type: choice
+        default: "check"
+        options:
+          - check
+          - publish
+          - publish_slug
+      send_test_message:
+        description: "Отправить тестовое сообщение в канал (для режима check)"
+        type: boolean
+        default: true
+      slug:
+        description: "Slug статьи (только для режима publish_slug)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "autopost"
+  cancel-in-progress: false
+
+jobs:
+  autopost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Получение репозитория
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Подготовка Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Запуск автопостера
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publish' }}
+          SEND_TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_message || 'false' }}
+          TARGET_SLUG: ${{ github.event_name == 'workflow_dispatch' && inputs.slug || '' }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          VK_GROUP_ID: ${{ secrets.VK_GROUP_ID }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/autopost.mjs
+
+      - name: Сохранение состояния публикаций
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'
+        run: |
+          if [ -n "$(git status --porcelain content/data/autopost-state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/data/autopost-state.json
+            git commit -m "chore(autopost): update published state [skip ci]"
+            git push
+          fi
