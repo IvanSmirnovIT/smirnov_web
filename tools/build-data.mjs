@@ -578,8 +578,123 @@ function buildSitemap(posts) {
   return urlMap.size;
 }
 
+function escapeCdata(str) {
+  return String(str || '').replace(/]]>/g, ']]]]><![CDATA[>');
+}
+
+function absolutizeHtmlUrls(html) {
+  return String(html || '')
+    .replace(/(src|href)=(["'])(?!https?:\/\/|mailto:|tel:|#|data:)([^"']+)\2/gi, (_, attr, quote, rel) => {
+      const clean = rel.replace(/^\/+/, '');
+      return `${attr}=${quote}${SITE}/${clean}${quote}`;
+    });
+}
+
+function mimeFromUrl(url) {
+  const lower = String(url || '').toLowerCase().split('?')[0];
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
+
+function toRfc2822Date(isoDate) {
+  if (isValidIsoDate(isoDate)) {
+    const d = new Date(`${isoDate}T09:00:00+03:00`);
+    if (!Number.isNaN(d.getTime())) return d.toUTCString();
+  }
+  return new Date().toUTCString();
+}
+
+function buildRssFeeds(posts) {
+  const nowRfc = new Date().toUTCString();
+
+  const stdItems = posts.map(p => {
+    const url = `${SITE}/blog/${encodeURIComponent(p.slug)}.html`;
+    const pubDate = toRfc2822Date(p.date);
+    const desc = p.excerpt || '';
+    const coverAbs = p.cover
+      ? (/^https?:\/\//i.test(p.cover) ? p.cover : `${SITE}/${String(p.cover).replace(/^\/+/, '')}`)
+      : '';
+    return [
+      '    <item>',
+      `      <title>${xmlEsc(p.title)}</title>`,
+      `      <link>${xmlEsc(url)}</link>`,
+      `      <guid isPermaLink="true">${xmlEsc(url)}</guid>`,
+      `      <pubDate>${pubDate}</pubDate>`,
+      p.category ? `      <category>${xmlEsc(p.category)}</category>` : '',
+      coverAbs ? `      <enclosure url="${xmlEsc(coverAbs)}" type="${mimeFromUrl(coverAbs)}" length="0" />` : '',
+      `      <description><![CDATA[${escapeCdata(desc)}]]></description>`,
+      '    </item>'
+    ].filter(Boolean).join('\n');
+  });
+
+  const rssXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    '    <title>Блог Ивана Смирнова — ЭОМ, 0,4 кВ и BIM</title>',
+    `    <link>${SITE}/blog.html</link>`,
+    `    <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml" />`,
+    '    <description>Инженерные разборы сетей 0,4 кВ, проектирования ЭОМ/АСУЗ в Revit BIM, защиты щитов НКУ и нормативной базы ГОСТ/СП/ПУЭ.</description>',
+    '    <language>ru</language>',
+    `    <lastBuildDate>${nowRfc}</lastBuildDate>`,
+    ...stdItems,
+    '  </channel>',
+    '</rss>',
+    ''
+  ].join('\n');
+  fs.writeFileSync(path.join(root, 'rss.xml'), rssXml, 'utf8');
+
+  const zenItems = posts.map(p => {
+    const url = `${SITE}/blog/${encodeURIComponent(p.slug)}.html`;
+    const pubDate = toRfc2822Date(p.date);
+    const desc = p.excerpt || '';
+    const coverAbs = p.cover
+      ? (/^https?:\/\//i.test(p.cover) ? p.cover : `${SITE}/${String(p.cover).replace(/^\/+/, '')}`)
+      : '';
+    const fullBody = absolutizeHtmlUrls(p.body || '');
+    const coverFigure = coverAbs
+      ? `<figure><img src="${xmlEsc(coverAbs)}" alt="${xmlEsc(p.title)}" /></figure>\n`
+      : '';
+    const contentHtml = `${coverFigure}${fullBody}\n<p>Оригинал статьи и интерактивные стенды: <a href="${xmlEsc(url)}">smirnovbim.ru</a></p>`;
+
+    return [
+      '    <item>',
+      `      <title>${xmlEsc(p.title)}</title>`,
+      `      <link>${xmlEsc(url)}</link>`,
+      `      <guid isPermaLink="true">${xmlEsc(url)}</guid>`,
+      `      <pubDate>${pubDate}</pubDate>`,
+      '      <author>Иван Смирнов</author>',
+      '      <category>native-yes</category>',
+      coverAbs ? `      <enclosure url="${xmlEsc(coverAbs)}" type="${mimeFromUrl(coverAbs)}" length="0" />` : '',
+      `      <description><![CDATA[${escapeCdata(desc)}]]></description>`,
+      `      <content:encoded><![CDATA[${escapeCdata(contentHtml)}]]></content:encoded>`,
+      '    </item>'
+    ].filter(Boolean).join('\n');
+  });
+
+  const zenXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    '    <title>Блог Ивана Смирнова — ЭОМ, 0,4 кВ и BIM</title>',
+    `    <link>${SITE}/blog.html</link>`,
+    `    <atom:link href="${SITE}/zen-rss.xml" rel="self" type="application/rss+xml" />`,
+    '    <description>Инженерные разборы сетей 0,4 кВ, проектирования ЭОМ/АСУЗ в Revit BIM, защиты щитов НКУ и нормативной базы ГОСТ/СП/ПУЭ.</description>',
+    '    <language>ru</language>',
+    `    <lastBuildDate>${nowRfc}</lastBuildDate>`,
+    ...zenItems,
+    '  </channel>',
+    '</rss>',
+    ''
+  ].join('\n');
+  fs.writeFileSync(path.join(root, 'zen-rss.xml'), zenXml, 'utf8');
+}
+
 buildSiteData();
 const posts = buildBlogData();
 buildBlogPostsHtml(posts);
 const urlCount = buildSitemap(posts);
-console.log(`Готово [?v=${ASSET_VERSION}]: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов в /blog/) и sitemap.xml (${urlCount} URL).`);
+buildRssFeeds(posts);
+console.log(`Готово [?v=${ASSET_VERSION}]: assets/site-data.js (${DATA_MAP.length} разделов), assets/blog-data.js (${posts.length} постов в /blog/), sitemap.xml (${urlCount} URL), rss.xml и zen-rss.xml.`);

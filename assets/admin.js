@@ -1799,6 +1799,7 @@ function renderPostEditor() {
         <h2>${editingPost.isNew ? 'Новая статья блога' : 'Студия редактирования статьи'}</h2>
       </div>
       <div class="adm-inline-actions">
+        <button class="btn outline sm" type="button" id="copyHabrBtn" onclick="copyPostForHabr()" title="Скопировать статью в формате Markdown для редактора Хабра">📋 Для Хабра</button>
         <button class="btn" type="button" id="savePostBtn" onclick="saveCurrentPost()">Сохранить и опубликовать</button>
       </div>
     </div>
@@ -2635,6 +2636,129 @@ function updatePostPreview() {
     <div class="post-body" style="font-size:15.5px;">${previewBodyHtml}</div>
     ${payload.tags.length ? `<div class="post-tags">${payload.tags.map(t => `<span class="inline-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
   `;
+}
+
+function htmlToHabrMarkdown(html) {
+  const SITE = 'https://smirnovbim.ru';
+  const toAbs = (raw) => {
+    const s = String(raw || '').trim();
+    if (!s || /^(https?:|mailto:|tel:|#|data:)/i.test(s)) return s;
+    return `${SITE}/${s.replace(/^\/+/, '')}`;
+  };
+  const wrap = document.createElement('div');
+  wrap.innerHTML = String(html || '');
+
+  function walk(node, listCtx) {
+    if (node.nodeType === 3) {
+      return node.nodeValue.replace(/\s+/g, ' ');
+    }
+    if (node.nodeType !== 1) return '';
+    const tag = node.tagName.toLowerCase();
+    const inner = () => Array.from(node.childNodes).map(n => walk(n, listCtx)).join('');
+
+    if (tag === 'br') return '  \n';
+    if (tag === 'hr') return '\n---\n\n';
+    if (tag === 'strong' || tag === 'b') {
+      const t = inner().trim();
+      return t ? `**${t}**` : '';
+    }
+    if (tag === 'em' || tag === 'i') {
+      const t = inner().trim();
+      return t ? `*${t}*` : '';
+    }
+    if (tag === 'code') {
+      if (node.parentElement && node.parentElement.tagName.toLowerCase() === 'pre') {
+        return node.textContent || '';
+      }
+      return '`' + (node.textContent || '').trim() + '`';
+    }
+    if (tag === 'pre') {
+      return `\n\`\`\`\n${(node.textContent || '').trim()}\n\`\`\`\n\n`;
+    }
+    if (tag === 'a') {
+      const href = toAbs(node.getAttribute('href') || '');
+      const text = inner().trim() || href;
+      return href ? `[${text}](${href})` : text;
+    }
+    if (tag === 'img') {
+      const src = toAbs(node.getAttribute('src') || '');
+      const alt = (node.getAttribute('alt') || '').trim();
+      return src ? `\n![${alt}](${src})\n\n` : '';
+    }
+    if (tag === 'h1' || tag === 'h2') return `\n## ${inner().trim()}\n\n`;
+    if (tag === 'h3') return `\n### ${inner().trim()}\n\n`;
+    if (tag === 'h4') return `\n#### ${inner().trim()}\n\n`;
+    if (tag === 'p') {
+      const t = inner().trim();
+      return t ? `${t}\n\n` : '';
+    }
+    if (tag === 'blockquote') {
+      const lines = inner().trim().split('\n').map(l => `> ${l}`).join('\n');
+      return lines ? `\n${lines}\n\n` : '';
+    }
+    if (tag === 'ul') {
+      const items = Array.from(node.children)
+        .filter(c => c.tagName.toLowerCase() === 'li')
+        .map(li => `- ${walk(li, 'ul').trim()}`)
+        .join('\n');
+      return items ? `\n${items}\n\n` : '';
+    }
+    if (tag === 'ol') {
+      const items = Array.from(node.children)
+        .filter(c => c.tagName.toLowerCase() === 'li')
+        .map((li, idx) => `${idx + 1}. ${walk(li, 'ol').trim()}`)
+        .join('\n');
+      return items ? `\n${items}\n\n` : '';
+    }
+    if (tag === 'li') return inner().trim();
+    if (tag === 'figure') return `\n${inner().trim()}\n\n`;
+    if (tag === 'figcaption') {
+      const t = inner().trim();
+      return t ? `*${t}*\n` : '';
+    }
+    return inner();
+  }
+
+  return walk(wrap, null)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+async function copyPostForHabr() {
+  if (!editingPost) return;
+  const payload = collectPostPayloadFromDom();
+  if (!payload) return;
+  const SITE = 'https://smirnovbim.ru';
+  const postUrl = payload.slug ? `${SITE}/blog/${encodeURIComponent(payload.slug)}.html` : `${SITE}/blog.html`;
+  const coverAbs = payload.cover
+    ? (/^https?:\/\//i.test(payload.cover) ? payload.cover : `${SITE}/${String(payload.cover).replace(/^\/+/, '')}`)
+    : '';
+
+  const parts = [];
+  if (coverAbs) parts.push(`![${payload.title || ''}](${coverAbs})`);
+  if (payload.excerpt) parts.push(payload.excerpt.trim());
+  const mdBody = htmlToHabrMarkdown(payload.body || '');
+  if (mdBody) parts.push(mdBody);
+  parts.push(`---\n*Оригинал статьи и интерактивные стенды: [smirnovbim.ru](${postUrl})*`);
+
+  const md = parts.join('\n\n').trim() + '\n';
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(md);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast('Markdown для Хабра скопирован', { sub: 'Вставьте в редактор Хабра (Ctrl+V) и выберите хабы' });
+  } catch (e) {
+    showToast('Не удалось скопировать в буфер обмена', { type: 'err', sub: e.message });
+  }
 }
 
 async function saveCurrentPost() {
